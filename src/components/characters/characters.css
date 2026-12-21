@@ -1,0 +1,1011 @@
+/* 我的角色 · 角色管理与创建向导
+   视觉 1:1 对齐高保真参考图:
+   - 女王手机版-29角色管理 / 30角色编辑 / 04创建角色
+   - 默认角色手机版-引导创建角色
+   - 练吉他-陪练小队管理-桌面 / 练吉他-角色编辑-桌面 / 练吉他-引导创建角色-桌面
+   设计要点:浅色水彩底、白卡 20px 圆角柔和阴影、藏青标题 + 薰衣草灰正文、
+   珊瑚橙渐变主按钮、粉珊瑚主角徽章、金色星星计数胶囊、橙色编号步骤圈。
+   色板变量在本组件作用域内自定义,不改全局 stardew.css。 */
+
+.txchars-root,
+.txchars-overlay {
+  --tx-ink: #22285A;
+  --tx-text: #3A4160;
+  --tx-muted: #8B91B0;
+  --tx-faint: #A6ABC4;
+  --tx-card: #FFFFFF;
+  --tx-fill: #F5F6FA;
+  --tx-line: #E7EAF3;
+  --tx-coral-1: #FF9E4F;
+  --tx-coral-2: #FF5F6D;
+  --tx-coral-shadow: rgba(255, 106, 97, 0.32);
+  --tx-lav-bg: #EEF0FB;
+  --tx-lav-text: #5560A8;
+  --tx-gold-bg: #FFF3D6;
+  --tx-gold-text: #9A6A00;
+  --tx-gold-star: #F5A623;
+  --tx-green-bg: #DDF6E9;
+  --tx-green-text: #0F7A4B;
+  --tx-danger: #E15A64;
+  --tx-orange: #FF8A3D;
+  --tx-orange-text: #E06A1B;
+  --tx-orange-soft: #FFF0E4;
+  --tx-pink-1: #FF7BAC;
+  --tx-pink-2: #F14E93;
+  --tx-shadow-soft: var(--elev-card, 0 8px 30px) rgba(35, 42, 90, 0.08);
+  --tx-shadow-lift: 0 16px 40px rgba(35, 42, 90, 0.13);
+
+  color: var(--tx-text);
+}
+
+/* ── 面板底:浅色水彩渐变(参考图的城堡插画以品牌渐变氛围替代) ── */
+
+.txchars-root {
+  background:
+    radial-gradient(560px 380px at 88% -120px, rgba(196, 181, 245, 0.32), rgba(196, 181, 245, 0) 70%),
+    radial-gradient(480px 340px at -120px 60px, rgba(255, 205, 148, 0.28), rgba(255, 205, 148, 0) 70%),
+    linear-gradient(180deg, #F6F3FC 0%, #FBF6F1 55%, #FFFDF8 100%);
+  border-radius: 24px;
+  padding: 22px 18px 30px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.txchars-muted { color: var(--tx-muted); font-size: 13px; margin: 4px 0; }
+
+.character-back-button {
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+.txchars-sticky-actions {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 20px rgba(35, 42, 90, 0.12);
+}
+
+.txchars-sticky-actions > .character-back-button,
+.txchars-sticky-actions > .txchars-btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 767px) and (min-height: 501px) {
+  .txchars-sticky-actions {
+    top: calc(var(--duo-shell-nav-h, 58px) + env(safe-area-inset-top, 0px) + 8px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 501px) {
+  .txchars-sticky-actions {
+    top: calc(var(--duo-shell-statusbar-h, 54px) + 8px);
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 501px) {
+  .txchars-sticky-actions {
+    top: calc(var(--topbar-h, 58px) + var(--duo-shell-statusbar-h, 54px) + 8px);
+  }
+}
+
+@media (max-width: 1279px) and (max-height: 500px) {
+  .txchars-sticky-actions {
+    top: calc(var(--duo-shell-statusbar-h, 44px) + 8px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 501px) {
+  .app-shell main.page:has(> .txchars-root) { padding-bottom: 32px; }
+  .app-shell main.page .txchars-root { padding-bottom: 24px; }
+}
+
+/* ── 头部(参考 29:藏青大标题 + 副标题) ── */
+
+.txchars-head { margin-bottom: 14px; }
+
+.txchars-title {
+  margin: 0 0 2px;
+  font-size: clamp(24px, 5.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--tx-ink);
+}
+
+/* 金色星星计数胶囊(参考 29 标题旁的 ★ 5/6) */
+
+.txchars-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--tx-gold-bg);
+  color: var(--tx-gold-text);
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.18);
+}
+.txchars-tag svg { color: var(--tx-gold-star); }
+
+.txchars-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFF6E4;
+  border: 1px solid #F5DFAE;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-size: 13px;
+  color: #7A6420;
+  margin: 10px 0;
+}
+.txchars-notice .txchars-link { color: var(--tx-gold-text); min-height: 44px; flex: none; white-space: nowrap; }
+
+.txchars-error { color: var(--tx-danger); font-size: 13px; margin: 8px 0; }
+.txchars-load-error { display: grid; gap: 8px; justify-items: start; }
+
+/* ── 网格(手机单列 / 平板双列 / 桌面三列) ── */
+
+.txchars-grid-root { min-width: 0; }
+
+.txchars-grid-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.txchars-section-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--tx-ink);
+  margin: 20px 0 12px;
+}
+
+.txchars-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .txchars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+}
+
+@media (min-width: 1280px) {
+  .txchars-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+}
+
+/* ── 末行孤卡收敛(2026-10-18 DOM 几何探针 grid-lonely-row) ──
+   列数由上面的断点写死(手机 1 / 平板 2 / 桌面 3),所以「最后一张正好独占末行」
+   能被 nth-child 精确命中:平板序号为奇数,桌面序号 ≡ 1 (mod 3)。
+   命中时让它铺满整行,避免出现实测 292px(pad)/351px(desktop)的半宽孤儿卡。 */
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1280px) {
+  .txchars-grid > .txchars-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+
+/* Pad 横向孤卡使用与桌面同语言的「左文右图」横排，避免整行卡被撑成窄长条。 */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) {
+    display: grid;
+    grid-template-columns: minmax(118px, 0.85fr) minmax(150px, 1.15fr);
+    grid-template-rows: minmax(230px, auto);
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) .txchars-card-media {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    height: 100%;
+    min-height: 230px;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) .txchars-card-body {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-start;
+    justify-content: flex-end;
+    text-align: left;
+    min-width: 0;
+    padding: 42px 0 6px;
+  }
+
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) .txchars-card-meta { justify-content: flex-start; }
+
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) .txchars-btn-edit { width: auto; padding: 10px 20px; }
+}
+
+/* 横卡铺满整行后,立绘列按横卡语言定宽,避免右侧被拉伸出一大片空彩底 */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .txchars-grid > .txchars-card:last-child:nth-child(odd) {
+    grid-template-columns: minmax(118px, 0.85fr) minmax(150px, 320px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .txchars-grid > .txchars-card:last-child:nth-child(3n + 1) {
+    grid-template-columns: minmax(118px, 0.85fr) minmax(150px, 320px);
+  }
+}
+
+/* ── 角色卡(参考 29:白卡圆角柔和阴影,立绘水彩打底) ── */
+
+.txchars-card {
+  position: relative;
+  background: var(--tx-card);
+  border: 1px solid rgba(231, 234, 243, 0.9);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: var(--tx-shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+  .txchars-card:hover { transform: translateY(-2px); box-shadow: var(--tx-shadow-lift); }
+}
+
+/* 主角卡:奶油金底(参考桌面陪练小队的主角卡) */
+.txchars-card.is-protagonist {
+  background: linear-gradient(170deg, #FFF8E8 0%, #FFFEF9 62%);
+  border-color: #F3D9A4;
+  box-shadow: 0 12px 30px rgba(243, 183, 63, 0.2);
+}
+
+/* 立绘舞台。角色素材是正方形(默认六席与 Kimi 生成图都是 1:1),而 `height: 100%`
+   在只由 aspect-ratio 推导高度的网格里不会解析成确定值 —— 图会退回固有比例,
+   于是出现「盒 292x219 / 图 292x292」的纵向裁头裁脚(2026-10-18 DOM 几何探针
+   content-cut 实测 phone 73px、pad 65px)。
+   修法:舞台按内容比例给高(1:1),图与占位层都绝对定位铺满舞台并用
+   object-fit: contain 等比完整呈现 —— 素材比例万一不是 1:1 也只会留边,不会裁切。 */
+.txchars-card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: 340px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #F2EFFB 0%, #FDF4EA 100%);
+  overflow: hidden; /* 只为圆角切边;内容不会超出舞台 */
+  display: grid;
+  place-items: center;
+}
+
+.txchars-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.txchars-card-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+}
+
+.txchars-card-fallback-guitar { font-size: 28px; }
+.txchars-card-fallback-initial { font-size: 24px; font-weight: 800; color: var(--tx-lav-text); }
+
+/* 徽章:主角=粉珊瑚渐变胶囊+皇冠(参考 29),贴在卡的左上 */
+.txchars-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #EDEFF6;
+  color: #7C84A0;
+}
+
+.txchars-badge-protagonist {
+  background: linear-gradient(135deg, var(--tx-pink-1) 0%, var(--tx-pink-2) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(241, 78, 147, 0.35);
+}
+.txchars-badge-companion { background: var(--tx-green-bg); color: var(--tx-green-text); }
+.txchars-badge-candidate { background: rgba(255, 255, 255, 0.88); color: #7C84A0; }
+
+.txchars-badge-custom {
+  left: auto;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--tx-lav-text);
+}
+
+.txchars-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  flex: 1;
+}
+
+.txchars-card-name { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; color: var(--tx-ink); }
+
+.txchars-card-trait {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tx-muted);
+  /* 性格短语在编辑表单里最长 24 字；原来的两行 -webkit-line-clamp + overflow:hidden
+     会把第 3 行之后的字直接吞掉(本地量测 1600 宽屏盒 123x48 / 内容 123x72，隐 24px)，
+     属于探针口径里的 content-cut。语义上这是「这位伙伴是谁」的核心信息，
+     因此改为完整换行呈现，卡片随内容长高，不裁字、不缩字号。 */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.txchars-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Stage changes are primary roster actions: hiding them made the stage look
+   stuck even though the API was working. Keep the card calm with a compact
+   row, while longer management actions remain in the edit dialog. */
+.txchars-card .txchars-card-actions-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.txchars-card .txchars-card-actions-approve { display: flex; }
+.txchars-card .txchars-card-meta .txchars-link { display: inline-flex; }
+
+.txchars-asset { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.txchars-asset-ready { background: var(--tx-green-bg); color: var(--tx-green-text); }
+.txchars-asset-generating { background: #FFF0D2; color: #8A5B00; animation: txchars-pulse 1.6s ease-in-out infinite; }
+.txchars-asset-failed { background: #FBE1E3; color: var(--tx-danger); }
+.txchars-asset-fallback { background: #EDEFF6; color: #5F6784; }
+/* 待确认(素材审批状态机):紫罗兰提示,引导用户「使用这个形象 / 暂不使用」 */
+.txchars-asset-pending { background: #EFE7FD; color: #6B4FC4; }
+
+/* 操作组:主按钮=薰衣草「编辑」胶囊(参考 29 卡片唯一主按钮),其余收次要行 */
+.txchars-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+
+/* 待确认操作行:「使用这个形象」主操作 +「暂不使用」次操作 */
+.txchars-card-actions-approve {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.txchars-card-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.txchars-card-stage-actions .txchars-btn-stage-primary {
+  border-color: rgba(255, 106, 97, 0.38);
+  color: var(--tx-coral-2);
+  background: #FFF3F0;
+}
+
+.txchars-card-actions-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ── 按钮(珊瑚橙渐变主按钮;白胶囊次按钮;触控 ≥44px) ── */
+
+.txchars-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tx-line);
+  background: var(--tx-card);
+  color: var(--tx-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.txchars-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (hover: hover) {
+  .txchars-btn:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--tx-shadow-soft); }
+}
+
+.txchars-btn:focus-visible,
+.txchars-chip:focus-visible,
+.txchars-swatch:focus-visible,
+.txchars-link:focus-visible,
+.txchars-card-create:focus-visible {
+  outline: 3px solid #FFB37A;
+  outline-offset: 2px;
+}
+
+/* 珊瑚橙渐变主按钮(参考 04「生成我的角色」/ 30「保存」) */
+.txchars-btn-primary {
+  background: linear-gradient(135deg, var(--tx-coral-1) 0%, var(--tx-coral-2) 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 8px 20px var(--tx-coral-shadow);
+}
+.txchars-btn-primary:disabled { box-shadow: none; }
+
+/* 卡片主操作:薰衣草「编辑」胶囊 */
+.txchars-btn-edit {
+  width: 100%;
+  background: var(--tx-lav-bg);
+  border-color: transparent;
+  color: var(--tx-lav-text);
+  font-weight: 650;
+}
+
+.txchars-edit-management {
+  border-top: 1px solid var(--tx-line);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+
+.txchars-management-title {
+  color: var(--tx-ink);
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.txchars-management-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* 舞台安排的按钮数量是动态的(2–5 枚):末行只剩一枚时让它铺满整行,
+   与角色网格同一「孤行收敛」口径,避免半宽孤儿按钮。 */
+@media (min-width: 481px) {
+  .txchars-management-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+.txchars-empty { grid-column: 1 / -1; padding: 24px 4px; }
+
+/* 次要幽灵小按钮 */
+.txchars-btn-small {
+  min-height: 44px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  border-color: transparent;
+  background: #F4F5FA;
+  color: #5A6284;
+}
+
+/* 草稿「确认生成」:暖橙软胶囊,提示这是关键路径 */
+.txchars-btn-accent { background: var(--tx-orange-soft); color: var(--tx-orange-text); }
+
+.txchars-btn-danger { background: #FDECEF; color: var(--tx-danger); }
+.txchars-btn-danger-solid { background: var(--tx-danger); border-color: transparent; color: #FFFFFF; font-weight: 700; }
+
+.txchars-link {
+  background: none;
+  border: none;
+  padding: 4px;
+  min-height: 44px;
+  color: var(--tx-lav-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── 添加伙伴虚线卡(参考 29 右下:虚线圆角 + 薰衣草加号圈;§10 独立成区,整宽) ── */
+
+.txchars-create-section { min-width: 0; }
+
+.txchars-card-create {
+  width: 100%;
+  border: 2px dashed #C9D0E2;
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  min-height: 132px;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (hover: hover) {
+  .txchars-card-create:not(:disabled):hover { border-color: #9AA3C8; box-shadow: var(--tx-shadow-soft); }
+}
+
+.txchars-card-create:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.txchars-create-plus {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--tx-lav-bg);
+  color: #8B93C0;
+  display: grid;
+  place-items: center;
+}
+
+.txchars-create-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.txchars-create-title { font-weight: 750; font-size: 15px; color: var(--tx-ink); }
+
+/* ≥700px:整宽横排(加号在左,文案在右),与上方角色卡网格区分开 */
+@media (min-width: 700px) {
+  .txchars-card-create {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 16px;
+    padding: 18px 24px;
+    min-height: 0;
+  }
+  .txchars-create-text { align-items: flex-start; }
+}
+
+/* ── 弹层 ── */
+
+/* 遮罩定位/层级由 .app-dialog-overlay 基类(styles.css)承担,这里只补业务底色 */
+.txchars-overlay {
+  background: rgba(34, 40, 90, 0.38);
+}
+
+@supports (backdrop-filter: blur(4px)) {
+  .txchars-overlay { backdrop-filter: blur(4px); }
+}
+
+.txchars-dialog,
+.txchars-wizard {
+  background: var(--tx-card);
+  border-radius: 24px;
+  box-shadow: var(--tx-shadow-lift);
+  width: 100%;
+  max-width: 560px;
+  max-height: min(88dvh, 800px);
+  overflow-y: auto;
+  padding: 22px;
+  animation: txchars-pop 0.22s ease;
+}
+
+.txchars-wizard { max-width: 600px; }
+.txchars-edit-dialog { max-width: 520px; }
+
+.txchars-dialog-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--tx-ink); }
+.txchars-edit-sub { margin-top: -2px; }
+.txchars-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+/* 编辑弹层:立绘横幅(参考 30 顶部立绘区)。
+   与角色卡同一口径:横幅给确定盒,图等比 contain 完整呈现,不裁头脚。 */
+.txchars-edit-hero {
+  position: relative;
+  border-radius: 18px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden; /* 只为圆角切边 */
+  background: linear-gradient(160deg, #F2EFFB 0%, #FDF4EA 100%);
+  display: grid;
+  place-items: center;
+  margin: 12px 0 14px;
+}
+.txchars-edit-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 编辑弹层:圆形彩色图标 + 加粗标签 + 软底值框(参考 30 表单行) */
+.txchars-edit-facts { margin: 0 0 14px; display: grid; gap: 10px; }
+
+.txchars-fact { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.txchars-fact-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.txchars-fact-icon.is-orange { background: #FFEEDC; color: #E8871E; }
+.txchars-fact-icon.is-pink { background: #FFE4EE; color: #E34E8A; }
+.txchars-fact-icon.is-blue { background: #E3F0FD; color: #3B82D6; }
+.txchars-fact-icon.is-gold { background: var(--tx-gold-bg); color: #D89A00; }
+
+.txchars-fact dt { flex: none; min-width: 30px; font-size: 14px; font-weight: 700; color: var(--tx-ink); }
+
+.txchars-fact dd {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  background: var(--tx-fill);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--tx-text);
+}
+
+.txchars-fact dd.txchars-chosen { background: none; padding: 4px 0; }
+
+/* ── 向导 ── */
+
+.txchars-wizard-head { display: grid; gap: 12px; margin-bottom: 16px; }
+
+.txchars-wizard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* 步骤计数(参考 04 顶部 5/6) */
+.txchars-steps-count { font-size: 13px; font-weight: 700; color: var(--tx-faint); }
+
+/* 编号步骤圈 + 连线(参考 默认角色手机版-引导创建角色 / 练吉他-引导创建角色-桌面):
+   完成=橙色渐变圈白勾,当前=橙圈白数字,未到=灰圈 */
+/* 8 步在窄屏放不下:单行横向滑动,保持圆圈+连线不断裂 */
+.txchars-steps {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0 0 2px;
+}
+
+.txchars-steps::-webkit-scrollbar { display: none; }
+
+.txchars-steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--tx-faint);
+}
+
+.txchars-steps li:not(:last-child)::after {
+  content: '';
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #E6E9F2;
+  margin: 0 6px;
+}
+
+.txchars-steps li.is-done:not(:last-child)::after { background: #FFB25E; }
+
+.txchars-step-dot {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #EDEFF6;
+  color: #9AA0B8;
+}
+
+.txchars-steps li.is-done .txchars-step-dot,
+.txchars-steps li.is-active .txchars-step-dot {
+  background: linear-gradient(135deg, #FFB25E 0%, var(--tx-orange) 100%);
+  color: #FFFFFF;
+}
+
+.txchars-steps li.is-active .txchars-step-dot { box-shadow: 0 4px 10px rgba(255, 138, 61, 0.4); }
+
+/* 非当前步标题视觉隐藏但保留在可访问树 */
+.txchars-step-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.txchars-steps li.is-active .txchars-step-title {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--tx-orange-text);
+  font-weight: 700;
+}
+
+.txchars-wizard-body { min-height: 180px; }
+
+.txchars-field { border: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.txchars-legend { font-size: 16px; font-weight: 750; color: var(--tx-ink); margin-bottom: 2px; padding: 0; }
+
+/* 输入:软底无框(参考 30/桌面编辑的浅灰填充输入框) */
+.txchars-input,
+.txchars-textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--tx-text);
+  background: var(--tx-fill);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 12px 16px;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+
+.txchars-textarea { resize: vertical; line-height: 1.6; }
+.txchars-prompt { font-size: 13px; background: #F7F8FC; }
+
+.txchars-input:focus-visible,
+.txchars-textarea:focus-visible {
+  outline: none;
+  border-color: var(--tx-coral-1);
+  box-shadow: 0 0 0 3px rgba(255, 158, 79, 0.22);
+}
+
+.txchars-input::placeholder,
+.txchars-textarea::placeholder { color: var(--tx-faint); }
+
+/* 选项 chips:白胶囊,选中=暖橙软底(参考 性格标签 的彩色胶囊家族) */
+.txchars-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.txchars-chip {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tx-line);
+  background: var(--tx-card);
+  color: var(--tx-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.txchars-chip.is-active {
+  background: var(--tx-orange-soft);
+  border-color: var(--tx-coral-1);
+  color: var(--tx-orange-text);
+  font-weight: 700;
+}
+
+.txchars-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* 色板:圆色块,选中=橙环(参考 30 服饰配色选中态) */
+.txchars-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1px var(--tx-line);
+  cursor: pointer;
+  padding: 0;
+}
+
+.txchars-swatch.is-active { box-shadow: 0 0 0 3px #FFB37A; }
+
+.txchars-swatch.is-chosen {
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 0 0 2px var(--tx-orange);
+  cursor: pointer;
+}
+
+.txchars-chosen { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.txchars-color-input {
+  width: 52px;
+  height: 44px;
+  border: 1.5px solid var(--tx-line);
+  border-radius: 12px;
+  background: var(--tx-card);
+  padding: 4px;
+  cursor: pointer;
+}
+
+/* 提示词确认三条约定:奶油卡片 + 金星(诚实边界,样式按参考图奶油色系) */
+.txchars-notes {
+  list-style: none;
+  margin: 4px 0;
+  padding: 12px 14px;
+  background: #FFF9EC;
+  border-radius: 14px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.txchars-notes li::before { content: '✦ '; color: var(--tx-gold-star); }
+
+/* 向导底部:上一步白胶囊 / 下一步珊瑚渐变胶囊(参考 04 底部按钮组) */
+.txchars-wizard-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.txchars-wizard-foot .txchars-btn { flex: 1; min-height: 52px; font-size: 15px; }
+.txchars-wizard-foot .txchars-btn-primary { flex: 1.6; font-size: 16px; }
+.txchars-wizard-foot > span { flex: 1; }
+
+/* ── 小动效(尊重减弱动效偏好) ── */
+
+@keyframes txchars-pop {
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes txchars-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .txchars-dialog,
+  .txchars-wizard { animation: none; }
+  .txchars-asset-generating { animation: none; }
+  .txchars-card,
+  .txchars-btn,
+  .txchars-chip { transition: none; }
+}
+
+/* ── 桌面:三列两行大卡,左文右图(参考 练吉他-陪练小队管理-桌面) ── */
+
+@media (min-width: 1024px) {
+  .txchars-root { padding: 30px 30px 38px; }
+
+  .txchars-title { font-size: 32px; }
+
+  .txchars-card:not(.txchars-card-create) {
+    display: grid;
+    grid-template-columns: minmax(118px, 0.85fr) minmax(150px, 1.15fr);
+    grid-template-rows: minmax(250px, auto);
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .txchars-card-media {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    height: 100%;
+    min-height: 250px;
+    max-height: none; /* 横卡由卡行高给确定盒,立绘等比 contain,不需要手机端的上限 */
+    aspect-ratio: auto;
+  }
+
+  .txchars-card-body {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-start;
+    justify-content: flex-end;
+    text-align: left;
+    min-width: 0;
+    padding: 42px 0 6px;
+  }
+
+  .txchars-card-meta { justify-content: flex-start; }
+
+  .txchars-btn-edit { width: auto; padding: 10px 20px; }
+
+  .txchars-card-create { min-height: 0; }
+}
+
+@media (min-width: 1600px) {
+  .txchars-root { padding: 36px 38px 44px; }
+  .txchars-card:not(.txchars-card-create) { grid-template-rows: minmax(310px, auto); padding: 20px; }
+  .txchars-card-media { min-height: 310px; }
+  .txchars-card-name { font-size: 28px; }
+  .txchars-card-trait { font-size: 16px; }
+  .txchars-btn-edit { min-width: 152px; }
+}
+
+/* ── 移动端微调(320px 无横向溢出) ── */
+
+@media (max-width: 380px) {
+  .txchars-grid { gap: 14px; }
+  .txchars-root { padding: 16px 12px 24px; }
+  .txchars-dialog,
+  .txchars-wizard { padding: 16px; border-radius: 22px; }
+}
+
+@media (max-width: 480px) {
+  .txchars-management-actions { grid-template-columns: minmax(0, 1fr); }
+  .txchars-notice { align-items: flex-start; }
+}
+
+/* ── 角色库分页(无限保存):加载更多伙伴 ── */
+
+.txchars-loadmore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 4px 0 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed rgba(124, 92, 191, 0.28);
+}
+
+/* ==========================================================================
+   Wave 6 收口块（2026-10-01，对齐测量 §6 与原型 29/30）
+   角色卡无边框、仅软阴影分界(原型卡片全靠角色淡彩底+投影,无描边)。
+   状态描边(待确认/选中 swatch 等)与虚线「添加伙伴」卡为语义表达,保留。
+   ========================================================================== */
+
+.txchars-card { border-color: transparent; }
+
+/* 主角卡的金色描边是「主角」状态语义,保留但柔化 */
+.txchars-card.is-protagonist { border-color: rgba(243, 217, 164, 0.75); }

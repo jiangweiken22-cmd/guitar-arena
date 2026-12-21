@@ -1,0 +1,3124 @@
+/* ==========================================================================
+   练吉他 · 技能页视觉重制 v2（原型：女王手机版 13/14/15-21 + 桌面技能页全组）
+   浅色多彩绘本风：白/极浅蓝白底、橙色主色、深海军蓝圆粗标题、灰蓝正文、
+   白卡 16–28px 圆角轻阴影；绿=练习、紫=技能、黄=奖励、蓝=系统。
+   作用域：.view-skills / .view-skill-tree / .sk-detail-overlay
+   技能数据流、合成逻辑与老师评级逻辑零改动，本文件只负责视觉。
+   ========================================================================== */
+
+.view-skills,
+.view-skill-tree {
+  /* 设计系统令牌(styles.css):墨蓝标题 / 品牌橙 / 圆角 22,其余为技能域辅助粉彩;
+     Wave 5:阴影与技能紫切到 --p-* 原型令牌(测量报告 §4/§6) */
+  --sk-ink: var(--p-text-primary, var(--ink-strong, #1f2749));
+  --sk-muted: var(--p-text-secondary, #7d80ab);
+  --sk-faint: #abadd0;
+  --sk-line: #efecf8;
+  --sk-card: var(--paper-raised, #ffffff);
+  --sk-radius: var(--p-radius-hero, var(--radius-lg, 22px));
+  --sk-shadow: var(--elev-card, 0 8px 30px) rgba(20, 30, 60, 0.08);
+  --sk-shadow-soft: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, 0.05));
+  --sk-orange: var(--brand, #fe6a2e);
+  --sk-orange-deep: var(--brand-deep, #e5541c);
+  --sk-green: #3fc380;
+  --sk-green-soft: #e2f8ec;
+  --sk-blue: #4aa3f0;
+  --sk-blue-soft: #e6f1fd;
+  --sk-purple: var(--p-skill-purple, #9a72f2);
+  --sk-purple-soft: #f1eafe;
+  --sk-pink: #f06ea8;
+  --sk-pink-soft: #fdeaf3;
+  --sk-teal: #2bc5a8;
+  --sk-teal-soft: #e3f8f3;
+  --sk-gold: #f5b93d;
+}
+
+/* 分支色（六技能系，原型每系一色） */
+.view-skill-tree [data-branch='branch-talent'] { --sk-branch: #f5a23a; --sk-branch-soft: #fdf3e2; --sk-branch-deep: #dd8a1f; }
+.view-skill-tree [data-branch='branch-single'] { --sk-branch: #4aa3f0; --sk-branch-soft: #e8f3fe; --sk-branch-deep: #2f85d8; }
+.view-skill-tree [data-branch='branch-finger'] { --sk-branch: #3fc380; --sk-branch-soft: #e7f8ef; --sk-branch-deep: #28a563; }
+.view-skill-tree [data-branch='branch-chord'] { --sk-branch: #f06ea8; --sk-branch-soft: #fdeaf3; --sk-branch-deep: #d94f8d; }
+.view-skill-tree [data-branch='branch-pluck'] { --sk-branch: #9b6ef3; --sk-branch-soft: #f1eafe; --sk-branch-deep: #7f4fe0; }
+.view-skill-tree [data-branch='branch-strum-slap'] { --sk-branch: #2bc5a8; --sk-branch-soft: #e3f8f3; --sk-branch-deep: #1ba88c; }
+
+/* ── 页面氛围：极浅蓝白底 + 顶部粉彩渐变带 ── */
+.view-skills.skills-page,
+.view-skill-tree.sub-page {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, #f3f4fc 0%, #faf7fc 48%, #f5f6fb 100%);
+}
+
+.view-skills.skills-page .sd-panel {
+  margin-bottom: 14px;
+}
+.view-skills .sk-top-grid .sd-panel {
+  margin-bottom: 0;
+}
+
+.view-skills,
+.view-skill-tree {
+  position: relative;
+}
+.view-skills::before,
+.view-skill-tree::before {
+  content: '';
+  position: absolute;
+  inset: -24px 0 auto;
+  height: 240px;
+  border-radius: 0 0 40px 40px;
+  background:
+    radial-gradient(ellipse 60% 70% at 85% 20%, rgba(255, 217, 235, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 65% at 12% 8%, rgba(198, 214, 255, 0.5) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(226, 232, 255, 0.42) 0%, rgba(255, 235, 246, 0.2) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.view-skills > *,
+.view-skill-tree > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 标题区：深海军蓝粗圆标题（手机 24 / 桌面 32），副标题灰蓝 ── */
+.view-skills .page-title,
+.view-skill-tree .page-title {
+  max-width: none;
+  margin: 6px 0 18px;
+  text-align: center;
+}
+.view-skills .page-title > p,
+.view-skill-tree .page-title > p {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--sk-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.view-skills .page-title h1,
+.view-skill-tree .page-title h1 {
+  margin: 0 0 8px;
+  color: var(--sk-ink);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.view-skills .page-title > span,
+.view-skill-tree .page-title > span {
+  display: block;
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--sk-muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.view-skills .back,
+.view-skill-tree .back {
+  color: var(--sk-muted);
+  font-weight: 600;
+}
+.view-skills .back:hover,
+.view-skill-tree .back:hover {
+  color: var(--sk-ink);
+}
+
+/* ── 技能页头部氛围条:六技能系分支色渐变(纯 CSS,不用素材) ── */
+.view-skills .sk-aurora-bar,
+.view-skill-tree .sk-aurora-bar {
+  display: block;
+  width: min(420px, 72%);
+  height: 6px;
+  margin: 14px auto 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5a23a 0%, #4aa3f0 20%, #3fc380 40%, #f06ea8 60%, #9b6ef3 80%, #2bc5a8 100%);
+  box-shadow: 0 2px 8px rgba(124, 110, 200, 0.18);
+  opacity: 0.85;
+}
+@media (min-width: 1024px) {
+  /* 桌面标题左对齐,氛围条跟着靠左 */
+  .view-skills .sk-aurora-bar,
+  .view-skill-tree .sk-aurora-bar {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* ── 引导条：半透白玻璃泡 ── */
+.view-skills .sd-guide,
+.view-skill-tree .sd-guide {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--sk-shadow-soft);
+  backdrop-filter: blur(6px);
+}
+
+/* ── 白卡基座 ── */
+.view-skills .sd-panel,
+.view-skill-tree .sd-panel {
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-radius);
+  background: var(--sk-card);
+  box-shadow: var(--sk-shadow-soft);
+  padding: 18px;
+}
+.view-skills .sd-section-title,
+.view-skill-tree .sd-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--sk-ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-shadow: none;
+  padding: 0;
+}
+.view-skills .sd-section-title::before,
+.view-skill-tree .sd-section-title::before,
+.view-skills .sd-section-title::after,
+.view-skill-tree .sd-section-title::after {
+  display: none;
+}
+.view-skills .sd-section-title::before {
+  display: block;
+  content: '';
+  position: static;
+  transform: none;
+  width: 5px;
+  height: 18px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sk-orange), var(--sk-orange-deep));
+  box-shadow: none;
+}
+
+/* ── 当前曲目卡 ── */
+.view-skills .current-skills {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 20px;
+  color: var(--sk-ink);
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-radius);
+  background: linear-gradient(150deg, #ffffff 55%, #f3eeff 100%);
+  box-shadow: var(--sk-shadow-soft);
+}
+.view-skills .current-skills .tiny-tag {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--sk-blue-soft);
+  color: #1f5aa8;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.view-skills .current-skills h2 {
+  margin: 0 0 4px;
+  color: var(--sk-ink);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.view-skills .current-skills span {
+  max-width: none;
+  color: var(--sk-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.view-skills .current-skills small {
+  margin-top: 8px;
+  color: var(--sk-faint);
+  font-size: 11px;
+}
+.view-skills .current-skills > svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 16px;
+  background: var(--sk-purple-soft);
+  color: var(--sk-purple);
+  box-sizing: border-box;
+}
+
+/* ── 在练技能分区头（原型：橙条标题 + 副标语） ── */
+.sk-practice-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 20px 2px 12px;
+}
+.sk-practice-title {
+  position: relative;
+  margin: 0;
+  padding-left: 12px;
+  color: var(--sk-ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+}
+.sk-practice-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sk-orange), var(--sk-orange-deep));
+}
+.sk-practice-sub {
+  color: var(--sk-muted);
+  font-size: 12.5px;
+}
+
+/* ── 在练技能区(原型:头 + LV 图例 + 节点卡)。
+   手机:纵向流,等级说明色卡沉到节点列表下方(参考手机版 13);
+   桌面(≥1024):双列网格,图例收进分区头右侧行内(参考桌面「当前在练技能」)。 ── */
+.sk-practice-zone {
+  display: flex;
+  flex-direction: column;
+}
+.sk-practice-zone .sk-practice-head {
+  order: 1;
+}
+.sk-practice-zone .current-skill-nodes,
+.sk-practice-zone .sk-practice-empty {
+  order: 2;
+}
+.sk-practice-zone .sk-level-legend {
+  order: 3;
+}
+.sk-practice-empty {
+  margin: 0 2px 14px;
+}
+
+/* ── 在练技能节点：手机=横排行（原型 13），桌面=竖卡（原型桌面六连卡） ── */
+.view-skills .current-skill-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.view-skills .current-skill-nodes::before,
+.view-skills .current-skill-nodes::after {
+  display: none;
+}
+.view-skills .current-skill-nodes .sd-skill-node {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--sk-shadow-soft);
+  text-align: left;
+}
+/* 桌面竖卡大插图：手机端隐藏 */
+.view-skills .current-skill-nodes .sk-node-ill {
+  display: none;
+}
+.view-skills .current-skill-nodes .sd-skill-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  /* 20261001 在练卡图标为白卡友好小插画(透明底),不再垫渐变色块 */
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+.view-skills .current-skill-nodes .sk-node-body {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.view-skills .current-skill-nodes .sk-node-titleline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.view-skills .current-skill-nodes .sd-skill-name {
+  color: var(--sk-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+/* LV 徽章：按等级上色（原型 LV1 绿 / LV2 蓝 / LV3 粉） */
+.view-skills .current-skill-nodes .sd-skill-level {
+  position: static;
+  min-width: 0;
+  height: auto;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f0fa;
+  box-shadow: none;
+  color: #7d7aa3;
+  font-size: 11px;
+  font-weight: 800;
+}
+.view-skills .current-skill-nodes .sd-skill-level.sk-lv-1 { background: var(--sk-green-soft); color: #28a563; }
+.view-skills .current-skill-nodes .sd-skill-level.sk-lv-2 { background: var(--sk-blue-soft); color: #3b7ddb; }
+.view-skills .current-skill-nodes .sd-skill-level.sk-lv-3 { background: var(--sk-pink-soft); color: #d94f8d; }
+.view-skills .current-skill-nodes .sd-skill-desc {
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* 进度条：圆头胶囊轨道，逐行换色（诚实口径：已通过 x/3 首，不是准确率） */
+.view-skills .current-skill-nodes .sk-node-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.view-skills .current-skill-nodes .sk-node-track {
+  flex: 1 1 auto;
+  height: 9px;
+  border-radius: 999px;
+  background: #f1eff7;
+  overflow: hidden;
+}
+.view-skills .current-skill-nodes .sk-node-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6cc2f7, #4aa3f0);
+}
+.view-skills .current-skill-nodes .sd-skill-node:nth-child(4n + 2) .sk-node-track i {
+  background: linear-gradient(90deg, #ffc163, #ff9f43);
+}
+.view-skills .current-skill-nodes .sd-skill-node:nth-child(4n + 3) .sk-node-track i {
+  background: linear-gradient(90deg, #c09bf8, #9b6ef3);
+}
+.view-skills .current-skill-nodes .sd-skill-node:nth-child(4n + 4) .sk-node-track i {
+  background: linear-gradient(90deg, #ff9d7a, #ff6b5e);
+}
+.view-skills .current-skill-nodes .sk-node-progress em {
+  flex: none;
+  color: var(--sk-muted);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.view-skills .current-skill-nodes .sd-skill-hint {
+  color: var(--sk-faint);
+  font-size: 12px;
+  line-height: 1.55;
+  border-top: 0;
+  padding-top: 0;
+}
+.view-skills .current-skill-nodes .sd-skill-teacher-note {
+  color: #7f4fe0;
+  font-size: 11px;
+}
+/* 底行：状态胶囊 + 详情入口（原型右侧 在练/待确认 pill + > 进入详情） */
+.view-skills .current-skill-nodes .sk-node-foot {
+  flex: none;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.view-skills .current-skill-nodes .sk-node-pill {
+  flex: none;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+/* 详情入口:44px 触控圆钮,margin-left auto 保证无胶囊时也靠右 */
+.view-skills .current-skill-nodes .sk-node-open {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px auto;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sk-faint);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.view-skills .current-skill-nodes .sk-node-open:hover {
+  background: var(--sk-blue-soft);
+  color: #3b7ddb;
+  transform: translateX(2px);
+}
+.view-skills .current-skill-nodes .sk-node-open:focus-visible {
+  outline: 3px solid var(--sk-blue);
+  outline-offset: 2px;
+}
+.view-skills .current-skill-nodes .sk-pill-practicing {
+  background: var(--sk-green-soft);
+  color: #28a563;
+}
+.view-skills .current-skill-nodes .sk-pill-pending {
+  background: #e4e9fb;
+  color: #5b6fd6;
+}
+/* 状态覆写：本曲涉及浅蓝 / 点亮金辉 / 可合成橙边 */
+.view-skills .current-skill-nodes .sd-skill-node.is-current {
+  border-color: #bcd9f8;
+  box-shadow: 0 0 0 2px rgba(143, 211, 232, 0.35), var(--sk-shadow-soft);
+}
+.view-skills .current-skill-nodes .sd-skill-node.is-lit {
+  border-color: #ffe1a1;
+  background: linear-gradient(150deg, #fffdf6, #fff8e8);
+  box-shadow: 0 0 0 2px rgba(245, 185, 61, 0.22), var(--sk-shadow-soft);
+}
+.view-skills .current-skill-nodes .sd-skill-node.is-locked {
+  border-style: solid;
+  opacity: 1;
+  box-shadow: var(--sk-shadow-soft);
+}
+.view-skills .current-skill-nodes .sd-skill-node.is-craftable {
+  border-color: var(--sk-orange);
+  box-shadow: 0 0 0 3px rgba(255, 150, 61, 0.2), var(--sk-shadow-soft);
+}
+.view-skills .current-skill-nodes .sd-skill-node.is-crafted {
+  border-color: #ffe1a1;
+  background: linear-gradient(150deg, #fffdf6, #fff3dd);
+  box-shadow: 0 0 0 2px rgba(245, 185, 61, 0.3), var(--sk-shadow-soft);
+}
+.view-skills .current-skill-nodes .sd-btn {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+/* ── 技能等级说明（手机原型 13：星带标题 + 三张色卡；桌面原型：行内小图例） ── */
+.view-skills .sk-level-legend,
+.sk-detail-overlay .sk-detail-levels {
+  text-align: center;
+}
+.sk-ribbon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+  margin: 0 auto 14px;
+  padding: 7px 30px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dceafe, #cfe4ff);
+  color: #3b7ddb;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sk-ribbon::before,
+.sk-ribbon::after {
+  content: '★';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sk-gold);
+  font-size: 16px;
+  text-shadow: 0 1px 2px rgba(221, 138, 31, 0.4);
+}
+.sk-ribbon::before { left: 10px; }
+.sk-ribbon::after { right: 10px; }
+.sk-level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sk-level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  text-align: left;
+}
+.sk-level-card.sk-level-1 { background: var(--sk-green-soft); }
+.sk-level-card.sk-level-2 { background: var(--sk-blue-soft); }
+.sk-level-card.sk-level-3 { background: var(--sk-pink-soft); }
+.sk-level-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.sk-level-1 .sk-level-badge { background: var(--sk-green); }
+.sk-level-2 .sk-level-badge { background: var(--sk-blue); }
+.sk-level-3 .sk-level-badge { background: var(--sk-pink); }
+.sk-level-card b {
+  font-size: 14px;
+  font-weight: 800;
+}
+.sk-level-1 b { color: #28a563; }
+.sk-level-2 b { color: #3b7ddb; }
+.sk-level-3 b { color: #d94f8d; }
+.sk-level-card small {
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.sk-legend-note {
+  margin: 12px 0 0;
+  color: var(--sk-faint);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ── 子页入口卡（原型：技能树绿 / 老师评价紫，双联小卡） ── */
+.view-skills .practice-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.view-skills .practice-action-card {
+  display: grid;
+  /* 文案列必须 minmax(0,1fr):1fr 的默认 min 是 auto,长英文文案会把卡片顶宽并溢出 */
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--sk-shadow-soft);
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.view-skills .practice-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sk-shadow);
+}
+.view-skills .practice-action-card:active {
+  transform: translateY(0);
+  box-shadow: var(--sk-shadow-soft);
+}
+.view-skills .practice-action-card > svg {
+  grid-row: 1 / 4;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.view-skills .sk-entry-tree > svg {
+  background: var(--sk-green-soft);
+  color: #28a563;
+}
+.view-skills .sk-entry-teacher > svg {
+  background: var(--sk-purple-soft);
+  color: #7f4fe0;
+}
+.view-skills .practice-action-card b {
+  color: var(--sk-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.view-skills .practice-action-card span {
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* 副文案按语义换行(不 nowrap、不省略),栅格子项给 min-width:0 才不会顶宽 */
+.view-skills .practice-action-card b,
+.view-skills .practice-action-card span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.view-skills .practice-action-card i {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 3px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.view-skills .sk-entry-tree i { color: #28a563; }
+.view-skills .sk-entry-teacher i { color: #7f4fe0; }
+
+/* ── 技能成长网格（P6「技能成长树」面板） ──
+   缺陷：容器用 repeat(auto-fit, minmax(140px,1fr))，手机双列下 3 项分组末行
+   只剩半宽孤卡（实测 2 列 / 3 项，孤卡 154px，行宽 318px，右侧半行空白）。
+   改法等比换行的 flex 行：同一行卡片仍等宽（观感与原栅格一致），末行不满时
+   由现有卡片占满整行并按内容居中，任意宽度、任意节点数都不再出现「半行 + 孤卡」。
+   只动排版：六分支 / 62 节点 / 63 连线（技能树子页 .skill-chart-*）与
+   服务端 skills overview 事实源口径不变。 */
+.view-skills .p6-growth-panel .sd-skill-tree.p6-growth-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.view-skills .p6-growth-panel .sd-skill-tree.p6-growth-grid > .p6-skill-node {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .view-skills .p6-growth-panel .sd-skill-tree.p6-growth-grid {
+    gap: 10px;
+  }
+}
+
+/* ── 上传视频 CTA（原型：全宽橙色渐变横幅，主按钮 ≥48px） ── */
+.view-skills .skills-video-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: var(--sk-radius);
+  background: linear-gradient(120deg, #ffa63d 0%, var(--sk-orange-deep) 100%);
+  box-shadow: 0 12px 26px rgba(255, 122, 61, 0.32);
+  color: #fff;
+}
+.view-skills .skills-video-entry > svg {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-sizing: border-box;
+}
+.view-skills .skills-video-entry div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.view-skills .skills-video-entry h2 {
+  margin: 0 0 3px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.view-skills .skills-video-entry span {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.view-skills .skills-video-entry .primary {
+  flex: none;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sk-orange-deep);
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(190, 70, 10, 0.25);
+}
+.view-skills .skills-video-entry .primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(190, 70, 10, 0.3);
+}
+
+/* ── 页脚诚实口径（参考图页脚一行小字,居中灰蓝） ── */
+.view-skills .sk-honesty-note {
+  margin: 12px 0 4px;
+  color: var(--sk-faint);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* ── 评级徽章（青铜/白银/黄金/铂金/钻石）：圆 pill 化 ── */
+.view-skills .sd-skill-tier,
+.view-skill-tree .sd-skill-tier,
+.sk-detail-overlay .sd-skill-tier,
+.sk-growth-overlay .sd-skill-tier {
+  position: static;
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* ── 提示条 ── */
+.view-skills .notice,
+.view-skill-tree .notice {
+  border-radius: 14px;
+}
+
+/* ==========================================================================
+   吉他技能树子页面（.view-skill-tree）
+   ========================================================================== */
+
+.view-skill-tree .skill-class-line {
+  color: var(--sk-muted);
+  font-size: 12px;
+  text-align: center;
+}
+.view-skill-tree .skill-class-line b {
+  color: var(--sk-ink);
+}
+
+/* ── 工具条（原型：搜索技能胶囊 + 状态图例） ── */
+.sk-tree-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+}
+.sk-tree-search {
+  flex: 1 1 220px;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--sk-shadow-soft);
+  color: var(--sk-faint);
+  box-sizing: border-box;
+}
+.sk-tree-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--sk-ink);
+  font-size: 14px;
+}
+.sk-tree-search input::placeholder {
+  color: var(--sk-faint);
+}
+.sk-tree-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px 14px;
+  flex-wrap: wrap;
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+.sk-tree-legend i,
+.sk-overview-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 3px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.sk-tree-legend .dot-practicing,
+.sk-overview-legend .dot-practicing { background: radial-gradient(circle at 35% 30%, #9fd7ff, #4aa3f0); }
+.sk-tree-legend .dot-gold,
+.sk-overview-legend .dot-gold { background: radial-gradient(circle at 35% 30%, #ffd964, #e2a92e); }
+.sk-tree-legend .dot-preview,
+.sk-overview-legend .dot-preview { background: #dcd9ea; }
+.sk-tree-legend .dot-combo,
+.sk-overview-legend .dot-combo { background: var(--sk-purple); }
+.sk-tree-legend .dot-craft,
+.sk-overview-legend .dot-craft { background: radial-gradient(circle at 35% 30%, #ffc163, var(--sk-orange)); }
+
+/* ── 总览六分支卡（原型「技能树总览」3×2 / 手机纵向大卡） ── */
+.sk-tree-overview {
+  margin: 16px 0 20px;
+}
+.sk-overview-search-state {
+  margin: 0 0 10px;
+  color: var(--sk-muted);
+  font-size: 13px;
+}
+.sk-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.sk-branch-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--sk-branch, #9b6ef3) 20%, var(--sk-line));
+  border-radius: var(--sk-radius);
+  /* 整卡铺分支色低透明渐变(原型 15-20:每个分支有自己的色调);
+     白底托底 + 两端 10~12% 淡染,文字仍落在近白底色上,对比度不变 */
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--sk-branch, #9b6ef3) 12%, #ffffff) 0%, #ffffff 52%, color-mix(in srgb, var(--sk-branch, #9b6ef3) 10%, #ffffff) 100%);
+  box-shadow: var(--sk-shadow-soft);
+  overflow: hidden;
+}
+.sk-branch-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 74px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--sk-branch, #9b6ef3) 16%, transparent), transparent 78%);
+  pointer-events: none;
+}
+.sk-branch-card > *:not(.sk-branch-ill) {
+  position: relative;
+  z-index: 1;
+}
+/* 分支根节点插画：右侧柔和溶入（素材组 ill-skill-*） */
+/* 分支根节点插画：左侧方形圆角小图(参考手机版 14 总览卡构图);
+   20261001 抠图版透明底,垫分支色浅渐变让黏土主体有底 */
+.sk-branch-ill {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 18px;
+  /* 2026-10-21 第二轮：透明底黏土插画一律 contain + 内边距，禁止 cover 裁切主体 */
+  object-fit: contain;
+  object-position: center;
+  padding: 6px;
+  background: linear-gradient(150deg, #ffffff 20%, var(--sk-branch-soft, #f1eafe) 100%);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--sk-branch) 24%, transparent);
+  pointer-events: none;
+}
+/* 有左侧大插画后,小图标徽标退场(避免双图重复) */
+.sk-branch-card .sk-branch-icon { display: none; }
+.sk-branch-card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
+.sk-branch-card .sk-branch-card-top { flex: 1 1 calc(100% - 100px); }
+.sk-branch-card .sk-branch-track { flex: 1 1 100%; }
+.sk-branch-card .sk-branch-cta { flex: 0 1 auto; margin-left: auto; }
+.sk-branch-card.is-dim {
+  opacity: 0.35;
+  filter: saturate(0.6);
+}
+.sk-branch-card-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sk-branch-icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--sk-branch-soft);
+  display: grid;
+  place-items: center;
+}
+.sk-branch-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.sk-branch-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sk-branch-text b {
+  color: var(--sk-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.sk-branch-text small {
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sk-branch-meta {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sk-branch-meta svg {
+  color: var(--sk-branch);
+}
+/* 节点小轨道：已点亮=分支色星形,未解锁=灰色小锁(参考手机版 14 总览轨道) */
+.sk-branch-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 4px;
+  --sk-star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.95 6.36 6.55.57-4.9 4.36 1.43 6.46L12 16.9l-6.03 3.35 1.43-6.46-4.9-4.36 6.55-.57z'/%3E%3C/svg%3E");
+  --sk-lock-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a4.5 4.5 0 0 0-4.5 4.5V9H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1.5V6.5A4.5 4.5 0 0 0 12 2zm-2.5 7V6.5a2.5 2.5 0 1 1 5 0V9h-5z'/%3E%3C/svg%3E");
+}
+.sk-branch-track i {
+  width: 17px;
+  height: 17px;
+  background: #cfccdf;
+  -webkit-mask: var(--sk-lock-mask) center / contain no-repeat;
+  mask: var(--sk-lock-mask) center / contain no-repeat;
+}
+.sk-branch-track i.lit {
+  background: radial-gradient(circle at 35% 30%, #ffd964 0%, var(--sk-branch) 78%);
+  -webkit-mask: var(--sk-star-mask) center / contain no-repeat;
+  mask: var(--sk-star-mask) center / contain no-repeat;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--sk-branch) 60%, transparent));
+}
+.sk-branch-track em {
+  color: var(--sk-faint);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.sk-branch-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sk-branch-soft);
+  color: var(--sk-branch-deep);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.sk-branch-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--sk-branch) 26%, transparent);
+}
+/* 总览统计条：62 节点 / 63 连线 + 图例 */
+.sk-overview-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--sk-shadow-soft);
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+
+/* 单分支详情容器：总览与图谱之间有明确返回路径，避免六张完整图连续堆叠。 */
+.sk-selected-branch {
+  margin: 16px 0 24px;
+}
+.sk-back-overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sk-branch-deep, #7550c7);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sk-back-overview:hover {
+  background: var(--sk-branch-soft, #f1eafe);
+}
+.sk-selected-branch-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--sk-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--sk-shadow-soft);
+}
+.sk-selected-branch-head p {
+  margin: 0 0 3px;
+  color: var(--sk-faint);
+  font-size: 11px;
+}
+.sk-selected-branch-head h2 {
+  margin: 0;
+  color: var(--sk-ink);
+  font-size: 22px;
+}
+.sk-selected-branch-head span {
+  display: block;
+  margin-top: 4px;
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+.sk-selected-branch-head > b {
+  flex: none;
+  color: var(--sk-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sk-overview-summary b {
+  color: var(--sk-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.sk-overview-legend {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+
+/* ── 分支图卡（原型：分支色头卡 + 白画布） ── */
+.view-skill-tree .skill-chart-panel {
+  gap: 14px;
+  margin-top: 14px;
+  scroll-margin-top: 14px;
+}
+.view-skill-tree .branch-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  border: 0;
+  padding: 2px 2px 0;
+}
+.view-skill-tree .branch-head-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  /* 20261001 分支徽章圆形满版透明底,直接贴头卡,不再垫分支色圆角块 */
+  background: none;
+  object-fit: contain;
+  box-sizing: border-box;
+}
+.view-skill-tree .branch-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.view-skill-tree .branch-name {
+  margin: 0;
+  color: var(--sk-ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+.view-skill-tree .branch-note {
+  width: auto;
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.view-skill-tree .branch-count {
+  flex: none;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--sk-branch-soft);
+  color: var(--sk-branch-deep);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.view-skill-tree .skill-chart-scroll {
+  border-radius: 18px;
+}
+.view-skill-tree .branch-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--sk-branch) 18%, #ffffff);
+  border-radius: 14px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--sk-branch) 9%, #ffffff), #ffffff 68%);
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.view-skill-tree .branch-footer-copy {
+  color: var(--sk-ink);
+  font-weight: 700;
+}
+.view-skill-tree .branch-footer-hint {
+  flex: none;
+  color: var(--sk-branch-deep);
+  font-size: 11px;
+}
+.view-skill-tree .skill-chart-canvas {
+  border: 1px solid var(--sk-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 92% 6%, color-mix(in srgb, var(--sk-branch) 10%, transparent) 0 60px, transparent 90px),
+    linear-gradient(160deg, #ffffff 40%, var(--sk-branch-soft) 170%);
+  box-shadow: inset 0 0 0 1px #fff;
+}
+/* 分支色 S 形曲线 + 箭头;20261019 原型对照:连线取目标节点糖果色(--edge-tint),点亮仍为金色 */
+.view-skill-tree .skill-chart-canvas svg path.sk-edge {
+  fill: none;
+  stroke: var(--edge-tint, var(--sk-branch));
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.view-skill-tree .skill-chart-canvas svg path.sk-edge-head {
+  fill: var(--edge-tint, var(--sk-branch));
+  stroke: none;
+  opacity: 0.7;
+}
+/* 连线分色:起点已点亮=前置已达成(金色高亮),未达成保持分支色(待解锁路径) */
+.view-skill-tree .skill-chart-canvas svg path.sk-edge.is-lit {
+  stroke: var(--sk-gold);
+  opacity: 0.85;
+}
+.view-skill-tree .skill-chart-canvas svg path.sk-edge-head.is-lit {
+  fill: var(--sk-gold);
+  opacity: 0.9;
+}
+/* 图谱节点：糖果色渐变卡(20261019 原型对照,--node-tint/--node-soft 按节点轮转);
+   点亮/在练等状态色在下方覆盖,保证状态可读性优先 */
+.view-skill-tree .skill-chart-node {
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--node-tint, #e9e5f5) 52%, #ffffff);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #ffffff 8%, var(--node-soft, #ffffff) 96%);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--node-tint, #6858a8) 18%, transparent);
+}
+/* 节点徽章:糖果色圆盘 + 同色细环(原型的圆形彩环插画感) */
+.view-skill-tree .skill-chart-node .rm-node-icon {
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--node-soft, #f6f3fe);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-tint, #9b6ef3) 45%, #fff), 0 2px 6px color-mix(in srgb, var(--node-tint, #6858a8) 30%, transparent);
+}
+.view-skill-tree .skill-chart-node-name {
+  color: var(--sk-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+/* 难度层级角标(原型 Lv.x):随节点名内联,静音金 */
+.view-skill-tree .sk-node-depth {
+  margin-left: 6px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #b8860b;
+  white-space: nowrap;
+}
+/* 根节点落在分支色渐变上,Lv 角标改用浅金保持对比 */
+.view-skill-tree .skill-chart-node.is-root .sk-node-depth {
+  color: #ffe9a8;
+}
+.view-skill-tree .skill-chart-node:hover {
+  border-color: var(--node-tint, var(--sk-branch));
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--node-tint, #6858a8) 18%, transparent), 0 0 12px color-mix(in srgb, var(--node-tint, var(--sk-branch)) 40%, transparent);
+}
+.view-skill-tree .skill-chart-node.is-root {
+  border-color: transparent;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--sk-branch) 88%, #fff), var(--sk-branch-deep));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--sk-branch) 42%, transparent);
+}
+.view-skill-tree .skill-chart-node.is-root .skill-chart-node-name {
+  color: #fff;
+}
+/* 根节点落在分支色渐变 pill 上:徽章下垫白色圆盘保持可读,不再加白色描边环 */
+.view-skill-tree .skill-chart-node.is-root .rm-node-icon {
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(40, 30, 80, 0.28);
+}
+.view-skill-tree .skill-chart-node.is-lit {
+  border-color: #ffd267;
+  background: linear-gradient(160deg, #fffdf4, #fff6dd);
+  box-shadow: 0 0 0 2px rgba(245, 185, 61, 0.3), 0 0 14px rgba(245, 185, 61, 0.45);
+}
+/* 在练(本曲涉及但未点亮):浅蓝环 + 浅蓝底,与图例 dot-practicing 一致 */
+.view-skill-tree .skill-chart-node.is-current {
+  border-color: #8fc8f2;
+  background: linear-gradient(160deg, #f2f9ff, #e6f3fe);
+  box-shadow: 0 0 0 2px rgba(74, 163, 240, 0.22), 0 3px 10px rgba(74, 163, 240, 0.18);
+}
+/* 可合成(前置全部达成):品牌橙呼吸环,游戏感「可以来合成了」 */
+.view-skill-tree .skill-chart-node.is-craftable {
+  border-color: var(--sk-orange);
+  animation: sk-craft-pulse 2s ease-in-out infinite;
+}
+@keyframes sk-craft-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--sk-orange) 30%, transparent), 0 3px 10px rgba(104, 88, 168, 0.1); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--sk-orange) 48%, transparent), 0 0 16px color-mix(in srgb, var(--sk-orange) 38%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-skill-tree .skill-chart-node.is-craftable { animation: none; }
+}
+/* 节点角标行:LV 等级 / 已合成 / 组合技紫点(与图例一致) */
+.view-skill-tree .skill-chart-node-meta {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+  max-width: 72px;
+}
+.view-skill-tree .skill-chart-node-meta .sk-node-lv {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #ffd964, #f0b73c);
+  color: #6b4d08;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.view-skill-tree .skill-chart-node-meta .sk-node-lv.is-crafted {
+  background: linear-gradient(120deg, #ffc163, var(--sk-orange));
+  color: #fff;
+}
+.view-skill-tree .skill-chart-node-meta .sk-node-combo {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sk-purple);
+  box-shadow: 0 0 4px rgba(155, 110, 243, 0.6);
+}
+/* 搜索高亮：命中橙圈，未命中淡出 */
+.view-skill-tree .skill-chart-node.is-match {
+  border-color: var(--sk-orange);
+  box-shadow: 0 0 0 3px rgba(255, 150, 61, 0.28), 0 3px 10px rgba(104, 88, 168, 0.1);
+  z-index: 2;
+}
+.view-skill-tree .skill-chart-node.is-dim {
+  opacity: 0.32;
+}
+/* 移动端纵向流的层间箭头（桌面隐藏） */
+.view-skill-tree .sk-flow-arrow {
+  display: none;
+}
+
+/* ==========================================================================
+   技能详情弹窗（.sk-detail-overlay；原型 21 手机 + 桌面技能详情双栏）
+   ========================================================================== */
+
+.sk-detail-overlay {
+  --sk-ink: var(--ink-strong, #1f2749);
+  --sk-muted: #7d80ab;
+  --sk-faint: #abadd0;
+  --sk-line: #efecf8;
+  --sk-green: #3fc380;
+  --sk-green-soft: #e2f8ec;
+  --sk-blue: #4aa3f0;
+  --sk-blue-soft: #e6f1fd;
+  --sk-purple: #9b6ef3;
+  --sk-purple-soft: #f1eafe;
+  --sk-pink: #f06ea8;
+  --sk-pink-soft: #fdeaf3;
+  --sk-gold: #f5b93d;
+}
+.sk-detail-overlay .skill-detail-pop {
+  width: min(440px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  gap: 0;
+  padding: 0 0 18px;
+  border: 1px solid var(--sk-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(60, 48, 120, 0.28);
+  text-align: left;
+  align-items: stretch;
+}
+.sk-detail-overlay .sk-detail-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+.sk-detail-overlay .skill-detail-close {
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 8px rgba(60, 48, 120, 0.18);
+  color: var(--sk-muted);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.sk-detail-overlay .skill-detail-hero {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  /* 20261001 黏土插画主体居中横带,取景对准中段(旧水彩满版场景用 28%) */
+  object-position: center 42%;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: none;
+  background: linear-gradient(150deg, #f3eeff, #e8f3fe);
+}
+.sk-detail-overlay .sk-detail-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  text-align: center;
+}
+.sk-detail-overlay .skill-detail-pop .rm-node-icon.big {
+  width: 76px;
+  height: 76px;
+  margin-top: -42px;
+  /* 20261001 徽章自带细环,直接贴在 hero 插画下缘,不再加白框白底 */
+  border: 0;
+  background: none;
+  box-shadow: 0 6px 16px rgba(104, 88, 168, 0.22);
+}
+.sk-detail-overlay .skill-detail-pop .sd-eggpop-name {
+  color: var(--sk-ink);
+  font-size: 22px;
+  font-weight: 800;
+}
+.sk-detail-overlay .skill-detail-tags {
+  gap: 8px;
+}
+.sk-detail-overlay .sk-tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+.sk-detail-overlay .sk-tag-combo {
+  background: linear-gradient(120deg, #ffa63d, #ff7043);
+  color: #fff;
+}
+.sk-detail-overlay .sk-tag-pending {
+  background: #fff0db;
+  color: #d9730d;
+}
+.sk-detail-overlay .rm-state {
+  background: #f2f0fa;
+  color: #7d7aa3;
+  border-radius: 999px;
+}
+.sk-detail-overlay .rm-state.lit {
+  background: linear-gradient(120deg, #ffd964, #f0b73c);
+  color: #6b4d08;
+}
+.sk-detail-overlay .sd-eggpop-line {
+  margin: 0;
+  color: var(--sk-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+/* 信息卡：需要练什么（蓝）/ 如何证明已掌握（绿） */
+.sk-detail-overlay .sk-info-card {
+  margin: 0 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+}
+.sk-detail-overlay .sk-info-what {
+  background: linear-gradient(150deg, #eaf3fe, #f4f9ff);
+}
+.sk-detail-overlay .sk-info-proof {
+  background: linear-gradient(150deg, #e9f9f0, #f4fbf6);
+}
+/* 点亮说明(参考图黄色卡「老师确认后点亮」) */
+.sk-detail-overlay .sk-info-light {
+  background: linear-gradient(150deg, #fff6df, #fffaf0);
+}
+.sk-detail-overlay .sk-info-light .sk-block-title {
+  color: #a86e0b;
+}
+.sk-detail-overlay .sk-info-card p {
+  margin: 6px 0 0;
+  color: var(--sk-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.sk-detail-overlay .sk-info-card ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--sk-muted);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.sk-detail-overlay .sk-block-title {
+  display: block;
+  color: var(--sk-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.sk-detail-overlay .sk-block-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--sk-muted);
+  font-size: 11px;
+}
+/* 合成条件（原型「核心条件」：前置 + 前置 → 目标） */
+.sk-detail-overlay .sk-craft-conditions {
+  margin: 0 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #f8f7fc;
+}
+.sk-detail-overlay .sk-craft-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 12px;
+}
+.sk-detail-overlay .sk-craft-mini {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 24px 6px 10px;
+  border: 1px solid var(--sk-line);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+.sk-detail-overlay .sk-craft-mini:not(:first-child)::before {
+  content: '+';
+  position: absolute;
+  left: -11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sk-faint);
+  font-size: 15px;
+  font-weight: 800;
+}
+.sk-detail-overlay .sk-craft-mini.is-target::before {
+  content: '→';
+}
+.sk-detail-overlay .sk-craft-mini img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.sk-detail-overlay .sk-craft-mini b {
+  color: var(--sk-ink);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.sk-detail-overlay .sk-craft-mini small {
+  color: var(--sk-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.sk-detail-overlay .sk-craft-state {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ff6b5e;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+.sk-detail-overlay .sk-craft-mini.is-ok {
+  border-color: #bfecd2;
+  background: #f2fbf5;
+}
+.sk-detail-overlay .sk-craft-mini.is-ok .sk-craft-state {
+  background: var(--sk-green);
+}
+.sk-detail-overlay .sk-craft-mini.is-target {
+  border-color: #e3d8fb;
+  background: var(--sk-purple-soft);
+}
+/* 合成 CTA：全宽橙渐变（主按钮 48px） */
+.sk-detail-overlay .sk-craft-cta {
+  margin: 0 16px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #ffa63d, #ff7043);
+  box-shadow: 0 8px 18px rgba(255, 122, 61, 0.35);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sk-detail-overlay .sk-craft-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+/* 详情内等级三卡（紧凑版） */
+.sk-detail-overlay .sk-detail-levels {
+  margin: 0 16px;
+  gap: 8px;
+}
+.sk-detail-overlay .sk-detail-levels .sk-level-card {
+  align-items: center;
+  padding: 10px 6px;
+  text-align: center;
+}
+.sk-detail-overlay .sk-detail-levels .sk-level-card.is-current {
+  box-shadow: 0 0 0 2px var(--sk-gold), 0 0 12px rgba(245, 185, 61, 0.45);
+}
+/* 详情等级卡补上教材 note 说明(紧凑小字,继承 .sk-level-card small 用色) */
+.sk-detail-overlay .sk-detail-levels .sk-level-card small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+/* 前后衔接卡:前置=蓝 / 后续=绿,与图谱真实连线一一对应 */
+.sk-detail-overlay .sk-info-links {
+  background: linear-gradient(150deg, #f3f1fb, #f8f7fd);
+}
+.sk-detail-overlay .sk-link-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.sk-detail-overlay .sk-link-row span {
+  color: var(--sk-ink);
+  font-weight: 600;
+}
+.sk-detail-overlay .sk-link-tag {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 800;
+}
+.sk-detail-overlay .sk-link-pre {
+  background: var(--sk-blue-soft);
+  color: #2f85d8;
+}
+.sk-detail-overlay .sk-link-next {
+  background: var(--sk-green-soft);
+  color: #28a563;
+}
+/* 详情底部次按钮:上传演奏视频求点评(原型 21;跳视频点评视图) */
+.sk-detail-overlay .sk-video-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 16px;
+  min-height: 46px;
+  border: 1.5px solid color-mix(in srgb, var(--sk-blue) 55%, #ffffff);
+  border-radius: 999px;
+  background: linear-gradient(150deg, #f2f8ff, #e8f2fe);
+  color: #2f85d8;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.sk-detail-overlay .sk-video-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(74, 163, 240, 0.25);
+}
+/* 右侧栏（桌面原型：状态 / 参考视频 / 老师评级记录） */
+.sk-detail-overlay .sk-detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+.sk-detail-overlay .sk-side-card,
+.sk-detail-overlay .skill-detail-video {
+  margin: 0 16px;
+  padding: 14px;
+  border: 1px solid var(--sk-line);
+  border-radius: 18px;
+  background: #fff;
+}
+.sk-detail-overlay .sk-side-state dl {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-detail-overlay .sk-side-state dl > div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.sk-detail-overlay .sk-side-state dt {
+  flex: 0 0 64px;
+  color: var(--sk-faint);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.sk-detail-overlay .sk-side-state dd {
+  margin: 0;
+  flex: 1;
+  color: var(--sk-ink);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.sk-detail-overlay .skill-detail-video > b {
+  color: var(--sk-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+.sk-detail-overlay .skill-detail-video video {
+  border-radius: 12px;
+}
+.sk-detail-overlay .skill-detail-video .sk-video-source {
+  display: block;
+  margin-top: 6px;
+  color: var(--sk-faint);
+  font-size: 11px;
+  font-weight: 600;
+}
+.sk-detail-overlay .sk-side-rating-line {
+  margin: 10px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sk-detail-overlay .sk-side-rating-line small {
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sk-detail-overlay .onboarding-hint {
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+
+/* 桌面详情（原型「技能详情-桌面」）：左主栏 + 右侧状态栏双列 */
+@media (min-width: 720px) {
+  .sk-detail-overlay .skill-detail-pop {
+    flex-direction: row;
+    align-items: stretch;
+    width: min(880px, 100%);
+    padding-bottom: 0;
+  }
+  .sk-detail-overlay .sk-detail-main {
+    flex: 1 1 auto;
+    padding-bottom: 18px;
+  }
+  .sk-detail-overlay .skill-detail-hero {
+    border-radius: 24px 0 0 0;
+  }
+  .sk-detail-overlay .sk-detail-head {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .sk-detail-overlay .skill-detail-pop .rm-node-icon.big {
+    width: 64px;
+    height: 64px;
+  }
+  .sk-detail-overlay .skill-detail-tags {
+    justify-content: flex-start;
+  }
+  .sk-detail-overlay .sk-detail-side {
+    flex: 0 0 268px;
+    margin-top: 0;
+    padding: 18px 0 18px;
+    border-left: 1px solid var(--sk-line);
+    background: linear-gradient(180deg, #faf9fe, #f6f5fc);
+    border-radius: 0 24px 24px 0;
+  }
+  .sk-detail-overlay .sk-detail-side .sk-side-card,
+  .sk-detail-overlay .sk-detail-side .skill-detail-video {
+    margin: 0 14px;
+  }
+}
+
+/* 手机详情（原型 21 + 硬性要求）：底部详情抽屉 */
+@media (max-width: 800px) {
+  .app-dialog-overlay.sk-detail-overlay,
+  .app-dialog-overlay.sk-growth-overlay {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .sk-detail-overlay .skill-detail-pop,
+  .sk-growth-overlay .p6-skill-detail {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: sk-sheet-up 0.28s ease-out;
+  }
+  /* 抽屉抓握手柄 */
+  .sk-detail-overlay .skill-detail-pop::before,
+  .sk-growth-overlay .p6-skill-detail::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 44px;
+    height: 5px;
+    margin: 10px 0 4px;
+    border-radius: 3px;
+    background: #e4e1f1;
+  }
+  .sk-detail-overlay .skill-detail-hero {
+    border-radius: 0;
+  }
+}
+@keyframes sk-sheet-up {
+  from { transform: translateY(28px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   响应式：≥640 双列 / ≥1024 桌面多列 / 手机分支图纵向流
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .sk-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .view-skills .page-title,
+  .view-skill-tree .page-title {
+    text-align: left;
+  }
+  .view-skills .page-title > span,
+  .view-skill-tree .page-title > span {
+    margin: 0;
+    max-width: 680px;
+  }
+  .view-skills .page-title h1,
+  .view-skill-tree .page-title h1 {
+    font-size: 32px;
+  }
+  .sk-top-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .sk-top-grid .current-skills {
+    height: 100%;
+    box-sizing: border-box;
+  }
+  /* 桌面原型:在练技能区 = 分区头(左) + LV 行内图例(右),节点竖卡整行在下 */
+  .view-skills .sk-practice-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 24px;
+  }
+  .view-skills .sk-practice-zone .sk-practice-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .view-skills .sk-practice-zone .sk-level-legend {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .view-skills .sk-practice-zone .current-skill-nodes,
+  .view-skills .sk-practice-zone .sk-practice-empty {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* 桌面原型：在练技能竖卡多列排布（插图 + 名称/LV + 进度 + 状态） */
+  .view-skills .current-skill-nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    align-items: stretch;
+  }
+  .view-skills .current-skill-nodes .sd-skill-node {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 14px;
+  }
+  .view-skills .current-skill-nodes .sk-node-ill {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #f6f3ff, #eef4ff);
+  }
+  /* 素材缺口占位：技能树尚无对应节点(如空弦控制)时,用同款渐变色块保持网格一致,不伪造插图 */
+  .view-skills .current-skill-nodes .sd-skill-node:not(:has(.sk-node-ill))::before {
+    content: '';
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #f6f3ff, #eef4ff);
+  }
+  .view-skills .current-skill-nodes .sd-skill-icon {
+    display: none;
+  }
+  .view-skills .current-skill-nodes .sk-node-body {
+    flex: 1 1 auto;
+  }
+  /* 桌面卡保持原型简洁：说明与逐条提示收进详情弹窗，评级/进度保留 */
+  .view-skills .current-skill-nodes .sd-skill-desc,
+  .view-skills .current-skill-nodes .sd-skill-hint {
+    display: none;
+  }
+  /* 桌面竖卡底行:状态胶囊居左,详情 > 居右(原型底部状态行) */
+  .view-skills .current-skill-nodes .sk-node-foot {
+    align-self: stretch;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--sk-line);
+  }
+  .view-skills .current-skill-nodes .sk-node-open {
+    margin: -6px -6px -6px auto;
+  }
+  /* 桌面原型：等级说明收成行内小图例,钉在分区头右侧 */
+  .view-skills .sk-level-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 0;
+    padding: 0 2px 12px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+  }
+  .view-skills .sk-ribbon {
+    display: none;
+  }
+  .view-skills .sk-level-grid {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+  .view-skills .sk-level-legend .sk-level-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .view-skills .sk-level-legend .sk-level-card small { font-size: 12px; }
+  .view-skills .sk-legend-note {
+    display: none;
+  }
+  .sk-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Phone and Pad reuse the real branch/merge paths and button DOM. */
+.view-skill-tree .sk-mobile-connections { display: none; }
+@media (max-width: 767px) {
+  .view-skill-tree.has-selected-branch > .sk-hero,
+  .view-skill-tree.has-selected-branch > .skill-class-line,
+  .view-skill-tree.has-selected-branch > .sd-guide,
+  .view-skill-tree.has-selected-branch .sk-selected-branch-head { display: none; }
+  .view-skill-tree.has-selected-branch .sk-tree-toolbar { margin: 0; gap: 8px; }
+  .view-skill-tree.has-selected-branch .sk-selected-branch { margin: 0 0 16px; }
+  .view-skill-tree .skill-chart-panel { padding: 10px; gap: 10px; margin-top: 4px; }
+  .view-skill-tree .skill-chart-scroll { overflow: visible; }
+  .view-skill-tree .branch-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+  }
+  .view-skill-tree .branch-footer-hint { white-space: normal; }
+}
+@media (max-width: 1279px) {
+  .view-skill-tree .skill-chart-scroll { overflow: visible; }
+  .view-skill-tree .skill-chart-canvas {
+    display: block;
+    padding: 0;
+    aspect-ratio: var(--sk-mobile-ratio) !important;
+    min-width: 0 !important;
+    border-radius: 20px;
+    background:
+      radial-gradient(ellipse at 18% 12%, #e4f4ff 0, transparent 46%),
+      radial-gradient(ellipse at 86% 44%, #f3eaff 0, transparent 46%),
+      linear-gradient(160deg, #fffdf9, #f8fcff 65%, #fff8fd);
+  }
+  .view-skill-tree .skill-chart-canvas > .sk-desktop-connections { display: none; }
+  .view-skill-tree .skill-chart-canvas > .sk-mobile-connections { display: block; }
+  .view-skill-tree .skill-chart-node {
+    left: var(--sk-mobile-left) !important;
+    top: var(--sk-mobile-top) !important;
+    width: var(--sk-mobile-width) !important;
+    height: var(--sk-mobile-height);
+    min-height: 44px !important;
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--node-tint, var(--sk-branch)) 38%, white);
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--node-tint, var(--sk-branch)) 18%, transparent);
+    text-align: center;
+  }
+  .view-skill-tree .skill-chart-node .rm-node-icon {
+    width: clamp(30px, 9vw, 46px);
+    height: clamp(30px, 9vw, 46px);
+    flex: none;
+  }
+  .view-skill-tree .skill-chart-node.is-root .rm-node-icon {
+    width: clamp(42px, 15vw, 70px);
+    height: clamp(42px, 15vw, 70px);
+  }
+  .view-skill-tree .skill-chart-node.is-root {
+    background: linear-gradient(145deg, #fff9e4, var(--sk-branch-soft));
+    border-color: color-mix(in srgb, var(--sk-branch) 65%, #fff);
+  }
+  .view-skill-tree .skill-chart-node.is-root .skill-chart-node-name { color: var(--sk-ink); }
+  .view-skill-tree .skill-chart-node-text { flex: none; width: 100%; }
+  .view-skill-tree .skill-chart-node-name { font-size: clamp(10px, 2.85vw, 14px); line-height: 1.2; word-break: normal; }
+  .view-skill-tree .sk-node-depth { font-size: 8.5px; margin-left: 3px; }
+  /* 手机端根节点为浅底深字,Lv 角标回到静音金 */
+  .view-skill-tree .skill-chart-node.is-root .sk-node-depth { color: #b8860b; }
+  .view-skill-tree .skill-chart-node-meta {
+    position: absolute;
+    top: -7px;
+    right: -2px;
+    flex-direction: row;
+    gap: 2px;
+  }
+  .view-skill-tree .skill-chart-node-meta:empty { display: none; }
+  .view-skill-tree .skill-chart-node-meta .sk-node-lv { font-size: 8px; padding: 1px 4px; }
+  .view-skill-tree .skill-chart-node .rm-terminal { font-size: 9px; padding: 0 2px; }
+  .view-skill-tree .skill-chart-node:focus-visible { outline: 3px solid var(--sk-branch-deep); outline-offset: 3px; }
+  .view-skill-tree .skill-chart-canvas svg path.sk-edge { stroke-width: 1.7; opacity: .7; }
+  .view-skill-tree [data-branch='branch-chord'] .skill-chart-node {
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .view-skill-tree [data-branch='branch-chord'] .skill-chart-node .rm-node-icon,
+  .view-skill-tree [data-branch='branch-strum-slap'] .skill-chart-node.is-root .rm-node-icon {
+    width: clamp(30px, 9vw, 46px);
+    height: clamp(30px, 9vw, 46px);
+  }
+  .view-skill-tree [data-branch='branch-chord'] .skill-chart-node-name { font-size: clamp(10px, 2.8vw, 13px); }
+  .view-skill-tree [data-branch='branch-strum-slap'] .skill-chart-canvas {
+    background:
+      linear-gradient(180deg, transparent 43%, #eff0fa 43%, #eff0fa 43.2%, transparent 43.2%),
+      radial-gradient(ellipse at 18% 12%, #f1eaff 0, transparent 46%),
+      radial-gradient(ellipse at 86% 76%, #e4f4ff 0, transparent 46%), #fff;
+  }
+}
+
+/* 320px 窄屏：节点行换行不溢出，触控目标 ≥44px */
+@media (max-width: 400px) {
+  .view-skills .current-skill-nodes .sd-skill-node {
+    gap: 10px;
+    padding: 12px;
+  }
+  .view-skills .current-skill-nodes .sd-skill-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .view-skills .current-skill-nodes .sk-node-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  /* 320 窄屏原本直接 display:none 掉入口卡副文案（等于删文案）。
+     手机档入口卡是单列全宽，副文案放得下并自然换行，这里恢复显示不再隐藏。 */
+  .view-skills .practice-action-card span {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .sk-level-grid {
+    gap: 7px;
+  }
+  .sk-level-card {
+    padding: 10px 9px;
+  }
+}
+
+/* 窄屏分支头卡：说明收为一行省略，节点统计缩小，保证不换行挤压 */
+@media (max-width: 640px) {
+  .view-skill-tree .branch-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .view-skill-tree .branch-count {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+  .sk-branch-ill {
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+  }
+  /* iOS 输入框聚焦不自动放大 */
+  .sk-tree-search input {
+    font-size: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   技能页头图(20260918 水彩头图 banana-2:树下吉他 + 远处城堡,左侧留白叠字)
+   与首页 hero 同套纱幕手法:右侧透出插画,左侧奶油渐隐保证文字可读
+   -------------------------------------------------------------------------- */
+.view-skills .page-title.sk-hero,
+.view-skill-tree .page-title.sk-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1px solid var(--tx-cream-line, #F3E4C8);
+  border-radius: 24px;
+  background: linear-gradient(118deg, #FDF8EC 0%, #FBF3E2 100%);
+  box-shadow: 0 10px 26px rgba(226, 158, 64, .10);
+}
+
+/* 个人训练：与技能树分层，训练器只负责题面与本地记录。 */
+.sk-personal-training { margin: 24px 0 8px; }
+.sk-personal-training-head { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 0 2px 10px; }
+.sk-personal-training-head p { margin: 0 0 3px; color: var(--sk-orange-deep); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.sk-personal-training-head h2 { margin: 0; color: var(--sk-ink); font-family: var(--font-display); font-size: 22px; }
+.sk-personal-training-head > span { color: var(--sk-muted); font-size: 12px; text-align: right; }
+/* 音位训练：独立训练卡，不改变下方既有技能树。 */
+.fretboard-trainer { min-width: 0; max-width: 100%; margin: 0; }
+.fretboard-trainer button, .fretboard-trainer select { min-width: 44px; min-height: 44px; touch-action: manipulation; }
+.fretboard-trainer-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
+.fretboard-trainer h2 { margin: 3px 0 4px; color: var(--sk-ink); font-size: 22px; }
+.fretboard-trainer p { margin: 0; color: var(--sk-muted); font-size: 13px; }
+.fretboard-stats { min-width: 116px; padding: 10px 12px; border-radius: 14px; background: var(--sk-purple-soft); color: var(--sk-purple); text-align: center; }
+.fretboard-stats b, .fretboard-stats small { display: block; }
+.fretboard-stats b { font-size: 19px; }.fretboard-stats small { font-size: 11px; }
+.fretboard-round-bar { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 8px 11px; border: 1px solid var(--sk-line); border-radius: 11px; background: #fffaf2; color: var(--sk-muted); font-size: 12px; }
+.fretboard-round-bar span:first-child { color: var(--sk-ink); font-weight: 800; }
+.fretboard-mode-tabs, .fretboard-choices, .fretboard-tools, .fretboard-order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fretboard-mode-tabs { margin: 14px 0 12px; border-bottom: 1px solid var(--sk-line); }
+.fretboard-mode-tabs button, .fretboard-choices button, .fretboard-order button, .fretboard-next { min-height: 44px; padding: 8px 12px; border: 1px solid var(--sk-line); border-radius: 999px; background: #fff; color: var(--sk-ink); font-weight: 700; cursor: pointer; }
+.fretboard-mode-tabs button.is-active, .fretboard-order button.is-active, .fretboard-next { border-color: var(--sk-orange); background: var(--sk-orange); color: #fff; }
+.fretboard-question { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--sk-ink); }.fretboard-question span { color: var(--sk-muted); font-size: 12px; }
+.fretboard-board { min-width: 0; max-width: 100%; overflow-x: auto; padding: 10px 8px 12px; border-radius: 15px; background: linear-gradient(180deg, #efd5a6, #f9e9c9); }
+.fretboard-trainer-single-string { padding-inline: 10px; }
+.fretboard-trainer-single-string .fretboard-board { padding-inline: 0; }
+.fretboard-course-string { margin-bottom: 5px !important; font-weight: 800; }
+.fretboard-open-notes, .fretboard-string { display: grid; grid-template-columns: 48px repeat(13, minmax(44px, 1fr)); min-width: 620px; }
+.fretboard-open-notes { margin-left: 0; color: #816c51; text-align: center; font-size: 10px; }.fretboard-open-notes i { font-style: normal; }
+.fretboard-string { border-bottom: 2px solid rgba(93, 64, 34, .45); }.fretboard-string-name { display: flex; align-items: center; justify-content: center; color: #5f4a32; font-size: 10px; font-weight: 700; }
+.fretboard-string button { position: relative; min-height: 44px; padding: 0; border: 0; border-right: 1px solid rgba(93, 64, 34, .27); background: transparent; color: #5b4430; cursor: pointer; }.fretboard-string button::before { content: ''; position: absolute; inset: 50% 18% auto; height: 5px; border-radius: 99px; background: rgba(90, 65, 44, .35); transform: translateY(-50%); }.fretboard-string button small { position: relative; z-index: 1; display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .75); font-size: 10px; }.fretboard-string button.is-target small, .fretboard-string button.is-question small { background: var(--sk-orange); color: #fff; box-shadow: 0 0 0 3px rgba(254, 106, 46, .24); }
+.fretboard-choices { margin-top: 12px; }.fretboard-choices button:disabled { opacity: .62; cursor: default; }
+.fretboard-tools { min-width: 0; justify-content: space-between; margin-top: 12px; color: var(--sk-muted); font-size: 12px; }.fretboard-tools select { min-height: 44px; margin-left: 4px; border: 1px solid var(--sk-line); border-radius: 9px; color: var(--sk-ink); background: #fff; }.fretboard-wheel, .fretboard-order { display: flex; align-items: center; gap: 4px; }.fretboard-wheel { min-width: 0; flex-wrap: wrap; flex: 1 1 300px; justify-content: center; }.fretboard-wheel button { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--sk-line); border-radius: 50%; background: #fff; color: var(--sk-ink); font-size: 13px; cursor: pointer; }.fretboard-wheel button.is-current { border-color: var(--sk-orange); background: #fff1e7; color: var(--sk-orange-deep); font-weight: 800; }
+.fretboard-interval-control { display: inline-flex; align-items: center; gap: 3px; }
+.fretboard-settings-trigger, .fretboard-review, .fretboard-archive-actions button, .fretboard-answer-mode button, .fretboard-presets button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--sk-line); border-radius: 999px; background: #fff; color: var(--sk-ink); font-weight: 700; cursor: pointer; }
+.fretboard-settings-trigger[aria-expanded="true"], .fretboard-answer-mode button.is-active { border-color: var(--sk-purple); background: var(--sk-purple-soft); color: var(--sk-purple); }
+.fretboard-settings-panel, .fretboard-archive, .fretboard-report { margin-top: 12px; padding: 14px; border: 1px solid var(--sk-line); border-radius: 15px; background: #fff; }
+.fretboard-settings-head, .fretboard-archive-actions, .fretboard-archive, .fretboard-report { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fretboard-settings-head small, .fretboard-archive small, .fretboard-archive-actions small { color: var(--sk-muted); font-size: 11px; }
+.fretboard-presets, .fretboard-setting-row, .fretboard-answer-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.fretboard-setting-row label { display: inline-flex; align-items: center; gap: 4px; color: var(--sk-muted); font-size: 12px; }
+.fretboard-setting-row select { min-width: 70px; }
+.fretboard-natural-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--sk-ink); font-size: 12px; }
+.fretboard-answer-mode > span { color: var(--sk-muted); font-size: 12px; }
+.fretboard-report { justify-content: flex-start; background: linear-gradient(120deg, #fff8e7, #fff); }
+.fretboard-report span { color: var(--sk-muted); font-size: 12px; }
+.fretboard-report button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; background: var(--sk-orange); color: #fff; font-weight: 800; cursor: pointer; }
+.fretboard-archive-actions { margin-top: 12px; justify-content: flex-start; }
+.fretboard-archive { align-items: flex-start; flex-direction: column; }
+@media (max-width: 640px) { .fretboard-trainer-head, .fretboard-question { display: block; }.fretboard-stats { margin-top: 10px; }.fretboard-question span { display: block; margin-top: 5px; }.fretboard-tools { align-items: flex-start; }.fretboard-wheel { justify-content: flex-start; width: 100%; } }
+@media (max-width: 640px) { .sk-personal-training-head, .fretboard-round-bar { display: block; }.sk-personal-training-head > span { display: block; margin-top: 4px; text-align: left; }.fretboard-round-bar span { display: block; }.fretboard-round-bar span + span { margin-top: 3px; } }
+.view-skills .sk-hero-art,
+.view-skill-tree .sk-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 46%;
+}
+.view-skills .page-title.sk-hero::before,
+.view-skill-tree .page-title.sk-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(96deg,
+    rgba(255, 250, 238, .97) 0%,
+    rgba(255, 250, 238, .90) 38%,
+    rgba(255, 250, 238, .52) 62%,
+    rgba(255, 250, 238, 0) 82%);
+}
+.view-skills .page-title.sk-hero > *:not(.sk-hero-art),
+.view-skill-tree .page-title.sk-hero > *:not(.sk-hero-art) { position: relative; z-index: 2; }
+.view-skills .page-title.sk-hero > span,
+.view-skill-tree .page-title.sk-hero > span {
+  display: block;
+  max-width: 60%;
+}
+@media (max-width: 767px) {
+  .view-skills .page-title.sk-hero,
+  .view-skill-tree .page-title.sk-hero { padding: 18px; min-height: 168px; }
+  .view-skills .page-title.sk-hero > span,
+  .view-skill-tree .page-title.sk-hero > span { max-width: 100%; }
+  .view-skills .page-title.sk-hero::before,
+  .view-skill-tree .page-title.sk-hero::before {
+    background: linear-gradient(180deg,
+      rgba(255, 250, 238, .96) 0%,
+      rgba(255, 250, 238, .86) 46%,
+      rgba(255, 250, 238, .30) 76%,
+      rgba(255, 250, 238, 0) 100%);
+  }
+}
+
+/* 首屏 hero：标题文案 + 当前曲目卡（含本曲技法 chips）即练习起点。
+   2026-10-21 收口：职业选择（古典/指弹/民谣）从 hero 移除，属设置范畴，本轮不迁址。 */
+.view-skills .sk-current-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+/* duo-final.css 仍带旧模板（"copy copy"/"class song" 与 ≤900px 的 "copy"/"class"/"song"），
+   同优先级下打包序不可控；.app-shell 前缀把单列基线钉住，删除 class 后不留空槽。 */
+.app-shell .view-skills .sk-current-hero {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'song';
+}
+.view-skills .sk-current-copy {
+  padding: 4px 2px;
+}
+.view-skills .sk-current-copy > p,
+.view-skills .sk-hero-song > p,
+.view-skills .sk-exploration-head > p {
+  margin: 0 0 4px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.view-skills .sk-current-copy h1 {
+  margin: 0;
+  color: var(--sk-ink);
+  font-family: var(--font-display);
+  /* 2026-10-21 UI 巡检：46px 与全站页面标题（26–30px）字阶断裂，收到统一页面标题档 */
+  font-size: clamp(26px, 2.8vw, 34px);
+  font-weight: 900;
+  line-height: 1.16;
+}
+.view-skills .sk-current-copy h1 span { color: var(--sk-orange); }
+.view-skills .sk-current-copy > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--sk-muted);
+  font-size: 14px;
+}
+.view-skills .sk-hero-song,
+.view-skills .sk-hero-companion {
+  min-width: 0;
+  border: 1px solid rgba(235, 233, 246, .9);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: var(--sk-shadow-soft);
+}
+.view-skills .sk-hero-song {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 18px;
+}
+.view-skills .sk-hero-song > p { margin-bottom: 8px; }
+.view-skills .sk-hero-song > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.view-skills .sk-hero-song svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--sk-purple-soft);
+  color: var(--sk-pink);
+}
+.view-skills .sk-hero-song span { min-width: 0; }
+.view-skills .sk-hero-song b,
+.view-skills .sk-hero-song small { display: block; }
+.view-skills .sk-hero-song b {
+  color: var(--sk-ink);
+  font-size: 18px;
+  font-weight: 850;
+  line-height: 1.35;
+  /* 2026-10-19 线上探针:原 nowrap+ellipsis 把长曲名(如《欢乐颂(贝多芬第九交响曲)》)
+     裁掉尾部。曲名是用户上传的、长度不可控,允许自然换行完整展示。 */
+  overflow-wrap: anywhere;
+}
+.view-skills .sk-hero-song small {
+  margin-top: 3px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* 本曲技法 chips（2026-10-21 收口，替代原职业选择位）：
+   多邻国配方 = 白底 2px 描边 + 4px 硬底边 + 14px 圆角；状态小胶囊复用在练卡同语义配色。 */
+.view-skills .sk-hero-tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.view-skills .sk-hero-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 4px 6px 4px 12px;
+  border: 2px solid var(--sk-line);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.view-skills .sk-hero-tech-chip > b {
+  color: var(--sk-ink);
+  font-size: 13px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.view-skills .sk-hero-tech-pill {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.view-skills .sk-hero-tech-pill.sk-pill-lit {
+  background: linear-gradient(120deg, #ffd964, #f0b73c);
+  color: #6b4d08;
+}
+.view-skills .sk-hero-tech-pill.sk-pill-practicing {
+  background: var(--sk-green-soft);
+  color: #28a563;
+}
+.view-skills .sk-hero-tech-pill.sk-pill-pending {
+  background: #e4e9fb;
+  color: #5b6fd6;
+}
+.view-skills .sk-hero-tech-empty {
+  display: block;
+  margin-top: 10px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.view-skills .sk-hero-companion {
+  position: relative;
+  display: flex;
+  align-items: end;
+  min-height: 142px;
+  padding: 0 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 65%, rgba(255, 219, 112, .52), transparent 27%),
+    linear-gradient(135deg, #fff9ee, #ecfff5 72%);
+}
+.view-skills .sk-hero-companion img {
+  align-self: end;
+  width: min(52%, 190px);
+  max-height: 158px;
+  margin-left: auto;
+  object-fit: contain;
+  object-position: bottom;
+}
+.view-skills .sk-hero-companion p {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  color: #ef9c2b;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 850;
+  line-height: 1.45;
+  transform: rotate(-4deg);
+}
+.view-skills .sk-exploration {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--sk-line);
+}
+.view-skills .sk-exploration-head { margin: 0 0 14px; }
+.view-skills .sk-exploration-head h2 {
+  margin: 0;
+  color: var(--sk-ink);
+  font-size: 21px;
+  font-weight: 850;
+}
+.view-skills .sk-exploration-head span {
+  display: block;
+  margin-top: 3px;
+  color: var(--sk-muted);
+  font-size: 13px;
+}
+.view-skills .sk-exploration .sk-personal-training { margin-top: 0; }
+.view-skills .sk-exploration .sk-personal-training > h3 {
+  margin: 0 0 12px;
+  color: var(--sk-ink);
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  /* 两列：标题文案 + 当前曲目卡（含技法 chips），按内容取高、顶对齐 */
+  .app-shell .view-skills .sk-current-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template-areas: 'copy song';
+    gap: 14px;
+    margin-top: 0;
+    align-items: start;
+  }
+  .view-skills .sk-current-copy { grid-area: copy; padding: 4px 4px 10px; }
+  .view-skills .sk-hero-song { grid-area: song; }
+  .view-skills .sk-hero-song,
+  .view-skills .sk-hero-companion { min-height: 0; }
+  .view-skills .sk-practice-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 24px;
+    margin-top: 4px;
+  }
+  .view-skills .sk-practice-zone .sk-practice-head { grid-column: 1; grid-row: 1; }
+  .view-skills .sk-practice-zone .sk-level-legend { grid-column: 2; grid-row: 1; }
+  .view-skills .sk-practice-zone .current-skill-nodes,
+  .view-skills .sk-practice-zone .sk-practice-empty { grid-column: 1 / -1; grid-row: 2; }
+  .view-skills .current-skill-nodes {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 0;
+  }
+  .view-skills .current-skill-nodes .sd-skill-node {
+    min-height: 264px;
+    padding: 12px;
+    border-radius: 22px;
+  }
+  .view-skills .current-skill-nodes .sk-node-ill,
+  .view-skills .current-skill-nodes .sd-skill-node:not(:has(.sk-node-ill))::before {
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+  }
+  .view-skills .practice-action-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+  /* 入口卡改三列栅格：图标 | 文案 | 插画。插画成为真实栅格列，
+     盒高由内容（文字行 + 图片）决定；原写法把 <img> 绝对定位并负偏移
+     （right:-2 / bottom:-18）再靠 overflow:hidden 裁掉下缘 18px、右缘 2px
+     （实测 盒 127 / 内容 145），既裁图也无法自适应，这里从结构上消除裁切。 */
+  .view-skills .practice-action-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, min(30%, 148px));
+    column-gap: 16px;
+    align-items: center;
+    min-height: 0;
+    padding: 22px;
+    border-radius: 24px;
+    overflow: visible;
+  }
+  .view-skills .practice-action-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 35%;
+    /* 装饰层自带圆角（外角 24 - 边框 1），不再依赖父级 overflow 裁切 */
+    border-radius: 0 23px 23px 0;
+    opacity: .8;
+    pointer-events: none;
+  }
+  .view-skills .practice-action-card .sk-entry-art {
+    position: relative;
+    grid-column: 3;
+    grid-row: 1 / 4;
+    justify-self: end;
+    align-self: center;
+    z-index: 0;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .view-skills .practice-action-card > :not(.sk-entry-art) { position: relative; z-index: 1; }
+  .view-skills .sk-entry-tree {
+    background: linear-gradient(120deg, #fff 22%, #e8fff2 100%);
+    border-color: #dcf2e6;
+  }
+  .view-skills .sk-entry-tree::after {
+    background: radial-gradient(ellipse at 80% 75%, #a8efbd 0 12%, transparent 13%), linear-gradient(145deg, transparent 30%, rgba(83, 197, 120, .20));
+  }
+  .view-skills .sk-entry-teacher {
+    background: linear-gradient(120deg, #fff 22%, #f1ebff 100%);
+    border-color: #e7ddfc;
+  }
+  .view-skills .sk-entry-teacher::after {
+    /* 2026-10-21 第 4 轮：紫色彩斑与账号主题脱节，换主题 tint（ken 天蓝 / 默认橙同源） */
+    background: radial-gradient(circle at 65% 35%, color-mix(in srgb, var(--brand, #d14300) 30%, transparent) 0 19%, transparent 20%), radial-gradient(circle at 85% 70%, color-mix(in srgb, var(--brand, #d14300) 18%, transparent) 0 25%, transparent 26%);
+  }
+  .view-skills .practice-action-card b { font-size: 22px; }
+  .view-skills .practice-action-card span { font-size: 14px; }
+  .view-skills .skills-video-entry {
+    justify-content: center;
+    min-height: 70px;
+    margin-top: 16px;
+    padding: 12px 24px;
+    border-radius: 999px;
+  }
+  .view-skills .skills-video-entry > svg { width: 44px; height: 44px; }
+  .view-skills .skills-video-entry div { flex: 0 0 auto; }
+  .view-skills .skills-video-entry h2 { font-size: 21px; }
+  .view-skills .skills-video-entry .primary {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .view-skills .skills-video-entry .primary:focus-visible { outline: 3px solid var(--sk-ink); outline-offset: 4px; opacity: .18; }
+  .view-skills .skills-video-entry .primary > * { visibility: hidden; }
+  .view-skills .sk-honesty-note { margin-top: 12px; text-align: center; }
+
+  .view-skill-tree .sk-tree-overview { margin-top: 20px; }
+  .view-skill-tree .sk-overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .view-skill-tree .sk-branch-card {
+    min-height: 292px;
+    padding: 24px;
+    align-items: stretch;
+    border-radius: 26px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--sk-branch) 15%, #fff) 0%, #fff 64%);
+  }
+  .view-skill-tree .sk-branch-ill {
+    position: absolute;
+    right: -7%;
+    bottom: 54px;
+    width: 68%;
+    height: 68%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: cover;
+    opacity: .88;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%);
+    mask-image: linear-gradient(90deg, transparent, #000 28%);
+  }
+  .view-skill-tree .sk-branch-card .sk-branch-card-top { flex: 1 1 100%; max-width: 67%; align-self: flex-start; }
+  .view-skill-tree .sk-branch-text b { font-size: 27px; line-height: 1.15; }
+  .view-skill-tree .sk-branch-text small { font-size: 15px; }
+  .view-skill-tree .sk-branch-track { align-self: flex-end; width: 56%; margin-right: auto; }
+  .view-skill-tree .sk-branch-cta { align-self: flex-end; width: 100%; min-height: 56px; color: #fff; background: linear-gradient(120deg, var(--sk-branch) 0%, var(--sk-branch-deep) 100%); font-size: 17px; }
+}
+
+@media (max-width: 640px) {
+  .view-skills .sk-current-hero { margin-top: 0; }
+  .view-skills .sk-current-copy h1 { font-size: 30px; }
+  .view-skills .sk-hero-companion { min-height: 124px; }
+  .view-skills .practice-action-grid { grid-template-columns: 1fr; }
+  .view-skills .skills-video-entry { align-items: flex-start; }
+  .view-skills .skills-video-entry .primary { width: 100%; }
+  .view-skills .practice-action-card .sk-entry-art { display: none; }
+}
+/* Tablet widths do not use the desktop promotional-card art; its source bitmaps
+   are 1024px wide and otherwise force horizontal page overflow. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .view-skills .practice-action-card .sk-entry-art { display: none; }
+}
+
+/* Pad middle tier (768–1023px): skill start stays a compact two-column dashboard
+   (标题文案 + 当前曲目卡均分并排) and keeps current technique cards readable without desktop art. */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .app-shell .view-skills .sk-current-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'copy song';
+    gap: 12px;
+    align-items: start;
+  }
+
+  .view-skills .sk-current-copy { grid-area: copy; }
+  .view-skills .sk-hero-song { grid-area: song; }
+  .view-skills .sk-hero-companion { min-height: 118px; }
+  .view-skills .sk-practice-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: start;
+  }
+  .view-skills .sk-practice-zone .sk-practice-head { grid-column: 1; grid-row: 1; }
+  .view-skills .sk-practice-zone .sk-level-legend { grid-column: 2; grid-row: 1; }
+  .view-skills .sk-practice-zone .current-skill-nodes,
+  .view-skills .sk-practice-zone .sk-practice-empty { grid-column: 1 / -1; grid-row: 2; }
+  .view-skills .current-skill-nodes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .view-skills .current-skill-nodes .sd-skill-node {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 9px;
+  }
+  .view-skills .current-skill-nodes .sk-node-ill {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: 14px;
+  }
+  .view-skills .practice-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.view-skills .sk-current-technique-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.view-skills .sk-hero-song .sk-detection-note {
+  margin-top: 7px;
+  color: #5f6773;
+  font-size: 12px;
+}
+@media (min-width: 1024px) {
+  /* 技能素材缺失时保留真实技能图标，避免空白占位块；不生成虚构插画。 */
+  .view-skills .current-skill-nodes .sd-skill-node:not(:has(.sk-node-ill)) .sd-skill-icon {
+    display: block;
+    align-self: center;
+    width: 84px;
+    height: 84px;
+    margin: -102px auto 18px;
+    padding: 0;
+    border-radius: 20px;
+    /* 20261001 透明底小插画直接浮在 ::before 渐变占位上,不再叠第二层色块 */
+    background: none;
+    box-shadow: 0 8px 18px rgba(116, 117, 188, .16);
+  }
+}
+
+
+/* ==========================================================================
+   Wave 5 收口块（2026-10-01 · 技能与技能树原型 1:1）
+   1) 静态白卡全部去 hairline 边框，仅留 --p-shadow-card 软阴影分界
+      （测量报告 §6：原型卡片无边框线；状态描边类 is-lit/is-current/
+      is-craftable/is-match/selected/hover 特异性更高，仍然生效）。
+   2) 图谱节点采用「徽章 + 名称/说明 文字列 + 状态角标」三段式，
+      说明行只在标准画布（非大画布）且桌面宽度显示， dense 大画布不挤行。
+   3) 手机与 Pad 共用竖向分支坐标，Pad 压缩纵向留白并限制画布宽度；
+      ≥1280 使用横向教材图谱。
+   ========================================================================== */
+
+/* 1) 无边框白卡收口（border 保留占位、颜色透明，布局零位移） */
+.view-skills .sd-panel,
+.view-skill-tree .sd-panel,
+.view-skills .sk-hero-song,
+.view-skills .sk-hero-companion,
+.view-skills .current-skill-nodes .sd-skill-node,
+.view-skills .practice-action-card,
+.view-skill-tree .sk-branch-card,
+.view-skill-tree .skill-chart-node,
+.view-skill-tree .skill-chart-canvas,
+.view-skill-tree .sk-overview-summary,
+.view-skill-tree .sk-selected-branch-head,
+.view-skill-tree .sk-tree-search,
+.sk-detail-overlay .sk-side-card,
+.sk-detail-overlay .skill-detail-video {
+  border-color: transparent;
+}
+
+/* 2) 图谱节点文字列与说明行 */
+.view-skill-tree .skill-chart-node-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.view-skill-tree .skill-chart-node-desc {
+  display: none;
+  color: var(--sk-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 1024px) {
+  /* 原型 指力/单音 画布：圆形徽章右侧 名称+一句说明；大画布（节点 ≥12）不显示 */
+  .view-skill-tree .skill-chart-panel[data-size='standard'] .skill-chart-node-desc {
+    display: block;
+  }
+}
+
+/* Pad keeps every branch in view without sideways scrolling. Compress only the
+   portrait canvas height: percentage node/edge coordinates stay aligned. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-skill-tree .skill-chart-canvas {
+    width: min(100%, 600px);
+    margin-inline: auto;
+    aspect-ratio: var(--sk-pad-ratio) !important;
+  }
+  .view-skill-tree .skill-chart-node { min-height: 64px !important; padding: 6px; gap: 4px; }
+  .view-skill-tree .skill-chart-node .rm-node-icon { width: 44px; height: 44px; }
+  .view-skill-tree .skill-chart-node.is-root .rm-node-icon { width: 60px; height: 60px; }
+  .view-skill-tree .skill-chart-node-name { font-size: 14px; line-height: 1.3; }
+  .view-skill-tree .skill-chart-node-desc { display: none; }
+  .view-skill-tree .skill-chart-node-meta .sk-node-lv { font-size: 10px; padding: 2px 6px; }
+  .view-skill-tree [data-branch='branch-chord'] .skill-chart-node-name { font-size: 14px; }
+  .view-skill-tree [data-branch='branch-chord'] .skill-chart-node .rm-node-icon,
+  .view-skill-tree [data-branch='branch-strum-slap'] .skill-chart-node.is-root .rm-node-icon { width: 44px; height: 44px; }
+}
+
+/* Additive Duolingo-style branch browser. It launches the existing curriculum
+   graphs; the serpentine order is for browsing only and carries no unlock rules. */
+.view-skill-tree .sk-serpentine {
+  margin: 18px 0 24px;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 2px solid #e5e5e5;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 0 #e5e5e5;
+}
+.view-skill-tree .sk-serpentine-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.view-skill-tree .sk-serpentine-head p {
+  margin: 0 0 3px;
+  color: var(--sk-orange-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+.view-skill-tree .sk-serpentine-head h2 {
+  margin: 0;
+  color: var(--sk-ink);
+  font-family: 'Nunito', var(--font-display), sans-serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 900;
+}
+.view-skill-tree .sk-serpentine-head > small {
+  max-width: 470px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+.view-skill-tree .sk-serpentine-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(126px, auto));
+  gap: 8px 12px;
+  max-width: 820px;
+  margin: 18px auto 0;
+}
+.view-skill-tree .sk-serpentine-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.view-skill-tree .sk-serpentine-trail path {
+  fill: none;
+  stroke: #e7e8ef;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  vector-effect: non-scaling-stroke;
+}
+.view-skill-tree .sk-serpentine-stop {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.view-skill-tree .sk-serpentine-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(66px, 8vw, 84px);
+  height: clamp(66px, 8vw, 84px);
+  margin: 8px 0 3px;
+  padding: 8px;
+  border: 4px solid color-mix(in srgb, var(--sk-branch) 55%, #fff);
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff, var(--sk-branch-soft));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--sk-branch) 50%, #d7d9e0);
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.view-skill-tree .sk-serpentine-node:hover { transform: translateY(-2px); }
+.view-skill-tree .sk-serpentine-node:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--sk-branch) 50%, #d7d9e0); }
+.view-skill-tree .sk-serpentine-node:focus-visible { outline: 3px solid var(--game-blue, #1cb0f6); outline-offset: 4px; }
+.view-skill-tree .sk-serpentine-node img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.view-skill-tree .sk-serpentine-node > span {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--sk-branch);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+}
+.view-skill-tree .sk-serpentine-stop > b {
+  color: var(--sk-ink);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.view-skill-tree .sk-serpentine-stop > small {
+  color: var(--sk-muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.view-skill-tree .sk-serpentine-stop.is-selected .sk-serpentine-node {
+  border-color: var(--sk-branch-deep);
+  box-shadow: 0 5px 0 var(--sk-branch-deep), 0 0 0 5px color-mix(in srgb, var(--sk-branch) 18%, transparent);
+}
+.view-skill-tree .sk-serpentine-stop.is-selected .sk-serpentine-node:active {
+  box-shadow: 0 1px 0 var(--sk-branch-deep), 0 0 0 5px color-mix(in srgb, var(--sk-branch) 18%, transparent);
+}
+@media (max-width: 640px) {
+  .view-skill-tree .sk-serpentine-head { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .view-skill-tree .sk-serpentine-head > small { text-align: left; }
+  .view-skill-tree .sk-serpentine-grid { grid-template-rows: repeat(2, minmax(112px, auto)); gap: 4px 2px; margin-top: 14px; }
+  .view-skill-tree .sk-serpentine-node { width: clamp(58px, 17vw, 70px); height: clamp(58px, 17vw, 70px); border-width: 3px; }
+  .view-skill-tree .sk-serpentine-node > span { width: 23px; height: 23px; font-size: 10px; }
+  .view-skill-tree .sk-serpentine-stop > b { font-size: 10px; }
+  .view-skill-tree .sk-serpentine-stop > small { font-size: 9px; }
+  .view-skill-tree .sk-serpentine-trail path { stroke-width: 7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-skill-tree .sk-serpentine-node { transition: none; }
+}
+/* Knowledge lessons share the existing trainer; their completion is separate from skill mastery. */
+.knowledge-journey{margin:24px 0;padding:24px;min-width:0;max-width:100%;}
+.knowledge-journey-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;}
+.knowledge-journey-head h2{margin:6px 0;font-size:clamp(22px,3vw,30px);font-weight:900;}
+.knowledge-journey-head p{margin:8px 0;line-height:1.6;}
+.knowledge-journey-head strong{flex-shrink:0;}
+.knowledge-journey-path{display:grid;gap:20px;max-width:760px;margin:28px auto;padding:0;list-style:none;}
+.knowledge-journey-path li{width:100%;min-width:0;position:relative;}
+.knowledge-journey-path li:not(:last-child)::after{content:'';position:absolute;left:40px;top:100%;height:20px;border-left:4px dashed var(--sd-border,#d7dce0);}
+.knowledge-journey-path button{display:flex;align-items:center;gap:16px;width:100%;min-height:88px;padding:16px;text-align:left;background:var(--sd-surface,#fff);border:2px solid var(--sd-border,#d7dce0);border-radius:20px;box-shadow:0 4px 0 var(--sd-border,#d7dce0);font:inherit;color:inherit;}
+.knowledge-journey-path button>span:nth-child(2){flex:1;min-width:0;}
+.knowledge-journey-path b,.knowledge-journey-path small{display:block;}
+.knowledge-journey-path small{margin-top:6px;line-height:1.5;}
+.knowledge-lesson-dot{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:var(--sd-primary,#fe6a2e);color:#fff;font-weight:900;box-shadow:0 4px 0 #d9541f;}
+.knowledge-journey-path .is-complete .knowledge-lesson-dot{background:var(--game-green,#58cc02);box-shadow:0 4px 0 #48a900;}
+.knowledge-journey-path .is-locked .knowledge-lesson-dot{background:#aab3bc;box-shadow:0 4px 0 #84919c;}
+.knowledge-journey-path .is-selected button{border-color:var(--sd-primary,#fe6a2e);}
+.knowledge-journey-path button:disabled{cursor:default;opacity:.72;}
+.knowledge-lesson-heading,.knowledge-lesson-next{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:20px 0;}
+.knowledge-lesson-heading button,.knowledge-journey>div[role=status] button{min-height:44px;padding:8px 14px;border:2px solid var(--sd-border,#d7dce0);border-radius:12px;background:#fff;color:inherit;font:inherit;}
+.knowledge-lesson-workspace .fretboard-trainer{margin-top:0;}
+.knowledge-lesson-workspace .fretboard-trainer-single-string{padding-inline:8px;}
+.knowledge-lesson-save-status{line-height:1.6;}
+.skill-chart-node.is-practicing{border-color:#d9a018;background:#fff3cb;box-shadow:0 4px 0 #e8c063;}
+@media(max-width:767px){.knowledge-journey{padding:16px;}.knowledge-journey-head{flex-direction:column;gap:4px;}.knowledge-journey-path{gap:20px;}.knowledge-journey-path button{gap:10px;padding:12px;}.knowledge-journey>.sd-btn{width:100%;}.knowledge-lesson-next .sd-btn{width:100%;}}
+
+/* ── 老师对你说页头(原型 22:右上双猫城堡水彩场景,20261019 批次)────────────
+   绝对定位不撑高标题区;云朵近白,底下衬一圈薰衣草光晕防止洗白;
+   标题文字与插画分层:光晕 z0 → 文字/插画 z1;
+   装饰不越出页内边距(负 right 不得深于页 padding,否则移动端横向溢出,实测 +20px)。 */
+.view-teacher-board .tb-title { position: relative; padding-right: 158px; }
+.view-teacher-board .tb-title::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -12px;
+  z-index: 0;
+  width: 210px;
+  height: 170px;
+  background: radial-gradient(ellipse at 60% 45%, rgba(196, 164, 255, .24), transparent 70%);
+  pointer-events: none;
+}
+.view-teacher-board .tb-title > p,
+.view-teacher-board .tb-title > h1,
+.view-teacher-board .tb-title > span { position: relative; z-index: 1; }
+.view-teacher-board .tb-title-art {
+  position: absolute;
+  top: -16px;
+  right: 0;
+  z-index: 1;
+  width: 148px;
+  height: auto;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .view-teacher-board .tb-title { padding-right: 288px; }
+  .view-teacher-board .tb-title-art { top: -40px; right: 8px; width: 264px; }
+  .view-teacher-board .tb-title::after { top: -52px; right: -12px; width: 330px; height: 240px; }
+}
+@media (max-width: 360px) {
+  .view-teacher-board .tb-title { padding-right: 124px; }
+  .view-teacher-board .tb-title-art { width: 116px; top: -8px; }
+  .view-teacher-board .tb-title::after { width: 160px; height: 132px; right: -8px; }
+}
+
+/* ── 20261019 分支页水彩场景横幅(原型 #15-20:薰衣草城堡+翅膀白猫+木牌梦幻场景) ──
+   位图绝对定位在分支面板顶部,mask 向下渐隐进面板底色;分支色柔光盖层保证标题可读。
+   总览页头(sk-hero)按 20260918 审计口径保持干净白底,本横幅只作用于分支画布面板。 */
+.view-skill-tree .skill-chart-panel {
+  position: relative;
+  overflow: hidden;
+}
+.view-skill-tree .branch-scene-art {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 188px;
+  object-fit: cover;
+  object-position: center 60%;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 50%, transparent 96%);
+}
+.view-skill-tree .skill-chart-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 188px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--sk-branch-soft, #fdf8ee) 55%, #fff) 0%,
+    color-mix(in srgb, var(--sk-branch-soft, #fdf8ee) 22%, transparent) 52%,
+    transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.view-skill-tree .skill-chart-panel > .branch-head,
+.view-skill-tree .skill-chart-panel > .skill-chart-scroll {
+  position: relative;
+  z-index: 2;
+}
+.view-skill-tree .skill-chart-panel > .branch-head {
+  padding-top: 10px;
+}
+@media (max-width: 720px) {
+  .view-skill-tree .branch-scene-art,
+  .view-skill-tree .skill-chart-panel::before { height: 132px; }
+  .view-skill-tree .branch-scene-art { object-position: center 64%; }
+}
+
+/* Final responsive closeout: all phone card collections use one track;
+   Pad collections stop at two equal tracks and keep every item shrinkable. */
+.view-skills img,
+.view-skill-tree img {
+  display: block;
+  max-width: 100%;
+}
+
+.view-skills .current-skill-nodes,
+.view-skills .practice-action-grid,
+.view-skills .sk-level-grid,
+.view-skill-tree .sk-overview-grid,
+.sk-detail-overlay .sk-detail-levels,
+.view-skill-tree .skill-chart-panel,
+.view-skill-tree .skill-chart-scroll,
+.view-skill-tree .skill-chart-canvas {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .view-skills .sk-overview-grid,
+  .view-skill-tree .sk-overview-grid,
+  .view-skills .practice-action-grid,
+  .view-skills .sk-level-grid,
+  .sk-detail-overlay .sk-detail-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-skills .current-skill-nodes,
+  .view-skills .practice-action-card,
+  .view-skill-tree .sk-branch-card {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-skills .current-skill-nodes,
+  .view-skills .practice-action-grid,
+  .view-skills .sk-level-grid,
+  .view-skill-tree .sk-overview-grid,
+  .sk-detail-overlay .sk-detail-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-skills .current-skill-nodes .sd-skill-node,
+  .view-skills .practice-action-card,
+  .view-skill-tree .sk-branch-card {
+    min-width: 0;
+  }
+}
+
+/* P1 渐进披露：默认只给出当前路径三组，完整成长树在用户主动展开后加载。 */
+.view-skills .sk-path-summary {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-radius);
+  background: var(--sk-card);
+  box-shadow: var(--sk-shadow-soft);
+}
+
+.view-skills .sk-path-summary-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.view-skills .sk-path-summary-head p,
+.view-skills .sk-path-summary-head h2,
+.view-skills .sk-path-summary-head small,
+.view-skills .sk-path-card p { margin: 0; }
+.view-skills .sk-path-summary-head p { color: var(--sk-purple); font-size: 12px; font-weight: 800; }
+.view-skills .sk-path-summary-head h2 { color: var(--sk-ink); font-size: 18px; }
+.view-skills .sk-path-summary-head small { max-width: 320px; color: var(--sk-muted); font-size: 12px; line-height: 1.5; }
+
+.view-skills .sk-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.view-skills .sk-path-card { min-width: 0; padding: 12px; border: 1px solid var(--sk-line); border-radius: 14px; }
+.view-skills .sk-path-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.view-skills .sk-path-card-head b { color: var(--sk-ink); font-size: 14px; }
+.view-skills .sk-path-card-head span { display: inline-grid; min-width: 22px; height: 22px; place-items: center; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.view-skills .sk-path-card p { margin-top: 8px; color: var(--sk-muted); font-size: 12px; line-height: 1.55; }
+.view-skills .sk-path-card.is-learning { background: var(--sk-blue-soft); border-color: #cfe4fb; }
+.view-skills .sk-path-card.is-learning .sk-path-card-head span { color: #256eaf; background: #d5ebff; }
+.view-skills .sk-path-card.is-next { background: #fff7e8; border-color: #f5d48b; }
+.view-skills .sk-path-card.is-next .sk-path-card-head span { color: #8c5d05; background: #ffe6ad; }
+.view-skills .sk-path-card.is-mastered { background: var(--sk-green-soft); border-color: #bee8cf; }
+.view-skills .sk-path-card.is-mastered .sk-path-card-head span { color: #187343; background: #cdf3dc; }
+
+.view-skills .sk-full-tree-disclosure { margin-top: 16px; }
+.view-skills .sk-full-tree-disclosure > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  width: 100%;
+  cursor: pointer;
+  border: 1px solid var(--sk-line);
+  border-radius: 14px;
+  color: var(--sk-ink);
+  background: var(--sk-card);
+  font-weight: 800;
+}
+.view-skills .sk-full-tree-disclosure > button svg { transition: transform .16s ease; }
+.view-skills .sk-full-tree-disclosure > button[aria-expanded="true"] { margin-bottom: 12px; background: var(--sk-purple-soft); }
+.view-skills .sk-full-tree-disclosure > button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.view-skills .sk-full-tree-disclosure > button:focus-visible { outline: 3px solid var(--sk-blue); outline-offset: 2px; }
+
+@media (max-width: 680px) {
+  .view-skills .sk-path-summary-head { align-items: start; flex-direction: column; gap: 6px; }
+  .view-skills .sk-path-grid { grid-template-columns: 1fr; }
+  .view-skills .sk-path-summary-head small { max-width: none; }
+}

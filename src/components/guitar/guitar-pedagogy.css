@@ -1,0 +1,1961 @@
+/* ==========================================================================
+   Guitar Pedagogy & Duolingo Path Layer (loaded LAST in src/main.tsx)
+   High-specificity isolation against .app-shell / duo-final / design-system-v3.
+   Uses pure v4 Duolingo theme CSS variables with dark-mode & 375px mobile safety.
+   ========================================================================== */
+
+.guitar-path,
+.guitar-warmup,
+.guitar-playground {
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.guitar-playground *,
+.guitar-path *,
+.guitar-warmup * {
+  box-sizing: border-box;
+}
+
+.guitar-playground button,
+.guitar-path button,
+.guitar-warmup button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  touch-action: manipulation;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.guitar-playground button:focus-visible,
+.guitar-path button:focus-visible,
+.guitar-warmup button:focus-visible {
+  outline: 3px solid var(--v4-duo-blue, #1CB0F6);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   1 · Centered Sinuous Duolingo Path + 70x65px Isometric 3D Pucks +
+       102x102px Progress Ring + Bouncing "开始" Speech Bubble + TileTooltip
+   -------------------------------------------------------------------------- */
+
+.guitar-path.duo-map {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+  overflow: visible;
+  padding: 6px 0 12px;
+}
+
+.duo-map-canvas {
+  position: relative;
+  width: 100%;
+  min-height: 468px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+}
+
+/* Centered S-curve SVG trail behind the centered flex column */
+.duo-map-trail {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 260px;
+  height: 464px;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.duo-map-trail-base {
+  fill: none;
+  stroke: #E5E5E5;
+  stroke-width: 10;
+  stroke-dasharray: 2 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.duo-map-trail-charge {
+  fill: none;
+  stroke: #58CC02 !important;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-surface-mode='dark'] .duo-map-trail-base {
+  stroke: #2B3D47;
+}
+
+/* Cutout Protagonist Companion Sticker perched cleanly beside the S-curve (zero rectangular frame!) */
+.duo-path-mascot {
+  position: absolute;
+  top: 222px;
+  left: calc(50% - 156px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.duo-path-mascot-figure {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 84px;
+  height: 84px;
+}
+
+.duo-path-mascot-img {
+  position: relative;
+  z-index: 1;
+  width: 80px !important;
+  height: 80px !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.08));
+}
+
+.duo-path-mascot-svg {
+  position: relative;
+  z-index: 1;
+  width: 78px;
+  height: 78px;
+  display: block;
+}
+
+.duo-path-mascot-shadow {
+  width: 50px;
+  height: 10px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.duo-path-mascot-bubble {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 2px 0 #E5E5E5;
+  color: #4B4B4B;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.duo-path-mascot-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: #FFFFFF;
+  border-right: 2px solid #E5E5E5;
+  border-bottom: 2px solid #E5E5E5;
+  transform: rotate(45deg);
+}
+
+html[data-surface-mode='dark'] .duo-path-mascot-bubble {
+  background: #1B2B33;
+  border-color: #37464F;
+  box-shadow: 0 2px 0 #0D161A;
+  color: #E2E8F0;
+}
+
+html[data-surface-mode='dark'] .duo-path-mascot-bubble::after {
+  background: #1B2B33;
+  border-right-color: #37464F;
+  border-bottom-color: #37464F;
+}
+
+/* Centered vertical flex column of lesson slots */
+.duo-map-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 14px 0 8px;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.duo-map-slot {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.duo-puck-anchor {
+  --puck-scale-x: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(calc(var(--puck-x, 0px) * var(--puck-scale-x)));
+}
+
+/* 102x102px Active Circular Progress Ring Wrapper */
+.duo-ring-wrap {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 102px;
+  height: 102px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+/* Authentic 70x65px Isometric 3D Cylinder Puck */
+.app-shell button.duo-map-node,
+button.duo-map-node {
+  position: relative;
+  width: 70px !important;
+  height: 65px !important;
+  min-width: 70px !important;
+  min-height: 65px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #FFFFFF !important;
+  cursor: pointer;
+  user-select: none;
+  background-image: radial-gradient(ellipse 62% 36% at 50% 20%, rgba(255, 255, 255, 0.28), transparent 72%) !important;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.app-shell button.duo-map-node svg,
+button.duo-map-node svg {
+  width: 34px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.app-shell button.duo-map-node:not(.tone-locked):hover,
+button.duo-map-node:not(.tone-locked):hover {
+  filter: brightness(1.05);
+}
+
+/* Sky Blue (#1CB0F6 / #1899D6 8px lip) */
+.app-shell button.duo-map-node.tone-sky,
+button.duo-map-node.tone-sky {
+  background-color: #1CB0F6 !important;
+  box-shadow: 0 8px 0 #1899D6 !important;
+}
+
+/* Grape Purple (#CE82FF / #A568CC 8px lip) */
+.app-shell button.duo-map-node.tone-grape,
+button.duo-map-node.tone-grape {
+  background-color: #CE82FF !important;
+  box-shadow: 0 8px 0 #A568CC !important;
+}
+
+/* Feather Green Active Hero Puck (#58CC02 / #46A302 8px lip) */
+.app-shell button.duo-map-node.tone-green,
+button.duo-map-node.tone-green {
+  background-color: #58CC02 !important;
+  box-shadow: 0 8px 0 #46A302 !important;
+}
+
+/* Bee Gold Completed Puck (#FFC800 / #E5B400 8px lip + #CD7900 check icon) */
+.app-shell button.duo-map-node.tone-gold,
+button.duo-map-node.tone-gold {
+  background-color: #FFC800 !important;
+  color: #CD7900 !important;
+  box-shadow: 0 8px 0 #E5B400 !important;
+}
+
+/* Fox Orange Unlocked Treasure Puck (#FF9600 / #E58700 8px lip) */
+.app-shell button.duo-map-node.tone-flame,
+button.duo-map-node.tone-flame {
+  background-color: #FF9600 !important;
+  box-shadow: 0 8px 0 #E58700 !important;
+  animation: duo-chest-wiggle 2.4s ease-in-out infinite;
+}
+
+/* Swan Locked Puck (#E5E5E5 / #B7B7B7 8px lip) */
+.app-shell button.duo-map-node.tone-locked,
+button.duo-map-node.tone-locked {
+  background-color: #E5E5E5 !important;
+  background-image: none !important;
+  color: #AFAFAF !important;
+  box-shadow: 0 8px 0 #B7B7B7 !important;
+}
+
+/* Mechanical 8px tactile depression on click */
+.app-shell button.duo-map-node:active,
+button.duo-map-node:active {
+  animation: none !important;
+  transform: translateY(8px) !important;
+  box-shadow: 0 0 0 transparent !important;
+}
+
+html[data-surface-mode='dark'] .app-shell button.duo-map-node.tone-locked,
+html[data-surface-mode='dark'] button.duo-map-node.tone-locked {
+  background-color: #2B3E47 !important;
+  color: #94A3B8 !important;
+  box-shadow: 0 8px 0 #1B2A31 !important;
+}
+
+/* Clean, subtle borderless caption below each puck (no cluttered pill boxes) */
+.duo-map-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #777777;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.duo-map-caption.is-active-caption {
+  margin-top: 2px;
+  color: #4B4B4B;
+}
+
+html[data-surface-mode='dark'] .duo-map-caption {
+  color: #94A3B8;
+}
+
+.duo-map-mini-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #D7FFB8;
+  color: #58A700;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* Bouncing "开始" / "START" Speech Bubble Badge */
+@keyframes duo-start-bounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, -7px); }
+}
+
+.duo-start-bubble {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  z-index: 20;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  color: #58CC02;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #E5E5E5;
+  pointer-events: none;
+  animation: duo-start-bounce 1.35s ease-in-out infinite;
+}
+
+.duo-start-bubble.is-gold {
+  top: -34px;
+  color: #FF9600;
+}
+
+/* Rotated 12x12 downward caret */
+.duo-start-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  border-right: 2px solid #E5E5E5;
+  border-bottom: 2px solid #E5E5E5;
+  transform: rotate(45deg);
+}
+
+html[data-surface-mode='dark'] .duo-start-bubble {
+  background: #1B2B33;
+  border-color: #37464F;
+  color: #7EE028;
+  box-shadow: 0 2px 0 #0D161A;
+}
+
+html[data-surface-mode='dark'] .duo-start-bubble::after {
+  background: #1B2B33;
+  border-right-color: #37464F;
+  border-bottom-color: #37464F;
+}
+
+/* Authentic Duolingo Colored TileTooltip Anchored Popover Card */
+.duo-lesson-popover {
+  --popover-bg: #58CC02;
+  --popover-lip: #46A302;
+  --popover-fg: #FFFFFF;
+  --popover-cta-fg: #58CC02;
+  --popover-caret-scale: 1;
+  position: relative;
+  z-index: 30;
+  width: min(340px, 100%);
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--popover-bg);
+  border: 2px solid var(--popover-lip);
+  box-shadow: 0 4px 0 var(--popover-lip);
+  color: var(--popover-fg);
+  display: grid;
+  gap: 12px;
+  animation: duo-chip-pop 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-lesson-popover.is-green {
+  --popover-bg: #58CC02;
+  --popover-lip: #46A302;
+  --popover-fg: #FFFFFF;
+  --popover-cta-fg: #58CC02;
+}
+
+.duo-lesson-popover.is-sky {
+  --popover-bg: #1CB0F6;
+  --popover-lip: #1899D6;
+  --popover-fg: #FFFFFF;
+  --popover-cta-fg: #1CB0F6;
+}
+
+.duo-lesson-popover.is-grape {
+  --popover-bg: #CE82FF;
+  --popover-lip: #A568CC;
+  --popover-fg: #FFFFFF;
+  --popover-cta-fg: #A568CC;
+}
+
+.duo-lesson-popover.is-gold {
+  --popover-bg: #FFC800;
+  --popover-lip: #E5B400;
+  --popover-fg: #7A4700;
+  --popover-cta-fg: #CD7900;
+}
+
+.duo-lesson-popover.is-flame {
+  --popover-bg: #FF9600;
+  --popover-lip: #E58700;
+  --popover-fg: #FFFFFF;
+  --popover-cta-fg: #E58700;
+}
+
+.duo-lesson-popover.is-locked {
+  --popover-bg: #F7F7F7;
+  --popover-lip: #E5E5E5;
+  --popover-fg: #4B4B4B;
+  --popover-cta-fg: #58CC02;
+}
+
+/* Upward 14x14 rotated-45deg caret aligned to clicked puck center */
+.duo-lesson-popover::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc(50% + var(--popover-caret-offset, 0px) * var(--popover-caret-scale, 1));
+  width: 14px;
+  height: 14px;
+  background: var(--popover-bg);
+  border-left: 2px solid var(--popover-lip);
+  border-top: 2px solid var(--popover-lip);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.duo-lesson-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-lesson-popover-titles {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.duo-lesson-popover-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  justify-self: start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.duo-lesson-popover.is-locked .duo-lesson-popover-badge {
+  background: #E5E5E5;
+  color: #777777;
+}
+
+.duo-lesson-popover-titles h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.duo-lesson-popover-titles p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: inherit;
+  opacity: 0.92;
+}
+
+.app-shell button.duo-lesson-popover-close,
+button.duo-lesson-popover-close {
+  flex: 0 0 34px;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+  color: inherit !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Full-width Duolingo White 3D CTA inside colored TileTooltip */
+.app-shell button.duo-lesson-primary-cta,
+button.duo-lesson-primary-cta {
+  width: 100%;
+  min-height: 46px !important;
+  padding: 10px 18px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: #FFFFFF !important;
+  color: var(--popover-cta-fg, #58CC02) !important;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+}
+
+.duo-lesson-popover.is-locked button.duo-lesson-primary-cta {
+  background: #58CC02 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+}
+
+.app-shell button.duo-lesson-primary-cta:active,
+button.duo-lesson-primary-cta:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18) !important;
+}
+
+.duo-lesson-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.app-shell button.duo-lesson-pill,
+button.duo-lesson-pill {
+  min-height: 34px;
+  padding: 5px 11px !important;
+  border-radius: 10px !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #4B4B4B !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.duo-lesson-popover.is-locked button.duo-lesson-pill {
+  border-color: #E5E5E5 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+}
+
+.app-shell button.duo-lesson-pill:active,
+button.duo-lesson-pill:active {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+
+/* Compact mobile S-curve track (<640px) so Station 0, Station 1, AND Station 2 ("开始" hero puck) fit 100% above the 375x812 fold! */
+@media (max-width: 639px) {
+  .guitar-path.duo-map {
+    padding: 2px 0 6px;
+  }
+
+  .duo-map-canvas {
+    min-height: 418px;
+  }
+
+  .duo-map-trail {
+    height: 424px;
+  }
+
+  .duo-map-nodes,
+  .duo-sinuous-track {
+    gap: 18px !important;
+    padding: 14px 0 20px !important;
+  }
+
+  .duo-puck-anchor {
+    gap: 4px;
+  }
+
+  .duo-map-caption {
+    margin-top: 2px;
+  }
+
+  .duo-path-mascot {
+    top: 204px;
+  }
+}
+
+/* Smooth mobile scaling for 320px-479px so zero horizontal overflow occurs */
+@media (max-width: 479px) {
+  .duo-puck-anchor {
+    --puck-scale-x: 0.72;
+  }
+
+  .duo-lesson-popover {
+    --popover-caret-scale: 0.72;
+  }
+
+  .duo-map-trail {
+    width: 210px;
+  }
+
+  .duo-path-mascot {
+    left: calc(50% - 118px);
+    top: 206px;
+  }
+
+  .duo-path-mascot-figure {
+    width: 68px;
+    height: 68px;
+  }
+
+  .duo-path-mascot-img {
+    width: 66px !important;
+    height: 66px !important;
+  }
+
+  .duo-path-mascot-svg {
+    width: 64px;
+    height: 64px;
+  }
+
+  .duo-path-mascot-shadow {
+    width: 40px;
+    height: 8px;
+  }
+
+  .duo-path-mascot-bubble {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 359px) {
+  .duo-path-mascot {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2 · Compact Practice Warmup Drawer
+   -------------------------------------------------------------------------- */
+
+.guitar-warmup {
+  border: 2px solid var(--v4-border, #E5E5E5);
+  border-radius: 16px;
+  background: var(--v4-card-bg, #FFFFFF);
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4);
+  overflow: hidden;
+}
+
+.app-shell button.guitar-warmup-toggle,
+button.guitar-warmup-toggle {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.guitar-warmup-title {
+  min-width: 0;
+}
+
+.guitar-warmup-caret {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--ui-accent, #58CC02);
+}
+
+.guitar-warmup-body {
+  padding: 4px 14px 14px;
+  display: grid;
+  gap: 14px;
+  border-top: 2px solid color-mix(in srgb, var(--v4-border, #E5E5E5) 75%, transparent);
+}
+
+.guitar-warmup-block {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.guitar-warmup-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.guitar-warmup-heard {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ui-accent-strong, var(--ui-accent, #58CC02));
+}
+
+.guitar-quick-strings {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.app-shell .guitar-quick-strings button,
+.guitar-quick-strings button {
+  min-height: 44px;
+  padding: 8px 6px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 12px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-size: 14px;
+}
+
+.app-shell .guitar-quick-strings button:active,
+.guitar-quick-strings button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+.app-shell .guitar-quick-strings button.is-ringing,
+.guitar-quick-strings button.is-ringing {
+  border-color: var(--ui-accent, #58CC02) !important;
+  background: var(--ui-accent, #58CC02) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+.guitar-warmup-strum {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   3 · Accessible Duolingo Guitar Playground Modal (portaled to document.body)
+   -------------------------------------------------------------------------- */
+
+.guitar-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050 !important;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.62) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.guitar-playground {
+  width: min(660px, 100%);
+  max-height: min(92dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  background: var(--v4-card-bg, #FFFFFF);
+  color: var(--v4-ink, #3C3C3C);
+  box-shadow: 0 10px 0 var(--v4-border-lip, #D4D4D4), 0 24px 60px rgba(15, 23, 42, 0.34);
+}
+
+@media (min-width: 768px) {
+  .guitar-playground {
+    max-height: min(92dvh, 880px);
+  }
+}
+
+.guitar-modal-top {
+  flex-shrink: 0;
+  padding: 18px 22px 12px;
+  border-bottom: 2px solid var(--v4-border, #E5E5E5);
+  background: var(--v4-card-bg, #FFFFFF);
+}
+
+.guitar-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 22px 16px;
+}
+
+.guitar-modal-footer {
+  flex-shrink: 0;
+  padding: 10px 22px 16px;
+  border-top: 2px solid var(--v4-border, #E5E5E5);
+  background: var(--v4-card-bg, #FFFFFF);
+}
+
+.guitar-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.guitar-modal-title-wrap {
+  min-width: 0;
+}
+
+.guitar-modal-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guitar-modal-kicker {
+  display: inline-block;
+  color: var(--ui-accent-strong, var(--ui-accent, #58CC02));
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.guitar-sound-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #EEFCE2;
+  border: 1.5px solid #58CC02;
+  color: #367D00;
+  font-size: 11px;
+  font-weight: 900;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.guitar-sound-badge.is-live {
+  opacity: 1;
+  transform: scale(1);
+}
+
+html[data-surface-mode='dark'] .guitar-sound-badge {
+  background: #1B3B18;
+  border-color: #58CC02;
+  color: #9BF053;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-modal-header h2,
+.guitar-modal-header h2 {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.3;
+  margin: 4px 0 0;
+  color: var(--v4-ink, #3C3C3C);
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-close-btn,
+button.guitar-close-btn {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 14px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-close-btn:active,
+button.guitar-close-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+/* 3 Compact Non-Wrapping Duolingo Tabs */
+
+.guitar-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button,
+.guitar-tabs button {
+  min-height: 44px;
+  padding: 10px 6px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 14px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  white-space: nowrap !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button:hover:not([aria-selected='true']),
+.guitar-tabs button:hover:not([aria-selected='true']) {
+  background: var(--v4-soft-bg, #F7F7F7) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button[aria-selected='true'],
+.guitar-tabs button[aria-selected='true'] {
+  border-color: var(--ui-accent, #58CC02) !important;
+  background: var(--ui-accent, #58CC02) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 3px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button:active,
+.guitar-tabs button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button[aria-selected='true']:active,
+.guitar-tabs button[aria-selected='true']:active {
+  box-shadow: 0 1px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+.guitar-playground p {
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 0;
+}
+
+.guitar-panel-intro {
+  margin-bottom: 10px !important;
+  color: var(--v4-muted, #777777);
+}
+
+/* 6 Chord Selector Pills (both Playground .guitar-chord-pill and Warmup buttons) */
+
+.guitar-chord-pills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pill,
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pills button,
+.guitar-chord-pill,
+.guitar-chord-pills button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 6px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 12px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  white-space: nowrap;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pill:hover:not(.is-selected),
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pills button:hover:not([aria-pressed='true']) {
+  background: var(--v4-soft-bg, #F7F7F7) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pill.is-selected,
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pills button[aria-pressed='true'],
+.guitar-chord-pill.is-selected,
+.guitar-chord-pills button[aria-pressed='true'] {
+  border-color: var(--ui-accent, #58CC02) !important;
+  background: var(--ui-accent, #58CC02) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 3px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pill:active,
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pills button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pill.is-selected:active,
+:is(.app-shell, .guitar-modal-backdrop) .guitar-chord-pills button[aria-pressed='true']:active {
+  box-shadow: 0 1px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+/* Tab 1: Duolingo Toy-Block Soundbox & 6-Color Dopamine Pluck Bars */
+
+.guitar-wood {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 3px solid #FFE082;
+  border-radius: 22px;
+  background: #FFFDF5;
+  box-shadow: 0 4px 0 #F3C64F;
+}
+
+html[data-surface-mode='dark'] .guitar-wood {
+  background: #1B2D36;
+  border-color: #415A68;
+  box-shadow: 0 4px 0 #0D161A;
+}
+
+.guitar-soundhole {
+  position: absolute;
+  z-index: -1;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: rgba(255, 224, 130, 0.22);
+  border: 4px solid rgba(243, 198, 79, 0.45);
+  box-shadow: inset 0 0 0 9px rgba(255, 253, 245, 0.72);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+html[data-surface-mode='dark'] .guitar-soundhole {
+  background: rgba(255, 200, 0, 0.08);
+  border-color: rgba(255, 200, 0, 0.22);
+  box-shadow: inset 0 0 0 9px rgba(27, 45, 54, 0.7);
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch,
+button.guitar-string-touch {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px !important;
+  gap: 10px;
+  border: 2px solid color-mix(in srgb, var(--str-color, #1CB0F6) 44%, #FFFFFF) !important;
+  border-radius: 14px !important;
+  background: var(--str-soft, #FFFFFF) !important;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--str-lip, #1899D6) 45%, #E5E5E5) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  transition: transform 80ms ease, box-shadow 80ms ease, border-color 120ms ease;
+}
+
+html[data-surface-mode='dark'] :is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch,
+html[data-surface-mode='dark'] button.guitar-string-touch {
+  background: color-mix(in srgb, var(--str-color, #1CB0F6) 14%, #20323B) !important;
+  border-color: color-mix(in srgb, var(--str-color, #1CB0F6) 52%, #37464F) !important;
+  box-shadow: 0 3px 0 #0D161A !important;
+  color: #F1F5F9 !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch:hover,
+button.guitar-string-touch:hover {
+  border-color: var(--str-color, #1CB0F6) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch:active,
+button.guitar-string-touch:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--str-lip, #1899D6) 50%, #D4D4D4) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch.is-selected,
+button.guitar-string-touch.is-selected {
+  border-color: var(--str-color, #1CB0F6) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-string-touch.is-vibrating,
+button.guitar-string-touch.is-vibrating {
+  border-color: var(--str-color, #1CB0F6) !important;
+  box-shadow:
+    0 3px 0 var(--str-lip, #1899D6),
+    0 0 0 3px color-mix(in srgb, var(--str-color, #1CB0F6) 30%, transparent) !important;
+}
+
+.guitar-string-num {
+  flex-shrink: 0;
+  min-width: 40px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: center;
+  background: var(--str-color, #1CB0F6) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 2px 0 var(--str-lip, #1899D6);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.guitar-string-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.guitar-string-line {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--str-color, #1CB0F6);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--str-lip, #1899D6) 55%, transparent);
+}
+
+.guitar-string-touch.is-vibrating .guitar-string-line {
+  animation: guitar-vibrate 0.07s linear 6;
+}
+
+.guitar-string-note {
+  flex-shrink: 0;
+  min-width: 38px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: center;
+  background: var(--v4-card-bg, #FFFFFF);
+  color: var(--v4-ink, #3C3C3C);
+  border: 2px solid color-mix(in srgb, var(--str-color, #1CB0F6) 45%, var(--v4-border, #E5E5E5));
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.guitar-pluck-chip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #58CC02;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  animation: duo-chip-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.guitar-sound-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+
+.guitar-audio-status,
+.guitar-rhythm-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.guitar-ear-controls .guitar-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* Info & Challenge Cards */
+
+.guitar-note-card,
+.guitar-ear-challenge {
+  padding: 12px 14px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  border-radius: 16px;
+  margin-top: 10px;
+  background: var(--v4-soft-bg, #F7F7F7);
+}
+
+.guitar-note-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guitar-string-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.guitar-note-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--v4-card-bg, #FFFFFF);
+  border: 1.5px solid var(--v4-border, #E5E5E5);
+}
+
+.guitar-note-card p {
+  margin-top: 4px;
+}
+
+.guitar-ear-challenge.is-won {
+  border-color: var(--ui-accent, #58CC02);
+  background: var(--v4-accent-pill-bg, rgba(88, 204, 2, 0.12));
+}
+
+.guitar-ear-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.guitar-ear-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+
+.guitar-streak-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: color-mix(in srgb, var(--v4-duo-gold, #FFC800) 24%, var(--v4-card-bg, #FFFFFF));
+  border: 1.5px solid var(--v4-duo-gold, #FFC800);
+}
+
+.guitar-ear-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.guitar-ear-challenge small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--v4-muted, #777777);
+}
+
+/* Unified Button Hierarchy:
+   - Primary solid theme CTA (.guitar-action / .guitar-practice-cta)
+   - Pure white 3D secondary tactile buttons (.guitar-secondary-btn) */
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-action,
+button.guitar-action {
+  min-height: 46px;
+  padding: 10px 18px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--ui-accent, #58CC02) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302) !important;
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.35;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-action:hover,
+button.guitar-action:hover {
+  filter: brightness(1.04);
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-action:active,
+button.guitar-action:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-secondary-btn,
+button.guitar-secondary-btn {
+  min-height: 46px;
+  padding: 10px 14px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 14px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.35;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-secondary-btn:hover,
+button.guitar-secondary-btn:hover {
+  background: var(--v4-soft-bg, #F7F7F7) !important;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-secondary-btn:active,
+button.guitar-secondary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+/* Tab 2: Chord Room Action Row (2 equal pure-white 3D secondary buttons) */
+
+.guitar-chord-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.guitar-audio-status {
+  margin-top: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ui-accent-strong, var(--ui-accent, #58CC02));
+}
+
+:is(.app-shell, .guitar-modal-backdrop) button.guitar-practice-cta,
+button.guitar-practice-cta {
+  width: 100%;
+  margin: 0 !important;
+  background: var(--ui-accent, #58CC02) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+/* Explicit dark-mode reinforcement for portaled modal under document.body */
+
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-playground,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-modal-top,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-modal-footer {
+  background: var(--v4-card-bg, #1B2B33);
+  color: var(--v4-ink, #F1F5F9);
+  border-color: var(--v4-border, #37464F);
+}
+
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-modal-header h2,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-ear-head h3,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-rhythm h3,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-note-card b {
+  color: var(--v4-ink, #F1F5F9);
+}
+
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-note-card,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-ear-challenge {
+  background: var(--v4-soft-bg, #20323B);
+  border-color: var(--v4-border, #37464F);
+  color: var(--v4-ink, #F1F5F9);
+}
+
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-string-num,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-string-note,
+html[data-surface-mode='dark'] .guitar-modal-backdrop .guitar-note-pill {
+  background: var(--v4-card-bg, #1B2B33);
+  color: var(--v4-ink, #F1F5F9);
+  border-color: var(--v4-border, #37464F);
+}
+
+/* Tab 3: Strumming Rhythm Island */
+
+.guitar-rhythm {
+  text-align: center;
+  padding: 6px 0 4px;
+}
+
+.guitar-rhythm h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.guitar-loop-chords {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.guitar-loop-chip {
+  min-width: 52px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  background: var(--v4-card-bg, #FFFFFF);
+  color: var(--v4-ink, #3C3C3C);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.guitar-loop-chip.is-active {
+  border-color: var(--ui-accent, #58CC02);
+  background: var(--ui-accent, #58CC02);
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 var(--v4-accent-lip, #46A302);
+}
+
+.guitar-pattern {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 18px 0;
+}
+
+.guitar-beat-cell {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 6px 2px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  border-radius: 12px;
+  background: var(--v4-card-bg, #FFFFFF);
+  color: var(--v4-ink, #3C3C3C);
+  transition: transform 0.1s ease, background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.guitar-beat-cell.is-rest {
+  opacity: 0.65;
+}
+
+.guitar-beat-arrow {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.guitar-beat-count {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.72;
+}
+
+.guitar-beat-cell.is-active {
+  opacity: 1;
+  background: var(--v4-duo-gold, #FFC800);
+  border-color: var(--v4-duo-gold-lip, #E0A800);
+  color: #3C3C3C;
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 var(--v4-duo-gold-lip, #E0A800);
+}
+
+.guitar-rhythm-status {
+  margin-bottom: 16px !important;
+  font-weight: 700;
+}
+
+.guitar-rhythm-toggle {
+  min-width: 170px;
+}
+
+/* --------------------------------------------------------------------------
+   4 · HD SVG 6×4 Guitar Fretboard ChordFingeringPanel (Balanced 2-Column)
+   -------------------------------------------------------------------------- */
+
+:is(.app-shell, .guitar-modal-backdrop) .chord-fingering-panel,
+.chord-fingering-panel {
+  margin-top: 14px;
+  padding: 16px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  border-radius: 18px;
+  background: var(--v4-soft-bg, #F7F7F7);
+  color: var(--v4-ink, #3C3C3C);
+  box-shadow: none;
+}
+
+.chord-fingering-layout {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.chord-diagram-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px 6px;
+  border-radius: 16px;
+  border: 2px solid var(--v4-border, #E5E5E5);
+  background: var(--v4-card-bg, #FFFFFF);
+}
+
+.chord-diagram-svg-wrap {
+  width: 100%;
+  max-width: 164px;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: block;
+}
+
+.chord-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chord-svg-board {
+  fill: color-mix(in srgb, var(--v4-duo-gold, #FFC800) 14%, var(--v4-card-bg, #FFFFFF));
+  stroke: var(--v4-border, #E5E5E5);
+  stroke-width: 1.5;
+}
+
+html[data-surface-mode='dark'] .chord-svg-board {
+  fill: #243640;
+  stroke: #37464F;
+}
+
+.chord-svg-nut {
+  fill: #5D4037;
+}
+
+html[data-surface-mode='dark'] .chord-svg-nut {
+  fill: #C7A687;
+}
+
+.chord-svg-fret-wire {
+  stroke: #CBD5E1;
+  stroke-width: 1.6;
+}
+
+html[data-surface-mode='dark'] .chord-svg-fret-wire {
+  stroke: #475569;
+}
+
+.chord-svg-string {
+  stroke: #64748B;
+}
+
+html[data-surface-mode='dark'] .chord-svg-string {
+  stroke: #94A3B8;
+}
+
+.chord-svg-mute {
+  fill: #9CA3AF;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.chord-svg-open {
+  fill: none;
+  stroke: var(--v4-duo-green, #58CC02);
+  stroke-width: 2.5;
+}
+
+.chord-svg-dot {
+  fill: var(--ui-accent, #58CC02);
+  stroke: var(--v4-accent-lip, #46A302);
+  stroke-width: 1.5;
+}
+
+.chord-svg-finger-num {
+  fill: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.chord-svg-fret-num {
+  fill: var(--v4-muted, #777777);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.chord-svg-str-label {
+  fill: var(--v4-muted, #777777);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.chord-guide-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chord-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .chord-fingering-panel h2,
+.chord-fingering-panel h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--v4-ink, #3C3C3C);
+}
+
+.chord-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--v4-accent-pill-bg, rgba(88, 204, 2, 0.13));
+  border: 1.5px solid var(--v4-accent-pill-border, rgba(88, 204, 2, 0.45));
+  color: var(--ui-accent-strong, var(--v4-ink, #3C3C3C));
+}
+
+.chord-difficulty-line {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 700;
+  color: var(--v4-muted, #777777) !important;
+}
+
+.chord-finger-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.chord-finger-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--v4-card-bg, #FFFFFF);
+  border: 1.5px solid var(--v4-border, #E5E5E5);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v4-ink, #3C3C3C);
+  line-height: 1.4;
+}
+
+.chord-step-index {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--ui-accent, #58CC02);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.chord-strum-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--v4-card-bg, #FFFFFF);
+  border: 1.5px dashed var(--v4-border, #E5E5E5);
+  display: grid;
+  gap: 4px;
+}
+
+.chord-strum-instruction {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 800;
+  color: var(--v4-ink, #3C3C3C) !important;
+}
+
+.chord-switch-tip {
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: var(--v4-muted, #777777) !important;
+}
+
+.chord-panel-footnote {
+  display: block;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--v4-muted, #777777);
+}
+
+:is(.app-shell, .guitar-modal-backdrop) .chord-fingering-panel button.chord-select-btn,
+.chord-fingering-panel button.chord-select-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 16px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 12px !important;
+  background: var(--v4-card-bg, #FFFFFF) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+/* --------------------------------------------------------------------------
+   5 · Animations & 375px Mobile Safety
+   -------------------------------------------------------------------------- */
+
+@keyframes guitar-vibrate {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  25% { transform: translateY(-2.5px) scaleY(1.12); }
+  75% { transform: translateY(2.5px) scaleY(1.12); }
+}
+
+@keyframes duo-bubble-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+
+@keyframes duo-node-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+@keyframes duo-chest-wiggle {
+  0%, 78%, 100% { transform: translateY(0) scale(1); }
+  84% { transform: translateY(-3px) scale(1.04); }
+  90% { transform: translateY(0) scale(0.98); }
+  95% { transform: translateY(-2px) scale(1.02); }
+}
+
+@keyframes duo-chip-pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 560px) {
+  .chord-fingering-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chord-diagram-svg-wrap {
+    max-width: 196px;
+  }
+}
+
+@media (max-width: 480px) {
+  .guitar-modal-backdrop {
+    padding: 8px;
+  }
+
+  .guitar-playground {
+    max-height: 92dvh;
+    border-radius: 20px;
+  }
+
+  .guitar-modal-top {
+    padding: 12px 14px 10px;
+  }
+
+  .guitar-modal-header {
+    margin-bottom: 8px;
+  }
+
+  .guitar-modal-body {
+    padding: 10px 14px 12px;
+  }
+
+  .guitar-modal-footer {
+    padding: 8px 14px 12px;
+  }
+
+  :is(.app-shell, .guitar-modal-backdrop) .guitar-modal-header h2,
+  .guitar-modal-header h2 {
+    font-size: 17.5px;
+  }
+
+  .guitar-panel-intro {
+    font-size: 12.5px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .guitar-wood {
+    padding: 10px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+
+  :is(.app-shell, .guitar-modal-backdrop) button.guitar-string-row,
+  button.guitar-string-row {
+    min-height: 38px !important;
+    padding: 5px 8px !important;
+    gap: 8px;
+  }
+
+  .guitar-note-card {
+    padding: 8px 12px;
+    margin-top: 8px;
+  }
+
+  .guitar-note-card p {
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+
+  .guitar-challenge,
+  .guitar-ear-challenge {
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+
+  .guitar-ear-head {
+    margin-bottom: 6px;
+  }
+
+  .guitar-ear-controls {
+    margin-bottom: 6px;
+  }
+
+  .guitar-tabs {
+    gap: 6px;
+  }
+
+  :is(.app-shell, .guitar-modal-backdrop) .guitar-tabs button,
+  .guitar-tabs button {
+    min-height: 40px;
+    font-size: 12.5px !important;
+    padding: 8px 4px !important;
+  }
+
+  .guitar-chord-pills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .guitar-chord-actions-row {
+    grid-template-columns: 1fr;
+  }
+
+  .guitar-pattern {
+    gap: 4px;
+  }
+
+  .guitar-beat-cell {
+    min-height: 50px;
+  }
+
+  .guitar-beat-arrow {
+    font-size: 18px;
+  }
+
+  .guitar-quick-strings {
+    gap: 4px;
+  }
+
+  .app-shell .guitar-quick-strings button,
+  .guitar-quick-strings button {
+    padding: 6px 2px !important;
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-start-bubble,
+  .duo-map-node.tone-green.is-current::before,
+  .duo-map-node.tone-flame,
+  .guitar-string-touch.is-vibrating .guitar-string-line {
+    animation: none;
+  }
+
+  .guitar-beat-cell.is-active {
+    transform: none;
+  }
+}

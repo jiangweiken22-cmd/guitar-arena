@@ -1,0 +1,816 @@
+/* ==========================================================================
+   duolingo-v6-pages-bc.css
+   Scoped styles for Worker B pages:
+   - Page 2: Friends + Spirit Cards + Badges (FriendsPage.tsx)
+   - Page 3: Goals + Challenges + Teacher Records (TeacherBoard in Skills.tsx)
+   - Page 5: Compact Stats Allocation + Guitar Skill Tree Hub (StatsPage.tsx & Skills.tsx)
+   - Practice Hub Toolbox Trigger (PracticeHub.tsx)
+   Canvas: 85% crisp #FFFFFF + 2px solid #E5E5E5 + 0 4px 0 #E5E5E5 lip cards
+   ========================================================================== */
+
+.duo-bc-friends,
+.duo-bc-goals,
+.duo-compact-stats-card,
+.duo-sk-branches-card {
+  font-family: var(--duo-font-ui, 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+  color: #3C3C3C;
+  box-sizing: border-box;
+}
+
+.duo-bc-friends.page,
+.duo-bc-goals.page {
+  background: #FFFFFF;
+}
+
+/* ── Segmented Capsule Tabs (3 equal columns, >=44px touch target, zero clipping at 375px) ── */
+.duo-bc-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 4px !important;
+  padding: 4px !important;
+  margin: 0 0 14px;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+  overflow: hidden !important;
+}
+
+.duo-bc-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.duo-bc-tab {
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 8px 4px !important;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #6B7280;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px !important;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.duo-bc-tab svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 15px !important;
+}
+
+.duo-bc-tab:hover:not(.is-active):not(:disabled) {
+  background: #EFEFEF;
+  color: #3C3C3C;
+}
+
+.duo-bc-tab.is-active {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: 0 2px 0 #84D8FF !important;
+}
+
+.duo-bc-tab:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #BAE6FD;
+}
+
+/* ── Crisp 3D Lip Card Base ── */
+.duo-bc-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.duo-bc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.duo-bc-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Primary & Secondary 3D Action Buttons (>=44px) ── */
+.duo-bc-btn-primary {
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  border: 0;
+  background: #58CC02;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #46A302;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.duo-bc-btn-primary:hover:not(:disabled) {
+  background: #61E002;
+}
+
+.duo-bc-btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+}
+
+.duo-bc-btn-secondary {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  color: #1CB0F6;
+  box-shadow: 0 4px 0 #E5E5E5;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.duo-bc-btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+/* ── Page 2: FriendsPage crisp card overrides ── */
+.friends-page.duo-bc-friends .friend-card,
+.friends-page.duo-bc-friends .friends-together,
+.friends-page.duo-bc-friends .friends-empty {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #E5E5E5;
+}
+
+.friends-page.duo-bc-friends .friends-page-head {
+  background-color: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  margin-bottom: 14px;
+}
+
+.duo-bc-poster-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.duo-bc-poster-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.duo-bc-poster-copy b {
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-bc-poster-copy span {
+  font-size: 14px;
+  color: #6B7280;
+  font-weight: 700;
+}
+
+/* ── Page 3: TeacherBoard / Goals Hub ── */
+.view-teacher-board.duo-bc-goals .tb-title {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.view-teacher-board.duo-bc-goals .sd-panel {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #E5E5E5;
+}
+
+.duo-goal-ring-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+@media (max-width: 639px) {
+  .duo-goal-ring-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .duo-goal-ring-card > .duo-bc-btn-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+.duo-goal-ring-wrap {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.duo-goal-ring-svg {
+  width: 92px;
+  height: 92px;
+  transform: rotate(-90deg);
+}
+
+.duo-goal-ring-track {
+  fill: none;
+  stroke: #EFEFEF;
+  stroke-width: 10;
+}
+
+.duo-goal-ring-fill {
+  fill: none;
+  stroke: #58CC02;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 240ms ease;
+}
+
+.duo-goal-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.duo-goal-ring-center b {
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-goal-ring-center small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6B7280;
+}
+
+.duo-goal-ring-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.duo-goal-ring-copy h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-goal-ring-copy p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6B7280;
+}
+
+.duo-goal-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #D7FFB8;
+  color: #46A302;
+  border: 1.5px solid #58CC02;
+}
+
+.duo-goal-pill.is-pending {
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FDE68A;
+}
+
+/* Teacher Avatar Badge & Tier Row */
+.duo-teacher-badge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.duo-teacher-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.duo-teacher-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+  background: #F7F7F7;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.duo-teacher-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.duo-teacher-profile-text b {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-teacher-profile-text small {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6B7280;
+}
+
+.duo-tier-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.duo-tier-chip {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 2px solid #E5E5E5;
+  background: #F7F7F7;
+  color: #6B7280;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-tier-chip.is-lit {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+  box-shadow: 0 2px 0 #FDE68A;
+}
+
+/* Fretboard Trainer Drawer Toggle inside Challenges */
+.duo-trainer-drawer-toggle {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #F7F7F7;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.duo-trainer-drawer-body {
+  margin-top: 14px;
+}
+
+/* ── Page 5: CompactStatsAllocationCard ── */
+.duo-compact-stats-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.duo-compact-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.duo-compact-stats-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duo-compact-points-badge,
+.duo-compact-points-badge.is-zero {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FFF5D6;
+  border: 2px solid #FFC800;
+  color: #9A5B00;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.duo-compact-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-compact-stat-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+}
+
+.duo-compact-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #3C3C3C;
+  white-space: nowrap;
+}
+
+.duo-compact-stat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.duo-compact-stat-row.is-intonation .duo-compact-stat-dot,
+.duo-compact-stat-row.is-intonation .duo-compact-stat-fill {
+  background: #1CB0F6;
+}
+
+.duo-compact-stat-row.is-rhythm .duo-compact-stat-dot,
+.duo-compact-stat-row.is-rhythm .duo-compact-stat-fill {
+  background: #FF9600;
+}
+
+.duo-compact-stat-row.is-steadiness .duo-compact-stat-dot,
+.duo-compact-stat-row.is-steadiness .duo-compact-stat-fill {
+  background: #58CC02;
+}
+
+.duo-compact-stat-row.is-courage .duo-compact-stat-dot,
+.duo-compact-stat-row.is-courage .duo-compact-stat-fill {
+  background: #CE82FF;
+}
+
+.duo-compact-stat-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.duo-compact-stat-track {
+  flex: 1 1 auto;
+  height: 12px;
+  border-radius: 999px;
+  background: #E5E5E5;
+  overflow: hidden;
+  position: relative;
+}
+
+.duo-compact-stat-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-width: 12px;
+  border-radius: 999px;
+  transition: width 200ms ease;
+}
+
+.duo-compact-stat-fill::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.duo-compact-stat-lv {
+  font-size: 13px;
+  font-weight: 800;
+  color: #777777;
+  min-width: 38px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-compact-stat-plus {
+  width: 44px;
+  height: 40px;
+  border-radius: 12px;
+  border: 0;
+  background: #58CC02;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #46A302;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.duo-compact-stat-plus:hover:not(:disabled) {
+  background: #61E002;
+}
+
+.duo-compact-stat-plus:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+}
+
+.duo-compact-stat-plus:disabled {
+  background: #E5E5E5;
+  border: 0;
+  color: #AFAFAF;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.duo-compact-stats-notice {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1899D6;
+}
+
+/* ── Page 5: Inline 6-Branch Skill Route Explorer inside Skills.tsx ── */
+.duo-sk-branches-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+
+.duo-sk-branches-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.duo-sk-branches-top h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-sk-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #F7F7F7;
+  flex: 1 1 220px;
+  max-width: 340px;
+}
+
+.duo-sk-search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #3C3C3C;
+}
+
+.duo-sk-branch-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.duo-sk-branch-pill {
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.duo-sk-branch-pill.is-active {
+  border-color: #1CB0F6;
+  background: #F0F9FF;
+  box-shadow: 0 3px 0 #BAE6FD;
+}
+
+.duo-sk-branch-pill.is-dim {
+  opacity: 0.45;
+}
+
+.duo-sk-branch-pill-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.duo-sk-branch-pill-copy b {
+  font-size: 15px;
+  font-weight: 800;
+  color: #3C3C3C;
+}
+
+.duo-sk-branch-pill-copy small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B7280;
+}
+
+.duo-sk-inline-chart {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px solid #EFEFEF;
+}
+
+/* ── PracticeHub Quick Toolbox Bar ── */
+.duo-practice-toolbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.duo-practice-toolbox-btn {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.duo-practice-toolbox-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #E5E5E5;
+}
+
+/* Clean primary-tab header rhythm on Page 3 & Page 5 + compact PracticeHub disabled buttons */
+.app-shell.duo-v6-shell main.view-teacher-board.duo-bc-goals > .tb-hero,
+.app-shell.duo-v6-shell main.view-teacher-board.duo-bc-goals > .page-title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.app-shell.duo-v6-shell main.view-skills h1 span {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: inherit !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-actions button:disabled,
+.app-shell.duo-v6-shell main.view-practice .timer-secondary-actions button:disabled {
+  min-height: 48px !important;
+  height: 48px !important;
+  aspect-ratio: auto !important;
+  border-radius: 14px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  color: #AFAFAF !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-bc-tab,
+  .duo-bc-btn-primary,
+  .duo-bc-btn-secondary,
+  .duo-compact-stat-plus,
+  .duo-compact-stat-fill,
+  .duo-sk-branch-pill,
+  .duo-practice-toolbox-btn,
+  .duo-goal-ring-fill {
+    transition: none !important;
+  }
+  .duo-bc-tab:active:not(:disabled),
+  .duo-bc-btn-primary:active:not(:disabled),
+  .duo-bc-btn-secondary:active:not(:disabled),
+  .duo-compact-stat-plus:active:not(:disabled),
+  .duo-practice-toolbox-btn:active {
+    transform: none !important;
+  }
+}

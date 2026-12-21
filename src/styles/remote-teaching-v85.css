@@ -1,0 +1,1096 @@
+/* ==========================================================================
+   练吉他 v8.5 · AI 可听 7 和弦指板 + 远程支教闭环样式（Wave C）
+   严格规范：全纯类选择器，零复杂伪类依赖，触控目标 >= 44px，适配 1440/768/375px
+   ========================================================================== */
+
+/* ── 1. 可听彩色六线指板（SvgChordFretboardAid） ── */
+
+.v8-chord-aid-card.is-sounding {
+  border-color: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.v85-chord-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.v85-chord-audio-btn {
+  flex: 1 1 110px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid #fdba74;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #9a3412;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.v85-chord-audio-btn:hover {
+  background: #fff7ed;
+  border-color: #f97316;
+  transform: translateY(-1px);
+}
+
+.v85-chord-audio-btn.is-arpeggio {
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+.v85-chord-audio-btn.is-arpeggio:hover {
+  background: #f0f9ff;
+  border-color: #0284c7;
+}
+
+.v85-chord-audio-btn.is-playing {
+  background: #ea580c;
+  border-color: #c2410c;
+  color: #ffffff;
+  transform: translateY(1px);
+}
+
+.v85-chord-audio-btn.is-arpeggio.is-playing {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.v85-chord-dot-btn {
+  cursor: pointer;
+}
+
+/* ── 2. AI 助教常驻「常用 7 和弦速查与听音指板」 ── */
+
+.v85-chord-studio {
+  border-radius: 18px;
+  border: 2px solid #fed7aa;
+  background: linear-gradient(135deg, #fffaf5 0%, #ffffff 55%, #f0f9ff 100%);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v85-chord-studio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v85-chord-studio-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #9a3412;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v85-chord-studio-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.v85-chord-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v85-chord-pill {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #e2e8f0;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.v85-chord-pill:hover {
+  border-color: #fb923c;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.v85-chord-pill.is-active {
+  border-color: #c2410c;
+  background: #ea580c;
+  color: #ffffff;
+}
+
+.v85-chord-studio-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.v85-chord-studio-meta {
+  border-radius: 15px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.v85-chord-meta-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v85-chord-pitfall-tip {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0c4a6e;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.v85-chord-meta-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v85-chord-meta-name {
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.v85-chord-meta-code {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.v85-chord-meta-tip {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.v85-chord-drill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fefce8;
+  border: 1.5px solid #fde047;
+}
+
+.v85-chord-drill-text {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #854d0e;
+  line-height: 1.45;
+  flex: 1 1 180px;
+}
+
+/* ── 3. 视频回课 4 项远程自检清单 + 文件体积提醒 + 真实上传进度条 ── */
+
+.v85-remote-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.v85-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.v85-checklist-badge {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+.v85-file-meta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.v85-size-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.v85-upload-progress-card {
+  width: 100%;
+  max-width: 460px;
+  margin: 12px auto 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f0f9ff;
+  border: 1.5px solid #7dd3fc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.v85-upload-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0369a1;
+}
+
+.v85-upload-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  overflow: hidden;
+}
+
+.v85-upload-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+  transition: width 0.18s ease;
+}
+
+.v85-upload-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* ── 4. 视频时间轴打点与可点击跳转胶囊 ── */
+
+.v85-ts-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.v85-ts-bar-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.v85-ts-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #7dd3fc;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+
+.v85-ts-chip:hover:not(:disabled) {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.v85-ts-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.v85-ts-chip.is-teacher {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.v85-ts-chip.is-teacher:hover:not(:disabled) {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+.v85-ts-insert-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.v85-ts-insert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border-radius: 12px;
+  border: 2px solid #fdba74;
+  border-bottom-width: 3px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v85-ts-insert-btn:hover {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+
+.v85-saved-ts-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffaf5;
+  border: 1.5px solid #fed7aa;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v85-saved-ts-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #9a3412;
+}
+
+.v85-saved-ts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v85-saved-ts-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+/* ── 5. 老师 1 对多远程支教模板库 & 全选按钮（AssignmentsPanel） ── */
+
+.v85-select-all-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.v85-select-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #fdba74;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v85-select-all-btn:hover:not(:disabled) {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+
+.v85-select-all-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.v85-template-library {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v85-template-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v85-template-head b {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.v85-template-head small {
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.v85-template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v85-template-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #1e293b;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+}
+
+.v85-template-card:hover {
+  border-color: #fe6b35;
+  background: #fff7ed;
+  transform: translateY(-1px);
+}
+
+.v85-template-card.is-applied {
+  border-color: #ea580c;
+  background: #fff1e8;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.14);
+}
+
+.v85-template-card strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.v85-template-card small {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* ── 6. 老师 AI 高频卡点可视化占比条 + 一键群发微处方 ── */
+
+.v85-topic-section {
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v85-topic-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v85-topic-section-head b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.v85-topic-section-head small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.v85-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .v85-topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.v85-tch-consult-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.v85-tch-ai-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.v85-topic-card {
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v85-topic-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v85-topic-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.v85-topic-pct {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.v85-topic-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.v85-topic-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 6px;
+  transition: width 0.25s ease;
+}
+
+.v85-topic-meta {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.v85-topic-broadcast-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #fdba74;
+  border-bottom-width: 3px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.v85-topic-broadcast-btn:hover:not(:disabled) {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+
+.v85-topic-broadcast-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.v85-topic-broadcast-ok {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 9px;
+  padding: 5px 9px;
+}
+
+/* ── 7. 老师工作台 BrandLogo 与 AI 待办入口提示条 ── */
+
+.page.teacher-page .tch-brand-mark svg,
+.page.teacher-page .tch-topbar-mark svg {
+  display: block;
+}
+
+.v85-tch-ai-todo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+  border: 1.5px solid #fda4af;
+  color: #9f1239;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+/* ── 8. v8.6 吉他/贝司/电吉他 5 维专业弹奏 AI 简评卡 & 明日微练习条 ── */
+
+.v86-rubric-card {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.v86-rubric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.v86-inst-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  max-width: 100%;
+}
+
+.v86-inst-badge.is-acoustic_guitar {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.v86-inst-badge.is-classical_guitar {
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.v86-inst-badge.is-electric_guitar {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.v86-inst-badge.is-bass {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.v86-inst-badge.is-ukulele {
+  border-color: #fde047;
+  background: #fefce8;
+  color: #854d0e;
+}
+
+.v86-inst-badge.is-unknown {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.v86-score-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.v86-score-pill b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #b45309;
+  line-height: 1;
+}
+
+.v86-score-pill svg {
+  color: #f59e0b;
+  align-self: center;
+}
+
+.v86-invalid-play-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.v86-rubric-summary {
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #dbeafe;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.v86-dim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.v86-dim-pill {
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.v86-dim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.v86-dim-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e293b;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.v86-dim-score {
+  font-size: 12px;
+  font-weight: 900;
+  color: #0369a1;
+  white-space: nowrap;
+}
+
+.v86-dim-bars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.v86-dim-seg {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.v86-dim-bars.is-high .v86-dim-seg.is-filled {
+  background: #22c55e;
+}
+
+.v86-dim-bars.is-mid .v86-dim-seg.is-filled {
+  background: #38bdf8;
+}
+
+.v86-dim-bars.is-low .v86-dim-seg.is-filled {
+  background: #f59e0b;
+}
+
+.v86-dim-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.v86-drill-bar {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  border: 1.5px solid #fcd34d;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v86-drill-info {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v86-drill-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  color: #b45309;
+  line-height: 1.3;
+}
+
+.v86-drill-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #78350f;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.v86-drill-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid #ea580c;
+  border-bottom-width: 3px;
+  background: #f97316;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.v86-drill-cta:hover {
+  background: #ea580c;
+  transform: translateY(-1px);
+}
+
+.v86-history-inst-tag {
+  font-style: normal;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.v86-history-inst-tag.is-acoustic_guitar {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+.v86-history-inst-tag.is-classical_guitar {
+  background: #f5f3ff;
+  color: #5b21b6;
+  border-color: #c4b5fd;
+}
+
+.v86-history-inst-tag.is-electric_guitar {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.v86-history-inst-tag.is-bass {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+.v86-history-inst-tag.is-ukulele {
+  background: #fefce8;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.v86-history-score-tag {
+  font-style: normal;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+  font-weight: 800;
+}
+
+.v86-history-invalid-tag {
+  font-style: normal;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  font-weight: 800;
+}
+
+/* ── 响应式收口 ── */
+
+@media (max-width: 767px) {
+  .v85-chord-studio-body,
+  .v85-template-grid,
+  .v85-topic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v86-dim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v86-drill-cta {
+    width: 100%;
+  }
+}
+
+@media (max-width: 340px) {
+  .v86-dim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,719 @@
+/* ==========================================================================
+   duo-shell.css · Wave 2 · W2-2 · App 壳与导航重做（Duolingo shell）
+   --------------------------------------------------------------------------
+   几何/结构真值：docs/duo-redo/03-duo-layout-patterns.md（§1 手机、§2 桌面、
+   §3.3 横屏矮视口、§6.2 骨架配方）与 docs/duo-redo/02-duo-live-css.md §7（导航）。
+   色值真值：docs/duo-redo/07-our-theme.md §8（本层只消费 --duo-* token，
+   每个都带兜底色，因此 duo-theme.css 尚未落地时本层也能独立正确渲染）。
+   问题依据：docs/duo-redo/06-our-problems.md A3 / A4 / A6 / A8 / A12 / A13。
+
+   ⚠ 载入顺序（必须）：本文件要在 App.tsx 里**排在 duo-layout.css 之后**导入，
+     真实顺序 = 全部 view/component CSS → stardew → prototype-theme → styles.css
+     → game-ui → duo-cta → duo-progress → duo-layout → **duo-shell** → nunito。
+     本层与 game-ui.css / duo-layout.css 有大量同特异度选择器，靠"后加载"收口。
+
+   ⚠ 刻意不做的事（与 03 号文档结论 5 相反，主代理已裁决）：
+     **不把手机内容区改成 position:fixed 的内部滚动容器**。
+     scripts/regression-mobile.mjs 依赖 window.scrollTo / scrollIntoView，
+     styles.css:286-288 有因滚动落点漂移而回滚的记录。保留文档滚动，
+     只修边距、高度与 chrome 预算。
+
+   ⚠ 类名红线：`.nav` / `.tab-bar` / `.nav-links` / `.text-button` / `.ghost-link`
+     被 regression-mobile.mjs 当语义用（顶栏 / 底栏 / 侧栏 / 触控豁免），
+     本层一个字都没改，也不允许后续批次改名。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0 · 壳层令牌
+   -------------------------------------------------------------------------- */
+:root {
+  /* 三段式 chrome 预算（03 §1.1 / §1.3） */
+  --duo-shell-nav-h: 58px;        /* 顶栏 58px（Duolingo App 顶栏实测） */
+  --duo-shell-statusbar-h: 54px;  /* 常驻状态条：44 触控 + 4×2 内边距 + 2 边 = 54 */
+  --duo-shell-tabbar-h: 82px;     /* 底部常驻条 82px（03 §1.3） */
+
+  /* 左右安全边距：手机 16 / 桌面 24（03 §1.4 结论 5，阶梯常量，不用 clamp） */
+  --duo-shell-gutter: 16px;
+
+  /* 桌面壳（03 §2） */
+  --duo-shell-nav-w: 88px;        /* <1160 图标轨 = 56 + 16×2 */
+  --duo-shell-nav-w-open: 256px;  /* ≥1160 展开轨 = 224 + 16×2 */
+  --duo-shell-max: 1140px;        /* App 壳 max-width */
+  --duo-shell-rail-w: 380px;      /* 右栏容器（内容 368px） */
+  --duo-shell-col-read: 704px;    /* Duolingo 主内容列宽（见 §3.4 说明） */
+
+  /* 分隔线：Duolingo 全站只有 2px 一种（06 B1） */
+  --duo-shell-rule: 2px;
+
+  /* 横屏矮视口（03 §3.3 招 2：间距收到 8px） */
+  --duo-gap: 16px;
+  --duo-gap-compact: 8px;
+
+  /* 字号地板（06 A12 / A13：实测低到 8.33px，≤360px 时 7.5px） */
+  --duo-type-floor: 11px;         /* 辅助文字地板 */
+  --duo-type-floor-body: 12px;    /* 正文内 small 地板 */
+}
+
+/* --------------------------------------------------------------------------
+   1 · 字号地板（修 A12「今日目标 8.33px」/ A13「tab 标签 10.5px」的根因）
+   根因是 UA 的 `small { font-size: smaller }` 与父级 9–10px 连乘：
+   10px × 0.8333 = 8.33px、9px × 0.8333 = 7.5px。
+   这里用 max() 把地板钉死，同时保留 `small` 相对父级缩小的语义。
+   -------------------------------------------------------------------------- */
+small, sub, sup {
+  font-size: max(var(--duo-type-floor), 0.8333em);
+}
+/* 正文段落里的 small 提到 12px 地板（07 §4 字阶最小档） */
+.app-shell p small,
+.app-shell li small,
+.app-shell td small {
+  font-size: max(var(--duo-type-floor-body), 0.8333em);
+}
+
+/* --------------------------------------------------------------------------
+   2 · 手机壳（≤767px）：顶栏 58px + 状态条 54px + 底栏 82px，边距统一 16px
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* 2.1 顶栏：58px + 2px 底边（02 §7.2 / 03 §1.2）。
+     保留 position:sticky + 文档滚动（见文件头"刻意不做的事"）。 */
+  .app-shell > .nav {
+    min-height: calc(var(--duo-shell-nav-h) + env(safe-area-inset-top, 0px));
+    padding: 0 var(--duo-shell-gutter);
+    padding-top: env(safe-area-inset-top, 0px);
+    gap: var(--duo-gap-compact);
+    background: var(--duo-n-0, #FFFFFF);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+  }
+  /* 顶栏内的可点区域一律 ≥44×44（regression-mobile.mjs 每视口专项审计） */
+  .app-shell > .nav .brand { min-width: 44px; min-height: 44px; }
+  .app-shell > .nav .nav-settings { width: 44px; height: 44px; }
+
+  /* 2.2 修 A4（P0）：`.app-main` 的 56px padding-top 与 in-flow 的 sticky `.nav`
+     双重计入 → 除首页外每页顶部 56px 全宽死白带。
+     根源在 src/styles/game-ui.css:307（`@media (max-width:767px)` 里写死
+     `padding-top: calc(56px + env(safe-area-inset-top, 0px))`，非本批文件所有权，
+     已上交主代理）。此处按 06 A4 的方案 (b) 收口：nav 一律 in-flow sticky +
+     app-main padding-top:0。 */
+  .app-shell > .app-main { padding-top: 0; }
+
+  /* 唯一例外：首页女王主题的 `.nav` 是 position:absolute 浮层
+     （src/views/home.css:1906，条件 max-width:800px + min-height:501px），
+     此时 app-main 必须让出顶栏高度，否则 Hero 文案压到品牌栏下。 */
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) > .app-main {
+    padding-top: calc(var(--duo-shell-nav-h) + env(safe-area-inset-top, 0px));
+  }
+
+  /* 2.3 修 A3（P0）：状态条 131px 三行 → Duolingo 顶栏式单行 54px。
+     顺序 [🔥 连续] [✦ 积分] [今日目标进度条 flex:1] [语言切换]。
+     左右内边距 = --duo-shell-gutter，与 .nav / .page / .tab-bar 同一条基准线
+     （修 A6：状态条 12px vs 页面 16px 的 4px 错位）。 */
+  .app-shell .learning-status-bar {
+    position: sticky;
+    top: 0;
+    z-index: 29;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--duo-gap-compact);
+    height: var(--duo-shell-statusbar-h);
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 4px var(--duo-shell-gutter);
+    background: var(--duo-n-0, #FFFFFF);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+  }
+  /* 数据胶囊：只留 emoji + 数字（Duolingo 顶栏口径），文字标签转为屏幕阅读器专用，
+     这样语言切换的视觉面积不再反超核心数据（A3 实测 2.0–2.5 倍倒挂）。
+     用 clip-path 隐藏而不是 display:none，可访问名称与文案不丢。 */
+  .app-shell .learning-status-pill {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    padding: 0 10px;
+    gap: 4px;
+    border: var(--duo-shell-rule) solid var(--duo-n-3, #EEE7DD);
+    border-radius: 999px;
+    background: var(--duo-n-0, #FFFFFF);
+    font-size: var(--duo-type-floor-body);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .app-shell .learning-status-pill small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    font-size: var(--duo-type-floor);
+  }
+  /* 今日目标：单行内联，进度条吃掉中段剩余宽度（不再是独占一行的 16px 条） */
+  .app-shell .learning-status-goal {
+    flex: 1 1 auto;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    gap: var(--duo-gap-compact);
+    justify-self: stretch;
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: 0;
+    order: 0;
+  }
+  .app-shell .learning-status-goal-copy {
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    font-size: var(--duo-type-floor-body);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  /* 12px 而不是 10px：A12 的 8.33px 就是 10px × 0.8333 得来的 */
+  .app-shell .learning-status-goal-copy b { font-size: var(--duo-type-floor-body); }
+  .app-shell .learning-status-goal-copy small { font-size: var(--duo-type-floor); }
+  .app-shell .learning-status-track { flex: 1 1 auto; min-width: 40px; height: 16px; }
+  /* 0% 填充时轨道读成"空白胶囊"（线上读图实测）：补 2px 描边让轨道轮廓永远可见 */
+  .app-shell .learning-status-bar .learning-status-track {
+    border: var(--duo-shell-rule) solid var(--duo-n-3, #EEE7DD);
+    box-sizing: border-box;
+  }
+
+  /* 窄屏预算补丁（2026-10-20 线上读图实测）：390 宽下四件总预算溢出 ~12px，
+     「今日目标 0%·待完成」被截断、进度轨被读成"空白胶囊"。
+     ≤420px 时：gap 12→8、胶囊内边距 10→8、目标详情小字（"0% · 待完成"）
+     让位给进度轨（信息仍在 title/详情页，不丢），语言钮 padding 6→4（44×44 不动）。 */
+  @media (max-width: 420px) {
+    .app-shell .learning-status-bar { gap: 8px; }
+    .app-shell .learning-status-pill { padding: 0 8px; }
+    .app-shell .learning-status-goal-copy { flex-direction: row; }
+    .app-shell .learning-status-goal-copy small {
+      position: absolute;
+      width: 1px; height: 1px; margin: -1px; padding: 0;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .app-shell .language-control button { padding: 0 4px; }
+  }
+
+  /* 语言切换内联到右侧：去掉胶囊底与地球图标，只保留两枚 44×44 的文字按钮。
+     触控区严格保持 44×44（历史上压到 34×26 被门禁拦下）；
+     视觉面积从 130.8×52 降到 88×44，且不再有 margin-right:56px 的死区。 */
+  .app-shell .language-control {
+    flex: 0 0 auto;
+    order: 9;
+    margin-left: auto;
+    margin-right: 0;
+    grid-column: auto;
+    grid-row: auto;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .app-shell .language-control > svg { display: none; }
+  .app-shell .language-control button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 12px;
+    font-size: var(--duo-type-floor-body);
+    font-weight: 700;
+    color: var(--duo-n-6, #797268);
+    background: transparent;
+  }
+  .app-shell .language-control button[aria-pressed='true'] {
+    color: var(--duo-flame-800, #B83B00);
+    background: var(--duo-flame-100, #FCF2ED);
+    font-weight: 800;
+  }
+
+  /* 2.4 底部常驻条 82px：border-top 2px、padding 16、gap 12、纯白、无圆角无投影
+     （03 §1.3）。原 22px 上圆角 + 模糊投影是 06 B3 判定的"两套立体语言"之一。 */
+  .app-shell .tab-bar {
+    height: calc(var(--duo-shell-tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    border-top: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+    border-radius: 0;
+    background: var(--duo-n-0, #FFFFFF);
+    box-shadow: none;
+  }
+  /* 82 − 16×2 = 50px 净内容高（03 §1.3）：32 图标 + 18 文字行 */
+  .app-shell .tab-bar button {
+    min-height: 50px;
+    padding: 6px 2px;
+    gap: 2px;
+    border-radius: 12px;
+    font-size: var(--duo-type-floor);   /* 修 A13：10.5px → 11px 地板 */
+    line-height: 14px;
+    color: var(--duo-n-6, #797268);
+  }
+  .app-shell .tab-bar button.active {
+    color: var(--duo-flame-800, #B83B00);
+    background: var(--duo-n-1, #FEFBF5);
+    font-weight: 800;
+  }
+  .app-shell .tab-bar button.active svg { color: var(--duo-flame-800, #B83B00); }
+
+  /* 2.5 页面左右安全边距统一 16px（修 A6 的"4~5 条左基准线并存"）；
+     页顶留白收到 16px，让非首页首个业务区块落进 y ≤ 130 的预算：
+     58(nav) + 0(A4 已修) + 54(状态条) + 16 = 128。
+     页底 = 底栏 82 + 24 呼吸（03 §1.5 的 182px 口径按我们的 82px 底栏折算）。 */
+  .app-shell .page {
+    padding: 16px var(--duo-shell-gutter) calc(var(--duo-shell-tabbar-h) + 24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ≤360px：320 档实测预算最紧，把「今日目标」的文字整块转屏读，只留进度条，
+   避免 flex nowrap 把状态条撑出横向溢出（门禁：scrollWidth ≤ innerWidth + 1）。 */
+@media (max-width: 360px) {
+  .app-shell .learning-status-goal-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app-shell .learning-status-pill { padding: 0 8px; }
+}
+
+/* --------------------------------------------------------------------------
+   3 · 桌面壳（≥768px，且非紧凑横屏）
+   两态制，取消"平板专用布局"这个概念（03 §3.1 结论 9）：
+   · 768–1159：88px 图标轨
+   · ≥1160：256px 展开轨（图标 32×32 + 文字 15px/800/uppercase/.4px）
+   全部带 (min-height: 501px) 门控：regression-mobile.mjs:420 断言
+   「width<1280 && height<=500 时 tabBar 可见且 nav-links 不可见」，
+   少了这个门控，844×390 会同时出现底栏与侧栏而直接挂门禁。
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (min-height: 501px) {
+  :root {
+    --nav-w: var(--duo-shell-nav-w);
+    --topbar-h: var(--duo-shell-nav-h);
+    --duo-shell-gutter: 24px;
+  }
+
+  /* 3.1 左侧导航轨：88px、padding 0 16px、右侧 2px 分隔线、滚动条隐藏 */
+  .app-shell > .nav,
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) > .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: var(--nav-w);
+    min-height: 0;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 16px;
+    gap: var(--duo-gap-compact);
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background: var(--duo-n-0, #FFFFFF);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+    border-right: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+  }
+  .app-shell > .nav::-webkit-scrollbar { display: none; }
+
+  /* 收起态：只留图标，文字与次级入口隐藏（03 §2.2） */
+  .app-shell .brand { width: 100%; min-height: 44px; justify-content: center; padding: 0; }
+  .app-shell .brand-text,
+  .app-shell .nav-secondary { display: none; }
+  .app-shell .nav-settings { display: none; }
+  .app-shell .nav-links { display: grid; gap: var(--duo-gap-compact); }
+  /* 导航项 48px（03 §2.2）；触控 ≥44×44 由门禁保证 */
+  .app-shell .nav-links button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 12px;              /* Duolingo hover 圆角 12px */
+    color: var(--duo-n-6, #797268);
+  }
+  .app-shell .nav-links button span { display: none; }
+  .app-shell .nav-links button:hover { background: var(--duo-n-1, #FEFBF5); }
+  .app-shell .nav-links button.active {
+    color: var(--duo-flame-800, #B83B00);
+    background: var(--duo-n-1, #FEFBF5);
+    box-shadow: none;                 /* 去掉 inset 3px 橙指示条：激活态只用颜色 */
+  }
+  .app-shell .nav-links button.active svg { color: var(--duo-flame-800, #B83B00); }
+
+  /* 3.2 内容区让出导航轨；壳 max-width 1140 居中（03 §2.3） */
+  .app-shell > .app-main {
+    margin-left: var(--nav-w);
+    padding-top: 0;
+    min-width: 0;
+    overflow: visible;
+  }
+  .app-shell .page {
+    max-width: var(--duo-shell-max);
+    margin-inline: auto;
+    padding: 24px var(--duo-shell-gutter) 64px;
+  }
+
+  /* 3.3 桌面顶栏与状态条：都收到 58 / 54，chrome 预算 112px（原 78 + 69 = 147）。
+     状态条吸在顶栏下沿（沿用 game-ui.css:127 的 top: var(--topbar-h) 口径，
+     并把断点从 1280 提前到 768，让 Pad 也一致）。 */
+  .app-shell .app-topbar {
+    height: var(--topbar-h);
+    padding: 0 var(--duo-shell-gutter);
+    border-bottom: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+  }
+  .app-shell .learning-status-bar {
+    position: sticky;
+    top: var(--topbar-h);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--duo-shell-gutter);
+    height: var(--duo-shell-statusbar-h);
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 4px var(--duo-shell-gutter);
+    background: var(--duo-n-0, #FFFFFF);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+  }
+  /* 修 A8（桌面状态条中段 525px 死区）：进度条吃掉中段全部剩余宽度，
+     语言切换仍靠右但不再是 156×52 的高对比胶囊。 */
+  .app-shell .learning-status-goal {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: stretch;
+  }
+  .app-shell .learning-status-goal-copy {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--duo-type-floor-body);
+    white-space: nowrap;
+  }
+  .app-shell .learning-status-goal-copy small { font-size: var(--duo-type-floor); }
+  .app-shell .learning-status-track { flex: 1 1 auto; min-width: 120px; max-width: 420px; height: 16px; }
+  .app-shell .learning-status-pill { min-height: 34px; border-width: var(--duo-shell-rule); }
+  .app-shell .learning-status-pill small {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    overflow: visible;
+    font-size: var(--duo-type-floor);
+  }
+  .app-shell .language-control {
+    margin-left: auto;
+    margin-right: 0;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    background: transparent;
+  }
+  .app-shell .language-control > svg { display: none; }
+  .app-shell .language-control button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: var(--duo-type-floor-body);
+    color: var(--duo-n-6, #797268);
+    background: transparent;
+  }
+  .app-shell .language-control button[aria-pressed='true'] {
+    color: var(--duo-flame-800, #B83B00);
+    background: var(--duo-flame-100, #FCF2ED);
+    font-weight: 800;
+  }
+  .app-shell .tab-bar { display: none; }
+
+  /* 3.4 右栏（widget rail）骨架：380px 固定 + sticky top 82px + 内部 gap 16px。
+     ── 现状说明（已上交主代理）──
+     App.tsx 目前没有右栏 DOM（.app-main 下直接是各 view），因此下面这组规则
+     是"就位即生效"的骨架，不会改变当前渲染。等 App.tsx 补出
+     <aside class="app-rail"><div class="app-rail-inner">…</div></aside>
+     后自动接管；主列↔右栏 gap 24px 由 .duo-body-split 提供。
+     主列 704px 同理：Duolingo 的阅读列宽，但我们有 6 个页面在 ≥1280 钉着
+     px 下限的多列栅格（growth 260 / skills 260+300+225 / friends 300 /
+     scores 240+220 / practice 260 / teacher 300），直接套 704 会把
+     regression-mobile.mjs 的「无横向溢出」逐页打挂。所以本批把壳收到 1140px
+     （安全，实测所有多列栅格的 px 下限合计 ≤ 833 < 1092 可用宽），
+     704px 以 --duo-shell-col-read + .duo-col-read 的形式备好，
+     等对应 view 重排后再逐页挂上。 */
+  .app-shell .duo-body-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--duo-shell-rail-w);
+    gap: 24px;
+    align-items: start;
+  }
+  .app-shell .duo-col-read { max-width: var(--duo-shell-col-read); margin-inline: auto; }
+}
+
+/* 右栏出现断点：≥1100px（03 §2.4 结论 8 的保守档；1024×768 下若用推断值
+   1000，主列只剩 1024−88−380−24 = 532px，读不下 704 的任何一列） */
+@media (min-width: 1100px) and (min-height: 501px) {
+  .app-shell .app-rail { flex: 0 0 auto; width: var(--duo-shell-rail-w); }
+  .app-shell .app-rail-inner {
+    position: sticky;
+    top: calc(var(--topbar-h) + 24px);   /* = 82px（58 顶栏 + 24 呼吸） */
+    bottom: 24px;
+    width: 368px;
+    min-height: calc(100vh - var(--topbar-h) - 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;                           /* 右栏内卡间距 16px */
+  }
+}
+
+/* 展开轨：≥1160px（03 §2.2 的唯一展开断点） */
+@media (min-width: 1160px) and (min-height: 501px) {
+  :root { --nav-w: var(--duo-shell-nav-w-open); }
+
+  .app-shell > .nav { gap: var(--duo-gap-compact); }
+  .app-shell .brand { width: 100%; justify-content: flex-start; padding: 0 6px; }
+  .app-shell .brand-text { display: grid; }
+  .app-shell .nav-links { display: grid; gap: var(--duo-gap-compact); }
+  .app-shell .nav-links button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    /* Duolingo 展开态项高 40px；我们抬到 44px —— regression-mobile.mjs 的
+       全局导航触控专项对 .nav 内**每一个可见 button** 要求 ≥44×44（占比 ≥95%），
+       40px 会让 1440×900 档 7 个按钮全部判负。已在产出文档记录该处偏离。 */
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .app-shell .nav-links button span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 18px;
+    letter-spacing: .4px;      /* Duolingo .8px，中文减半（02 §13 坑 9） */
+    text-transform: uppercase;
+    color: inherit;
+  }
+  /* 拉丁语境把字距放回 Duolingo 原值 */
+  [lang='en'] .app-shell .nav-links button span { letter-spacing: .8px; }
+  .app-shell .nav-secondary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: auto;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: var(--duo-n-6, #797268);
+  }
+  .app-shell .nav-secondary:hover { background: var(--duo-n-1, #FEFBF5); color: var(--duo-n-7, #5C5448); }
+  /* 分隔线：Duolingo 用 2px #E5E5E5 + padding 8px 0 分组 */
+  .app-shell .nav-links + .nav-secondary { border-top: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   4 · 横屏矮视口（max-height: 500px）—— 03 §3.3 的四招 + 一个 P0
+   -------------------------------------------------------------------------- */
+@media (max-width: 1279px) and (max-height: 500px) {
+  :root {
+    --duo-gap: var(--duo-gap-compact);      /* 招 2：间距 16/24 → 8 */
+    --duo-shell-tabbar-h: 60px;             /* 底栏让出纵向预算，按钮仍 44px */
+    --tab-h: 44px;
+  }
+
+  /* P0（主代理点名）：紧凑横屏下 .app-main 是唯一滚动容器（styles.css 的
+     .app-shell{display:grid;overflow:hidden} + .app-main{overflow-y:auto}），
+     而 .tab-bar 是 position:fixed 覆在它上面、不占栅格行 → 滚动到底时最后
+     一个业务块（growth 页「换装」主 CTA）正好落在底栏底下被完全盖住。
+     给滚动容器本身补一段等于底栏高的 padding-bottom，落点就永远在底栏之上；
+     同时 scripts/regression-mobile.mjs:458 的 targetReachable 判定
+     （rect.bottom ≤ app-main.bottom + 2）依旧成立，不会回归。 */
+  .app-shell > .app-main {
+    padding-top: 0;
+    padding-bottom: calc(var(--duo-shell-tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell .tab-bar {
+    height: calc(var(--duo-shell-tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding: 8px 16px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    border-top: var(--duo-shell-rule) solid var(--duo-n-4, #DBD3C8);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-shell .tab-bar button {
+    min-height: 44px;
+    padding: 2px;
+    font-size: var(--duo-type-floor);
+  }
+
+  /* 顶栏与状态条：横屏只保留一行 chrome（58 + 54 = 112px，占 390 视口 29%）。
+     状态条隐藏「今日目标」文字但保留进度条（信息不删，只降级）。 */
+  .app-shell .learning-status-bar { height: 46px; padding: 2px 16px; gap: 8px; }
+  .app-shell .learning-status-pill { min-height: 30px; padding: 0 8px; }
+  .app-shell .language-control button { min-width: 44px; min-height: 44px; padding: 0 4px; }
+  .app-shell .learning-status-goal-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app-shell .learning-status-track { min-width: 60px; }
+
+  /* 招 2：壳层间距统一收到 8px（页顶留白 8，不再 16/24 跳档） */
+  .app-shell .page { padding-top: var(--duo-gap-compact); }
+
+  /* 招 1：装饰性图形等比减半，文字不动。
+     .duo-decor 是给各 view 挂的语义钩子（03 §3.3 招 1 的落地形态）：
+     view 层把纯装饰的立绘/插画/舞台图加上这个类即可自动减半，
+     不必再像 duo-layout.css 那样逐页写 display:none。 */
+  .app-shell .duo-decor { transform: scale(.5); transform-origin: center; }
+
+  /* 招 3：矮屏把单列改双列（横向换纵向）。.duo-split-2col 为语义钩子；
+     高屏（≥750px）在 §5 退回单列。 */
+  .app-shell .duo-split-2col {
+    display: grid;
+    grid-template-columns: minmax(0, min-content) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+
+  /* 招 4：中段定高 + 内部滚动，而不是把整页压扁。
+     .duo-scroll-mid 为语义钩子，高度按 Duolingo 的 450px 口径给出，
+     但受视口高约束（矮视口只有 ~230px 可用），取二者较小值。 */
+  .app-shell .duo-scroll-mid {
+    height: min(450px, calc(100dvh - var(--duo-shell-nav-h) - var(--duo-shell-tabbar-h) - 120px));
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5 · 高屏反向档（≥750px）：03 §3.3 的反向规则 —— 高屏退回单列并加大留白
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (min-height: 750px) {
+  .app-shell .duo-split-2col { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .page { padding-top: 32px; }
+}
+
+/* --------------------------------------------------------------------------
+   6 · 移动端三件套（02 §13 坑 12）：缺任何一个 iOS Safari 都会出现灰色点击块
+   或 300ms 延迟。只加在壳层的可点元素上，不影响文本选择。
+   -------------------------------------------------------------------------- */
+.app-shell > .nav button,
+.app-shell .tab-bar button,
+.app-shell .nav-links button,
+.app-shell .language-control button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   7 · 首页学习路径节点纵向安全净空（v8 R2 Polish）
+   增大相邻关卡纵向间距（+24~28px）并为第 3/4 关顶部浮动「开始 / 开箱」气泡预留
+   >= 38px 安全净空，彻底杜绝第 4 关「开箱」气泡遮挡第 3 关「今日弹奏」标签。
+   -------------------------------------------------------------------------- */
+html body .app-shell .guitar-path.duo-map .duo-map-canvas {
+  min-height: 556px !important;
+}
+
+html body .app-shell .guitar-path.duo-map svg.duo-map-trail {
+  height: 552px !important;
+}
+
+html body .app-shell .guitar-path.duo-map ol.duo-map-nodes.duo-sinuous-track {
+  gap: 50px !important;
+  padding: 20px 0 20px !important;
+}
+
+html body .app-shell .guitar-path.duo-map .duo-map-slot.duo-map-slot-3 {
+  margin-top: 8px !important;
+}
+
+html body .app-shell .guitar-path.duo-map .duo-map-slot.duo-map-slot-4 {
+  margin-top: 14px !important;
+}
+
+html body .app-shell .guitar-path.duo-map .duo-map-caption {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+html[data-surface-mode='dark'] body .app-shell .guitar-path.duo-map .duo-map-caption {
+  background: rgba(15, 23, 42, 0.86);
+}
+
+html body .app-shell .guitar-path.duo-map .duo-start-bubble {
+  top: -28px !important;
+}
+
+html body .app-shell .guitar-path.duo-map .duo-start-bubble.is-gold {
+  top: -36px !important;
+}
+
+html body .app-shell .guitar-path.duo-map .duo-path-mascot {
+  top: 256px !important;
+}
+
+@media (max-width: 639px) {
+  html body .app-shell .guitar-path.duo-map .duo-map-canvas {
+    min-height: 536px !important;
+  }
+
+  html body .app-shell .guitar-path.duo-map svg.duo-map-trail {
+    height: 532px !important;
+  }
+
+  html body .app-shell .guitar-path.duo-map ol.duo-map-nodes.duo-sinuous-track {
+    gap: 44px !important;
+    padding: 18px 0 22px !important;
+  }
+
+  html body .app-shell .guitar-path.duo-map .duo-map-slot.duo-map-slot-3 {
+    margin-top: 10px !important;
+  }
+
+  html body .app-shell .guitar-path.duo-map .duo-map-slot.duo-map-slot-4 {
+    margin-top: 16px !important;
+  }
+
+  html body .app-shell .guitar-path.duo-map .duo-path-mascot {
+    top: 244px !important;
+  }
+}

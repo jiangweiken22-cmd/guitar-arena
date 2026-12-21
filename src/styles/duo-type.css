@@ -1,0 +1,474 @@
+/* ==========================================================================
+   duo-type.css · 排版层（W2-8）
+   --------------------------------------------------------------------------
+   职责边界：**只管字体相关属性**（font-family / font-size / font-weight /
+   line-height / letter-spacing / text-transform / font-variant-numeric /
+   overflow-wrap / hyphens / text-wrap）。颜色、间距、圆角、阴影一律不碰，
+   归 duo-theme / duo-layout / duo-cta 各层。
+
+   ⚠️ 加载顺序（必须最后）：本文件由 `src/styles/nunito.css` 顶部的
+   `@import './duo-type.css';` 拉入，而 nunito.css 是 main.tsx 里最后一个
+   CSS import ⇒ 真实顺序 = 全部 view/component CSS → stardew → prototype-theme
+   → styles.css → game-ui → duo-cta → duo-progress → duo-layout → **duo-type**。
+   收口靠"后加载"，不只靠特异度。若要改成在 App.tsx / main.tsx 里直接
+   `import './styles/duo-type.css'`，**必须同时删掉 nunito.css 顶部那行
+   @import**，否则 Vite 会把它同时内联进 nunito 的 CSS chunk 又单独出一个
+   chunk，产物里出现两份重复规则。
+
+   数据来源（可复核）：
+   · docs/duo-redo/01-duo-tokens.md §2.1–2.5（Duolingo 生产 --text-* token、
+     组件实测字号、feather 字距、品牌用字规则）
+   · docs/duo-redo/02-duo-live-css.md L320-327（按钮 `font:700 15px/1.2` +
+     `letter-spacing:.8px` + `uppercase`；`[lang=ar] ._1ursp{letter-spacing:0}`
+     这条官方豁免是本文件 §5 的原型）、L1179（中文 0.8px 字距副作用）
+   · docs/duo-redo/06-our-problems.md A12（`<small>` 吃 UA 0.8333 缩放 →
+     线上实测 7.5px / 8.33px）、A13（单页 45 个 <11px 节点、8 个半像素档）、
+     B4（48 个字面字号、单页 41 种 字号|字重|行高 组合 → 字阶锁 6 档）
+   · docs/duo-redo/07-our-theme.md §4.7（字重下限 600）
+   · node_modules/@fontsource/nunito/files/ 实测（fontTools）：
+       - 已装子集 = latin / latin-ext / cyrillic / cyrillic-ext / vietnamese，
+         字重 200–900，normal + italic，woff2 + woff
+       - **latin 子集 0–9 十个数字的 advance 全部 = 600/1000 upem，且在
+         200–900 每个字重下都相同** ⇒ Nunito 的数字天生等宽，字重变化不会
+         引起数字回流（打卡天数/积分/计时器不会因为 700→900 而跳字）
+       - GSUB features = calt, ccmp, dnom, frac, liga, locl, numr
+         ⇒ **没有 tnum / pnum / lnum / onum**，所以
+         `font-variant-numeric: tabular-nums` 对 Nunito 本身是 no-op；
+         它的真正作用是钉住**中文/系统回退面**（PingFang SC、SF Pro、
+         Noto Sans CJK 都带 tnum），保证数字不会因为落到回退字体而变宽
+       - latin 子集**不含**全角标点（，。％），但**含** U+2000-206F
+         （… — “ ” ‘ ’ · † •）⇒ 中文里的省略号/破折号/引号/间隔号会由
+         Nunito 出字形，度量是西文窄标点，不是全角标点。见 §8 与产出文档。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   §1 · 字体族：Latin/数字 → Nunito，中文 → 系统栈，靠 font-family 顺序分流
+   -------------------------------------------------------------------------- */
+:root {
+  /* 中文回退栈（不引入任何中文字体文件，见产出文档的体积/白名单测算）。
+     Apple：-apple-system(SF Pro) 无汉字字形 → 自动穿透到 PingFang SC；
+     Windows：前四个都缺失 → HarmonyOS Sans SC / 思源黑体（若装）→ 微软雅黑；
+     Android：Noto Sans CJK SC 命中。逐字回退由浏览器完成，无需 JS 判平台。 */
+  --duo-font-cjk: -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'HarmonyOS Sans SC', 'Source Han Sans SC', 'Noto Sans CJK SC',
+    'Microsoft YaHei', sans-serif;
+
+  /* Segoe UI 垫在 Nunito 之后：Nunito 加载失败时 Windows 的 Latin 有像样的
+     兜底，而不是掉进雅黑的西文面（雅黑西文很窄、字怀紧）。 */
+  --duo-font-ui: 'Nunito', 'Segoe UI', var(--duo-font-cjk);
+
+  /* 展示 / 正文 / 数字目前共用一个栈（差别只在字重与字号）。拆成独立 token
+     是为了将来要单独换展示体（例如引入圆体中文）时只改一行。 */
+  --duo-font-display: var(--duo-font-ui);
+  --duo-font-body: var(--duo-font-ui);
+  --duo-font-num: var(--duo-font-ui);
+
+  /* 等宽面只给代码/JSON/谱面文本，不参与 UI 排版 */
+  --duo-font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco,
+    Consolas, 'Liberation Mono', monospace;
+
+  /* ── 旧 token 收口：本层最后加载，这里覆盖即全站生效，无需改 styles.css /
+        stardew.css（那两个文件不归 W2-8）。--font-body / --font-display 共
+        47 处消费，--sd-font 约 40 处消费，一次性全部接入 Nunito。 ── */
+  --font-display: var(--duo-font-display);
+  --font-body: var(--duo-font-body);
+  --font-mono: var(--duo-font-mono);
+  /* stardew.css:67 原值刻意用系统圆体（Yuanti SC / YouYuan）配"女王大冒险"
+     绘本气质。这里只在最前面补 Nunito（让 Latin 与数字走 Nunito），
+     **完整保留它原有的中文圆体顺序**，不推翻该主题的选型。 */
+  --sd-font: 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Yuanti SC',
+    'YouYuan', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   §2 · 字阶（6+2 档，全整数 px，禁止 em 派生）
+   --------------------------------------------------------------------------
+   Duolingo 生产原值 vs 我方校准值：
+
+   | 档位        | Duolingo        | 本文件      | 校准理由 |
+   |-------------|-----------------|-------------|----------|
+   | display     | feather 36/normal| 32 / 1.15 | 我们主列 704px、手机 390px，36px 中文标题必然折行；-4px 后 12 个汉字仍可单行 |
+   | metric      | heading-large 28/32 | 28 / 1.15 | 大数字要"跳"，行高压到 1.15 让它和标签贴近成一组 |
+   | pageTitle   | pageTitle-small 32/36 | 26 / 1.25 | 任务书区间 24–28 取中偏上。Duolingo 一屏只有一句话，我们一屏有标题+副标+统计带+卡片，32px 会吃掉 1/4 竖向预算 |
+   | h2          | heading-small 20/24 | 20 / 1.3 | 直接照抄 |
+   | h3 / 卡片标题 | heading-xsmall 16/20 | 17 / 1.35 | 任务书指定 17px；06-B4 亦为 17px/800。与正文 16px 只差 1px 是刻意的——卡片标题靠**字重 800 + 墨色**拉开，不靠字号（06-B4 指出"字号差 ≤1px 导致层级粘连"的根因是字重和颜色也打平，我们这两项不打平） |
+   | body-lg     | 实测 17/25 w500 | 17 / 1.6 | 长文阅读（规则说明/故事文本）。中文 1.6 行高是可读性下限 |
+   | body        | token 20/28 w400 | 16 / 1.6 | **保持浏览器默认 16px**：body 是所有未显式设字号文本的继承源，动它 = 全站整体缩放，风险不可控。16px 也正好是 iOS 输入框防聚焦缩放的门槛值，两处对齐 |
+   | ui          | 实测 15/1.2 w700 | 15 / 1.35 | 密集 UI 行（列表项/表格/卡片正文）。行高 1.35 而非 Duolingo 的 1.2：1.2 对汉字太紧，笔画上下粘连 |
+   | btn         | 实测 15/normal w700 + .8px | 15 / 1.2 | 与 duo-cta.css 已钉的 15px/800 完全一致，不改现状 |
+   | btn-sm      | 实测 14（chip 14） | 13 / 1.2 | 我们 chip 密度比 Duolingo 高，14px 会挤爆 44px 触控区里的横向 padding |
+   | aux         | caption 16/24 w400 | 13 / 1.55 | 任务书指定 13px。06-A12 建议辅助硬底线 12px，13px 在其上留 1px 余量 |
+   | micro       | 深绿底说明 13/700 | 12 / 1.4 | 徽章/极小标签。07-§4.7 定 11px，这里抬到 12px 对齐 06-A12 的"辅助硬底线 12px" |
+   | floor       | —               | 11 / 1.35 | **绝对地板**（任务书指定）。只准用于装饰性角标/图例刻度，禁止用于任何需要阅读的说明文 |
+   | tab         | 底栏 13/700     | 12 / 1.2 | 06-A13 建议 12px/700；我们底栏 5 项 + 中文双字词，13px 在 320px 视口会挤 |
+   | input       | 实测 20/28、紧凑变体 17/25 | 16 / 1.5 | 🔴 **16px 是 iOS Safari 聚焦不自动放大的硬门槛**，被 App.mobile-touch-targets.test.tsx 钉死，任何情况下不得下调 |
+
+   行高一律用**无单位比值**，不用 px：无单位值会被继承并按元素自己的
+   font-size 重算，px 值会把父级的行高绝对值传给子级（06-A13 里
+   `line-height: 13.65px`＝1.05 这种粘连行高就是这么来的）。 */
+:root {
+  --duo-fs-display: 32px;  --duo-lh-display: 1.15;
+  --duo-fs-metric:  28px;  --duo-lh-metric:  1.15;
+  --duo-fs-title:   26px;  --duo-lh-title:   1.25;
+  --duo-fs-h2:      20px;  --duo-lh-h2:      1.3;
+  --duo-fs-h3:      17px;  --duo-lh-h3:      1.35;
+  --duo-fs-body-lg: 17px;  --duo-lh-body-lg: 1.6;
+  --duo-fs-body:    16px;  --duo-lh-body:    1.6;
+  --duo-fs-ui:      15px;  --duo-lh-ui:      1.35;
+  --duo-fs-btn:     15px;  --duo-lh-btn:     1.2;
+  --duo-fs-btn-sm:  13px;  --duo-lh-btn-sm:  1.2;
+  --duo-fs-aux:     13px;  --duo-lh-aux:     1.55;
+  --duo-fs-micro:   12px;  --duo-lh-micro:   1.4;
+  --duo-fs-tab:     12px;  --duo-lh-tab:     1.2;
+  --duo-fs-floor:   11px;  --duo-lh-floor:   1.35;
+  --duo-fs-input:   16px;  --duo-lh-input:   1.5;
+
+  /* 单行 UI 元素（按钮/标签/徽章/进度条内文字）的通用行高，
+     对齐 Duolingo `--__internal__line-height: 1.2`。 */
+  --duo-lh-control: 1.2;
+
+  /* ── 字重：只有 700 / 800 / 900 三档是真字形 ──────────────────────────
+     🔴 scripts/make-release.mjs:44 的白名单是
+        /^assets\/nunito-(?:latin-ext|latin)-(?:700|800|900)-normal-[A-Za-z0-9_-]{8}\.woff2?$/
+        ⇒ 只放行 700/800/900。声明 400/500/600 的 @font-face 在开发环境正常，
+        **上线后字体文件不会进 release，线上 404**，Latin 静默掉回系统字体。
+        所以本层不提供 400/500/600 token，任何 <700 的字重都不要写。
+     连带后果（必须知道）：请求 400–600 时，CSS 字体匹配会向上取最近的可用
+     面 ⇒ **Latin 恒为 Nunito 700，而中文按请求值落到 PingFang Medium/Semibold
+     或雅黑 Regular/Bold**，同一行里两种文字字重不一致。因此正文直接钉 700，
+     让两种脚本的"意图字重"相同。升级路径见产出文档 §4。 */
+  --duo-fw-body:    700;   /* 正文 / 辅助 / UI 行（06-B4：正文 15px/700） */
+  --duo-fw-strong:  800;   /* 卡片标题 / 按钮 / 区块标题 */
+  --duo-fw-display: 900;   /* 页面标题 / 大数字 / 庆祝态 */
+
+  /* ── 字距 ──────────────────────────────────────────────────────────── */
+  --duo-ls-display: -0.02em; /* feather tracking，[S1] 实测 -0.02em */
+  --duo-ls-title:   -0.01em; /* 26px 中文标题略收，抵消大字松散的观感 */
+  --duo-ls-heading:  0;
+  --duo-ls-body:     0;
+  --duo-ls-btn:      0.8px;  /* Duolingo 按钮实测值；15px 上 = 0.053em */
+  --duo-ls-btn-sm:   0.4px;
+  --duo-ls-label:    0.04em; /* Duolingo --text-label-letter-spacing-* */
+  --duo-ls-cjk:      0;      /* 中文字距一律 0，见 §5 */
+
+  /* ── 大小写：Duolingo 的 uppercase 是"按钮的灵魂"，但只对 Latin 有效 ──
+     默认 none（保守）；需要大写效果的组件写
+       text-transform: var(--duo-casing-caps);
+       letter-spacing: var(--duo-ls-caps);
+     中文模式下这两个变量由 §5 自动翻转成 none / 0，组件无需自己判语言。 */
+  --duo-casing:      none;
+  --duo-casing-caps: uppercase;
+  --duo-ls-caps:     var(--duo-ls-btn);
+}
+
+/* --------------------------------------------------------------------------
+   §3 · 基础元素排版（全部元素级选择器 = 特异度 0,0,1，任何 class 规则都能盖）
+   -------------------------------------------------------------------------- */
+/* 用 :root 而不是 html：styles.css:201 的 `:root { font-family: var(--font-body) }`
+   特异度是 (0,1,0)，`html` 只有 (0,0,1) 会被它盖住。写成 :root 后同为 (0,1,0)，
+   靠"本层最后加载"取胜。（同时 §1 也把 --font-body 本身改指向了新栈，
+   两条路都通，任一条被后人删掉都还有另一条兜底。） */
+:root {
+  font-family: var(--duo-font-ui);
+  font-weight: var(--duo-fw-body);
+  line-height: var(--duo-lh-body);
+  /* 中文没有真斜体，也没有真粗体的低字重档；禁止浏览器机械合成伪斜体/伪粗体。
+     styles.css:203 的 :root 已有同一条，这里在最后一层再钉一次，防止后续
+     有人把那条删掉。 */
+  font-synthesis: none;
+  /* 数字全局等宽：对 Nunito 是 no-op（它本来就等宽且无 tnum feature），
+     对 PingFang SC / SF Pro / Noto Sans CJK 打开 tnum，防止数字在
+     "Nunito ↔ 系统回退"之间或计数器递增时改变宽度而抖动。 */
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--duo-font-body);
+  font-size: var(--duo-fs-body);
+  font-weight: var(--duo-fw-body);
+  line-height: var(--duo-lh-body);
+  letter-spacing: var(--duo-ls-body);
+  /* 中文本身可以在任意字符间换行，break-word 只是给混在中文里的长 Latin
+     token（URL、和弦记号串、英文曲目名）兜底，不会像 break-all 那样把
+     英文单词从中间劈开。 */
+  overflow-wrap: break-word;
+  /* Duolingo 品牌规则：永不连字符断词、永不完全两端对齐（01-§2.5）。 */
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+/* 标题阶梯：浏览器 UA 默认是 2em / 1.5em / 1.17em / 1em / .83em / .67em，
+   在 body=16px 下算出 32 / 24 / 18.72 / 16 / 13.28 / 10.72px——两个小数档、
+   最低档 10.72px 已跌破可读地板。这里换成整数阶梯，且把 h5/h6 从
+   13.28 / 10.72 抬到 15 / 13。
+   ⚠️ 这是本文件影响面最大的一条：所有**没有**自己字号规则的 h1–h6 都会
+   改尺寸。带 class 字号规则的（绝大多数视图标题）不受影响。 */
+h1 {
+  font-family: var(--duo-font-display);
+  font-size: var(--duo-fs-title);
+  font-weight: var(--duo-fw-display);
+  line-height: var(--duo-lh-title);
+  letter-spacing: var(--duo-ls-title);
+  text-wrap: balance;
+}
+
+h2 {
+  font-family: var(--duo-font-display);
+  font-size: var(--duo-fs-h2);
+  font-weight: var(--duo-fw-strong);
+  line-height: var(--duo-lh-h2);
+  letter-spacing: var(--duo-ls-heading);
+  text-wrap: balance;
+}
+
+h3 {
+  font-family: var(--duo-font-display);
+  font-size: var(--duo-fs-h3);
+  font-weight: var(--duo-fw-strong);
+  line-height: var(--duo-lh-h3);
+  letter-spacing: var(--duo-ls-heading);
+  text-wrap: balance;
+}
+
+h4 { font-size: var(--duo-fs-body);   font-weight: var(--duo-fw-strong); line-height: var(--duo-lh-ui); }
+h5 { font-size: var(--duo-fs-ui);     font-weight: var(--duo-fw-strong); line-height: var(--duo-lh-ui); }
+h6 { font-size: var(--duo-fs-aux);    font-weight: var(--duo-fw-strong); line-height: var(--duo-lh-aux); }
+
+/* 段落不设 font-size：让它继承容器。显式设 16px 会把"卡片 font-size:13px
+   里的裸 <p>"强行放大到 16px，破坏密集卡片的既有节奏。 */
+p {
+  line-height: var(--duo-lh-body);
+  overflow-wrap: break-word;
+  hyphens: none;
+  text-wrap: pretty;
+}
+
+/* 🔴 06-A12 的线上实测 bug：UA 默认 `small { font-size: smaller }` = ×0.8333，
+   叠在已经很小的父级上会算出 8.33px（父 10px）甚至 7.5px（父 9px）。
+   这里改成**固定整数 px**，一举解决三件事：
+     1. 掐断 0.8333 连乘（父级再小也不会掉到 12px 以下）；
+     2. 消灭 13.3333px 这类半像素档（06-A13 列了 8 个）；
+     3. 值确定，不随父级变化，回归可断言。
+   带自己字号规则的 `.x small`（特异度 0,1,1）不受影响，例如
+   home.css:423 的 `.view-home .checkin-days small { font-size: 11px }`。 */
+small { font-size: var(--duo-fs-micro); line-height: var(--duo-lh-micro); }
+
+/* 标题里的 <small>（单位、副注）如果也吃 12px，会和大标题脱节；
+   给它们一个和正文同级的比例档。 */
+h1 > small, h2 > small { font-size: var(--duo-fs-h3);   line-height: var(--duo-lh-h3); }
+h3 > small, h4 > small,
+h5 > small, h6 > small { font-size: var(--duo-fs-body); line-height: var(--duo-lh-body); }
+
+/* 中文没有真斜体，任何 font-style: italic 都会让浏览器把汉字机械倾斜
+   （skew），笔画结构被破坏。styles.css:264 已经收了 em/i，这里补齐其余
+   语义斜体标签，并额外钉一条语言级豁免（英文模式下 em/i 仍由那条
+   styles.css 规则统一回正，行为不变）。 */
+em, i, cite, dfn, var, address { font-style: normal; }
+html[lang^='zh'] :is(em, i, cite, dfn, var, address, q, blockquote, .duo-emphasis) { font-style: normal; }
+:lang(zh) { font-style: normal; }
+
+strong, b { font-weight: var(--duo-fw-display); }
+
+/* 表单：字号一律 16px 起步（iOS 聚焦不放大），字重跟正文。
+   用 :where() 把 [type=...] 的特异度压掉，整条规则保持 0,0,1，
+   这样 .sd-login-field input / .settings-page input 那些被
+   App.mobile-touch-targets.test.tsx 钉住的 16px 规则（0,2,1）依然赢——
+   值相同，不会有第二套真值。 */
+input:where([type='text'], [type='password'], [type='email'], [type='search'],
+  [type='number'], [type='tel'], [type='url'], [type='date'], [type='time'],
+  [type='datetime-local'], [type='month'], [type='week']),
+textarea, select {
+  font-family: var(--duo-font-ui);
+  font-size: var(--duo-fs-input);
+  font-weight: var(--duo-fw-body);
+  line-height: var(--duo-lh-input);
+  letter-spacing: 0;
+}
+
+input::placeholder, textarea::placeholder {
+  font-family: var(--duo-font-ui);
+  font-weight: var(--duo-fw-body);
+  letter-spacing: 0;
+}
+
+label, legend, optgroup, option, fieldset {
+  font-family: var(--duo-font-ui);
+  font-weight: var(--duo-fw-body);
+  line-height: var(--duo-lh-ui);
+}
+
+/* 按钮：字号/字重与 duo-cta.css:33-35 已钉的 15px / 800 保持一致，
+   这里只补 family、行高、字距与大小写开关。duo-cta 的选择器是
+   `.app-shell .page:is(...) :is(.primary,.sd-btn-primary)`（0,4,0），
+   本条是元素级（0,0,1），**不会**盖掉任何既有按钮精调。 */
+button, [role='button'] {
+  font-family: var(--duo-font-ui);
+  font-size: var(--duo-fs-btn);
+  font-weight: var(--duo-fw-strong);
+  line-height: var(--duo-lh-btn);
+  letter-spacing: var(--duo-ls-caps);
+  text-transform: var(--duo-casing);
+}
+
+/* 表格：数字列必须等宽才对齐；表头按 label 档处理。 */
+caption, th, td {
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: var(--duo-lh-ui);
+}
+
+th {
+  font-size: var(--duo-fs-aux);
+  font-weight: var(--duo-fw-strong);
+  letter-spacing: var(--duo-ls-caps);
+  text-transform: var(--duo-casing);
+}
+
+/* 计时器 / 时间戳 / 计数 / 键帽：这些是"会跳字"的重灾区
+   （练习计时器每 100ms 刷新、打卡天数、积分、进度百分比）。 */
+time, output, meter, progress, kbd, samp, code, pre, .duo-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+code, kbd, samp, pre { font-family: var(--duo-font-mono); font-weight: var(--duo-fw-body); }
+
+/* --------------------------------------------------------------------------
+   §4 · 数字与计数：显式工具类（组件想加 tabular + Nunito 900 时挂这个）
+   -------------------------------------------------------------------------- */
+.duo-num {
+  font-family: var(--duo-font-num);
+  font-weight: var(--duo-fw-display);
+  letter-spacing: var(--duo-ls-title);
+}
+
+.duo-metric {
+  font-family: var(--duo-font-display);
+  font-size: var(--duo-fs-metric);
+  font-weight: var(--duo-fw-display);
+  line-height: var(--duo-lh-metric);
+  letter-spacing: var(--duo-ls-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --------------------------------------------------------------------------
+   §5 · uppercase 与字距的中文豁免
+   --------------------------------------------------------------------------
+   为什么要豁免：`text-transform: uppercase` 对汉字是 no-op（汉字无大小写），
+   但 `letter-spacing: 0.8px` 照吃——15px 汉字上加 0.8px ≈ 0.053em，
+   中文按钮会明显松散（02-L1179 实测结论）。Duolingo 自己就为阿拉伯语写了
+   `[lang=ar] ._1ursp { letter-spacing: 0 }`（02-L327），这里照抄这个模式换成 zh。
+
+   两层机制：
+   (1) **token 翻转**（首选，新组件零成本）：`--duo-casing-caps` /
+       `--duo-ls-caps` / `--duo-ls-label` / `--duo-ls-btn` 在
+       `html[lang^='zh']` 下自动变成 none / 0。组件只要写
+       `text-transform: var(--duo-casing-caps)` 就自动获得豁免。
+   (2) **硬守卫**（兜底）：万一后续某层在裸 <button> / .duo-btn 上写死了
+       `text-transform: uppercase; letter-spacing: .8px`，这里用 (0,2,2)
+       特异度把它压回 none / 0。
+       ⚠️ 守卫打不过 (0,3,0) 及以上的深选择器（例如 duo-cta.css 的
+       `.app-shell .page:is(...)` = 0,4,0）。深层要豁免只能走机制 (1)。
+
+   语言属性来源已核实：src/i18n.ts:1077
+     `document.documentElement.lang = normalized === 'en' ? 'en' : 'zh-CN'`
+   index.html:2 的静态值也是 `lang="zh-CN"`。`:lang(zh)` 按 BCP47 前缀匹配
+   命中 `zh-CN`，`[lang^='zh']` 同样命中，两者都写以覆盖嵌套 lang 的情况。 */
+html[lang^='zh'] {
+  --duo-casing: none;
+  --duo-casing-caps: none;
+  --duo-ls-caps: var(--duo-ls-cjk);
+  --duo-ls-btn: var(--duo-ls-cjk);
+  --duo-ls-btn-sm: var(--duo-ls-cjk);
+  --duo-ls-label: var(--duo-ls-cjk);
+  /* 大字号中文标题不需要负字距：汉字是等宽方框，-0.02em 会让相邻笔画
+     在 26px 上产生视觉粘连。中文标题字距归零。 */
+  --duo-ls-display: var(--duo-ls-cjk);
+  --duo-ls-title: var(--duo-ls-cjk);
+}
+
+html[lang^='zh'] :is(button, [role='button'], label, th, summary,
+  .duo-btn, .duo-label, .duo-chip, .duo-caps, .text-button, .ghost-link,
+  .nav-links a, .tab-bar a, .sd-btn),
+:is(button, [role='button'], label, th, summary,
+  .duo-btn, .duo-label, .duo-chip, .duo-caps, .text-button, .ghost-link,
+  .nav-links a, .tab-bar a, .sd-btn):lang(zh) {
+  text-transform: none;
+  letter-spacing: var(--duo-ls-cjk);
+  word-spacing: normal;
+}
+
+/* --------------------------------------------------------------------------
+   §6 · 英文模式的补偿
+   --------------------------------------------------------------------------
+   英文模式下全篇都是 Latin ⇒ 全部落到 Nunito 700（唯一可用的最轻面）。
+   Nunito Bold 是圆体、字怀宽、笔画末端圆，观感比几何无衬线的 Bold 轻，
+   但整页 16px Bold 仍偏密。这里不降字号（16px 是 iOS 输入门槛、也是继承源），
+   改为放宽行高并恢复西文负字距，让版面透气。 */
+html[lang='en'], html[lang^='en-'] {
+  --duo-lh-body: 1.65;
+  --duo-lh-ui: 1.4;
+  --duo-ls-title: -0.015em;
+  --duo-ls-display: -0.02em;
+}
+
+/* 长文阅读容器：显式挂 .duo-prose 时用 body-lg 档 + anywhere 断行
+   （英文长单词、URL 不会撑破卡片）。 */
+.duo-prose {
+  font-size: var(--duo-fs-body-lg);
+  font-weight: var(--duo-fw-body);
+  line-height: var(--duo-lh-body-lg);
+  overflow-wrap: anywhere;
+}
+
+/* URL / 长英文 token 专用。中文正文不要用 anywhere：它会把 min-content
+   宽度算到单字，flex/grid 里的中文卡片会被压到一列一个字。 */
+.duo-break-anywhere, .duo-url { overflow-wrap: anywhere; word-break: normal; }
+
+/* --------------------------------------------------------------------------
+   §7 · 字阶工具类（给组件按档位取用，替代到处写字面 px）
+   --------------------------------------------------------------------------
+   06-B4 实测：单页 41 种「字号|字重|行高」组合、48 个字面字号、8 个半像素档。
+   收敛手段 = 组件只准从下面这几档取，不准自己写 px。 */
+.duo-t-display { font-family: var(--duo-font-display); font-size: var(--duo-fs-display); font-weight: var(--duo-fw-display); line-height: var(--duo-lh-display); letter-spacing: var(--duo-ls-display); }
+.duo-t-metric  { font-family: var(--duo-font-display); font-size: var(--duo-fs-metric);  font-weight: var(--duo-fw-display); line-height: var(--duo-lh-metric);  letter-spacing: var(--duo-ls-display); font-variant-numeric: tabular-nums lining-nums; }
+.duo-t-title   { font-family: var(--duo-font-display); font-size: var(--duo-fs-title);   font-weight: var(--duo-fw-display); line-height: var(--duo-lh-title);   letter-spacing: var(--duo-ls-title); }
+.duo-t-h2      { font-family: var(--duo-font-display); font-size: var(--duo-fs-h2);      font-weight: var(--duo-fw-strong);  line-height: var(--duo-lh-h2); }
+.duo-t-h3      { font-family: var(--duo-font-display); font-size: var(--duo-fs-h3);      font-weight: var(--duo-fw-strong);  line-height: var(--duo-lh-h3); }
+.duo-t-body-lg { font-size: var(--duo-fs-body-lg); font-weight: var(--duo-fw-body); line-height: var(--duo-lh-body-lg); }
+.duo-t-body    { font-size: var(--duo-fs-body);    font-weight: var(--duo-fw-body); line-height: var(--duo-lh-body); }
+.duo-t-ui      { font-size: var(--duo-fs-ui);      font-weight: var(--duo-fw-body); line-height: var(--duo-lh-ui); }
+.duo-t-aux     { font-size: var(--duo-fs-aux);     font-weight: var(--duo-fw-body); line-height: var(--duo-lh-aux); }
+.duo-t-micro   { font-size: var(--duo-fs-micro);   font-weight: var(--duo-fw-body); line-height: var(--duo-lh-micro); }
+.duo-t-floor   { font-size: var(--duo-fs-floor);   font-weight: var(--duo-fw-body); line-height: var(--duo-lh-floor); }
+
+/* Latin 专用大写标签（中文自动失效，见 §5）。Duolingo label token：
+   16/16 w700 uppercase + 0.04em。 */
+.duo-caps, .duo-label {
+  font-size: var(--duo-fs-aux);
+  font-weight: var(--duo-fw-strong);
+  line-height: var(--duo-lh-control);
+  letter-spacing: var(--duo-ls-label);
+  text-transform: var(--duo-casing-caps);
+}
+
+/* --------------------------------------------------------------------------
+   §8 · 混合脚本的已知取舍（写在这里，避免后人重复踩）
+   --------------------------------------------------------------------------
+   1. Nunito 的 latin unicode-range 含 U+2000-206F，所以中文里的
+      `…`(2026) `—`(2014) `“”`(201C/201D) `‘’` `•`(2022) 会由 **Nunito**
+      出字形，用的是西文窄标点度量，而不是中文全角标点。观感上引号偏小偏低。
+      修法是把 `U+2000-206F` 从 nunito.css 的 latin unicode-range 里摘掉，
+      让这些字符穿透到 PingFang/雅黑（它们都有正确的全角标点）。
+      本批**没有**动它：这会同时改变英文模式下这些标点的来源，需要真机
+      中英双语对照才能定，留给主代理决策（产出文档 §5 有精确 diff）。
+   2. `·`(U+00B7 间隔号) 落在 latin 的 U+0000-00FF 段内，同样由 Nunito 出。
+      我们界面里 `·` 用得极多（"0% · 待完成"），摘不掉——除非整段
+      U+0000-00FF 都放弃。实测 Nunito 的 U+00B7 居中且尺寸合适，可接受。
+   3. 中文全角标点里的 `，。％` 不在 Nunito 任何子集内，天然穿透到中文面，
+      这部分本来就是对的。
+   4. `font-synthesis: none` + 中文字体缺 800/900 面 ⇒ **中文侧的字重层级在
+     Apple 平台最多只有两档**（PingFang SC 最重是 Semibold，700/800/900 全部
+     映射到它）。所以中文标题的层级**必须靠字号 + 颜色 + 间距**拉开，
+     写 `font-weight: 900` 对汉字是无效的。这一条要同步给做卡片/标题的批次。 */

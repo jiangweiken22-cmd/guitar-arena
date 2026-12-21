@@ -1,0 +1,1520 @@
+.app-shell :is(main.view-shop, main.view-settings, main.view-calendar, main.friends-page, main.view-video, main.view-stats, main.view-craft, main.pbw, main.poster-page, main.collection-album),
+.app-shell main.page:has(> .txchars-root),
+.app-shell .app-main > .daily-knowledge-history {
+  --secondary-columns: minmax(0, 1fr);
+  --secondary-gap: var(--duo-space-4, 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  align-items: stretch;
+  align-content: start;
+  gap: var(--secondary-gap);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 2026-10-23 第九轮：两列区「等高填满」——孩子除 align-self:stretch 外再显式
+   height:100%，覆盖各视图 CSS 里遗留的固定 height，保证同一行两列总是齐平。 */
+.app-shell :is(main.view-shop, main.view-settings, main.view-calendar, main.friends-page, main.view-video, main.view-stats, main.view-craft, main.pbw, main.poster-page, main.collection-album) > *,
+.app-shell main.page:has(> .txchars-root) > * {
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0;
+}
+
+.app-shell main.view-shop.page > *,
+.app-shell main.view-calendar.page > *,
+.app-shell main.friends-page > *,
+.app-shell main.view-video.page > *,
+.app-shell main.view-stats.page > *,
+.app-shell main.view-craft.page > *,
+.app-shell main.pbw > *,
+.app-shell main.collection-album > *,
+.app-shell main.page:has(> .txchars-root) > *,
+.app-shell .app-main > .daily-knowledge-history > * {
+  grid-column: 1 / -1;
+}
+
+.app-shell main.view-settings.page > :is(.page-title, .notice, .set-sync-panel, .set-card-characters, .set-card-story, .set-card-theme, .set-card-family, .set-card-skills, .set-card-goal, .set-card-logout, .set-card-admin, .set-card-teacher) {
+  grid-column: 1 / -1;
+}
+
+.app-shell main.poster-page > .page-title { grid-column: 1 / -1; }
+
+.app-shell main.view-settings.page > .sd-panel.set-card {
+  display: flex;
+  flex-direction: column;
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.app-shell main.view-shop :is(.shp-hero, .shp-grid, .shp-gift-strip, .shp-equipped-list, .shp-tabs),
+.app-shell main.view-settings :is(.set-squad-body, .set-companion-grid, .set-companions, .set-family-grid, .set-family-fields, .onboarding-choice-row, .set-account-actions, .set-family-actions),
+.app-shell main.view-calendar :is(.cal-layout, .cal-duo, .cal-stats, .cal-form),
+.app-shell main.friends-page :is(.friends-stage, .friend-stats, .friend-actions),
+.app-shell main.view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid, .vd-stats, .vd-flow-steps, .sd-video-k3-groups, .vd-actions, .sd-review-card-actions),
+.app-shell main.view-stats :is(.stat-panel, .gw-howto),
+.app-shell main.view-craft :is(.gw-backpack-grid, .gw-craft-history-list, .gw-craft-tabs),
+.app-shell main.pbw :is(.pbw-workspace, .pbw-cards, .pbw-rail, .pbw-actions, .pbw-theme-grid, .pbw-character-row, .pbw-history-list, .pbw-history-actions, .pbw-history-shortcuts),
+.app-shell main.poster-page :is(.poster-theme-grid, .poster-history-list, .poster-result-actions),
+.app-shell main.collection-album .collection-grid,
+.app-shell main.page .txchars-grid,
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) :is(.daily-knowledge-history-list, .daily-knowledge-history-filters, .daily-knowledge-card-actions) {
+  display: grid;
+  grid-template-columns: var(--secondary-columns);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  align-items: stretch;
+  align-content: start;
+  gap: var(--secondary-gap);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell main.view-shop :is(.shp-hero, .shp-grid, .shp-gift-strip, .shp-equipped-list, .shp-tabs) > *,
+.app-shell main.view-settings :is(.set-squad-body, .set-companion-grid, .set-companions, .set-family-grid, .set-family-fields, .onboarding-choice-row, .set-account-actions, .set-family-actions) > *,
+.app-shell main.view-calendar :is(.cal-layout, .cal-duo, .cal-stats, .cal-form) > *,
+.app-shell main.friends-page :is(.friend-stats, .friend-actions) > *,
+.app-shell main.view-video :is(.vd-pick-grid, .vd-verdicts-grid, .vd-stats, .vd-flow-steps, .sd-video-k3-groups, .vd-actions, .sd-review-card-actions) > *,
+.app-shell main.view-stats :is(.stat-panel, .gw-howto) > *,
+.app-shell main.view-craft :is(.gw-backpack-grid, .gw-craft-history-list, .gw-craft-tabs) > *,
+.app-shell main.pbw :is(.pbw-workspace, .pbw-cards, .pbw-rail, .pbw-actions, .pbw-theme-grid, .pbw-character-row, .pbw-history-list, .pbw-history-actions, .pbw-history-shortcuts) > *,
+.app-shell main.poster-page :is(.poster-theme-grid, .poster-history-list, .poster-result-actions) > *,
+.app-shell main.collection-album .collection-grid > *,
+.app-shell main.page .txchars-grid > .txchars-card,
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) :is(.daily-knowledge-history-list, .daily-knowledge-history-filters, .daily-knowledge-card-actions) > * {
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  height: 100%;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell main.view-shop .shp-hero {
+  max-height: none;
+  overflow: visible;
+}
+
+.app-shell main.view-shop :is(.shp-head, .shp-head p) {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+.app-shell main.view-shop .shp-head p { display: block; }
+.app-shell main.view-shop .shp-points-pill { display: none; }
+.app-shell main.view-shop .shp-points-card { display: flex; }
+.app-shell main.view-shop .shp-hero > .shp-stage-card { grid-column: 1 / -1; }
+.app-shell main.view-shop .shp-stage-card .sd-avatar-stage { width: min(100%, 640px); height: auto; aspect-ratio: 10 / 7; }
+.app-shell main.view-shop :is(.shp-equipped-card, .shp-points-card) { justify-content: center; }
+.app-shell main.view-shop :is(.shp-card, .shp-gift-card) { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.app-shell main.view-shop .shp-card-content { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; width: 100%; }
+.app-shell main.view-shop .shp-card-media { flex: 0 0 auto; width: 100%; height: clamp(200px, 30vw, 320px); aspect-ratio: auto; }
+.app-shell main.view-shop .shp-equipped-list > .shp-equipped-item { grid-area: auto; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; }
+.app-shell main.view-shop :is(.shp-tab, .shp-buy, .shp-equip) { min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.view-shop :is(.shp-gifts-head, .shp-points-head) { flex-wrap: wrap; min-width: 0; }
+
+.app-shell main.view-settings.page { grid-template-columns: var(--secondary-columns); }
+.app-shell main.view-settings.page > * { grid-column: 1 / -1; }
+.app-shell main.view-settings.page > .sd-panel.set-card { grid-column: 1 / -1; }
+.app-shell main.view-settings :is(.set-account-actions, .set-enter-btn) { flex-basis: 100%; margin-inline: 0; width: 100%; min-width: 0; }
+.app-shell main.view-settings .set-card-head { flex-wrap: wrap; }
+.app-shell main.view-settings .set-squad-body { grid-template-columns: minmax(0, 1fr); }
+.app-shell main.view-settings .set-hero-card { align-items: stretch; min-width: 0; }
+.app-shell main.view-settings .set-hero-image { flex: 0 0 auto; width: 100%; height: auto; min-height: 0; max-height: 320px; aspect-ratio: 1; }
+.app-shell main.view-settings .set-hero-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.app-shell main.view-settings .set-companion-grid { flex: 1 1 auto; }
+.app-shell main.view-settings .set-companion-grid img { aspect-ratio: 1; object-fit: contain; }
+.app-shell main.view-settings :is(.set-entry-row, .set-family-redemption, .sd-settings-input-row) { flex-wrap: wrap; min-width: 0; }
+.app-shell main.view-settings .set-entry-text { flex: 1 1 160px; }
+.app-shell main.view-settings .set-stage-name { white-space: normal; }
+.app-shell main.view-settings .set-family-fields input:nth-child(2) { grid-column: auto; }
+.app-shell main.view-settings :is(.set-family-fields button, .set-family-actions button, .set-account-actions button, .onboarding-choice-row button) { min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.view-settings .sd-settings-input-row input { flex: 1 1 180px; width: 100%; }
+.app-shell main.view-settings .sd-settings-input-row button { flex: 1 1 100px; }
+
+.app-shell main.view-calendar :is(.cal-main-col, .cal-side-col) { display: contents; }
+.app-shell main.view-calendar .cal-layout > :is(.cal-main-col, .cal-side-col) > * { grid-area: auto; grid-column: 1 / -1; order: 0; width: 100%; min-width: 0; }
+.app-shell main.view-calendar .cal-stats { display: grid; }
+.app-shell main.view-calendar .cal-duo { display: grid; }
+.app-shell main.view-calendar .cal-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; padding: 16px; }
+.app-shell main.view-calendar .cal-banner img { width: 88px; max-width: 100%; object-fit: contain; }
+.app-shell main.view-calendar .cal-form > * { grid-area: auto; }
+.app-shell main.view-calendar .cal-form :is(input, select, .cal-add) { min-width: 0; width: 100%; box-sizing: border-box; }
+.app-shell main.view-calendar .sd-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+.app-shell main.view-calendar .sd-calendar > * { min-width: 0; }
+.app-shell main.view-calendar .cal-memo-hint { min-width: 0; flex-basis: 100%; text-align: left; }
+.app-shell main.view-calendar :is(.cal-list-head, .calendar-month-nav) { display: flex; flex-wrap: wrap; min-width: 0; }
+.app-shell main.view-calendar .cal-filter { min-width: 0; max-width: 100%; }
+.app-shell main.view-calendar .sd-schedule-item { flex-wrap: wrap; }
+.app-shell main.view-calendar .sd-schedule-item > * { order: 0; min-width: 0; }
+.app-shell main.view-calendar .sd-schedule-item .sd-schedule-text { flex-basis: 100%; }
+.app-shell main.view-calendar .schedule-remove { margin-inline-start: auto; }
+.app-shell main.view-calendar .cal-hero.page-title,
+.app-shell main.view-calendar .sd-guide.cal-guide { position: relative; width: 100%; height: auto; min-height: 0; clip-path: none; overflow: visible; white-space: normal; }
+.app-shell main.view-calendar .cal-hero :is(h1, .cal-hero-sub) { max-width: none; }
+
+.app-shell main.friends-page .friends-list { display: contents; }
+.app-shell main.friends-page .friends-stage > *,
+.app-shell main.friends-page .friends-list > .friend-card { grid-area: auto; order: 0; align-self: stretch; min-width: 0; width: 100%; max-width: none; box-sizing: border-box; }
+.app-shell main.friends-page .friends-together { grid-column: 1 / -1; }
+.app-shell main.friends-page .friend-card { display: flex; flex-direction: column; }
+.app-shell main.friends-page .friend-card-head { flex-wrap: wrap; }
+.app-shell main.friends-page .friend-status-card { order: 0; flex: 1 1 100%; margin-inline-start: 0; }
+.app-shell main.friends-page .friend-status-text :is(b, small) { white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.friends-page .friend-actions { margin-top: auto; padding-top: 16px; }
+.app-shell main.friends-page .friend-stat { flex-direction: row; padding: 8px; border: 0; }
+.app-shell main.friends-page .friend-stat + .friend-stat { padding-inline-start: 8px; }
+.app-shell main.friends-page .friend-stat-text span { white-space: normal; }
+.app-shell main.friends-page .friend-progress { padding-inline: 0; }
+.app-shell main.friends-page .friend-step { flex: 1 1 0; min-width: 0; width: auto; }
+.app-shell main.friends-page .friend-step-label { white-space: normal; text-align: center; }
+.app-shell main.friends-page .friend-step-line { flex: 1 1 12px; min-width: 4px; }
+.app-shell main.friends-page .friends-page-head { display: grid; grid-template-columns: var(--secondary-columns); align-items: center; min-height: 0; gap: 16px; padding: 16px; overflow: clip; }
+.app-shell main.friends-page .friends-hero-text { padding: 0; }
+.app-shell main.friends-page .friends-hero-art { position: static; width: 100%; justify-content: center; }
+.app-shell main.friends-page .friends-hero-art img { max-width: 48%; object-fit: contain; }
+.app-shell main.friends-page .friends-refresh { position: static; grid-column: 1 / -1; justify-content: center; width: 100%; }
+.app-shell main.friends-page .friends-hero-sub { display: block; }
+
+.app-shell main.view-video .vd-report-col { display: contents; }
+.app-shell main.view-video .vd-report-col > * { grid-area: auto; grid-column: 1 / -1; order: 0; align-self: stretch; min-width: 0; width: 100%; box-sizing: border-box; }
+.app-shell main.view-video .vd-tips { justify-content: flex-start; }
+.app-shell main.view-video .vd-upload .vd-drop { flex: 1 1 auto; }
+.app-shell main.view-video .vd-hero { height: auto; min-height: 0; overflow: visible; }
+.app-shell main.view-video .vd-flow-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-content: center; text-align: left; gap: 4px 12px; }
+.app-shell main.view-video .vd-flow-steps li + li::before { content: none; }
+.app-shell main.view-video .vd-flow-icon { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0; }
+.app-shell main.view-video .vd-flow-steps :is(b, small) { grid-column: 2; }
+.app-shell main.view-video .vd-k3-cat { top: 8px; right: 8px; max-width: 56px; max-height: 56px; }
+.app-shell main.view-video :is(.vd-actions, .sd-review-card-actions) button { min-width: 0; width: 100%; padding-inline: 12px; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.view-video :is(.vd-hrow, .vd-tips-score) { flex-wrap: wrap; }
+.app-shell main.view-video .vd-hrow .teacher-video-meta { flex-basis: 100%; }
+
+.app-shell main.view-stats.page,
+.app-shell main.view-craft.page { grid-template-columns: var(--secondary-columns); }
+.app-shell main.view-stats.page > *,
+.app-shell main.view-craft.page > * { grid-area: auto; grid-column: 1 / -1; order: 0; min-width: 0; width: 100%; }
+.app-shell main.view-stats .stat-panel > :is(h2, .gw-points-hero, .gw-stat-no-undo) { grid-column: 1 / -1; }
+.app-shell main.view-stats .stat-panel .sd-stat-row { margin: 0; min-width: 0; }
+.app-shell main.view-stats .sd-stat-row > * { order: 0; min-width: 0; }
+.app-shell main.view-stats .sd-stat-bar { flex-wrap: wrap; }
+.app-shell main.view-stats .gw-points-hero { min-height: 128px; margin: 0; padding-inline-end: 108px; }
+.app-shell main.view-stats .gw-points-hero-avatar { right: 12px; bottom: 8px; max-width: 80px; height: 96px; object-fit: contain; }
+.app-shell main.view-craft .gw-craft-feature { display: flex; flex-direction: column; gap: 12px; }
+.app-shell main.view-craft .gw-craft-formula { flex: 1 1 auto; align-content: center; }
+.app-shell main.view-craft .gw-recipe-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(min-content, 1fr); align-items: stretch; gap: 12px; }
+.app-shell main.view-craft .gw-recipe-card { width: 100%; min-width: 0; flex-wrap: wrap; }
+.app-shell main.view-craft .gw-recipe-meta :is(b, small),
+.app-shell main.view-craft :is(.gw-material-name, .gw-craft-slot-name) { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.view-craft .gw-craft-slot { flex: 0 1 96px; min-width: 0; max-width: 100%; }
+.app-shell main.view-craft .gw-craft-title { min-height: 128px; padding-inline-end: 104px; }
+.app-shell main.view-craft .gw-craft-title-art { top: 0; right: 0; width: 96px; max-height: 128px; object-fit: contain; }
+.app-shell main.view-craft .gw-craft-tip { flex-wrap: wrap; min-width: 0; }
+.app-shell main.view-craft .gw-craft-tip > i { max-width: 100%; }
+
+.app-shell main.pbw { max-width: 1440px; padding-top: 16px; }
+.app-shell main.pbw .pbw-workspace > :is(.pbw-cards, .pbw-rail, .pbw-actions-zone, .pbw-tools-toggle) { grid-area: auto; grid-column: 1 / -1; }
+.app-shell main.pbw .pbw-rail { grid-template-columns: minmax(0, 1fr); }
+.app-shell main.pbw .pbw-rail.is-collapsed { display: none; }
+.app-shell main.pbw .pbw-cards > .pbw-card { grid-area: auto; order: 0; align-self: stretch; min-width: 0; width: 100%; }
+.app-shell main.pbw :is(.pbw-character-chip, .pbw-theme-card) { min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.pbw :is(.pbw-character-row, .pbw-theme-grid) { overflow: visible; }
+.app-shell main.pbw .pbw-history-actions { flex: 1 1 100%; margin-inline-start: 0; }
+.app-shell main.pbw .pbw-history-meta { flex: 1 1 160px; overflow-wrap: anywhere; }
+.app-shell main.pbw :is(.pbw-actions, .pbw-history-actions, .pbw-history-shortcuts) .pbw-btn { min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.app-shell main.pbw .pbw-field input { min-width: 0; width: 100%; box-sizing: border-box; }
+
+.app-shell main.collection-album { overflow: visible; padding-inline: var(--ui-page-gutter, 16px); }
+.app-shell main.collection-album .collection-card { min-width: 0; width: 100%; }
+.app-shell main.collection-album .collection-card-image { flex: 0 0 auto; }
+.app-shell main.collection-album .collection-card-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.app-shell main.collection-album .collection-card-name { overflow: visible; display: block; -webkit-line-clamp: unset; overflow-wrap: anywhere; }
+.app-shell main.collection-album .collection-header > * { order: 0; }
+.app-shell main.collection-album .collection-group-head { flex-wrap: wrap; }
+
+.app-shell main.page .txchars-root { min-width: 0; width: 100%; box-sizing: border-box; }
+.app-shell main.page .txchars-head { position: static; width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; }
+.app-shell main.page .txchars-head p { display: block; }
+.app-shell main.page .txchars-grid > .txchars-card { display: flex; flex-direction: column; grid-template-columns: none; grid-template-rows: none; gap: 12px; }
+.app-shell main.page .txchars-grid > .txchars-card :is(.txchars-card-media, .txchars-card-body) { grid-area: auto; order: 0; width: 100%; min-width: 0; }
+.app-shell main.page .txchars-grid > .txchars-card .txchars-card-media { flex: 0 0 auto; height: auto; min-height: 0; max-height: 360px; aspect-ratio: 1; }
+.app-shell main.page .txchars-grid > .txchars-card .txchars-card-body { align-items: stretch; justify-content: flex-start; padding: 0; text-align: center; }
+.app-shell main.page .txchars-grid > .txchars-card .txchars-card-meta { justify-content: center; }
+.app-shell main.page .txchars-grid > .txchars-card .txchars-btn-edit { width: 100%; min-width: 0; }
+.app-shell main.page .txchars-card :is(.txchars-card-stage-actions, .txchars-card-actions-secondary, .txchars-card-actions-approve) { display: grid; grid-template-columns: var(--secondary-columns); gap: 8px; }
+.app-shell main.page .txchars-card :is(.txchars-card-stage-actions, .txchars-card-actions-secondary, .txchars-card-actions-approve) > * { min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+@media (min-width: 1440px) {
+  .app-shell main.page .txchars-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+  .app-shell main.page .txchars-grid > .txchars-card { align-self: start; height: auto; }
+}
+
+@media (min-width: 1800px) {
+  .app-shell main.page .txchars-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.app-shell .app-main > .daily-knowledge-history { padding: 16px var(--ui-page-gutter, 16px) calc(92px + env(safe-area-inset-bottom, 0px)); }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-history-card { display: flex; flex-direction: column; min-width: 0; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-card { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: none; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-card-art { flex: 0 0 auto; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-card-copy { flex: 1 1 auto; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-history-head { flex-wrap: wrap; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-history-filters select { min-width: 0; width: 100%; max-width: 100%; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-history-meta { width: 100%; margin-inline: 0; }
+.app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) .daily-knowledge-card-actions button { min-width: 0; width: 100%; padding: 10px 12px; white-space: normal; overflow-wrap: anywhere; }
+
+@media (min-width: 768px) {
+  .app-shell :is(main.view-shop, main.view-settings, main.view-calendar, main.friends-page, main.view-video, main.view-stats, main.view-craft, main.pbw, main.poster-page, main.collection-album),
+  .app-shell main.page:has(> .txchars-root),
+  .app-shell .app-main > .daily-knowledge-history {
+    --secondary-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 2026-10-23 第九轮：乐力值/积分/时长是固定三项的统计条，不是两列卡片区。
+     强塞进 2 列会让第 3 项落单并占满整行（行尾空出一张卡的宽度），
+     这里显式还原为等分三列，并把它从「落单孩子通栏」名单里摘掉。 */
+  .app-shell main.friends-page .friend-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 落单孩子通栏：行尾不留大于一张卡的空档（补齐 set-squad-body / gw-craft-tabs /
+     cal-duo / cal-stats / stat-panel / gw-howto / 每日卡筛选条 六处遗漏） */
+  .app-shell main.view-shop :is(.shp-grid, .shp-gift-strip, .shp-equipped-list, .shp-tabs) > :last-child:nth-child(odd),
+  .app-shell main.view-settings :is(.set-squad-body, .set-companion-grid, .set-companions, .set-family-grid, .set-family-fields, .onboarding-choice-row, .set-account-actions, .set-family-actions) > :last-child:nth-child(odd),
+  .app-shell main.friends-page :is(.friends-list, .friend-actions) > :last-child:nth-child(odd),
+  .app-shell main.view-video :is(.vd-pick-grid, .vd-verdicts-grid, .vd-stats, .vd-flow-steps, .sd-video-k3-groups, .vd-actions, .sd-review-card-actions) > :last-child:nth-child(odd),
+  .app-shell main.view-calendar :is(.cal-duo, .cal-stats) > :last-child:nth-child(odd),
+  .app-shell main.view-stats :is(.stat-panel, .gw-howto) > :last-child:nth-child(odd),
+  .app-shell main.view-craft :is(.gw-backpack-grid, .gw-craft-history-list, .gw-craft-tabs) > :last-child:nth-child(odd),
+  .app-shell main.pbw :is(.pbw-actions, .pbw-theme-grid, .pbw-character-row, .pbw-history-list, .pbw-history-actions, .pbw-history-shortcuts) > :last-child:nth-child(odd),
+  .app-shell main.poster-page :is(.poster-theme-grid, .poster-history-list, .poster-result-actions) > :last-child:nth-child(odd),
+  .app-shell main.collection-album .collection-grid > :last-child:nth-child(odd),
+  .app-shell main.page .txchars-grid > .txchars-card:last-child:nth-child(odd),
+  .app-shell main.page .txchars-card :is(.txchars-card-stage-actions, .txchars-card-actions-secondary, .txchars-card-actions-approve) > :last-child:nth-child(odd),
+  .app-shell :is(main.collection-album, .app-main > .daily-knowledge-history) :is(.daily-knowledge-history-list, .daily-knowledge-history-filters, .daily-knowledge-card-actions) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .app-shell main.view-settings.page > .sd-panel.set-card:is(.set-card-stage, .set-card-friends) { grid-column: auto; }
+  .app-shell main.view-craft.page > :is(.gw-craft-feature, .gw-recipe-list) { grid-column: auto; }
+  .app-shell main.view-calendar .cal-layout > .cal-side-col > .cal-memo { grid-column: auto; }
+  .app-shell main.view-calendar .sd-calendar { gap: 8px; }
+  .app-shell main.view-calendar .cal-form > .cal-field-text { grid-column: 1 / -1; }
+  .app-shell main.view-calendar .cal-form > .cal-add { grid-column: 1 / -1; }
+  .app-shell main.view-video .vd-report-col:has(> .vd-video-card):has(> .vd-stats-card) > :is(.vd-video-card, .vd-stats-card) { grid-column: auto; }
+}
+
+@media (min-width: 1024px) {
+  .app-shell main.pbw .pbw-rail.is-collapsed { display: grid; }
+  .app-shell .app-main > .daily-knowledge-history { padding-bottom: 40px; }
+}
+
+/* ==========================================================================
+   第九轮 · Duolingo 对齐收口（本层最后加载，同特异度必胜）
+   --------------------------------------------------------------------------
+   只处理三类越界：小标题多套形态、二级页各自的深藏青/紫/粉色板、
+   两列区卡内主体不生长。全部沿用本文件既有的 .app-shell main.view-* 选择器口径。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   §小标题（kicker）唯一契约
+   收口四处并存形态：styles.css 的 per-page 彩色胶囊、home.css 的橙/紫/绿逐项
+   图标、growth.css 的金色胶囊（#b8860b）、duo-final.css 的 15px/800。
+   统一为：13px / 700 / .02em / 中性墨 --dj-wolf（白底 5.36:1）/ 图标 16px /
+   gap 6px / 下距 10px；不做大写转换、不做胶囊、不做分页配色。
+   选择器逐条抬到 (0,4,0)/(0,4,1) 以压过 home.css 的 .view-home .home-* 变体。
+   -------------------------------------------------------------------------- */
+.app-shell .section-kicker,
+.app-shell .view-home .section-kicker,
+.app-shell .view-growth .section-kicker,
+.app-shell .view-shop .section-kicker,
+.app-shell .view-home .home-piece .section-kicker,
+.app-shell .view-home .home-goal .section-kicker,
+.app-shell .view-home .home-area-piece .section-kicker,
+.app-shell .view-home .home-area-goal .section-kicker,
+.app-shell .view-home .home-area-streak .section-kicker,
+.app-shell .view-home .home-area-week .section-kicker,
+.app-shell .view-home .p13-welcome-banner .p13-welcome-copy .section-kicker {
+  gap: 6px;
+  min-height: 0;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dj-wolf);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+/* 图标一律 currentColor 继承 kicker 文字色，禁止逐项换色（原橙/紫/绿三色图标） */
+.app-shell .section-kicker svg,
+.app-shell .view-home .section-kicker svg,
+.app-shell .view-home .home-piece .section-kicker svg,
+.app-shell .view-home .home-goal .section-kicker svg,
+.app-shell .view-home .home-area-streak .section-kicker svg,
+.app-shell .view-home .home-area-week .section-kicker svg,
+.app-shell main.pbw .pbw-kicker svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: inherit;
+  stroke-width: 2;
+}
+
+/* 海报工作区的 .pbw-kicker 是同类小标题，并入同一契约（原为 13px/700 + --pbw-blue） */
+.app-shell main.pbw .pbw-kicker {
+  gap: 6px;
+  color: var(--dj-wolf);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   §二级页色板桥接
+   每个二级页各自钉了一套本地色板，且都是裸字面量，绕过了 theme-library 的账号
+   主题桥：深藏青墨（#20234a / #22315e / #101F4B / #22285A / #17264e / #14264E）、
+   品牌紫（#9d7bef / #7c5cf0 / #8A7BF7 / #8B7CF8 / #5560A8 / #7358E8）、
+   粉（#ff7ba9 / #e95a9c / #FF7BAC）与偏深的蓝（#41b8f0 / #3f8ef7 / #4A8BFC /
+   #4E7FDD / #2374B8）。这既违反「天蓝 / 橙 / 绿 + 中性」的调色板纪律，
+   也让每页墨色互不一致。
+   这里只重定义局部自定义属性（不动任何布局声明），整体收敛到品牌令牌：
+     · 墨色 / 次要文字 / 描边 → --dj-text / --dj-wolf / --dj-swan
+     · 紫 / 粉 / 深蓝 → 主题强调色（--ui-accent-strong 饱和位、--ui-accent-soft 浅底）
+     · 金 / 珊瑚橙 → --reward（theme-library 钉死 #A05E00，恒为品牌橙）
+     · 绿 / 薄荷 → --ui-secondary
+     · 页面冷蓝白底 → --dj-polar / --surface-soft（中性）
+   对比度只升不降：--dj-wolf(#666B73) 白底 5.36:1（原 --cal-muted #8d92ae 仅 3.06:1，
+   --cl-faint #A0A4BC 更低）；--reward(#A05E00) 白底 5.13:1、白字压 --reward 同为 5.13:1，
+   文字与填充两种角色都过 AA；accent-strong / accent-soft 与「按钮白字 / 主色」组合
+   由 src/lib/theme.ts 的 darkenUntilReadable(accent, #FFF, 5.2) + themeContrastChecks 保证。
+   -------------------------------------------------------------------------- */
+
+/* 日历：深藏青墨 + 紫/粉/蓝三类日程色条 */
+.app-shell main.view-calendar {
+  --cal-ink: var(--dj-text);
+  --cal-ink-soft: var(--dj-wolf);
+  --cal-muted: var(--dj-wolf);
+  --cal-line: var(--dj-swan);
+  --cal-nav-bg: var(--surface-soft);
+  --cal-tile-bg: var(--dj-polar);
+  --cal-today-bg: var(--ui-accent-soft);
+  --cal-gold: var(--reward);
+  --cal-purple: var(--ui-accent-strong);
+  --cal-pink: var(--ui-secondary);
+  /* --cal-blue 只用于「备忘」图例圆点与色条，与 is-memo 保持同一中性灰，
+     不占强调色名额（课程=强调色 / 演出=绿 / 备忘=中性，三档仍可区分） */
+  --cal-blue: var(--dj-wolf);
+  --cal-focus-line: var(--ui-accent-strong);
+}
+
+/* 日程类型色条：原渐变各带一段裸紫/裸粉/裸蓝（#b79df5 / #ffa9c6 / #8fd8f8），
+   整条 background 重写为品牌三色内的纯色，保留「课程 / 演出 / 备忘」三者的可区分度 */
+.app-shell main.view-calendar .sd-schedule-item.is-lesson::before { background: var(--ui-accent-strong); }
+.app-shell main.view-calendar .sd-schedule-item.is-performance::before { background: var(--ui-secondary); }
+.app-shell main.view-calendar .sd-schedule-item.is-memo::before { background: var(--dj-hare); }
+
+/* 视频复盘：深藏青墨 + 紫/粉/蓝统计砖 */
+.app-shell main.view-video {
+  --vd-ink: var(--dj-text);
+  --vd-body: var(--dj-text);
+  --vd-muted: var(--dj-wolf);
+  --vd-card-border: var(--dj-swan);
+  --vd-orange: var(--reward);
+  --vd-orange-soft: var(--amber-soft);
+  --vd-purple: var(--ui-accent-strong);
+  --vd-purple-deep: var(--ui-accent-strong);
+  --vd-purple-soft: var(--ui-accent-soft);
+  --vd-pink: var(--ui-secondary);
+  --vd-pink-soft: var(--ui-secondary-soft);
+  --vd-green: var(--ui-secondary);
+  --vd-green-soft: var(--ui-secondary-soft);
+  --vd-blue: var(--ui-accent-strong);
+  --vd-blue-deep: var(--ui-accent-strong);
+  --vd-blue-soft: var(--ui-accent-soft);
+  --vd-yellow: var(--reward);
+  --vd-yellow-soft: var(--amber-soft);
+}
+
+/* 唯一一处裸薰衣草底（#e3ddfb）不在令牌里，直接改规则 */
+.app-shell main.view-video .vd-verdicts-next .vd-vtag {
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent-strong);
+}
+
+/* 图鉴相册：深藏青墨（#101F4B）+ 品牌紫（#8A7BF7 / #6F5DF0 / #7358E8）+ 稀有度四色。
+   抽屉背板可能被 portal 移出 .app-shell，故用双类名抬特异度而不依赖祖先。 */
+.collection-album.collection-album,
+.collection-drawer-backdrop.collection-drawer-backdrop {
+  --cl-bg: var(--dj-polar);
+  --cl-ink: var(--dj-text);
+  --cl-ink-soft: var(--dj-wolf);
+  --cl-muted: var(--dj-wolf);
+  --cl-faint: var(--dj-wolf);
+  --cl-line: var(--dj-swan);
+  --cl-cta-from: var(--ui-accent-strong);
+  --cl-cta-to: var(--ui-accent-strong);
+  --cl-cta-shadow: transparent;
+  --cl-purple: var(--ui-accent-strong);
+  --cl-purple-deep: var(--ui-accent-strong);
+  --cl-purple-soft: var(--ui-accent-soft);
+  --cl-purple-chip: var(--ui-accent-soft);
+  --cl-mint: var(--ui-secondary);
+  --cl-mint-soft: var(--ui-secondary-soft);
+  --cl-mint-text: var(--ui-secondary);
+  --cl-gold: var(--reward);
+  --cl-gold-deep: var(--reward);
+  --cl-gold-soft: var(--amber-soft);
+  --cl-common-bg: var(--surface-soft);
+  --cl-common-text: var(--dj-wolf);
+  --cl-common-border: var(--dj-swan);
+  --cl-common-frame: var(--dj-polar);
+  --cl-rare-bg: var(--ui-accent-soft);
+  --cl-rare-text: var(--ui-accent-strong);
+  --cl-rare-border: var(--ui-accent-soft);
+  --cl-rare-frame: var(--ui-accent-soft);
+  --cl-special-bg: var(--ui-secondary-soft);
+  --cl-special-text: var(--ui-secondary);
+  --cl-special-border: var(--ui-secondary-soft);
+  --cl-special-frame: var(--ui-secondary-soft);
+  /* 稀有度四档改走品牌三色 + 中性：普通=中性灰、稀有=主题强调、专属=绿、传说=橙。
+     默认账号下 --reward 与 --ui-accent-strong 同为 #A05E00，稀有/传说会同色，
+     故传说档再降一档明度（--primary-hover #905500）+ 实色描边，靠明度差保住层级。 */
+  --cl-legendary-bg: var(--amber-soft);
+  --cl-legendary-text: var(--primary-hover);
+  --cl-legendary-border: var(--reward);
+  --cl-legendary-frame: var(--amber-soft);
+  --cl-danger: var(--danger);
+}
+
+/* 角色管理：深藏青墨 + 薰衣草 / 珊瑚粉 / 粉三色；overlay 为弹层，同样用双类名 */
+.txchars-root.txchars-root,
+.txchars-overlay.txchars-overlay {
+  --tx-ink: var(--dj-text);
+  --tx-text: var(--dj-text);
+  --tx-muted: var(--dj-wolf);
+  --tx-faint: var(--dj-wolf);
+  --tx-card: var(--dj-snow);
+  --tx-fill: var(--dj-polar);
+  --tx-line: var(--dj-swan);
+  --tx-coral-1: var(--reward);
+  --tx-coral-2: var(--reward);
+  --tx-coral-shadow: transparent;
+  --tx-lav-bg: var(--ui-accent-soft);
+  --tx-lav-text: var(--ui-accent-strong);
+  --tx-gold-bg: var(--amber-soft);
+  --tx-gold-text: var(--reward);
+  --tx-gold-star: var(--reward);
+  --tx-green-bg: var(--ui-secondary-soft);
+  --tx-green-text: var(--ui-secondary);
+  --tx-danger: var(--danger);
+  --tx-orange: var(--reward);
+  --tx-orange-text: var(--reward);
+  --tx-orange-soft: var(--amber-soft);
+  --tx-pink-1: var(--ui-secondary);
+  --tx-pink-2: var(--ui-secondary);
+}
+
+/* 角色面板底：原为薰衣草水彩（rgba(196,181,245)）+ 紫白渐变，改为主题强调色淡wash */
+.app-shell main.page .txchars-root {
+  background:
+    radial-gradient(560px 380px at 88% -120px, var(--ui-accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--dj-polar) 0%, var(--dj-snow) 60%);
+}
+
+/* 海报双卡工作区：深海军蓝墨 + 渐变蓝 + 渐变紫 + 冷蓝白底 */
+.app-shell main.pbw {
+  --pbw-bg: var(--dj-polar);
+  --pbw-surface: var(--dj-snow);
+  --pbw-paper: var(--dj-snow);
+  --pbw-text: var(--dj-text);
+  --pbw-muted: var(--dj-wolf);
+  --pbw-border: var(--dj-swan);
+  --pbw-blue: var(--ui-accent-strong);
+  --pbw-blue-2: var(--ui-accent-strong);
+  --pbw-blue-soft: var(--ui-accent-soft);
+  --pbw-purple: var(--ui-accent-strong);
+  --pbw-purple-2: var(--ui-accent-strong);
+  --pbw-orange: var(--reward);
+  --pbw-orange-2: var(--reward);
+  --pbw-tag-blue-bg: var(--ui-accent-soft);
+  --pbw-tag-blue: var(--ui-accent-strong);
+  --pbw-tag-purple-bg: var(--ui-accent-soft);
+  --pbw-tag-purple: var(--ui-accent-strong);
+  --pbw-danger: var(--danger);
+  --pbw-card-shadow: none;
+}
+
+/* 每日知识卡：深藏青墨 + 原型橙 */
+.daily-knowledge-card.daily-knowledge-card,
+.app-shell .app-main > .daily-knowledge-history {
+  --dk-ink: var(--dj-text);
+  --dk-muted: var(--dj-wolf);
+  --dk-orange: var(--reward);
+}
+
+/* --------------------------------------------------------------------------
+   §设置页：图标砖去彩虹 + 主按钮去靛蓝混色
+   原 10 块图标砖各用一种渐变（蓝 #60A5FA→#3B82F6、紫 #B794F6→#8B5CF6、
+   紫 #A78BFA→#7C5CE0、琥珀 #FBBF24→#F59E0B、石板 #94A3B8→#64748B、
+   红 #F87171→#EF4444 …），单屏远超三种主色。收敛为四档语义：
+     品牌强调色（账号 / 故事 / 角色 / 主题 / 技能 / 教师）
+     · 绿（目标 / 舞台，进度语义）· 中性（管理员）
+     · danger（仅「退出登录」这一破坏性动作）
+   砖内图标按底色取对比色（非文字元素，WCAG 1.4.11 门槛 3:1）：
+   品牌橙底用 --ui-on-accent 5.00:1（白图标压 --ui-accent 仅 2.05:1，不合格）；
+   其余白图标压 --ui-secondary 5.20:1、压 --dj-wolf 5.36:1、压 --danger 5.04:1。
+   -------------------------------------------------------------------------- */
+.app-shell main.view-settings :is(.set-icon-account, .set-icon-story, .set-icon-characters, .set-icon-theme, .set-icon-skills, .set-icon-teacher) {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.app-shell main.view-settings :is(.set-icon-goal, .set-icon-stage) { background: var(--ui-secondary); }
+.app-shell main.view-settings .set-icon-admin { background: var(--dj-wolf); }
+.app-shell main.view-settings .set-icon-logout { background: var(--danger); }
+/* 图标砖投影原为 rgba(61,66,120,.16) 的蓝紫模糊影，与「无模糊阴影」的全站口径冲突 */
+.app-shell main.view-settings .set-card-icon { box-shadow: none; }
+
+/* 主按钮与 onboarding 选中态：settings.css 的渐变里混了 #3B2A86（深靛蓝），
+   会把品牌橙调成脏紫色，且 0 6px 14px 的彩色模糊影与全站「无模糊阴影」口径冲突。
+   这里落全站主按钮配方（--dj-green 面 + --dj-green-lip 硬底边 + 白字 15/800 + 16px 圆角）。
+   实测层叠：.sd-btn-primary 的圆角/底边/字号由 duo-cta.css 的
+   `.app-shell .page:is(.view-settings, …) :is(.primary, …)`（特异度 0,4,0）接管，
+   本规则唯一生效的是 background / color / border —— 即「把靛蓝渐变换掉」这一件事；
+   .onboarding-choice-row button.selected 不在 duo-cta 名单内，由本规则整颗接管。
+   对比度由 theme.ts 保证：primary = darkenUntilReadable(accent, #FFF, 5.2)。 */
+.app-shell main.view-settings .sd-btn-primary,
+.app-shell main.view-settings .onboarding-choice-row button.selected {
+  border: 0;
+  border-radius: var(--dj-radius);
+  background: var(--dj-green);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .4px;
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+}
+
+/* --------------------------------------------------------------------------
+   §教师端统计砖与 CTA：去紫去蓝
+   教师端是独立壳（不在 .app-shell 内），故选择器不带 .app-shell 前缀；
+   同特异度 (0,4,0) 靠本层最后加载取胜。橙色/黄色/绿色三块本就在品牌色内，保持不动。
+   -------------------------------------------------------------------------- */
+.page.teacher-page .tch-stat-purple .tch-stat-icon {
+  background: linear-gradient(135deg, var(--ui-accent), var(--ui-accent-strong));
+}
+.page.teacher-page .tch-stat-blue .tch-stat-icon {
+  background: linear-gradient(135deg, var(--dj-wolf), var(--dj-text));
+}
+.page.teacher-page .tch-cta-purple {
+  background: var(--ui-accent-strong);
+  box-shadow: 0 2px 0 var(--primary-hover);
+}
+
+/* --------------------------------------------------------------------------
+   §两列等高：卡内主体允许生长
+   容器侧已 align-items:stretch + 孩子 height:100%，卡壳本身在各视图 CSS 里也已是
+   flex column（.shp-card / .friend-card / .pbw-card / .collection-card / .txchars-card），
+   这里只补「卡内主体生长」这一段，让两列卡的底部内容对齐，而不只是外框齐平。
+   -------------------------------------------------------------------------- */
+.app-shell main.collection-album .collection-card-name { flex: 1 1 auto; }
+.app-shell main.page .txchars-grid > .txchars-card .txchars-card-body { flex: 1 1 auto; }
+/* 海报卡描边是裸冷蓝灰 #EAEFF7（没走 --pbw-border 令牌），一并收敛到品牌中性描边 */
+.app-shell main.pbw .pbw-card { border-color: var(--dj-swan); }
+
+/* --------------------------------------------------------------------------
+   §技能页 hero：左侧文案卡下半截空洞
+   skills.css 在 ≥768px 把 hero 定成两列 areas 'copy song'，但第三个子元素
+   `.sk-hero-companion`（主角插画 + 「慢慢来，你已经很棒了！」）没有 grid-area，
+   被塞进隐式行且 min-height:0 → 渲染成 0 高，于是左半边在文案下方留出一大片空白。
+   第九轮：给它在左列补一行，把「陪练伙伴」放回空位，右列曲目卡跨两行等高。
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-shell .view-skills .sk-current-hero {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'copy song' 'companion song';
+    align-items: stretch;
+  }
+
+  .app-shell .view-skills .sk-current-hero .sk-hero-companion {
+    /* 覆盖 duo-final「页头装饰插画一律隐藏」的旧口径：这句隐藏正是技能页左列
+       230px 空洞的来源。伙伴插画 + 「慢慢来，你已经很棒了！」属于内容而非装饰，
+       放回左列第二行填满高度。 */
+    display: flex;
+    grid-area: companion;
+    align-self: stretch;
+    min-height: 128px;
+    max-height: 196px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell .view-skills .sk-current-hero .sk-hero-companion {
+    min-height: 150px;
+    max-height: 210px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   §主题化控件：让「主题颜色」真正决定 按钮 / 图标砖 / 导航激活态
+   现状：多数按钮背景写死成 --brand(压暗档) 或各页自己的渐变，换主题只变文字色。
+   口径（多邻国式）：填充用亮档 --ui-accent + 墨/白字 --ui-on-accent + 2px 硬底边
+   --ui-accent-border；hover 提亮、按下下沉 2px。文字类只用压暗档，保证 AA。
+   -------------------------------------------------------------------------- */
+.app-shell .app-main :is(.sd-btn-primary, .sd-btn.primary, button.primary, .primary.sd-btn),
+.app-shell .app-main .sd-btn.sd-btn-primary {
+  border: 0;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: 0 3px 0 var(--ui-accent-border);
+  font-weight: 800;
+}
+
+.app-shell .app-main :is(.sd-btn-primary, .sd-btn.primary, button.primary, .primary.sd-btn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 88%, #FFFFFF);
+  filter: none;
+}
+
+.app-shell .app-main :is(.sd-btn-primary, .sd-btn.primary, button.primary, .primary.sd-btn):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ui-accent-border);
+}
+
+/* 主按钮内的图标跟随控件文字色，不再各自染色 */
+.app-shell .app-main :is(.sd-btn-primary, .sd-btn.primary, button.primary) svg { color: inherit; }
+
+/* 导航 SVG 尺寸契约：桌面文字侧栏 20px，Pad rail 24px，移动底栏 24px。 */
+.app-shell .nav-links button svg,
+.app-shell .nav-secondary svg,
+.app-shell .nav-settings svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.25;
+  color: inherit;
+}
+
+.app-shell .tab-bar button svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.25;
+  color: inherit;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 501px) {
+  .app-shell .nav-links button svg,
+  .app-shell .nav-secondary svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.app-shell .nav-links button.active svg,
+.app-shell .tab-bar button.active svg {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.app-shell .nav-links button.active,
+.app-shell .tab-bar button.active {
+  color: var(--ui-accent-strong);
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   §主题画布：页面底色真正跟随主题
+   现状：`main` 与 `.view-practice` 各自写死白/浅蓝，主题的 --ui-canvas 只落在
+   body 上，被 main 完全盖住 —— 用户看到的是"换主题只有几个字变色"。
+   口径：整页画布用 --ui-canvas（主题微染色），卡片保持白色，让层次与"活泼感"出来。
+   -------------------------------------------------------------------------- */
+.app-shell .app-main,
+.app-shell main.page,
+.app-shell main[class*='view-'] {
+  background: var(--ui-canvas);
+}
+
+/* 练习页原本写死 #f7f8fc（契约锁字面量），这里用更高特异度改回主题画布。 */
+.app-shell main.view-practice.page {
+  background: var(--ui-canvas);
+}
+
+/* 计时主按钮用主题亮档 + 墨色字，和导航激活砖、其它 CTA 同一套。
+   内圈色块在练习页被置为透明，图标继承这里的墨色；运行态在下方翻白。 */
+.app-shell .app-main .practice-timer-toggle .practice-ctl-circle {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: 0 4px 0 var(--ui-accent-border);
+}
+
+.app-shell .app-main .practice-timer-toggle .practice-ctl-label,
+.app-shell .app-main .practice-timer-toggle.is-running .practice-ctl-label {
+  color: var(--ui-on-accent);
+}
+
+/* 运行态底色是 --ui-secondary（#247C42 深绿），墨字压绿只有 1.97:1；
+   连同圆内图标一起翻成 --on-primary（白），5.20:1。 */
+.app-shell .app-main .practice-timer-toggle.is-running .practice-ctl-label,
+.app-shell .app-main .practice-timer-toggle.is-running .practice-ctl-circle {
+  color: var(--on-primary);
+}
+
+/* --------------------------------------------------------------------------
+   §基线对齐（用户图3 / 图6 / 图1）
+   图3：奖励页「探险」与「故事章节」并排，两个 CTA 一高一低 —— 根因是左卡 CTA 下面
+        还有一行说明文字，把按钮顶了上去。改为「说明在按钮之上 + 按钮贴卡片底」，
+        两卡 CTA 落在同一条基线上，不需要任何魔法数字。
+   图6：设置页并排双卡内容顶对齐不齐 —— 统一垂直居中。
+   图1：首页问候条文字贴边 —— 补内边距并与卡片同轴。
+   -------------------------------------------------------------------------- */
+.app-shell .app-main .expedition-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell .app-main .expedition-card .map-cta-note {
+  order: -1;
+  margin: 10px 0 12px;
+}
+
+.app-shell .app-main .expedition-card .expedition-actions {
+  margin-top: auto;
+}
+
+.app-shell .app-main .p13-story-entry {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell .app-main .p13-story-entry .p13-story-actions {
+  margin-top: auto;
+}
+
+/* 设置页并排卡片：列向 flex 里用 justify-content 做纵向居中，横向保持撑满（align-items:center 会误把内容横置居中） */
+.app-shell .app-main .sd-settings-panel.set-card {
+  align-items: stretch;
+  justify-content: center;
+}
+
+/* 首页问候条：与卡片同一左轴，但上下留出呼吸位，不再贴边 */
+.app-shell main.view-home.home-page > .home-page-greeting {
+  padding: 6px 2px 10px;
+}
+
+.app-shell main.view-home.home-page > .home-page-greeting b {
+  display: block;
+  line-height: 1.35;
+}
+
+.app-shell main.view-home.home-page > .home-page-greeting span {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   §技能卡插画框（用户图4：吉他"被截断只有一半"）
+   素材本身原是一张"斜切特写"，已在 20261023 重绘为完整吉他（透明底 1:1）。
+   画框从 16:9 改成 1:1 并收一档最大高度，让完整琴身占满画面、不再被宽框压扁。
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-shell .view-skills .current-skill-nodes .sk-node-ill {
+    aspect-ratio: 1 / 1;
+    max-block-size: 190px;
+    padding: 8px;
+    box-sizing: border-box;
+    object-fit: contain;
+  }
+}
+
+/* §技能页「在练技能」标题与图例：原 grid 布局保留（本轮两次尝试均更差，已回退）。 */
+
+/* --------------------------------------------------------------------------
+   §主题导航底色：左侧栏 / 底部标签栏 / 顶栏 也随账号主题
+   原来三处都写死 --dj-snow（纯白），换主题只有内容区变色。现在统一读
+   --ui-nav（默认=主题 5% 淡染；「多邻国绿」预设为纯白，贴近原版观感）。
+   -------------------------------------------------------------------------- */
+.app-shell > .nav,
+.app-shell .tab-bar,
+.app-shell .app-topbar {
+  background: var(--ui-nav, var(--ui-surface));
+}
+
+/* --------------------------------------------------------------------------
+   §技能页「在练技能」区：标题不再被等级图例挤成三行
+   原来 ≥1024 是 `1fr auto` 两列（标题左、图例右），图例宽 850+，标题列被压到
+   只够放两三个字，h2 与说明各自换行。改成三段式单列：标题行 → 图例整行 → 卡片。
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .app-shell .view-skills .sk-practice-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    column-gap: 0;
+    align-items: start;
+  }
+
+  .app-shell .view-skills .sk-practice-zone .sk-practice-head {
+    grid-column: 1;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    margin: 4px 2px 0;
+  }
+
+  .app-shell .view-skills .sk-practice-zone .sk-practice-head h2,
+  .app-shell .view-skills .sk-practice-zone .sk-practice-head p {
+    white-space: nowrap;
+  }
+
+  .app-shell .view-skills .sk-practice-zone .sk-level-legend {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .app-shell .view-skills .sk-practice-zone .current-skill-nodes,
+  .app-shell .view-skills .sk-practice-zone .sk-practice-empty {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+/* 卡片里状态出现两次（标题行 .sd-skill-level + 底行 .sk-node-pill）：
+   在练技能卡只保留底行那一枚，标题行去掉重复标签。 */
+.app-shell .view-skills .current-skill-nodes .sd-skill-level {
+  display: none;
+}
+
+/* 等级图例整行后仍按单列堆三行 → 拉平为三列，占满整行、高度减半 */
+@media (min-width: 1024px) {
+  .app-shell .view-skills .sk-level-legend .sk-level-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+
+  .app-shell .view-skills .sk-level-legend .sk-level-card {
+    align-items: flex-start;
+  }
+}
+
+/* 「上传弹奏视频」整条横幅：duo-final 用 --dj-blue（已桥接成压暗档）→ 暗青条，
+   和主题亮色脱节。改成主题亮色底 + 白/墨字，内层按钮反白。 */
+.app-shell .app-main .view-skills .skills-video-entry {
+  background: var(--ui-accent);
+  background-image: none;
+  color: var(--ui-on-accent);
+}
+
+.app-shell .app-main .view-skills .skills-video-entry h2,
+.app-shell .app-main .view-skills .skills-video-entry span,
+.app-shell .app-main .view-skills .skills-video-entry > svg {
+  color: var(--ui-on-accent);
+  opacity: 1;
+}
+
+.app-shell .app-main .view-skills .skills-video-entry .primary {
+  background: var(--ui-surface);
+  color: var(--ui-accent-strong);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12);
+}
+
+
+/* --------------------------------------------------------------------------
+   §主题标签：账号强调色负责默认标签，绿/奖励/危险语义
+   -------------------------------------------------------------------------- */
+.app-shell {
+  --ui-tag-bg: var(--ui-accent-soft);
+  --ui-tag-text: var(--ui-accent-strong);
+  --ui-tag-border: var(--ui-accent-border);
+  --ui-tag-success-bg: var(--ui-secondary-soft);
+  --ui-tag-success-text: var(--ui-secondary);
+  --ui-tag-reward-bg: var(--amber-soft);
+  --ui-tag-reward-text: var(--reward);
+  --ui-tag-danger-bg: var(--pt-danger-soft);
+  --ui-tag-danger-text: var(--danger);
+  --ui-tag-muted-bg: var(--surface-soft);
+  --ui-tag-muted-text: var(--ui-muted);
+}
+
+/* Skills 页面保留自身现有标签契约；其它学员页面统一读账号主题。 */
+.app-shell .app-main > :not(.view-skills) :is(
+  [class*='-badge'],
+  [class*='-chip'],
+  [class*='-tag'],
+  .tiny-tag
+) {
+  background: var(--ui-tag-bg);
+  border-color: var(--ui-tag-border);
+  color: var(--ui-tag-text);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  .is-done,
+  .state-done,
+  .state-done-continue,
+  .sd-review-tag-ok,
+  .vd-verdicts-good .vd-vtag,
+  .map-checkin,
+  .chest-chip--item,
+  .gw-recipe-badge
+) {
+  background: var(--ui-tag-success-bg);
+  border-color: var(--ui-secondary);
+  color: var(--ui-tag-success-text);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  .point-chip,
+  .journey-power-chip,
+  .practice-state-chip.state-timing,
+  .practice-state-chip.state-reached,
+  .score-proof-badge,
+  .sd-review-tag-warn,
+  .chest-chip--points,
+  .collection-stat-legendary,
+  .gw-craft-slot-badge,
+  .sd-power-level-badge
+) {
+  background: var(--ui-tag-reward-bg);
+  border-color: var(--reward);
+  color: var(--ui-tag-reward-text);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  .is-danger,
+  .is-failed,
+  .sd-review-tag-new
+) {
+  background: var(--ui-tag-danger-bg);
+  border-color: var(--danger);
+  color: var(--ui-tag-danger-text);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  .is-muted,
+  .chest-chip--dup,
+  .chest-chip--muted,
+  .sd-review-tag-muted
+) {
+  background: var(--ui-tag-muted-bg);
+  border-color: var(--ui-border);
+  color: var(--ui-tag-muted-text);
+}
+
+/* 主题按钮：Skills 页面继续由其现有样式负责。 */
+.app-shell .app-main > :not(.view-skills) :is(
+  button.primary,
+  button.sd-btn-primary,
+  button[class*='-primary'],
+  button[class*='-cta'],
+  button.shp-buy,
+  button.shp-equip,
+  button.shp-gift-buy,
+  button.practice-start,
+  button.pbw-btn-visual,
+  button.pbw-btn-primary,
+  button.pbw-btn.is-primary,
+  button.p13-story-cta,
+  .primary,
+  .sd-btn-primary
+):not(.is-short):not(.is-on) {
+  background: var(--ui-accent);
+  background-image: none;
+  border-color: var(--ui-accent-border);
+  color: var(--ui-on-accent);
+  box-shadow: 0 3px 0 var(--ui-accent-border);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  button.primary,
+  button.sd-btn-primary,
+  button[class*='-primary'],
+  button[class*='-cta'],
+  button.shp-buy,
+  button.shp-equip,
+  button.shp-gift-buy,
+  button.practice-start,
+  button.pbw-btn-visual,
+  button.pbw-btn-primary,
+  button.pbw-btn.is-primary,
+  button.p13-story-cta,
+  .primary,
+  .sd-btn-primary
+):not(.is-short):not(.is-on):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 88%, #FFFFFF);
+  color: var(--ui-on-accent);
+  filter: none;
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  button.primary,
+  button.sd-btn-primary,
+  button[class*='-primary'],
+  button[class*='-cta'],
+  button.shp-buy,
+  button.shp-equip,
+  button.shp-gift-buy,
+  button.practice-start,
+  button.pbw-btn-visual,
+  button.pbw-btn-primary,
+  button.pbw-btn.is-primary,
+  button.p13-story-cta,
+  .primary,
+  .sd-btn-primary
+):not(.is-short):not(.is-on):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ui-accent-border);
+}
+
+.app-shell .app-main > :not(.view-skills) :is(
+  button.primary,
+  button.sd-btn-primary,
+  button[class*='-primary'],
+  button[class*='-cta'],
+  button.shp-buy,
+  button.shp-equip,
+  button.shp-gift-buy,
+  button.practice-start,
+  button.pbw-btn-visual,
+  button.pbw-btn-primary,
+  button.pbw-btn.is-primary,
+  button.p13-story-cta,
+  .primary,
+  .sd-btn-primary
+):not(.is-short):not(.is-on):disabled,
+.app-shell .app-main > :not(.view-skills) :is(button[class*='-buy'], button[class*='-equip']).is-short,
+.app-shell .app-main > :not(.view-skills) button[class*='-equip'].is-on {
+  background: var(--surface-soft);
+  background-image: none;
+  border-color: var(--ui-border);
+  color: var(--ui-muted);
+  box-shadow: 0 2px 0 var(--ui-border);
+  filter: none;
+}
+
+/* 二级页人物图补齐同一场景层：背景只放在父容器，透明立绘负责 contain。 */
+.app-shell main.view-stats .gw-points-hero,
+.app-shell main.view-calendar .cal-hero,
+.app-shell main.view-calendar .cal-duo-month,
+.app-shell main.view-calendar .cal-banner,
+.app-shell main.view-video .vd-hero-art,
+.app-shell main.view-video .vd-verdicts li,
+.app-shell main.view-growth .map-node.is-next {
+  box-sizing: border-box;
+  border: 2px solid var(--ui-accent-border);
+  border-radius: var(--person-frame-radius, var(--p-radius-card, 16px));
+  padding: var(--duo-space-2, 8px);
+  background: var(--person-frame-scene) center / cover no-repeat, var(--ui-accent-soft);
+  background-clip: padding-box;
+}
+
+.app-shell main.view-stats .gw-points-hero-avatar,
+.app-shell main.view-calendar .cal-hero-cloud,
+.app-shell main.view-calendar .cal-duo-guitar,
+.app-shell main.view-calendar .cal-banner img,
+.app-shell main.view-video .vd-hero-art img,
+.app-shell main.view-video .vd-verdicts-art,
+.app-shell main.view-growth .map-node-avatar {
+  object-fit: contain;
+  background: transparent;
+}
+
+.app-shell main.view-video .vd-hero-art {
+  overflow: hidden;
+  padding: 6px;
+}
+
+/* 人物场景容器契约：场景属于明确的 wrapper，透明立绘只负责 contain。
+   只覆盖既有人物容器，不进入 Skills 页面，也不使用扩散式 :has()。 */
+:root {
+  --person-frame-scene: url('/assets/generated/person-frame-music-garden-20261024.png');
+  --person-frame-radius: var(--duo-radius-card, 16px);
+  --person-frame-border: var(--ui-accent-border, var(--duo-border-ctl));
+  --person-frame-surface: var(--ui-accent-soft, var(--duo-tint));
+  --person-media-size: 64px;
+}
+
+@media (max-width: 767px) {
+  :root { --person-media-size: 56px; }
+}
+
+.app-shell .app-topbar-avatar,
+.app-shell main.friends-page .friend-avatar,
+.app-shell main.view-home .home-squad-char,
+.app-shell main.view-home .home-statusbar-avatar,
+.view-login .login-role,
+.view-migration .login-role,
+.view-onboarding.onboarding-page .onboarding-avatar-row,
+.view-onboarding.onboarding-page .onboarding-companion-fields,
+.view-onboarding.onboarding-page .onboarding-companion,
+.view-onboarding.onboarding-page .ob-character-generation-card,
+.app-shell main.view-settings .set-profile-avatar,
+.app-shell main.view-settings .set-hero-image,
+.app-shell main.view-settings .onboarding-companion,
+.app-shell main.page .txchars-card-media,
+.app-shell main.page .txchars-edit-hero,
+.app-shell main.view-growth .map-node.is-next,
+.app-shell main.view-video .vd-hero-art,
+.app-shell main.view-video .vd-verdicts-head,
+.page.teacher-page .txshow-char-card,
+.page.teacher-page .teacher-topbar {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 2px solid var(--person-frame-border);
+  border-radius: var(--person-frame-radius);
+  padding: var(--duo-space-2, 8px);
+  background: var(--person-frame-scene) center / cover no-repeat, var(--person-frame-surface);
+  background-clip: padding-box;
+}
+
+/* 纯头像框保留满幅场景；小队姓名另有不透明 caption。 */
+.app-shell main.view-home .home-squad-char,
+.app-shell main.view-home .home-statusbar-avatar,
+.app-shell main.friends-page .friend-avatar,
+.view-login .login-role {
+  background-image: var(--person-frame-scene);
+  background-position: center;
+  background-size: cover;
+  background-color: var(--ui-accent-soft);
+}
+
+/* 角色库媒体区带有 React inline background，父场景明确覆盖它。 */
+.app-shell main.page .txchars-card-media,
+.app-shell main.page .txchars-edit-hero {
+  border: 2px solid var(--ui-accent-border);
+  background: var(--person-frame-scene) center / cover no-repeat, var(--ui-accent-soft) !important;
+}
+
+.app-shell main.page .txchars-btn-primary,
+.app-shell main.page .txchars-btn-accent,
+.app-shell main.page .txchars-btn-stage-primary {
+  border-color: transparent;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: 0 3px 0 var(--ui-accent-border);
+}
+
+/* 复合容器只在头像媒体矩形画场景，文案留在主题实色区。 */
+.app-shell main:not(.view-skills) .sd-guide,
+.app-shell main.view-home.home-page .home-dialogue .sd-guide,
+.app-shell main.view-home .home-dialogue-companion,
+.p13-chapter-overlay .p13-bubble,
+.app-shell .app-main main.pbw .pbw-character-chip,
+.app-shell main.view-settings .set-companion-grid li,
+.app-shell main.pbw .pbw-text-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 2px solid var(--person-frame-border);
+  border-radius: var(--person-frame-radius);
+  padding: var(--duo-space-2, 8px);
+  background-image: var(--person-frame-scene);
+  background-position: left center;
+  background-size: var(--person-media-size) var(--person-media-size);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-color: var(--ui-accent-soft);
+  background-clip: padding-box;
+  color: var(--ui-text);
+}
+
+/* 练习页导师提示卡：--person-frame-border 是压暗棕（#A05E00），落在米白卡上
+   像咖啡色描边，与主题 CTA 的亮橙不同源；练习页改用 --ui-accent。 */
+.app-shell main.view-practice.page > .sd-guide {
+  border-color: var(--ui-accent);
+}
+
+.p13-chapter-overlay .p13-bubble.is-right,
+.app-shell main.pbw .pbw-text-who {
+  background-position: right center;
+}
+
+.app-shell .app-main main.pbw .pbw-character-chip,
+.app-shell main.view-settings .set-companion-grid li {
+  background-position: top center;
+}
+
+.app-shell main:not(.view-skills) .sd-guide .sd-guide-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  text-overflow: clip;
+  -webkit-line-clamp: unset;
+}
+
+.app-shell main:not(.view-skills) .sd-guide .sd-guide-text,
+.p13-chapter-overlay .p13-bubble-text,
+.app-shell main.pbw .pbw-text-sign {
+  min-width: 0;
+  color: var(--ui-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main:not(.view-skills) .sd-guide-text b,
+.p13-chapter-overlay .p13-bubble-text b {
+  color: var(--ui-accent-strong);
+}
+
+/* 只有图片的 frame 居中；复合卡沿用原有布局，避免文字和操作区被挤走。 */
+.app-shell .app-topbar-avatar,
+.app-shell main.friends-page .friend-avatar,
+.app-shell main.view-settings .set-profile-avatar,
+.app-shell main.view-settings .set-hero-image,
+.app-shell main.page .txchars-card-media,
+.app-shell main.page .txchars-edit-hero,
+.app-shell main.view-growth .map-node.is-next,
+.view-onboarding .ob-avatar-wrap {
+  display: grid;
+  place-items: center;
+}
+
+/* 商城的图片只做透明 contain，场景由父 wrapper 承载。 */
+.app-shell main.view-shop .shp-equipped-item:first-child .shp-equipped-thumb img,
+.app-shell main.view-shop .shp-card-media:has(img[alt$='完整造型']) img {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  object-fit: contain;
+}
+
+/* 图片透明且等比 contain，背景和描边只由父 wrapper 承载。 */
+.view-login .login-role img,
+.view-migration .login-role img,
+.app-shell .app-topbar-avatar img,
+.app-shell main.friends-page .friend-avatar img,
+.app-shell main.view-home .home-squad-char img,
+.app-shell main.view-home .home-statusbar-avatar img,
+.view-onboarding.onboarding-page .onboarding-avatar-row img,
+.view-onboarding.onboarding-page .ob-companion-avatar,
+.view-onboarding.onboarding-page .onboarding-companion img,
+.view-onboarding.onboarding-page .ob-character-generation-card > img,
+.app-shell main.view-settings .set-profile-avatar img,
+.app-shell main.view-settings .set-hero-image img,
+.app-shell main.view-settings .set-companion-grid li img,
+.app-shell main.view-settings .onboarding-companion img,
+.app-shell main.page .txchars-card-media img,
+.app-shell main.page .txchars-edit-hero img,
+.app-shell main.view-growth .map-node-avatar,
+.app-shell main.view-video .vd-hero-art img,
+.app-shell main.view-video .vd-verdicts-art,
+.page.teacher-page .txshow-char-img,
+.page.teacher-page .txshow-char-fallback {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  object-fit: contain;
+}
+
+.app-shell main.page .txchars-card-media img,
+.app-shell main.page .txchars-edit-hero img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 复合人物卡保留文字/操作区；可变高度容器不裁掉内容。 */
+.view-onboarding.onboarding-page .onboarding-avatar-row,
+.view-onboarding.onboarding-page .ob-character-generation-card,
+.page.teacher-page .txshow-char-card {
+  overflow: visible;
+}
+
+.app-shell .app-topbar-avatar,
+.app-shell main.friends-page .friend-avatar,
+.app-shell main.view-settings .set-profile-avatar,
+.app-shell main.view-settings .set-hero-image,
+.app-shell main.page .txchars-card-media,
+.app-shell main.page .txchars-edit-hero {
+  overflow: hidden;
+}
+
+.app-shell main.view-video .vd-verdicts-art {
+  padding: 0;
+}
+
+/* 商城人物预览：只把明确的完整造型放入场景 frame，普通商品素材不受影响。 */
+.app-shell main.view-shop .shp-equipped-item:first-child .shp-equipped-thumb,
+.app-shell main.view-shop .shp-card-media:has(img[alt$='完整造型']) {
+  box-sizing: border-box;
+  border: 2px solid var(--person-frame-border);
+  border-radius: var(--person-frame-radius);
+  padding: var(--duo-space-2, 8px);
+  background: var(--person-frame-scene) center / cover no-repeat, var(--person-frame-surface);
+}
+
+/* 商品人物图本身只做透明 contain，场景留在上面的父 wrapper。 */
+.app-shell main.view-shop .shp-card-media img[alt$='完整造型'] {
+  object-fit: contain;
+  background: transparent;
+  background-image: none;
+  border: 0;
+}
+
+.app-shell main:not(.view-skills) .sd-guide > .sd-guide-avatar,
+.app-shell main.view-home.home-page .home-dialogue-companion > img,
+.p13-chapter-overlay .p13-bubble > .p13-bubble-avatar,
+.app-shell main.pbw .pbw-text-who > .pbw-avatar,
+.app-shell .app-main main.pbw .pbw-character-chip > .pbw-avatar,
+.app-shell main.view-settings .set-companion-grid li > img {
+  position: static;
+  display: block;
+  flex: 0 0 var(--person-media-size);
+  box-sizing: border-box;
+  width: var(--person-media-size);
+  height: var(--person-media-size);
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  object-fit: contain;
+  box-shadow: none;
+  filter: none;
+}
+
+.view-onboarding .sd-guide .sd-guide-avatar {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  object-fit: contain;
+}
+
+/* 教师顶栏的真实父容器承载场景；人物图保持透明 contain。 */
+.page.teacher-page .teacher-topbar {
+  box-sizing: border-box;
+  border: 2px solid var(--person-frame-border);
+  border-radius: var(--person-frame-radius);
+  background: var(--person-frame-scene) center / cover no-repeat, var(--person-frame-surface);
+}
+
+.page.teacher-page .tch-topbar-art {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  object-fit: contain;
+}
+
+/* --------------------------------------------------------------------------
+   §成长页空态：0 乐力时不再被邻卡的栅格行高拉伸
+   荣誉墙有 5 枚奖章时约 417px；乐力卡若跟着 stretch，hero 的 flex:1 会吃掉
+   全部余量，文字被推到卡片正中，上下各留一大块白。空态只保留内容高度并顶对齐；
+   出现 .sd-power-summary（有乐力明细）时规则不命中，有数据时的等高视觉不变。
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-shell main.view-growth.page.growth-page > .sd-power-panel:not(:has(.sd-power-summary)) {
+    align-self: start;
+    height: auto;
+    min-height: 0;
+    align-content: start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   §成长页入口图标砖：统一「亮橙底 + 墨色图标」
+   theme-library 的 --dj-* 兼容层把紫/蓝/橙全部映射到深琥珀(#A05E00)，
+   在大尺寸图标砖上会被读成咖啡色块，与主题的亮橙脱节。这里用最终层收口成
+   品牌亮橙 + 墨色图标（与设置页图标砖一致），对比度约 5.0:1，不新增字面量。
+   -------------------------------------------------------------------------- */
+.app-shell main.view-growth.page :is(
+  .practice-action-card > svg,
+  .reward-entry-grid .gw-entry-stats > svg,
+  .reward-entry-grid .gw-entry-craft > svg,
+  .reward-entry-grid .gw-entry-shop > svg
+) {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+/* 练习页「去看视频」胶囊：原先由亮橙渐变到深琥珀(#A05E00)，右端发咖啡色；
+   收口成纯亮橙 + 墨色文字（约 5.0:1），与主 CTA 的配色纪律一致。 */
+.app-shell main.view-practice.page .practice-timer-video {
+  background: var(--ui-accent) !important;
+  color: var(--ui-on-accent);
+}
+
+/* 统计页节奏格：与成长页同源，深琥珀填充改为品牌亮橙 */
+.app-shell main.view-stats.page .gw-stat-rhythm .sd-stat-cell.is-filled,
+.app-shell main.view-stats.page .gw-stat-rhythm .sd-stat-add {
+  background: var(--ui-accent, #FF9F1C);
+  color: var(--ui-on-accent, #3C4149);
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   §残留深琥珀填充收口：练习/视频/设置里仍以 --ui-accent-strong 或 --reward
+   作底的图标砖与进度点，统一改成品牌亮橙，避免页面里再出现咖啡色小方块。
+   文字仍用各自原有令牌，不改语义。
+   -------------------------------------------------------------------------- */
+.app-shell main.view-practice.page .practice-action-card.tint-cream .practice-action-icon,
+.app-shell main.view-practice.page .practice-adventure-nodes i.is-passed,
+.app-shell main.view-video.page .vd-flow-icon-parse,
+.app-shell main.view-video.page .vd-flow-icon-write,
+.app-shell main.view-video.page .vd-flow-icon-k3,
+.app-shell main.view-settings.page .set-icon-family {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+/* 教师端：统计砖与紫色 CTA 原先落在深琥珀，改为亮橙 + 墨色字，保持同一主题 */
+.page.teacher-page .tch-stat-purple .tch-stat-icon {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.page.teacher-page .tch-cta-purple {
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ui-accent) 68%, var(--ui-text));
+}
+

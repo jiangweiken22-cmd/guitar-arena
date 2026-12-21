@@ -1,0 +1,3394 @@
+/* ==========================================================================
+   growth.css — 奖励模块视觉重制(奖励探险 / 主角加点 / 道具合成 / 积分商城)
+   参考:女王手机版 23·24·25·26 + 练吉他桌面版四页 + reference/prototype-site 用户调参
+   作用域:.view-growth / .view-stats / .view-craft / .view-shop,不改全局 token。
+   设计要点:
+   · 梦幻绘本底色(淡蓝紫 → 樱粉渐变),白卡大圆角(20–24px) + 柔紫弥散阴影
+   · CTA 珊瑚橙渐变 pill;已拥有薄荷绿;换上/装备星紫;积分金币金
+   · 标题深藏青 #33305b,次要文字 #8386a3;桌面页标题 32px / 手机 24px
+   · 间距 token 4/8/12/16/24;按钮高 ≥44px,主 CTA ≥48px
+   ========================================================================== */
+
+/* ---------- 0 · 四视图共用:氛围底 / 标题区 / 返回 / 提示 ---------- */
+
+.view-growth.page,
+.view-stats.page,
+.view-craft.page,
+.view-shop.page {
+  --gw-ink: var(--text, #33305b);
+  --gw-ink-soft: var(--text-muted, #8386a3);
+  --gw-ink-faint: var(--ui-muted);
+  --gw-card: var(--surface, #ffffff);
+  --gw-line: var(--border, #f0ecfb);
+  --gw-r-lg: 24px;
+  --gw-r-md: 20px;
+  --gw-r-sm: 14px;
+  --gw-shadow: var(--elev-card, 0 8px 30px) rgba(120, 108, 184, .10);
+  --gw-shadow-sm: var(--elev-card-sm, 0 4px 12px) rgba(120, 108, 184, .08);
+  --gw-orange: linear-gradient(135deg, #ffb03a 0%, #ff7a4d 100%);
+  --gw-purple: linear-gradient(135deg, #a78bff 0%, #7c66f0 100%);
+  --gw-mint: linear-gradient(135deg, #5fd7a0 0%, #38bd85 100%);
+  --gw-gold: var(--reward, #ffb62e);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 整页梦幻渐变底(视口级墙纸,在内容之下、全局底色之上) */
+.view-growth.page::before,
+.view-stats.page::before,
+.view-craft.page::before,
+.view-shop.page::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(420px 300px at 85% -4%, rgba(255, 214, 231, .55), transparent 70%),
+    radial-gradient(520px 380px at -10% 12%, rgba(205, 222, 255, .6), transparent 70%),
+    linear-gradient(180deg, #edf2fd 0%, #f7f2fb 48%, #fdf4f6 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.view-growth.page > * + *,
+.view-stats.page > * + *,
+.view-craft.page > * + *,
+.view-shop.page > * + * { margin-top: 0; }
+
+/* 标题区:kicker 胶囊 + 深藏青粗标题 + 灰紫说明 */
+.view-growth .page-title,
+.view-stats .page-title,
+.view-craft .page-title,
+.view-shop .page-title { max-width: none; margin: 4px 0 2px; }
+
+.view-growth .page-title > p,
+.view-stats .page-title > p,
+.view-craft .page-title > p,
+.view-shop .page-title > p {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 4px 13px;
+  border: 1px solid #ffe3d1;
+  border-radius: 999px;
+  background: #fff7f0;
+  color: #ff7a4d;
+  font-family: var(--sd-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.view-growth .page-title h1,
+.view-stats .page-title h1,
+.view-craft .page-title h1,
+.view-shop .page-title h1 {
+  margin: 0 0 8px;
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.view-growth .page-title > span,
+.view-stats .page-title > span,
+.view-craft .page-title > span,
+.view-shop .page-title > span {
+  color: var(--gw-ink-soft);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* 返回按钮 → 白色胶囊 */
+.view-stats .back,
+.view-craft .back,
+.view-shop .back {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink-soft);
+  font-weight: 600;
+}
+
+/* 道具合成页头(原型 25:右上梦幻城堡水彩 + 小云云提示气泡);城堡绝对定位不撑高标题区 */
+.view-craft .gw-craft-title {
+  position: relative;
+  padding-right: 148px;
+}
+
+.view-craft .gw-craft-title-art {
+  position: absolute;
+  top: -18px;
+  right: -8px;
+  width: 136px;
+  height: auto;
+  pointer-events: none;
+}
+
+/* 小云云提示气泡:云朵 + 白底圆角气泡,尾巴朝左 */
+.view-craft .gw-craft-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.view-craft .gw-craft-tip-cloud {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.view-craft .gw-craft-tip > i {
+  position: relative;
+  max-width: 300px;
+  padding: 8px 14px;
+  border: 1px solid #e7ddfc;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink-soft);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.view-craft .gw-craft-tip > i::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-left: 1px solid #e7ddfc;
+  border-bottom: 1px solid #e7ddfc;
+  background: #fff;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* 页尾熊猫吉祥物:仅桌面(JS 按 ≥1024px 挂载,此处样式双保险) */
+.view-craft .gw-craft-mascot {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .view-craft .gw-craft-title { padding-right: 260px; }
+  .view-craft .gw-craft-title-art {
+    top: -34px;
+    right: 8px;
+    width: 236px;
+  }
+  .view-craft .gw-craft-tip > i { max-width: 360px; font-size: 13px; }
+  .view-craft .gw-craft-mascot {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+    pointer-events: none;
+  }
+  .view-craft .gw-craft-mascot-img { width: 132px; height: auto; }
+  .view-craft .gw-craft-mascot-note {
+    margin-bottom: 18px;
+    padding: 8px 16px;
+    border: 1px solid #ffe3d1;
+    border-radius: 16px;
+    background: #fff7f0;
+    color: #ff7a4d;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+/* 提示条 → 白卡 + 金边 */
+.view-growth .notice,
+.view-stats .notice,
+.view-craft .notice,
+.view-shop .notice {
+  border: 1px solid var(--ui-accent-soft, var(--duo-tint));
+  border-left: 4px solid var(--gw-gold);
+  border-radius: var(--gw-r-sm);
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+/* 视图内 sd-panel → 白卡大圆角柔影 */
+.view-growth .sd-panel,
+.view-stats .sd-panel,
+.view-craft .sd-panel,
+.view-shop .sd-panel {
+  padding: 20px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-lg);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow);
+}
+
+.view-growth .sd-section-title,
+.view-stats .sd-section-title,
+.view-craft .sd-section-title,
+.view-shop .sd-section-title {
+  margin: 0 0 14px;
+  color: var(--gw-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-growth .avatar-stage-panel .sd-section-title,
+.view-growth .medal-wall .sd-section-title,
+.view-growth .sd-power-panel .sd-section-title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  justify-content: flex-start;
+  letter-spacing: 0;
+  color: var(--gw-ink);
+}
+
+.view-growth .avatar-stage-panel .sd-section-title::before,
+.view-growth .avatar-stage-panel .sd-section-title::after,
+.view-growth .medal-wall .sd-section-title::before,
+.view-growth .medal-wall .sd-section-title::after,
+.view-growth .sd-power-panel .sd-section-title::before,
+.view-growth .sd-power-panel .sd-section-title::after {
+  content: none;
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd45b;
+  box-shadow: inset 0 0 0 2px #e99a1d;
+  transform: translateY(-50%);
+}
+
+.view-growth .avatar-stage-panel .sd-section-title::before,
+.view-growth .medal-wall .sd-section-title::before,
+.view-growth .sd-power-panel .sd-section-title::before { left: 10px; }
+
+.view-growth .avatar-stage-panel .sd-section-title::after,
+.view-growth .medal-wall .sd-section-title::after,
+.view-growth .sd-power-panel .sd-section-title::after { right: 10px; }
+
+/* 小节标题(商店「全部道具」等) */
+.view-shop .section-heading,
+.view-growth .section-heading {
+  margin: 4px 0 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.view-shop .section-heading h2,
+.view-growth .section-heading h2 {
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.view-shop .section-heading > div > p,
+.view-growth .section-heading > div > p {
+  margin: 0 0 4px;
+  color: #ff7a4d;
+  font-family: var(--sd-font);
+  font-weight: 700;
+}
+
+/* 积分胶囊 → 金币金 */
+.view-shop .point-chip,
+.view-growth .point-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-accent-soft, var(--duo-tint));
+  border-radius: 999px;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* section-kicker pill 在奖励模块内统一金色调 */
+.view-growth .section-kicker,
+.view-shop .section-kicker {
+  border-color: var(--ui-accent-soft, var(--duo-tint));
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+/* 主按钮在四视图内统一珊瑚橙 */
+.view-growth .sd-btn-primary,
+.view-stats .sd-btn-primary,
+.view-craft .sd-btn-primary,
+.view-shop .sd-btn-primary {
+  border: 0;
+  border-radius: 999px;
+  background: var(--gw-orange);
+  box-shadow: 0 6px 16px rgba(255, 128, 74, .35);
+  color: #fff;
+  font-weight: 700;
+}
+
+.view-growth .sd-btn-primary:hover:not(:disabled),
+.view-stats .sd-btn-primary:hover:not(:disabled),
+.view-craft .sd-btn-primary:hover:not(:disabled),
+.view-shop .sd-btn-primary:hover:not(:disabled) { filter: brightness(1.05); }
+
+/* ---------- 1 · 奖励探险(.view-growth) ---------- */
+
+/* 宝箱入口卡:白卡化(chest.css 自有样式,这里只做柔和覆盖) */
+.view-growth .chest-entry {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+/* 引导伙伴气泡 */
+.view-growth .sd-guide {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: rgba(255, 255, 255, .82);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+/* 主角展示台:梦幻舞台感(渐变天光 + 星点) */
+.view-growth .avatar-stage-panel,
+.view-shop .avatar-stage-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e6e9fb;
+  background:
+    radial-gradient(240px 160px at 88% 6%, rgba(255, 226, 170, .5), transparent 70%),
+    radial-gradient(300px 220px at 8% 0%, rgba(197, 216, 255, .65), transparent 70%),
+    linear-gradient(165deg, #e9f1ff 0%, #f3ecff 55%, #ffeff5 100%);
+}
+
+.view-growth .avatar-stage-panel .sd-section-title,
+.view-growth .medal-wall .sd-section-title,
+.view-growth .sd-power-panel .sd-section-title,
+.view-shop .avatar-stage-panel .sd-section-title { position: relative; z-index: 1; }
+
+/* 奖励页保持完整 10:7 舞台，不裁切角色和装备。 */
+.view-growth .gw-stage-scene {
+  width: 100%;
+  /* Keep the visible frame in lockstep with StageScene's 1000×700
+     coordinate system.  A fixed short height leaves the logical canvas
+     (and therefore the avatar) below the clipped frame at desktop widths. */
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 10 / 7;
+  /* 2026-10-21 UI 巡检：舞台画面直角贴进圆角卡形成「图与卡不齐」，补齐内圆角 */
+  border-radius: 14px;
+  overflow: hidden;
+}
+.view-growth .gw-stage-scene .sd-stage-avatar { height: 560px; max-width: 620px; }
+
+/* 主角身份卡:名 + 描述(参考 24 主角加点左侧角色卡头部) */
+.view-growth .gw-hero-id {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: -4px 0 10px;
+}
+
+.view-growth .gw-hero-name {
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.view-growth .gw-hero-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--gw-ink-soft);
+  /* 2026-10-21 UI 巡检：12px 偏小且右缘裁掉尾字（「魔法女」），提到 13px 并允许完整换行 */
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* 我的能力概览:四项属性迷你格(与加点页同色体系) */
+.view-growth .gw-hero-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: var(--gw-r-md);
+  background: rgba(255, 255, 255, .82);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+@media (min-width: 1024px) {
+  .view-growth .gw-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .view-growth .gw-hero-stats-title { grid-column: 1 / -1; }
+
+  .view-growth .gw-hero-stat-name { width: auto; }
+
+  .view-growth .gw-hero-stat-cell { width: auto; min-width: 8px; }
+}
+
+.view-growth .gw-hero-stats-title {
+  color: var(--gw-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-growth .gw-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.view-growth .gw-hero-stat-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 9px;
+  object-fit: contain;
+}
+
+.view-growth .gw-stat-intonation .gw-hero-stat-icon { background: #ffeef4; }
+.view-growth .gw-stat-rhythm .gw-hero-stat-icon { background: #e9f3ff; }
+.view-growth .gw-stat-steadiness .gw-hero-stat-icon { background: #e9f9f1; }
+.view-growth .gw-stat-courage .gw-hero-stat-icon { background: #fff1e4; }
+
+.view-growth .gw-hero-stat-name {
+  flex: none;
+  width: 4.2em;
+  color: var(--gw-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-growth .gw-hero-stat-cells {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+}
+
+.view-growth .gw-hero-stat-cell {
+  width: 18px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-soft, #F0F1F3);
+}
+
+.view-growth .gw-stat-intonation .gw-hero-stat-cell.is-filled { background: var(--ph-sky, #59C7F5); }
+.view-growth .gw-stat-rhythm .gw-hero-stat-cell.is-filled { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-growth .gw-stat-steadiness .gw-hero-stat-cell.is-filled { background: var(--ui-secondary, #247C42); }
+.view-growth .gw-stat-courage .gw-hero-stat-cell.is-filled { background: var(--ui-accent, #FF9F1C); }
+
+.view-growth .gw-hero-stat-count {
+  flex: none;
+  min-width: 1.2em;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* 角色卡底部金句(参考原型):暖金渐变底 + 圆角 */
+.view-growth .gw-hero-quote {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ui-accent-soft, var(--duo-tint));
+  border-radius: var(--gw-r-md);
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-family: var(--sd-font);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.view-growth .avatar-stage-footer,
+.view-shop .avatar-stage-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* 换装按钮:白底星紫字胶囊 */
+.view-growth .avatar-stage-footer .sd-btn-primary {
+  /* 48px clears the 44px touch floor even with fractional device pixels. */
+  min-height: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  padding-inline: 18px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: var(--gw-shadow-sm);
+  color: #7c66f0;
+}
+
+/* 换装网格:圆角白卡小格 */
+.view-growth .sd-avatar-picker-grid {
+  position: relative;
+  z-index: 1;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.view-growth .gw-stage-customizer {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gw-line);
+}
+
+.view-growth .gw-stage-customizer-actions {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  margin-top: 8px;
+  background: var(--gw-card);
+  box-shadow: 0 -8px 16px rgba(120, 108, 184, .12);
+}
+
+.view-growth .gw-stage-customizer-actions .sd-btn-primary {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px), (max-width: 1279px) and (max-height: 500px) {
+  .view-growth .gw-stage-customizer-actions {
+    bottom: calc(var(--duo-shell-tabbar-h, 82px) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
+.view-growth .sd-avatar-manager-entry {
+  grid-column: 1 / -1;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid rgba(124, 102, 240, .2);
+  border-radius: var(--gw-r-md);
+  background: linear-gradient(135deg, #fff, #f2efff);
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink);
+  text-align: left;
+}
+
+.view-growth .sd-avatar-manager-entry span {
+  display: grid;
+  gap: 3px;
+}
+
+.view-growth .sd-avatar-manager-entry b { font-size: 14px; }
+
+.view-growth .sd-avatar-manager-entry small {
+  color: var(--gw-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.view-growth .sd-avatar-manager-entry svg { flex: none; color: #7c66f0; }
+
+.view-growth .sd-avatar-picker-grid .sd-avatar-cell {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: rgba(255, 255, 255, .9);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-growth .sd-avatar-picker-grid .sd-avatar-cell.is-selected {
+  border-color: var(--gw-gold);
+  box-shadow: 0 0 0 2px rgba(255, 182, 46, .45), var(--gw-shadow-sm);
+}
+
+.view-growth .sd-avatar-picker-grid .sd-avatar-cell.is-locked { opacity: 1; }
+.view-growth .sd-avatar-picker-grid .sd-avatar-cell.is-locked img { opacity: .55; }
+.view-growth .sd-avatar-buy { min-height: 44px; }
+
+/* 荣誉墙(奖章墙):已获得点亮 / 未获得灰显加锁。
+   奖章数量固定为 5 枚(青铜→白银→黄金→铂金→钻石),所以列数就等于 5:
+   一行铺满,不再出现「4 列 5 项」末行只剩一张孤儿卡(2026-10-18 线上探针实测
+   phone 390 列宽 75px、末行 1 张)。奖章图随列宽收缩 + 子项 min-width:0,
+   320px 窄屏与 240px 窄栏里也不会撑破卡片或压住文字。 */
+.view-growth .medal-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.view-growth .medal-wall .medal-wall-item {
+  position: relative;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 12px 6px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: linear-gradient(180deg, #fffdf4, #fff8e8);
+  text-align: center;
+}
+
+.view-growth .medal-wall-item img {
+  width: min(56px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  filter: drop-shadow(0 6px 10px rgba(255, 182, 46, .35));
+}
+
+.view-growth .medal-wall-item figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 6px;
+  color: var(--gw-ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+/* 2026-10-21 UI 巡检：5 列窄卡里「青铜」「未获得」被逐字折行，改不换行 */
+.view-growth .medal-wall-item figcaption b,
+.view-growth .medal-wall-item figcaption span { white-space: nowrap; }
+
+.view-growth .medal-wall-item figcaption b {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+
+.view-growth .medal-wall-item.is-locked {
+  border-style: dashed;
+  background: #f8f7fb;
+}
+
+.view-growth .medal-wall-item.is-locked img {
+  filter: grayscale(.95);
+  opacity: .42;
+}
+
+/* 锁定态靠灰底 / 锁标 / 灰化奖章表达，不再压整卡透明度：
+   文字用 --gw-ink-soft（白底约 5.1:1），保证「未获得」可读。 */
+.view-growth .medal-wall-item.is-locked figcaption { color: var(--gw-ink-soft); }
+
+.view-growth .medal-wall-lock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: var(--gw-shadow-sm);
+  font-size: 11px;
+}
+
+.view-growth .medal-wall-empty {
+  margin: 12px 0 0;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* 个人最佳(固定 5 项):styles.css 的 auto-fit 在 390 只排得下 2 列、
+   在 768 排得下 4 列 → 末行都剩 1 张孤儿卡(实测孤儿宽 157 / 145px)。
+   这里按视觉密度收敛:窄屏 2 列并把第 5 项拉通整行(占满整行,不留空格),
+   ≥768 直接 5 列一行铺满。子项一律 min-width:0,长标签可换行不被裁切。 */
+.view-growth .p13-bests-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.view-growth .p13-bests-grid > p {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.view-growth .p13-bests-grid > p small,
+.view-growth .p13-bests-grid > p b { min-width: 0; }
+
+/* 第 5 项在 2 列里落单 → 通栏收口:标签在左、数值在右,读作一行的收尾小结 */
+.view-growth .p13-bests-grid > p:last-child:nth-child(5) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+@media (min-width: 768px) {
+  .view-growth .p13-bests-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .view-growth .p13-bests-grid > p:last-child:nth-child(5) {
+    grid-column: auto;
+    display: grid;
+    align-items: start;
+    gap: 2px;
+  }
+}
+
+/* 乐力值:金星 + 大数字 + 胶囊说明 */
+.view-growth .sd-power-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--gw-r-md);
+  background: #ffffff;
+  min-width: 0;
+  width: 100%;
+  box-shadow: none;
+  border: 2px solid #e5e5e5;
+}
+
+.view-growth .sd-power-star {
+  display: grid;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd964, #ffb62e);
+  box-shadow: 0 6px 14px rgba(255, 182, 46, .4);
+  font-size: 22px;
+}
+
+.view-growth .sd-power-number {
+  background: none;
+  color: var(--gw-ink);
+  text-shadow: none;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.view-growth .sd-power-caption {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-growth .sd-power-encourage { color: var(--gw-ink-soft); font-size: 13px; }
+
+/* 0 乐力空态：「怎么获得」三条说明收进原生详情，展开后仍保留完整来源与下一步。 */
+.view-growth .sd-power-earn {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view-growth .sd-power-earn li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--gw-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.view-growth .sd-power-earn li > span {
+  flex: none;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.view-growth .sd-power-earn b {
+  display: block;
+  color: var(--gw-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-growth .sd-power-earn small {
+  display: block;
+  margin-top: 1px;
+  color: var(--gw-ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* 乐力值等级条(参考原型 Lv.徽标 + 进度条 + 当前级内进度):纯展示规则,每 100 点一级 */
+.view-growth .sd-power-level-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.view-growth .sd-power-level-badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd964, #ffb62e);
+  box-shadow: 0 3px 8px rgba(255, 182, 46, .35);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-growth .sd-power-level-track {
+  overflow: hidden;
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: 999px;
+  background: #f3ead9;
+}
+
+.view-growth .sd-power-level-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd964, #ff9c4d);
+  transition: width .4s ease;
+}
+
+.view-growth .sd-power-level-num {
+  flex: none;
+  color: var(--gw-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-growth .sd-power-level-note {
+  margin: 6px 0 0;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+.view-growth .sd-power-summary li {
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-sm);
+  background: #faf8ff;
+}
+
+/* 核心玩法入口:图标彩砖 + 标题 + 说明 + 箭头 */
+.view-growth .reward-entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  /* 快捷三卡同排等高：统一内容起始线与底部操作线。 */
+  align-items: stretch;
+  grid-auto-rows: minmax(96px, 1fr);
+}
+
+.view-growth .reward-collection-entry {
+  width: 100%;
+  margin: 12px 0 14px;
+}
+
+.view-growth .practice-action-card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+  text-align: left;
+}
+
+.view-growth .practice-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--gw-shadow);
+}
+
+.view-growth .practice-action-card > svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 14px;
+  color: #fff;
+}
+
+.view-growth .practice-action-card:nth-child(1) > svg { background: var(--ui-secondary, #247C42); }
+.view-growth .practice-action-card:nth-child(2) > svg { background: var(--ph-sky, #59C7F5); }
+.view-growth .practice-action-card:nth-child(3) > svg { background: var(--ui-accent, #FF9F1C); }
+.view-growth .reward-collection-entry .practice-action-card > svg { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+
+.view-growth .practice-action-card .gw-entry-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  align-self: stretch;
+  justify-content: center;
+}
+
+.view-growth .practice-action-card .gw-entry-text > b {
+  color: var(--gw-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.view-growth .practice-action-card .gw-entry-text > span {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.view-growth .practice-action-card > i {
+  display: grid;
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f1fc;
+  color: #a89edf;
+  font-size: 0;
+  font-style: normal;
+}
+
+.view-growth .practice-action-card > i::after {
+  content: '›';
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 每日冒险知识卡(2026-10-21 收口:由首页迁入奖励页):
+   落点 = 三个核心入口之后、探险地图之前;外层与奖励页其它卡片同宽同间距(sd-panel),
+   头部 = 主题 tint 图标 + 标题/解锁规则说明 + 「我的知识卡收藏」胶囊入口(≥44px 触控)。
+   面板本体(DailyKnowledgeCardPanel)未改:生成/轮询/收藏/锁定状态全部自管。 */
+.view-growth .growth-daily-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.view-growth .growth-daily-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.view-growth .growth-daily-card-icon {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface));
+  color: var(--ui-accent-strong);
+}
+
+.view-growth .growth-daily-card-head-text {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-growth .growth-daily-card-head-text .sd-section-title { margin: 0; }
+
+/* 外层卡标题压成奖励页统一的纯文字(与展示台/荣誉墙/乐力值同一重置口径,
+   去掉 stardew 木牌横幅底、铆钉与投影) */
+.view-growth .growth-daily-card .sd-section-title {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gw-ink);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.view-growth .growth-daily-card .sd-section-title::before,
+.view-growth .growth-daily-card .sd-section-title::after { content: none; }
+
+.view-growth .growth-daily-card-sub {
+  margin: 0;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.view-growth .growth-daily-card-history {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #ffb03a 0%, #ff7a4d 100%));
+  box-shadow: 0 6px 16px rgba(255, 128, 74, .35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 面板锁定态收成外层卡的内容区:不再叠一张带描边/投影的内层白卡;
+   其自带标题与「我的知识卡收藏」按钮和外层头部重复,只保留解锁说明文本(诚实口径) */
+.view-growth .growth-daily-card .daily-knowledge-card-locked {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.view-growth .growth-daily-card .daily-knowledge-card-locked h2,
+.view-growth .growth-daily-card .daily-knowledge-card-locked .daily-knowledge-card-secondary { display: none; }
+.view-growth .growth-daily-card .daily-knowledge-card-locked p { margin: 0; }
+
+.view-growth .growth-daily-card .daily-knowledge-card-panel-actions { margin-top: 10px; }
+
+/* 三入口卡桌面插画(20261019 水彩绘本批次):默认不渲染(JS 按断点挂载,此处双保险) */
+.view-growth .gw-entry-art { display: none; }
+
+@media (min-width: 1024px) {
+  /* 入口卡改四列栅格:图标 | 文案 | 插画 | 箭头。仿 skills.css sk-entry-art 的
+     结构写法——插画是真实栅格列,不做绝对定位负偏移,从源头避免裁切。 */
+  .view-growth .reward-entry-grid .practice-action-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, min(24%, 96px)) auto;
+    column-gap: 10px;
+    align-items: center;
+    overflow: visible;
+  }
+  .view-growth .reward-entry-grid .practice-action-card > svg { grid-column: 1; }
+  .view-growth .reward-entry-grid .practice-action-card .gw-entry-text { grid-column: 2; }
+  /* 插画列让文案列变窄:桌面放宽到 3 行,保证 16 字描述完整显示 */
+  .view-growth .reward-entry-grid .practice-action-card .gw-entry-text > span { -webkit-line-clamp: 3; }
+  .view-growth .reward-entry-grid .practice-action-card .gw-entry-art {
+    display: block;
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .view-growth .reward-entry-grid .practice-action-card > i { grid-column: 4; }
+  .view-growth .reward-entry-grid .practice-action-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 36%;
+    border-radius: 0 var(--gw-r-md) var(--gw-r-md) 0;
+    pointer-events: none;
+  }
+  /* 三卡三色:浅渐变底 + 边框 + 图标配色对齐各自插画(星苗琥珀 / 坩埚紫 / 小摊珊瑚) */
+  .view-growth .reward-entry-grid .gw-entry-stats {
+    border-color: var(--ui-border, #DFE2E6);
+    background: linear-gradient(120deg, #fff 34%, var(--ui-secondary-soft, #EDF5EE) 100%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-stats::after {
+    background: radial-gradient(ellipse at 72% 68%, rgba(36, 124, 66, .16), transparent 72%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-stats > svg { background: var(--ui-secondary, #247C42); }
+  .view-growth .reward-entry-grid .gw-entry-craft {
+    border-color: var(--ui-border, #DFE2E6);
+    background: linear-gradient(120deg, #fff 34%, var(--ui-accent-soft, #FFF3E4) 100%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-craft::after {
+    background: radial-gradient(ellipse at 72% 68%, rgba(255, 159, 28, .20), transparent 72%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-craft > svg { background: var(--ui-accent, #FF9F1C); }
+  .view-growth .reward-entry-grid .gw-entry-shop {
+    border-color: var(--ui-border, #DFE2E6);
+    background: linear-gradient(120deg, #fff 34%, var(--ui-accent-soft, #FFF3E4) 100%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-shop::after {
+    background: radial-gradient(ellipse at 72% 68%, rgba(255, 138, 92, .20), transparent 72%);
+  }
+  .view-growth .reward-entry-grid .gw-entry-shop > svg { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+}
+
+/* 探险之旅卡:白卡 + 星轨路径 + 珊瑚 CTA */
+.view-growth .expedition-card {
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-lg);
+  background:
+    radial-gradient(280px 200px at 96% 0%, rgba(197, 216, 255, .4), transparent 70%),
+    var(--gw-card);
+  box-shadow: var(--gw-shadow);
+}
+
+.view-growth .map-copy .tiny-tag {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: 999px;
+  /* 2026-10-21 第 5 轮：薰衣草紫与账号主题脱节 → 主题 tint；11px → 12px */
+  background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface));
+  color: var(--ui-accent-strong);
+  font-family: var(--sd-font);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+.view-growth .map-copy h2 {
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.view-growth .map-copy p { color: var(--gw-ink-soft); }
+
+.view-growth .map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-growth .map-checkin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e9f9f1;
+  color: #2f9e6e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* 探险地图场景容器:顶部 20260918 水彩地图插画(banana-2) + 奶油底节点轨道区 */
+.view-growth .map-scene {
+  position: relative;
+  overflow: hidden;
+  margin: 16px 0 6px;
+  min-height: 250px;
+  padding: 0 0 18px;
+  border: 1px solid #d9e7f5;
+  border-radius: var(--gw-r-md);
+  background: linear-gradient(180deg, #fdf8ec 0%, #f3f8ee 100%);
+}
+
+/* 水彩探险地图横幅:桌面/手机同图(21:9 宽容裁切),底部奶油渐隐衔接轨道区 */
+.view-growth .map-illust { display: block; position: relative; }
+.view-growth .map-illust::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 34%;
+  background: linear-gradient(180deg, rgba(253, 248, 236, 0) 0%, rgba(253, 248, 236, .92) 100%);
+  pointer-events: none;
+}
+.view-growth .map-illust img {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  object-position: center 64%;
+}
+@media (min-width: 768px) {
+  .view-growth .map-illust img { height: 210px; }
+}
+
+/* 行囊/宝箱属于探险场景，叠在地图右下的低细节安全区，
+   不再单独占据一列留下大片空白。节点与文字仍在更高图层。 */
+.view-growth .map-scene > .camp-art {
+  display: flex;
+  position: absolute;
+  z-index: 1;
+  right: clamp(8px, 2vw, 24px);
+  bottom: 50px;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.view-growth .map-scene > .camp-art img {
+  width: clamp(88px, 13vw, 160px);
+  height: clamp(88px, 13vw, 160px);
+  margin: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(49, 55, 94, .2));
+}
+
+.view-growth .map-scene > .camp-art.chest-ready img {
+  width: clamp(100px, 14vw, 176px);
+  height: clamp(100px, 14vw, 176px);
+  animation: gw-treasure-ready 2.2s ease-in-out infinite;
+}
+
+.view-growth .map-path {
+  position: relative;
+  z-index: 2;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 8px 16px 0;
+}
+
+/* 虚线小径:压在节点底下的探险路线 */
+.view-growth .map-path::before {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  left: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #b9a8e8 0 10px, rgba(185, 168, 232, 0) 10px 18px);
+  content: '';
+  transform: translateY(-50%);
+}
+
+.view-growth .map-node {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #e7e2f6;
+  border-radius: 50%;
+  background: #f6f3ff;
+  color: #b9b3d8;
+}
+
+/* 压掉 stardew 基础版的节点间距与连接线(改为整条轨道) */
+.view-growth .map-node + .map-node { margin-left: 0; }
+.view-growth .map-node::before { content: none; }
+
+.view-growth .map-node-num {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.view-growth .map-node.lit {
+  border-color: #ffcf5c;
+  background: linear-gradient(135deg, #ffd964, #ffb62e);
+  box-shadow: 0 4px 10px rgba(255, 182, 46, .4);
+  color: #fff;
+}
+
+/* 锁定节点(还没走到的普通站):灰色 + 小锁,与已过(金)/当前(橙)一眼区分 */
+.view-growth .map-node.is-locked {
+  border-color: #dde1ec;
+  background: rgba(238, 241, 248, .92);
+  color: #a8aec2;
+}
+
+.view-growth .map-node.is-locked.is-chest {
+  border-color: #e3d4ff;
+  background: rgba(243, 232, 255, .85);
+  color: #b6a3e0;
+}
+
+.view-growth .map-node.is-next {
+  border-color: #ff8a5c;
+  background: #fff;
+  color: #ff7a4d;
+  animation: gw-node-pulse 1.6s infinite;
+}
+
+/* 当前格:主角迷你头像 + 上方「当前」气泡旗(2026-10-03 用户反馈「看不出当前到哪格」) */
+.view-growth .map-node-avatar {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+}
+
+.view-growth .map-node-flag {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ff8a5c, #ff6b35);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 7px 4px;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(255, 107, 53, .4);
+}
+
+/* 气泡小尾巴 */
+.view-growth .map-node-flag::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #ff6b35;
+}
+
+.view-growth .map-node.is-chest {
+  border-color: #e3d4ff;
+  background: linear-gradient(135deg, #f3e8ff, #e9dcff);
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-growth .map-node.is-chest.lit {
+  border-color: var(--ui-accent-strong, var(--duo-accent-text));
+  background: linear-gradient(135deg, #a78bff, #7c66f0);
+  color: #fff;
+}
+
+@keyframes gw-node-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 138, 92, .45); }
+  100% { box-shadow: 0 0 0 7px rgba(255, 138, 92, 0); }
+}
+
+@keyframes gw-treasure-ready {
+  50% { transform: scale(1.05); }
+}
+
+.view-growth .map-progress-note {
+  color: var(--gw-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.view-growth .map-cta-note {
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+.view-growth .expedition-actions button {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gw-orange);
+  box-shadow: 0 6px 16px rgba(255, 128, 74, .35);
+  color: #fff;
+  font-weight: 700;
+}
+
+.view-growth .expedition-actions button.primary {
+  background: var(--gw-purple);
+  box-shadow: 0 6px 16px rgba(139, 124, 246, .35);
+}
+
+/* 每日宝箱 / 故事章节 / 个人最佳:白卡化 */
+.view-growth .daily-chest-panel .daily-chest-opened,
+.view-growth .daily-chest-panel .daily-chest-empty { color: var(--gw-ink-soft); }
+
+.view-growth .p13-story-entry {
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: linear-gradient(180deg, #f7f2ff 0%, var(--gw-card) 55%);
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink);
+}
+
+.view-growth .p13-story-entry:hover {
+  border-color: #d9cfff;
+  transform: translateY(-1px);
+}
+
+.view-growth .p13-story-icon {
+  display: grid;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--gw-purple);
+  box-shadow: 0 6px 14px rgba(139, 124, 246, .35);
+  color: #fff;
+}
+
+.view-growth .p13-story-meta b {
+  color: var(--gw-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.view-growth .p13-story-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--gw-orange);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 彩蛋图鉴:展示架 → 白卡小格 */
+.view-growth .egg-dex { margin: 0; }
+
+.view-growth .sd-egg-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.view-growth .sd-egg-shelf::before,
+.view-growth .sd-egg-shelf::after { content: none; }
+
+.view-growth .sd-egg-pedestal {
+  width: auto;
+  min-width: 0;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-growth .sd-egg-pedestal::before { content: none; }
+
+.view-growth .sd-egg-pedestal .sd-egg-name { color: var(--gw-ink); font-weight: 700; }
+.view-growth .sd-egg-pedestal .sd-egg-source { color: var(--gw-ink-faint); font-size: 12px; }
+
+.view-growth .sd-egg-pedestal.is-locked {
+  border-style: dashed;
+  background: linear-gradient(180deg, #fbfaff, #f4f2fa);
+}
+
+.view-growth .sd-egg-chest { display: grid; place-items: center; }
+
+.view-growth .sd-egg-chest > img {
+  filter: saturate(.85) brightness(1.02) drop-shadow(0 4px 6px rgba(80, 60, 120, .25));
+  opacity: .92;
+}
+
+/* 「未揭晓」压字改为宝箱下方的小胶囊(覆盖 stardew 的全覆盖描边字) */
+.view-growth .sd-egg-chest-label {
+  inset: auto;
+  bottom: -2px;
+  left: 50%;
+  width: max-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(51, 48, 91, .85);
+  color: #fff;
+  font-size: 10px;
+  text-shadow: none;
+  transform: translateX(-50%);
+}
+
+.view-growth .sd-egg-pedestal.is-locked .sd-egg-name {
+  color: var(--gw-ink-faint);
+  letter-spacing: .12em;
+}
+
+/* 舞台背景选择:横滑圆角小卡(已并入主角展示台内,需浮在渐变底之上) */
+.view-growth .sd-stage-bg-picker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin-top: 14px;
+  padding: 4px 2px 8px;
+  border-radius: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-growth .sd-stage-bg-picker .sd-stage-bg-cell {
+  flex: none;
+  width: 92px;
+  padding: 8px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-growth .sd-stage-bg-picker .sd-stage-bg-cell img {
+  width: 74px;
+  height: 50px;
+  max-width: 100%;
+}
+
+.view-growth .sd-stage-bg-picker .sd-stage-bg-cell.is-selected {
+  border-color: var(--gw-gold);
+  box-shadow: 0 0 0 2px rgba(255, 182, 46, .45), var(--gw-shadow-sm);
+}
+
+/* ---------- 2 · 主角加点(.view-stats) ---------- */
+
+/* 可用点数英雄卡:金星 + 大数字 */
+.view-stats .gw-points-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #ffe8bf;
+  border-radius: var(--gw-r-md);
+  background: linear-gradient(135deg, #fff6de 0%, #ffeef2 100%);
+}
+
+.view-stats .gw-points-star {
+  display: grid;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd964, #ffb62e);
+  box-shadow: 0 8px 16px rgba(255, 182, 46, .4);
+  color: #fff;
+  font-size: 26px;
+  text-shadow: 0 1px 2px rgba(160, 100, 0, .3);
+}
+
+.view-stats .gw-points-hero .stat-panel-intro {
+  margin: 0;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.view-stats .gw-points-hero .stat-panel-intro b {
+  margin-left: 4px;
+  color: #ff8a2e;
+  font-size: 30px;
+  font-weight: 800;
+  vertical-align: -3px;
+}
+
+.view-stats .gw-points-tip {
+  display: block;
+  margin-top: 4px;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+/* 加点无撤销的诚实说明(审查 P2) */
+.view-stats .gw-stat-no-undo {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--gw-line);
+  border-radius: var(--gw-r-sm);
+  background: #fffdf6;
+  color: var(--gw-ink-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* 属性行:图标砖 + 名称/描述 + 胶囊格 + 加号(参考桌面原型:每行一张浅色属性卡) */
+.view-stats .sd-stat-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon main side'
+    'icon desc side'
+    'icon bar  side';
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+}
+
+.view-stats .stat-panel .sd-stat-row + .sd-stat-row { margin-top: 12px; }
+
+.view-stats .gw-stat-intonation.sd-stat-row { border-color: #ffd9e6; background: linear-gradient(135deg, #fff5f8, #fff9fb); }
+.view-stats .gw-stat-rhythm.sd-stat-row { border-color: #d3e7ff; background: linear-gradient(135deg, #f2f8ff, #f8fbff); }
+.view-stats .gw-stat-steadiness.sd-stat-row { border-color: #cdeede; background: linear-gradient(135deg, #f2fbf6, #f8fdfb); }
+.view-stats .gw-stat-courage.sd-stat-row { border-color: #ffe3c2; background: linear-gradient(135deg, #fff8ef, #fffcf8); }
+
+.view-stats .sd-stat-row .sd-stat-icon {
+  grid-area: icon;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.view-stats .gw-stat-intonation .sd-stat-icon { background: #ffeef4; }
+.view-stats .gw-stat-rhythm .sd-stat-icon { background: #e9f3ff; }
+.view-stats .gw-stat-steadiness .sd-stat-icon { background: #e9f9f1; }
+.view-stats .gw-stat-courage .sd-stat-icon { background: #fff1e4; }
+
+.view-stats .sd-stat-row .sd-stat-name {
+  grid-area: main;
+  color: var(--gw-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.view-stats .sd-stat-row .sd-stat-desc {
+  display: block;
+  grid-area: desc;
+  margin-top: 2px;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+.view-stats .sd-stat-row .sd-stat-bar {
+  grid-area: bar;
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.view-stats .sd-stat-row .sd-stat-cell {
+  width: 22px;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-soft, #F0F1F3);
+  box-shadow: none;
+}
+
+.view-stats .gw-stat-intonation .sd-stat-cell.is-filled { background: var(--ph-sky, #59C7F5); }
+.view-stats .gw-stat-rhythm .sd-stat-cell.is-filled { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-stats .gw-stat-steadiness .sd-stat-cell.is-filled { background: var(--ui-secondary, #247C42); }
+.view-stats .gw-stat-courage .sd-stat-cell.is-filled { background: var(--ui-accent, #FF9F1C); }
+
+/* 加点侧:★1 花费 + 彩色加号(≥44px 触控) */
+.view-stats .gw-stat-side {
+  grid-area: side;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-stats .gw-stat-cost {
+  color: var(--gw-gold);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.view-stats .sd-stat-row .sd-stat-add {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.view-stats .gw-stat-intonation .sd-stat-add { background: var(--ph-sky, #59C7F5); box-shadow: 0 5px 12px rgba(89, 199, 245, .4); }
+.view-stats .gw-stat-rhythm .sd-stat-add { background: var(--ui-accent-strong, var(--duo-accent-text)); box-shadow: 0 5px 12px rgba(160, 94, 0, .35); }
+.view-stats .gw-stat-steadiness .sd-stat-add { background: var(--ui-secondary, #247C42); box-shadow: 0 5px 12px rgba(69, 204, 146, .4); }
+.view-stats .gw-stat-courage .sd-stat-add { background: var(--ui-accent, #FF9F1C); box-shadow: 0 5px 12px rgba(255, 159, 28, .4); }
+
+.view-stats .sd-stat-row .sd-stat-add:disabled {
+  background: #e7e3f4;
+  box-shadow: none;
+  color: #b9b3d8;
+  opacity: 1;
+}
+
+/* 属性卡行:轻微浮起反馈(参考桌面原型的卡片质感) */
+.view-stats .sd-stat-row {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.view-stats .sd-stat-row:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-stats .sd-stat-row:hover { transform: none; }
+}
+
+/* 如何获得点数:两张小卡 */
+.view-stats .gw-howto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.view-stats .gw-howto-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-stats .gw-howto-emoji {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: #f0ebff;
+  font-size: 20px;
+}
+
+.view-stats .gw-howto-card b {
+  display: block;
+  color: var(--gw-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-stats .gw-howto-card small {
+  display: block;
+  margin-top: 2px;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+.view-stats .gw-howto-title {
+  margin: 6px 0 0;
+  color: var(--gw-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ---------- 3 · 道具合成(.view-craft) ---------- */
+
+/* 材料背包:四列小格 */
+.view-craft .gw-backpack {
+  padding: 20px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-lg);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow);
+}
+
+.view-craft .gw-backpack-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--gw-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-craft .gw-backpack-title small { color: var(--gw-ink-faint); font-size: 11px; font-weight: 600; }
+
+/* 2026-10-19 线上 DOM 几何探针(grid-lonely-row):背包材料数量不固定(实测 9 件),
+   固定 4/2 列下末行只剩 1 张孤儿卡(phone 72px、pad 142px、desktop 123px 宽)。
+   改为等比换行 flex:同一行格子等宽,末行不满时自然铺满整行,任意件数都行。
+   注意:下方两个断点里旧的 grid-template-columns 覆写已随之删除。 */
+.view-craft .gw-backpack-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.view-craft .gw-backpack-grid > .gw-material { flex: 1 1 60px; }
+
+.view-craft .gw-material {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-sm);
+  background: #faf8ff;
+}
+
+/* 2026-10-19 原型对照(#25 道具合成):材料图标加 pastel 奖章底盘。
+   边框类素材中心透明,原先直接躺在 #faf8ff 近白卡上,镂空细框洗成「空盒子」;
+   加渐变底盘后透过框心显出底色,读作「彩色墙上的相框」,与原型实心材料块的饱满度对齐。
+   六色轮转与技能树节点 SKILL_NODE_TINTS 同源(#4aa3f0/#3fc380/#f06ea8/#9b6ef3/#f5a23a/#2bc5a8)。 */
+.view-craft .gw-material img {
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border: 1px solid var(--tile-line, #ddd2f6);
+  border-radius: 14px;
+  background: linear-gradient(160deg, #fff 8%, var(--tile-soft, #ece5fd) 96%);
+  object-fit: contain;
+}
+
+.view-craft .gw-material:nth-child(6n+1) { --tile-soft: #dceafe; --tile-line: #c0dbfc; }
+.view-craft .gw-material:nth-child(6n+2) { --tile-soft: #dcf5e8; --tile-line: #bfe9d4; }
+.view-craft .gw-material:nth-child(6n+3) { --tile-soft: #fde4f0; --tile-line: #f9c9e1; }
+.view-craft .gw-material:nth-child(6n+4) { --tile-soft: #ece4fd; --tile-line: #d9caf9; }
+.view-craft .gw-material:nth-child(6n+5) { --tile-soft: #fdeed3; --tile-line: #f8ddb0; }
+.view-craft .gw-material:nth-child(6n+6) { --tile-soft: #d7f5ee; --tile-line: #b6e9de; }
+
+.view-craft .gw-material-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--gw-ink-soft);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-craft .gw-material-count { color: var(--gw-ink); font-size: 14px; font-weight: 800; }
+.view-craft .gw-material.is-empty .gw-material-count { color: #cf4d6b; }
+
+/* 合成记录(审查 P2):已合成产物清单 / 空态;口径说明用小字,不编造时间 */
+.view-craft .gw-craft-history {
+  padding: 16px 18px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-craft .gw-craft-history-title {
+  margin: 0;
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-craft .gw-craft-history-empty {
+  margin: 10px 0 0;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.view-craft .gw-craft-history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view-craft .gw-craft-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-sm);
+  background: #fffdf6;
+}
+
+.view-craft .gw-craft-history-item img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.view-craft .gw-craft-history-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-craft .gw-craft-history-meta b {
+  overflow: hidden;
+  color: var(--gw-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-craft .gw-craft-history-meta small { color: var(--gw-ink-faint); font-size: 11px; }
+
+.view-craft .gw-craft-history-note {
+  margin: 10px 0 0;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+}
+
+/* 配方类型选项卡(参考原型「选择配方类型 / 道具配方·伙伴配方」):胶囊,激活珊瑚橙 */
+.view-craft .gw-craft-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.view-craft .gw-craft-tab {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--gw-line);
+  border-radius: 999px;
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.view-craft .gw-craft-tab.is-active {
+  border-color: transparent;
+  background: var(--gw-orange);
+  box-shadow: 0 6px 16px rgba(255, 128, 74, .35);
+  color: #fff;
+}
+
+/* 合成预览卡(参考原型「示例配方 / 合成预览」) */
+.view-craft .gw-craft-feature-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+
+.view-craft .gw-craft-feature-head .sd-section-title { margin: 0; }
+
+.view-craft .gw-craft-feature-hint {
+  color: var(--gw-ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.view-craft .gw-craft-feature-hint.is-ready { color: #38bd85; }
+
+/* 材料 → 产物 公式行:圆角槽 + ＋/→,缺料灰显 */
+.view-craft .gw-craft-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.view-craft .gw-craft-slot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 76px;
+  padding: 10px 8px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-sm);
+  background: #f6f3ff;
+}
+
+/* 合成预览槽位同理:镂空边框素材需要 pastel 底盘衬托(2026-10-19 原型对照) */
+.view-craft .gw-craft-slot img {
+  box-sizing: border-box;
+  width: 58px;
+  height: 58px;
+  padding: 5px;
+  border: 1px solid #ddd0f6;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #fff 8%, #ece5fd 96%);
+  object-fit: contain;
+}
+
+.view-craft .gw-craft-slot.is-missing img {
+  border-color: #e2dcec;
+  background: linear-gradient(160deg, #fff 8%, #efeaf5 96%);
+}
+
+.view-craft .gw-craft-slot.is-output img {
+  border-color: #f3d489;
+  background: linear-gradient(160deg, #fff 8%, #ffe9b8 96%);
+}
+
+.view-craft .gw-craft-slot-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--gw-ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-craft .gw-craft-slot-count { font-size: 12px; font-weight: 800; }
+.view-craft .gw-craft-slot-count.is-enough { color: #38bd85; }
+.view-craft .gw-craft-slot-count.is-lack { color: #cf4d6b; }
+
+.view-craft .gw-craft-slot.is-missing {
+  border-style: dashed;
+  background: #faf9fd;
+  opacity: .6;
+}
+
+.view-craft .gw-craft-slot.is-output {
+  border-color: #ffdf8f;
+  background: linear-gradient(160deg, #fff6de, #ffefc8);
+  box-shadow: 0 4px 12px rgba(255, 182, 46, .25);
+}
+
+.view-craft .gw-craft-slot-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.view-craft .gw-craft-op {
+  flex: none;
+  color: #c5bfe0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.view-craft .gw-craft-feature-desc {
+  margin: 12px 0 0;
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+/* 备料状态条:可合成薄荷绿 / 已合成星紫 / 缺料暖黄 */
+.view-craft .gw-craft-ready {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ui-accent-soft, var(--duo-tint));
+  border-radius: var(--gw-r-sm);
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.view-craft .gw-craft-ready::before {
+  content: '✦';
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd964, #ffb62e);
+  color: #fff;
+  font-size: 14px;
+}
+
+.view-craft .gw-craft-ready.is-ready {
+  border-color: #c9ecd9;
+  background: #f0faf4;
+  color: #2f9e6e;
+}
+
+.view-craft .gw-craft-ready.is-ready::before {
+  content: '✓';
+  background: var(--gw-mint);
+}
+
+.view-craft .gw-craft-ready.is-done {
+  border-color: #ddd4fb;
+  background: #f6f2ff;
+  color: #7c66f0;
+}
+
+.view-craft .gw-craft-ready.is-done::before {
+  content: '★';
+  background: var(--gw-purple);
+}
+
+/* 合成主 CTA:珊瑚橙大按钮(≥48px) */
+.view-craft .gw-craft-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 14px;
+  font-size: 16px;
+}
+
+/* 全部配方列表(参考原型「可合成的展示边框」):选中橙边奶油底,可合成高亮徽章 */
+.view-craft .gw-recipe-list {
+  display: grid;
+  gap: 12px;
+}
+
+.view-craft .gw-recipe-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+  text-align: left;
+}
+
+.view-craft .gw-recipe-card:hover { transform: translateY(-1px); box-shadow: var(--gw-shadow); }
+
+.view-craft .gw-recipe-card.is-selected {
+  border-color: #ffb37e;
+  background: linear-gradient(135deg, #fff8ef, #fffdf8);
+  box-shadow: 0 0 0 2px rgba(255, 143, 77, .25), var(--gw-shadow-sm);
+}
+
+.view-craft .gw-recipe-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.view-craft .gw-recipe-meta {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-craft .gw-recipe-meta > b {
+  overflow: hidden;
+  color: var(--gw-ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-craft .gw-recipe-meta > small {
+  overflow: hidden;
+  color: var(--gw-ink-faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-craft .gw-recipe-badge {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid #c9ecd9;
+  border-radius: 999px;
+  background: #f0faf4;
+  color: #2f9e6e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.view-craft .gw-recipe-badge.is-done {
+  border-color: var(--gw-line);
+  background: #f6f3ff;
+  color: var(--gw-ink-faint);
+}
+
+.view-craft .gw-recipe-chevron { flex: none; color: #c5bfe0; }
+
+.view-craft .gw-recipe-card.is-done .gw-recipe-thumb,
+.view-craft .gw-recipe-card.is-done .gw-recipe-meta { opacity: .55; }
+
+.view-craft .craft-reaction-panel { overflow: hidden; }
+
+/* ---------- 4 · 积分商城(.view-shop) ---------- */
+
+/* 分类选项卡:胶囊横滑,激活星紫 */
+.view-shop .gw-shop-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-shop .gw-shop-tab {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--gw-line);
+  border-radius: 999px;
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+  color: var(--gw-ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.view-shop .gw-shop-tab.is-active {
+  border-color: transparent;
+  background: var(--gw-purple);
+  box-shadow: 0 6px 14px rgba(139, 124, 246, .35);
+  color: #fff;
+}
+
+/* 商品网格:移动 3 列 */
+.view-shop .shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.view-shop .shop-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-r-md);
+  background: var(--gw-card);
+  box-shadow: var(--gw-shadow-sm);
+}
+
+.view-shop .shop-item.equipped {
+  border-color: #ffdf8f;
+  box-shadow: 0 0 0 2px rgba(255, 182, 46, .4), var(--gw-shadow-sm);
+}
+
+/* 图区淡彩底(循环六色) */
+.view-shop .shop-item .shop-icon {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 8px;
+  border: 0;
+  border-radius: var(--gw-r-sm);
+}
+
+.view-shop .shop-item:nth-child(6n+1) .shop-icon { background: linear-gradient(160deg, #efe9ff, #f9f6ff); }
+.view-shop .shop-item:nth-child(6n+2) .shop-icon { background: linear-gradient(160deg, #e3f0ff, #f4f9ff); }
+.view-shop .shop-item:nth-child(6n+3) .shop-icon { background: linear-gradient(160deg, #fff0dc, #fff8ef); }
+.view-shop .shop-item:nth-child(6n+4) .shop-icon { background: linear-gradient(160deg, #ffe9f1, #fff4f8); }
+.view-shop .shop-item:nth-child(6n+5) .shop-icon { background: linear-gradient(160deg, #e2f8ec, #f2fbf6); }
+.view-shop .shop-item:nth-child(6n+6) .shop-icon { background: linear-gradient(160deg, #e8f6ff, #f3fbff); }
+
+.view-shop .shop-item > span {
+  color: var(--gw-ink-faint);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.view-shop .shop-item h3 {
+  margin: 3px 0 4px;
+  color: var(--gw-ink);
+  font-family: var(--sd-font);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.view-shop .shop-item .shop-slot-hint {
+  margin: 0 0 8px;
+  color: var(--gw-ink-faint);
+  font-size: 10px;
+}
+
+/* 卡片按钮:购买=珊瑚橙;装备=星紫;装备中=薄荷绿 */
+.view-shop .shop-item button {
+  min-height: 40px;
+  margin-top: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gw-orange);
+  box-shadow: 0 5px 12px rgba(255, 128, 74, .3);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-shop .shop-item button:hover { filter: brightness(1.05); }
+
+.view-shop .shop-item button.gw-equip {
+  background: var(--gw-purple);
+  box-shadow: 0 5px 12px rgba(139, 124, 246, .3);
+}
+
+.view-shop .shop-item.equipped button.gw-equip {
+  background: var(--gw-mint);
+  box-shadow: 0 5px 12px rgba(69, 204, 146, .3);
+}
+
+.view-shop .shop-item .text-button { color: #7c66f0; }
+
+/* 老师礼品卡 */
+.view-shop .gift-grid .gift-item .gift-status {
+  display: block;
+  margin-top: 8px;
+  color: #45aa7c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ---------- 5 · ≥1024px 桌面多列(按桌面参考图) ---------- */
+
+@media (min-width: 1024px) {
+  .view-growth.page,
+  .view-stats.page,
+  .view-craft.page,
+  .view-shop.page { gap: 24px; }
+
+  .view-growth .page-title h1,
+  .view-stats .page-title h1,
+  .view-craft .page-title h1,
+  .view-shop .page-title h1 { font-size: 32px; }
+
+  .view-growth .sd-panel,
+  .view-stats .sd-panel,
+  .view-craft .sd-panel,
+  .view-shop .sd-panel { padding: 24px; }
+
+  .view-growth .sd-egg-shelf { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
+
+  .view-growth .expedition-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* 主角加点:左引导/说明,右属性卡 */
+  .view-stats.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  .view-stats.page > .back,
+  .view-stats.page > .page-title,
+  .view-stats.page > .notice { grid-column: 1 / -1; }
+
+  .view-stats.page > .sd-guide,
+  .view-stats.page > .gw-howto-wrap { grid-column: 1; min-width: 0; }
+
+  .view-stats.page > .stat-panel { grid-column: 2; grid-row: span 3; min-width: 0; }
+
+  .view-stats .gw-howto { grid-template-columns: 1fr; }
+
+  /* 道具合成(参考桌面原型三列):左材料背包 | 中选项卡+配方列表 | 右合成预览 */
+  .view-craft.page {
+    display: grid;
+    grid-auto-flow: dense;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+
+  .view-craft.page > .back,
+  .view-craft.page > .page-title,
+  .view-craft.page > .notice,
+  .view-craft.page > .sd-guide,
+  .view-craft.page > .craft-reaction-panel { grid-column: 1 / -1; }
+
+  /* 合成记录通栏收尾(在背包/配方/预览三列之下) */
+  .view-craft.page > .gw-craft-history { grid-column: 1 / -1; }
+
+  .view-craft.page > .gw-backpack { grid-column: 1; grid-row: span 3; min-width: 0; }
+
+  .view-craft.page > .gw-craft-tabs,
+  .view-craft.page > .gw-recipe-list { grid-column: 2; min-width: 0; }
+
+  .view-craft.page > .gw-craft-feature { grid-column: 3; grid-row: span 3; min-width: 0; }
+
+  /* 积分商城:商品 6 列,礼品 4 列 */
+  .view-shop .shop-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+
+  .view-shop .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 手机和平板按操作顺序单列;收紧展示台与状态卡,避免静态配置吃掉整屏。 */
+@media (max-width: 1023px) {
+  .view-growth.page {
+    gap: 12px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .view-growth .page-title { margin-top: 0; }
+
+  .view-growth .avatar-stage-panel,
+  .view-growth .sd-panel,
+  .view-growth .expedition-card { padding: 16px; }
+
+  .view-growth .avatar-stage-panel .sd-section-title { margin-bottom: 8px; }
+
+  .view-growth .gw-hero-id { margin-bottom: 8px; }
+
+  .view-growth .gw-stage-scene { height: auto; aspect-ratio: 10 / 7; }
+
+  .view-growth .gw-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 12px;
+    margin-top: 10px;
+    padding: 12px;
+  }
+
+  .view-growth .gw-hero-stats-title { grid-column: 1 / -1; }
+
+  .view-growth .gw-hero-stat { gap: 6px; }
+
+  .view-growth .gw-hero-stat-name { width: auto; }
+
+  .view-growth .gw-hero-stat-cells { gap: 3px; }
+
+  .view-growth .gw-hero-stat-cell { width: auto; min-width: 8px; }
+
+  .view-growth .gw-hero-quote,
+  .view-growth .sd-stage-bg-picker { margin-top: 10px; }
+
+  .view-growth .gw-hero-quote { padding: 10px 12px; }
+
+  .view-growth .medal-wall-grid { gap: 8px; }
+
+  .view-growth .medal-wall .medal-wall-item { padding: 8px 4px; }
+
+  .view-growth .medal-wall-item img { width: min(48px, 100%); height: auto; }
+
+  .view-growth .sd-power-encourage { margin-bottom: 0; }
+
+  .view-growth .map-illust img {
+    height: clamp(230px, 68vw, 360px);
+    object-position: center 25%;
+  }
+
+  .view-growth .reward-entry-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 380px) and (max-width: 599px) {
+  .view-growth .reward-entry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .view-growth .practice-action-card {
+    min-height: 116px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .view-growth .practice-action-card > svg { width: 36px; height: 36px; padding: 8px; }
+  .view-growth .practice-action-card .gw-entry-text > b { font-size: 13px; }
+  .view-growth .practice-action-card .gw-entry-text > span { font-size: 10px; -webkit-line-clamp: 2; }
+  .view-growth .practice-action-card > i { position: absolute; top: 10px; right: 10px; }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .view-growth .gw-stage-scene { height: auto; aspect-ratio: 10 / 7; }
+
+  .view-growth .reward-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 600–767 也是通栏 5 列(列宽约 100–140px),手机档的 48px 奖章偏小 */
+  .view-growth .medal-wall-item img { width: min(56px, 100%); height: auto; }
+}
+
+/* ---------- 6 · 窄屏微调度(≤360px) ---------- */
+
+@media (max-width: 360px) {
+  .view-growth .reward-entry-grid { grid-template-columns: 1fr; }
+
+  .view-growth .gw-hero-stats { grid-template-columns: 1fr; }
+
+  .view-growth .gw-hero-stats-title { grid-column: auto; }
+
+  .view-growth .gw-hero-stat-cell { width: 14px; }
+
+  .view-shop .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .view-craft .gw-craft-slot { min-width: 64px; }
+
+  /* 奖章底盘改 border-box 后,48px 外盒含 5px 内边距 → 图芯 38px,与改版前 40px 裸图观感一致 */
+  .view-craft .gw-craft-slot img { width: 48px; height: 48px; }
+
+  .view-craft .gw-recipe-badge { display: none; }
+}
+
+/* ---------- 7 · 更窄屏 / 更宽屏 / 减少动态偏好 ---------- */
+
+@media (max-width: 400px) {
+  .view-growth .map-node {
+    width: 28px;
+    height: 28px;
+    border-width: 1.5px;
+  }
+
+  .view-growth .map-node-num { font-size: 10px; }
+
+  .view-growth .medal-wall-grid { gap: 6px; }
+
+  /* 窄屏只压缩奖章图(随列宽收缩),文字保持原字号,不靠缩字号糊弄排版 */
+  .view-growth .medal-wall-item img { width: min(44px, 100%); height: auto; }
+
+  .view-growth .medal-wall .medal-wall-item { padding: 8px 3px; }
+
+  .view-growth .medal-wall-lock { width: 18px; height: 18px; top: 4px; right: 4px; font-size: 10px; }
+
+  .view-growth .medal-wall-item figcaption { font-size: 10px; }
+
+  .view-growth .p13-story-cta { padding: 8px 10px; }
+
+  .view-growth .p13-story-entry {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .view-growth .p13-story-cta { margin-left: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-growth .map-node.is-next,
+  .view-growth .map-scene > .camp-art.chest-ready img { animation: none; }
+
+  .view-growth .p13-story-entry:hover,
+  .view-growth .practice-action-card:hover { transform: none; }
+}
+
+/* ---------- 8 · 奖励探险唯一响应式布局 ---------- */
+.view-growth.page {
+  max-width: 2200px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f7f8fc;
+  color: var(--gw-ink);
+}
+.view-growth.page::before {
+  background: linear-gradient(180deg, #f2f8ff, #f7f8fc 65%);
+}
+.view-growth.page > * { min-width: 0; margin-block: 0; }
+.view-growth.page > .sd-panel { margin-block: 0; }
+.view-growth .sd-power-panel { gap: 8px; }
+.view-growth .sd-power-panel .sd-section-title { margin-bottom: 0; }
+.view-growth .sd-power-panel .sd-power-level-row,
+.view-growth .sd-power-panel .sd-power-level-note { margin-top: 0; }
+.view-growth .page-title > p { display: none; }
+
+/* Keep the complete logical scene, including feet and equipment, visible.
+   Never cap its height independently of its width or cover-crop the canvas. */
+.view-growth .gw-stage-scene {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 10 / 7;
+}
+.view-growth .avatar-stage-panel { isolation: isolate; }
+.view-growth .avatar-stage-panel .gw-stage-scene { position: relative; z-index: 0; }
+.view-growth .avatar-stage-panel .gw-hero-id,
+.view-growth .avatar-stage-panel .avatar-stage-footer,
+.view-growth .avatar-stage-panel .gw-stage-customizer { position: relative; z-index: 3; }
+.view-growth .avatar-stage-panel button { position: relative; z-index: 4; }
+.view-growth .gw-hero-desc { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.view-growth .map-copy { position: relative; z-index: 3; }
+.view-growth .map-scene > .camp-art { z-index: 1; }
+.view-growth .reward-collection-entry .practice-action-card { width: 100%; }
+
+/* The illustration occupies its own grid row; it cannot cover the story copy. */
+.view-growth .p13-story-entry {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  text-align: left;
+}
+.view-growth .gw-story-art {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.view-growth .gw-story-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.view-growth .p13-story-cta { grid-column: 1 / -1; margin-left: 0; min-height: 44px; }
+
+/* Tablet keeps the mobile reading order and the map's full usable width. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .view-growth.page { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .view-growth .reward-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* The tablet page is single-column; do not leave the legacy camp rail
+     beside the map when the card itself is the full content width. */
+  .view-growth .expedition-card { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* One desktop grid at every supported landscape width. Normal-flow rows grow
+   for long names, earned medals, errors and expanded outfit controls. */
+@media (min-width: 1280px) {
+  .view-growth.page {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) minmax(260px, .8fr);
+    /* 卡距统一 16px 节奏(原型测量 12–16px),不再随屏宽拉到 28px */
+    column-gap: 16px;
+    row-gap: 16px;
+    align-items: start;
+  }
+  .view-growth.page > .page-title { grid-column: 1 / -1; grid-row: 1; }
+  .view-growth.page > .notice,
+  .view-growth.page > .egg-dex,
+  .view-growth.page > .p13-bests-panel { grid-column: 1 / -1; }
+  /* 知识卡:DOM 在核心入口与探险地图之间(手机/平板阅读序 = 地图之前);宽桌面
+     2–5 行被既有列位契约占满,通栏自动落行到地图之下、彩蛋图鉴之上,
+     与页面其它通栏卡同宽同距(与其它断点共享同一张 sd-panel,不另造宽度) */
+  .view-growth.page > .growth-daily-card { grid-column: 1 / -1; }
+  .view-growth.page > .avatar-stage-panel { grid-column: 1; grid-row: 2 / span 2; align-self: stretch; }
+  /* 顶区三张卡(荣誉墙/乐力值/宝箱)拉伸填满各自行:展示台 10:7 舞台在宽屏自然
+     高于荣誉+乐力值内容,拉伸把余量收进卡内(内容垂直居中),卡片之间始终保持
+     16px 行距,不再出现 80px+ 的页面底色空档(实测问题:荣誉墙→乐力值→三入口松散) */
+  .view-growth.page > .medal-wall { grid-column: 2; grid-row: 2; align-self: stretch; }
+  .view-growth.page > .sd-power-panel { grid-column: 2; grid-row: 3; align-self: stretch; }
+  .view-growth.page > .chest-entry,
+  .view-growth.page > .daily-chest-panel { grid-column: 3; grid-row: 2; align-self: stretch; }
+  .view-growth.page > .reward-entry-grid {
+    grid-column: 1 / 3;
+    grid-row: 4;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .view-growth.page > .expedition-card { grid-column: 1 / 3; grid-row: 5; }
+  .view-growth.page > .p13-story-entry { grid-column: 3; grid-row: 3 / span 3; align-self: start; }
+  .view-growth.page > .sd-guide { display: none; }
+  .view-growth.page > * { margin-block: 0; }
+  .view-growth .avatar-stage-panel,
+  .view-growth .medal-wall,
+  .view-growth .sd-power-panel { padding: 16px; }
+  .view-growth.page > .sd-power-panel { padding: 12px 16px; }
+  .view-growth .sd-section-title { font-size: 18px; margin-bottom: 10px; }
+  .view-growth .gw-hero-id { margin-block: 0 8px; }
+  .view-growth .gw-hero-name { font-size: 18px; }
+  .view-growth .avatar-stage-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .view-growth .avatar-stage-panel > .sd-section-title { grid-column: 1; grid-row: 1; }
+  .view-growth .gw-hero-id { grid-column: 2; grid-row: 1; align-self: center; margin: 0; }
+  .view-growth .avatar-stage-footer {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+  }
+  .view-growth .gw-stage-scene,
+  .view-growth .gw-stage-customizer { grid-column: 1 / -1; }
+  /* 宽屏收敛舞台视觉宽度:10:7 画布高度≈荣誉墙+乐力值两卡之和,顶区三卡同高对齐,
+     展示台不再把 2–3 行撑出大空档;窄桌面(列宽小于上限)仍按列宽满幅展示 */
+  .view-growth .avatar-stage-panel .gw-stage-scene { margin-block: 0; max-width: 420px; justify-self: center; }
+  .view-growth .gw-hero-quote { display: none; }
+  /* 荣誉墙:奖章尺寸随屏宽走(实测 34px 在五枚灰卡里过小、间距稀疏;原型奖章为大徽章),
+     max-width 兜底窄桌面格宽;卡片拉伸后奖章行垂直居中,不顶死在上沿 */
+  .view-growth .medal-wall { display: flex; flex-direction: column; }
+  .view-growth .medal-wall-grid { flex: 1 1 auto; align-content: center; gap: 10px; }
+  .view-growth .medal-wall .medal-wall-item { padding: 10px 6px; }
+  .view-growth .medal-wall-item img { width: clamp(52px, 4vw, 88px); height: clamp(52px, 4vw, 88px); max-width: 100%; object-fit: contain; }
+  .view-growth .medal-wall-item figcaption { font-size: 13px; line-height: 1.4; }
+  /* The empty helper is useful after scrolling, but it should not push the
+     adventure map below the desktop first viewport. */
+  .view-growth .medal-wall-empty { display: none; }
+  .view-growth .sd-power-hero,
+  .view-growth .sd-power-panel .sd-power-hero { padding: 6px 8px; gap: 8px; }
+  .view-growth .sd-power-star { width: 36px; height: 36px; font-size: 18px; }
+  .view-growth .sd-power-number { font-size: 28px; }
+  .view-growth .sd-power-caption { font-size: 13px; }
+  .view-growth .sd-power-level-note {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .view-growth .sd-power-encourage { display: none; }
+  .view-growth .sd-power-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    /* 卡片拉伸填满行高后,内容行组整体垂直居中,与荣誉墙/宝箱卡同一节奏 */
+    align-content: center;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+  .view-growth .sd-power-panel .sd-section-title { margin: 0; }
+  .view-growth .sd-power-panel .sd-power-hero { min-height: 44px; }
+  .view-growth .sd-power-panel .sd-power-level-row,
+  .view-growth .sd-power-panel .sd-power-level-note,
+  .view-growth .sd-power-panel .sd-power-summary,
+  .view-growth .sd-power-panel .sd-power-details { grid-column: 1 / -1; }
+  .view-growth .sd-power-panel .sd-power-level-row { margin-top: 0; }
+  /* Align the two top-row section titles: the stage uses a 16px inset. */
+  .view-growth .medal-wall { padding-block: 16px; }
+  .view-growth .sd-power-panel { padding-block: 12px; }
+  .view-growth .practice-action-card { min-height: 76px; padding: 10px 12px; }
+  .view-growth .expedition-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 20px;
+    border: 1px solid var(--gw-line);
+    border-radius: var(--gw-r-lg);
+    background: var(--gw-card);
+    box-shadow: var(--gw-shadow);
+  }
+  .view-growth .map-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+  .view-growth .map-head { grid-column: 2; grid-row: 1; align-self: center; }
+  .view-growth .map-copy h2 { grid-column: 1; grid-row: 1; font-size: 22px; margin-block: 0; }
+  .view-growth .map-copy > p { grid-column: 1 / -1; margin-bottom: 0; }
+  .view-growth .map-scene { grid-column: 1 / -1; }
+  .view-growth .map-scene { margin-top: 12px; min-height: 0; }
+  /* The expedition map is the desktop page's main visual, matching the
+     prototype's wide illustrated journey instead of a shallow thumbnail. */
+  .view-growth .map-illust img { height: clamp(280px, 18vw, 420px); }
+  .view-growth .map-scene > .camp-art { right: 20px; bottom: 64px; }
+  .view-growth .map-progress-note { grid-column: 1; grid-row: 4; align-self: center; margin: 0; }
+  .view-growth .expedition-actions {
+    grid-column: 2;
+    grid-row: 4 / span 2;
+    align-self: center;
+    justify-self: end;
+    margin-top: 0;
+  }
+  .view-growth .map-cta-note { grid-column: 1; grid-row: 5; margin: 0; }
+  .view-growth.page > .chest-entry,
+  .view-growth.page > .p13-story-entry { padding: 18px; min-width: 0; max-height: none; }
+  .view-growth.page > .chest-entry { min-height: 170px; }
+  .view-growth .chest-entry .chest-figure-asset { width: 84px; height: 84px; }
+  /* 故事卡主视觉随视口高度放大(原型右栏为大图故事卡),缩小与地图卡的高度差,
+     右列底部留白随之收敛;继续阅读按钮保持通栏 ≥44px */
+  .view-growth .gw-story-art { height: clamp(210px, 22vh, 320px); }
+}
+
+/* At the tablet boundary the map and entry row should read as one column;
+   cap only the decorative scene height so the following controls remain in
+   the same rhythm as the rest of the page. */
+/* At the tablet boundary the map and entry row should read as one column;
+   cap only the decorative scene height so the following controls remain in
+   the same rhythm as the rest of the page. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-growth .map-scene { margin-top: 14px; }
+  .view-growth .map-illust img { height: clamp(240px, 42vw, 340px); }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .view-growth .gw-stage-scene { margin-inline: auto; }
+
+  /* 该档奖章墙是通栏 5 列(实测列宽 157px),沿用手机的 48px 奖章偏小;
+     放大到 64px 并以 100% 兜底,字号不动、不裁切。 */
+  .view-growth .medal-wall-item img { width: min(64px, 100%); height: auto; }
+}
+
+/* Pad middle tier (768–1023px): 双列骨架(展示台 + 右栏成长卡)按契约保留。
+   2026-10-18 实测缺陷:右栏两张卡自然高 263px + 249px,左栏展示台 472px,
+   自动栅格把乐力值顶到第 3 行 → 右栏在乐力值上方留下 223px 页面底色空洞
+   (medal-wall 底 y=436 → sd-power-panel 顶 y=659);同时 5 枚奖章被塞进
+   240px 右栏,列宽只剩 34px,48px 奖章图互相溢出。
+   修法:展示台跨满右栏两行,右栏两卡随行拉伸并把内容垂直居中,余量收进卡内
+   (与 ≥1280 档同一手法),奖章在右栏改 3 列两行(3+2),列宽 62px 不再溢出。 */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-growth.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr);
+    column-gap: 16px;
+    row-gap: 14px;
+    align-items: start;
+    padding: 24px 24px 56px;
+  }
+
+  .view-growth.page > .page-title,
+  .view-growth.page > .notice,
+  .view-growth.page > .sd-guide,
+  .view-growth.page > .reward-entry-grid,
+  .view-growth.page > .growth-daily-card,
+  .view-growth.page > .expedition-card,
+  .view-growth.page > .chest-entry,
+  .view-growth.page > .daily-chest-panel,
+  .view-growth.page > .p13-story-entry,
+  .view-growth.page > .egg-dex,
+  .view-growth.page > .p13-bests-panel {
+    grid-column: 1 / -1;
+  }
+
+  /* 展示台跨两行并拉伸:行高由右栏两卡决定,不再撑出右栏的空洞 */
+  .view-growth.page > .avatar-stage-panel { grid-column: 1; grid-row: span 2; align-self: stretch; }
+  .view-growth.page > .medal-wall {
+    grid-column: 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .view-growth.page > .sd-power-panel {
+    grid-column: 2;
+    align-self: stretch;
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: center;
+  }
+
+  /* 右栏内容宽约 204px:5 列会把奖章压成 34px(48px 图互相溢出)。
+     3 列两行 = 3 + 2,末行第 5 枚(钻石)跨两格铺满整行,既不孤行也不留空格。 */
+  .view-growth .medal-wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .view-growth .medal-wall .medal-wall-grid { flex: 1 1 auto; align-content: center; }
+  .view-growth .medal-wall .medal-wall-item { padding: 8px 4px; }
+  .view-growth .medal-wall-grid .medal-wall-item:last-child:nth-child(5) {
+    grid-column: span 2;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .view-growth .medal-wall-grid .medal-wall-item:last-child:nth-child(5) figcaption { margin-top: 0; text-align: left; }
+  .view-growth .medal-wall-item img { width: min(48px, 100%); height: auto; }
+  /* 展示台跨满右栏两行后被拉高约 70px:内容上下摊开,余量变成卡的呼吸间距,
+     不再堆成卡底一片空白。 */
+  .view-growth .avatar-stage-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    row-gap: 8px;
+  }
+  .view-growth .reward-entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .view-growth .map-illust img { height: clamp(260px, 38vw, 360px); }
+}
+
+/* 平板单列档(1024–1279):通栏展示台里的 10:7 舞台居中,
+   左对齐会在舞台右侧留下整片空白(实测 876px 卡内舞台仅 520px)。 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .view-growth .gw-stage-scene { margin-inline: auto; }
+}
+
+@media (min-width: 1800px) {
+  .view-growth.page { padding-inline: 40px; }
+  /* 奖章与故事图已由宽桌面 clamp 统一给定(88px 上限 / 22vh 上限),此处不再另设固定值 */
+}
+@media (min-width: 1280px) and (max-width: 1799px) {
+  .view-growth .gw-stage-scene { max-width: 460px; }
+}
+
+/* 并排入口保持同一列宽、同一底线；内容增长时由卡内 flex 吸收差异。 */
+.view-growth .reward-entry-grid,
+.view-growth .growth-adventure-pair {
+  align-items: stretch;
+  min-width: 0;
+}
+.view-growth .reward-entry-grid > *,
+.view-growth .growth-adventure-pair > * {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.view-growth .reward-entry-grid .practice-action-card,
+.view-growth .growth-adventure-pair > .expedition-card,
+.view-growth .growth-adventure-pair > .p13-story-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+.view-growth .reward-entry-grid .gw-entry-text { flex: 1 1 auto; }
+.view-growth .reward-entry-grid .practice-action-card > i { margin-top: auto; align-self: flex-end; }
+.view-growth .growth-adventure-pair .map-scene,
+.view-growth .growth-adventure-pair .gw-story-art { flex: 0 0 auto; }
+.view-growth .growth-adventure-pair .expedition-actions,
+.view-growth .growth-adventure-pair .p13-story-cta { margin-top: auto; }
+
+@media (max-width: 767px) {
+  .view-growth .reward-entry-grid,
+  .view-growth .growth-adventure-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* At 1440px the reference gives the display stage and map more visual weight
+   than the right story rail.  The base grid remains the stable contract for
+   existing layouts; this constrained desktop override only widens the usable
+   stage/map columns without allowing the rail to collapse. */
+@media screen and (min-width: 1280px) and (max-width: 1599px) {
+  .view-growth.page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(280px, .8fr);
+  }
+}
+@media (max-width: 1023px) {
+  .view-growth .expedition-card {
+    border: 1px solid var(--gw-line);
+    background: var(--gw-card);
+    box-shadow: var(--gw-shadow);
+  }
+}
+@media (max-width: 380px) {
+  .view-growth .sd-panel,
+  .view-growth .expedition-card { padding-inline: 12px; }
+  .view-growth .map-path { margin-inline: 8px; }
+  .view-growth .map-node { flex: 0 0 28px; }
+}
+
+/* Compact landscape already gives the tab bar its own shell row; avoid
+   reserving the fixed-mobile navigation gutter a second time. */
+@media (max-width: 1279px) and (max-height: 500px) {
+  /* The tab bar is fixed over the app-main scrollport. Keep the final reward
+     panel reachable above it; the previous 24px override let the bottom card
+     disappear underneath the 61px navigation on compact landscape devices. */
+  .view-growth.page { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Compact landscape has only 273px between the brand bar and tab bar.
+     Use one complete horizontal stage instead of showing a clipped portrait
+     card; the normal mobile reading order resumes below it. */
+  /* Preserve the H1 as a semantic page marker for assistive technology and
+     navigation checks while removing its duplicate visual row. */
+  .view-growth .page-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .view-growth .avatar-stage-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+    grid-template-rows: auto auto 1fr;
+    box-sizing: border-box;
+    min-height: min(235px, calc(100dvh - var(--nav-h) - var(--tab-h) - 38px));
+    height: min(235px, calc(100dvh - var(--nav-h) - var(--tab-h) - 38px));
+    padding: 12px;
+    column-gap: 16px;
+    row-gap: 8px;
+    align-items: start;
+  }
+  .view-growth .avatar-stage-panel > .sd-section-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .view-growth .gw-hero-id {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .view-growth .avatar-stage-footer {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    margin: 0;
+  }
+  .view-growth .gw-stage-scene {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: min(100%, 280px);
+    max-width: none;
+    aspect-ratio: 10 / 7;
+  }
+  .view-growth .gw-hero-quote { display: none; }
+  .view-growth .gw-stage-customizer { grid-column: 1 / -1; }
+
+  /* The shared expedition skin supplies a legacy 1fr + 300px grid.  In
+     compact landscape the map is the primary wide surface, so collapse that
+     unused camp column instead of leaving a blank rail beside the map. */
+  .view-growth .expedition-card { grid-template-columns: minmax(0, 1fr); }
+  .view-growth .map-copy,
+  .view-growth .map-scene { width: auto; }
+}
+
+/* Offline recovery adds a visible status row inside app-main. Keep the
+   compact landscape stage above the static bottom tabs in that state too. */
+@media (max-width: 1279px) and (max-height: 500px) {
+  .app-shell.is-offline .view-growth .avatar-stage-panel {
+    min-height: min(200px, calc(100dvh - var(--nav-h) - var(--tab-h) - 74px));
+    height: min(200px, calc(100dvh - var(--nav-h) - var(--tab-h) - 74px));
+  }
+}
+
+/* ==========================================================================
+   Wave 6 收口块（2026-10-01，对齐测量 §6 与原型 23/24/25/26）
+   原则:静态卡片无边框线,仅软阴影分界;状态描边(选中/锁定/缺料/提示)特异性更高,
+   不受影响。圆角/阴影接入 --p-* 令牌;主 CTA 接 --p-cta-grad。
+   ========================================================================== */
+
+/* 6.1 令牌桥接:旧 --gw-* 圆角/阴影改指 --p-* 测量令牌 */
+.view-growth.page,
+.view-stats.page,
+.view-craft.page,
+.view-shop.page {
+  --gw-r-lg: var(--p-radius-hero, 22px);
+  --gw-r-md: var(--p-radius-card, 17px);
+  --gw-shadow: var(--p-shadow-card, 0 10px 28px rgba(120, 108, 184, .10));
+  --gw-shadow-sm: var(--elev-card-sm, 0 4px 12px) rgba(120, 108, 184, .08);
+}
+
+/* 页面基底对齐测量 §4(桌面 #FAFBFC) */
+.view-growth.page { background: var(--p-bg-page, #f7f8fc); }
+
+/* 6.2 白卡无边框:sd-panel / 入口卡 / 荣誉墙 / 故事卡 / 展示台换装格 */
+.view-growth .sd-panel,
+.view-stats .sd-panel,
+.view-craft .sd-panel,
+.view-growth .practice-action-card,
+.view-growth .p13-story-entry,
+.view-growth .sd-avatar-picker-grid .sd-avatar-cell,
+.view-growth .sd-avatar-manager-entry,
+.view-growth .sd-power-summary li {
+  border-color: transparent;
+}
+
+/* 荣誉墙格子:已获得保持奶白渐变底,无边框;未获得仍用虚线+灰显(状态语义保留) */
+.view-growth .medal-wall .medal-wall-item { border-color: transparent; }
+
+/* 探险地图卡与场景容器:无边框,靠软阴影与插图分界 */
+.view-growth .expedition-card,
+.view-growth .map-scene {
+  border-color: transparent;
+}
+@media (max-width: 1023px) {
+  .view-growth .expedition-card { border-color: transparent; }
+}
+@media screen and (min-width: 1280px) {
+  .view-growth .expedition-card { border-color: transparent; }
+}
+
+/* 换装展开区分隔线弱化 */
+.view-growth .gw-stage-customizer { border-top-color: transparent; }
+
+/* 6.3 主 CTA 令牌化:探险/开启故事橙渐变统一为 --p-cta-grad(原型对角橙) */
+.view-growth .expedition-actions button,
+.view-growth .p13-story-cta {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ffb03a 0%, #ff7a4d 100%));
+}
+
+/* 6.4 主角加点:属性行卡无边框(四色浅渐变底保留);英雄卡/来源卡无边框 */
+.view-stats .sd-stat-row,
+.view-stats .gw-stat-intonation.sd-stat-row,
+.view-stats .gw-stat-rhythm.sd-stat-row,
+.view-stats .gw-stat-steadiness.sd-stat-row,
+.view-stats .gw-stat-courage.sd-stat-row,
+.view-stats .gw-points-hero,
+.view-stats .gw-howto-card {
+  border-color: transparent;
+}
+.view-stats .sd-stat-row { box-shadow: var(--gw-shadow-sm); }
+
+/* 6.5 道具合成:背包/配方/记录/预览槽无边框(缺料虚线与产物金边为状态语义,保留) */
+.view-craft .gw-backpack,
+.view-craft .gw-craft-history,
+.view-craft .gw-craft-history-item,
+.view-craft .gw-craft-tab,
+.view-craft .gw-material,
+.view-craft .gw-recipe-card,
+.view-craft .gw-craft-slot {
+  border-color: transparent;
+}
+.view-craft .gw-craft-slot.is-missing { border-color: var(--gw-line); }
+.view-craft .gw-craft-slot.is-output { border-color: #ffdf8f; }
+/* 配方卡选中/可合成为状态描边,保留 */
+.view-craft .gw-recipe-card.is-selected { border-color: #ffb37e; }
+/* 配方选项卡激活态:珊瑚橙 → --p-cta-grad */
+.view-craft .gw-craft-tab.is-active { background: var(--p-cta-grad, linear-gradient(135deg, #ffb03a 0%, #ff7a4d 100%)); }
+
+/* 合成主 CTA 与探险 CTA 同一渐变(原 sd-btn-primary 全域主色为紫,工坊主操作按原型用橙) */
+.view-craft .gw-craft-go:not(:disabled) {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ffb03a 0%, #ff7a4d 100%));
+  box-shadow: 0 8px 18px rgba(254, 91, 34, .32);
+}
+
+/* 6.6 主角加点英雄卡:主角立绘贴右下(原型 24 左侧角色 + 可用点数构图的紧凑化) */
+.view-stats .gw-points-hero { position: relative; padding-right: 96px; }
+.view-stats .gw-points-hero-avatar {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  height: 96px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(120, 108, 184, .25));
+  pointer-events: none;
+}
+@media (max-width: 380px) {
+  .view-stats .gw-points-hero { padding-right: 76px; }
+  .view-stats .gw-points-hero-avatar { height: 80px; right: 8px; }
+}
+
+/* 6.7 道具合成桌面三栏(对齐 练吉他-道具合成-桌面:左材料背包 / 中配方与记录 / 右合成预览)。
+   纯 CSS 重排,DOM 顺序不变;dense 流让背包回填到与选项卡同一行,条件渲染的提示条
+   (notice/引导/反应卡)仍按文档流占通栏。 */
+@media screen and (min-width: 1280px) {
+  .view-craft.page {
+    display: grid;
+    grid-auto-flow: dense;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.15fr) minmax(0, 1.05fr);
+    column-gap: 18px;
+    align-items: start;
+  }
+  .view-craft.page > .back,
+  .view-craft.page > .page-title,
+  .view-craft.page > .notice,
+  .view-craft.page > .sd-guide,
+  .view-craft.page > .craft-reaction-panel { grid-column: 1 / -1; }
+  .view-craft.page > .gw-craft-tabs { grid-column: 2; }
+  .view-craft.page > .gw-recipe-list { grid-column: 2; }
+  .view-craft.page > .gw-craft-history { grid-column: 2; }
+  .view-craft.page > .gw-backpack { grid-column: 1; }
+  .view-craft.page > .gw-craft-feature { grid-column: 3; grid-row: span 3; }
+}
+
+/* Final responsive closeout: reward entry cards and supporting collections
+   share the same one/two-track rhythm as the rest of the learner shell. */
+.view-growth img,
+.view-stats img,
+.view-craft img,
+.view-shop img {
+  display: block;
+  max-width: 100%;
+}
+
+.view-growth.page > *,
+.view-stats.page > *,
+.view-craft.page > *,
+.view-shop.page > *,
+.view-growth .reward-entry-grid > *,
+.view-growth .medal-wall-grid > *,
+.view-growth .p13-bests-grid > *,
+.view-growth .sd-egg-shelf > *,
+.view-craft .gw-craft-history-list > * {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .view-growth .reward-entry-grid,
+  .view-growth .medal-wall-grid,
+  .view-growth .p13-bests-grid,
+  .view-growth .sd-egg-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-growth .reward-entry-grid > .practice-action-card,
+  .view-growth .medal-wall-grid > .medal-wall-item,
+  .view-growth .p13-bests-grid > p,
+  .view-growth .sd-egg-shelf > .sd-egg-pedestal {
+    min-width: 0;
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-growth.page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-growth .reward-entry-grid,
+  .view-growth .medal-wall-grid,
+  .view-growth .p13-bests-grid,
+  .view-growth .sd-egg-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-growth .reward-entry-grid > .practice-action-card:last-child,
+  .view-growth .medal-wall-grid > .medal-wall-item:last-child,
+  .view-growth .p13-bests-grid > p:last-child,
+  .view-growth .sd-egg-shelf > .sd-egg-pedestal:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .view-growth .reward-entry-grid > .practice-action-card,
+  .view-growth .medal-wall-grid > .medal-wall-item,
+  .view-growth .p13-bests-grid > p,
+  .view-growth .sd-egg-shelf > .sd-egg-pedestal {
+    min-width: 0;
+  }
+}
+
+/* 媒体尺寸和同行卡片共享同一轨道，避免角色/插画高度把按钮推到不同基线。 */
+.view-growth :is(.reward-entry-grid, .medal-wall-grid, .p13-bests-grid, .sd-egg-shelf) > * {
+  min-block-size: 100%;
+}
+
+.view-growth :is(.gw-entry-art, .map-illust img, .gw-stage-scene img, .sd-avatar-cell img) {
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .view-growth :is(.reward-entry-grid, .medal-wall-grid, .p13-bests-grid, .sd-egg-shelf) > * {
+    min-block-size: 0;
+  }
+}
+
+/* Reward sub-pages share the same phone/Pad density contract. */
+@media (max-width: 767px) {
+  .view-stats .gw-howto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .view-stats.page .gw-howto,
+  .view-craft .gw-craft-history-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-craft .gw-craft-history-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 成长/统计/工坊并排卡片统一宽高，避免末列孤卡和底部错位。 */
+.view-growth .reward-entry-grid,
+.view-stats .gw-howto,
+.view-craft .gw-craft-history-list,
+.view-craft .gw-recipe-list {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.view-growth .reward-entry-grid > *,
+.view-stats .gw-howto > *,
+.view-craft .gw-craft-history-list > *,
+.view-craft .gw-recipe-list > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-growth .reward-entry-grid .practice-action-card,
+.view-stats .gw-howto-card,
+.view-craft .gw-craft-history-item,
+.view-craft .gw-recipe-card {
+  border-radius: var(--duo-radius-card, var(--p-radius-card, 16px));
+  border-color: var(--ui-border, var(--gw-line));
+}
+
+@media (max-width: 767px) {
+  .view-growth .reward-entry-grid,
+  .view-stats .gw-howto,
+  .view-craft .gw-craft-history-list,
+  .view-craft .gw-recipe-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 页面卡片对齐收口：并排入口共享同一内容轨和媒体高度，窄屏只保留单列。 */
+.view-growth .reward-entry-grid .practice-action-card {
+  min-block-size: 132px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.view-growth .reward-entry-grid .gw-entry-art {
+  block-size: clamp(72px, 8vw, 96px);
+  object-fit: contain;
+}
+
+.view-growth .growth-adventure-pair {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.view-growth .growth-adventure-pair > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .view-growth .reward-entry-grid .practice-action-card {
+    min-block-size: 0;
+  }
+}
+
+/* Growth paired cards use the same tracks, frame, and media rhythm. */
+.view-growth :is(.reward-entry-grid, .growth-adventure-pair) {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.view-growth :is(.reward-entry-grid, .growth-adventure-pair) > * {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-growth .reward-entry-grid .practice-action-card,
+.view-growth .growth-adventure-pair > :is(.expedition-card, .p13-story-entry) {
+  border: var(--duo-border-w, 2px) solid var(--ui-card-border, var(--ui-border, var(--duo-border)));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+}
+
+.view-growth .reward-entry-grid .gw-entry-art,
+.view-growth .growth-adventure-pair .gw-story-art {
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 768px) {
+  .view-growth .growth-adventure-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .view-growth :is(.reward-entry-grid, .growth-adventure-pair) > * { min-block-size: 0; }
+}
+
+/* Standalone stage keeps the full 10:7 scene inside the safe viewport. */
+.growth-stage-overlay { background: rgb(22 30 44 / 55%); padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.growth-stage-dialog { width: min(100%, 960px); max-height: 100%; overflow: auto; padding: 16px; border-radius: var(--ui-card-radius, 16px); background: var(--ui-card-bg, #fffdf8); }
+.growth-stage-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.growth-stage-dialog > header h2 { margin: 0; }
+.growth-stage-dialog > header button { min-width: 44px; min-height: 44px; }
+.growth-stage-dialog .growth-stage-full-scene { width: 100%; height: auto; min-height: 0; max-height: none; aspect-ratio: 10 / 7; }

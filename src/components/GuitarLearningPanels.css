@@ -1,0 +1,122 @@
+/* 识谱校对 / 和弦指法面板 —— 与 styles.css 共用设计 token(暖纸 + 松绿 + 琥珀) */
+
+.score-review-panel,
+.chord-fingering-panel {
+  margin-top: 18px;
+  padding: 16px;
+  color: var(--ink-soft, #496a67);
+  border-radius: var(--radius-md, 14px);
+  background: var(--paper-raised, #fdfbf3);
+  box-shadow: inset 0 0 0 1px var(--line, #e4ddcc);
+}
+
+.score-review-panel > header,
+.score-review-panel > header > div:last-child,
+.chord-fingering-content,
+.chord-string {
+  display: flex;
+  align-items: center;
+}
+
+.score-review-panel > header { justify-content: space-between; gap: 12px; }
+.score-review-panel h2,
+.score-review-panel h3,
+.chord-fingering-panel h2 { margin: 0; color: var(--ink, #203c3d); font-size: 14px; }
+.score-review-panel header p,
+.chord-fingering-panel p,
+.chord-fingering-panel small { color: var(--ink-faint, #7e9491); font-size: 12px; line-height: 1.65; }
+.score-review-panel > header > div:last-child { gap: 6px; }
+.score-review-panel button,
+.chord-fingering-panel button {
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--pine, #2e6966);
+  border: 1px solid var(--line-strong, #d3cab4);
+  border-radius: 8px;
+  background: var(--paper-raised, #fdfbf3);
+  font-size: 11px;
+  font-weight: 600;
+}
+.score-review-panel button:hover,
+.chord-fingering-panel button:hover { background: var(--amber-soft, #f7ead0); border-color: var(--amber, #e6bd81); }
+
+.score-review-panel ol { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.score-review-panel li {
+  display: grid;
+  grid-template-columns: minmax(110px, .8fr) minmax(170px, 1.2fr) minmax(104px, .9fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--paper-raised, #fdfbf3);
+  box-shadow: inset 0 0 0 1px var(--line, #e4ddcc);
+  font-size: 12px;
+}
+.score-review-panel li.needs-review { box-shadow: inset 0 0 0 1px var(--amber, #e6bd81); background: var(--amber-soft, #f7ead0); }
+.score-review-panel li.unknown { box-shadow: inset 0 0 0 1px var(--line-strong, #d3cab4); background: var(--paper, #f5f2e8); }
+.score-review-panel li small { color: var(--ink-faint, #7e9491); font-size: 11px; }
+
+.score-event-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--moss-soft, #eef6ea);
+}
+.score-event-editor h3,
+.score-event-editor > div { grid-column: 1 / -1; }
+.score-event-editor label { display: grid; gap: 4px; color: var(--ink-soft, #496a67); font-size: 11px; }
+.score-event-editor input,
+.score-event-editor select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px;
+  color: var(--ink, #203c3d);
+  border: 1px solid var(--line-strong, #d3cab4);
+  border-radius: 6px;
+  background: var(--paper-raised, #fdfbf3);
+}
+.score-event-editor > div { display: flex; gap: 8px; }
+
+.chord-fingering-content { align-items: start; gap: 16px; }
+.chord-fingering-content > div:last-child { flex: 1; min-width: 0; }
+.chord-diagram {
+  display: grid;
+  min-width: 72px;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--paper-raised, #fdfbf3);
+  box-shadow: inset 0 0 0 1px var(--line, #e4ddcc);
+}
+.chord-string { gap: 6px; min-height: 17px; color: var(--ink-faint, #7e9491); font-size: 10.5px; }
+.chord-string > b { width: 10px; font-family: var(--font-mono, 'DM Mono', monospace); font-weight: 500; }
+.chord-string > span {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 15px;
+  border: 1px solid var(--line-strong, #d3cab4);
+  border-radius: 50%;
+  background: var(--paper-raised, #fdfbf3);
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 10.5px;
+}
+.chord-string > span.mute { color: var(--clay-ink, #b26040); border-color: transparent; }
+.chord-string > span.open { color: var(--moss, #3d7f68); }
+.chord-string > span.fretted { color: var(--paper-raised, #fdfbf3); border-color: var(--pine, #2e6966); background: var(--pine, #2e6966); }
+.chord-string > i { color: var(--clay-ink, #b26040); font-style: normal; font-size: 10.5px; }
+
+@media (max-width: 760px) {
+  .score-review-panel li { grid-template-columns: 1fr auto; }
+  .score-review-panel li b,
+  .score-review-panel li small { grid-column: 1 / -1; }
+  /* 触摸目标 ≥44px */
+  .score-review-panel button,
+  .chord-fingering-panel button { min-height: 44px; padding: 8px 14px; }
+  .score-event-editor input,
+  .score-event-editor select { min-height: 44px; font-size: 16px; } /* 防 iOS 聚焦缩放 */
+}

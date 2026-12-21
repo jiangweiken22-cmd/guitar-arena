@@ -1,0 +1,2339 @@
+/* ==========================================================================
+   Pure Duolingo v4 Master Visual Layer (loaded LAST in src/main.tsx)
+   Single source of truth for surface modes, 3D tactile controls, opaque
+   navigation chrome, theme studio, and responsive alignment invariants.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1 · Derived Duolingo 3D, Multi-Color Palette & 4 Surface Modes
+   -------------------------------------------------------------------------- */
+:root {
+  /* Default Surface Mode: snow (Refreshing cloud-white canvas so pure white cards pop) */
+  --v4-page-bg: #F7F9FC;
+  --v4-card-bg: #FFFFFF;
+  --v4-soft-bg: #EEF2F7;
+  --v4-border: #E5E5E5;
+  --v4-border-lip: #D4D4D4;
+  --v4-card-lip: #E5E5E5;
+  --v4-ink: #3C3C3C;
+  --v4-muted: #777777;
+
+  /* Theme-reactive derived 3D & pill variables */
+  --v4-accent-lip: color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000);
+  --v4-accent-pill-bg: color-mix(in srgb, var(--ui-accent, #58CC02) 13%, var(--v4-card-bg));
+  --v4-accent-pill-border: color-mix(in srgb, var(--ui-accent, #58CC02) 52%, var(--v4-card-bg));
+  --v4-cta-fg: #FFFFFF;
+
+  /* Authentic Duolingo 5-color dopamine semantic palette */
+  --duo-green: #58CC02;
+  --duo-green-lip: #46A302;
+  --duo-sky: #1CB0F6;
+  --duo-sky-lip: #1899D6;
+  --duo-sky-soft: #DDF4FF;
+  --duo-sky-border: #84D8FF;
+  --duo-flame: #FF9600;
+  --duo-flame-lip: #E58700;
+  --duo-flame-soft: #FFF4E0;
+  --duo-gold: #FFC800;
+  --duo-gold-lip: #E5B400;
+  --duo-gold-soft: #FFFBEA;
+  --duo-grape: #CE82FF;
+  --duo-grape-lip: #A568CC;
+  --duo-grape-soft: #F7EBFF;
+
+  /* Back-compat aliases */
+  --v4-duo-green: var(--duo-green);
+  --v4-duo-green-lip: var(--duo-green-lip);
+  --v4-duo-blue: var(--duo-sky);
+  --v4-duo-blue-lip: var(--duo-sky-lip);
+  --v4-duo-orange: var(--duo-flame);
+  --v4-duo-orange-lip: var(--duo-flame-lip);
+  --v4-duo-gold: var(--duo-gold);
+  --v4-duo-gold-lip: var(--duo-gold-lip);
+  --v4-duo-purple: var(--duo-grape);
+  --v4-duo-purple-lip: var(--duo-grape-lip);
+}
+
+html[data-surface-mode="snow"] {
+  --v4-page-bg: #F7F9FC;
+  --v4-card-bg: #FFFFFF;
+  --v4-soft-bg: #EEF2F7;
+  --v4-border: #E5E5E5;
+  --v4-border-lip: #D4D4D4;
+  --v4-card-lip: #E5E5E5;
+  --v4-ink: #3C3C3C;
+  --v4-muted: #777777;
+}
+
+html[data-surface-mode="warm"] {
+  --v4-page-bg: #FFFDF7;
+  --v4-card-bg: #FFFFFF;
+  --v4-soft-bg: #F5F1E8;
+  --v4-border: #E6DFD1;
+  --v4-border-lip: #D3C9B6;
+  --v4-card-lip: #E6DFD1;
+  --v4-ink: #3C352C;
+  --v4-muted: #756B5E;
+}
+
+html[data-surface-mode="tinted"] {
+  --v4-page-bg: var(--ui-canvas);
+  --v4-card-bg: #FFFFFF;
+  --v4-soft-bg: var(--ui-accent-soft);
+  --v4-border: color-mix(in srgb, var(--ui-accent) 22%, #E5E5E5);
+  --v4-border-lip: color-mix(in srgb, var(--ui-accent) 30%, #D0D0D0);
+  --v4-card-lip: color-mix(in srgb, var(--ui-accent) 22%, #E5E5E5);
+  --v4-ink: var(--ui-text);
+  --v4-muted: var(--ui-muted);
+}
+
+html[data-surface-mode="dark"] {
+  --v4-page-bg: #131F24;
+  --v4-card-bg: #1B2B33;
+  --v4-soft-bg: #20323B;
+  --v4-border: #37464F;
+  --v4-border-lip: #0D161A;
+  --v4-card-lip: #0D161A;
+  --v4-ink: #F1F5F9;
+  --v4-muted: #94A3B8;
+  --v4-accent-pill-bg: color-mix(in srgb, var(--ui-accent, #58CC02) 20%, var(--v4-card-bg));
+  --v4-accent-pill-border: color-mix(in srgb, var(--ui-accent, #58CC02) 58%, var(--v4-border));
+  color-scheme: dark;
+}
+
+/* Override inline html theme tokens inside body when dark mode is active so
+   all legacy surfaces, muted text, borders, and accent labels stay WCAG AA. */
+html[data-surface-mode="dark"] body {
+  --bg: #131F24;
+  --ui-canvas: #131F24;
+  --surface: #1B2B33;
+  --ui-surface: #1B2B33;
+  --surface-soft: #20323B;
+  --ui-nav: #1B2B33;
+  --border: #37464F;
+  --ui-border: #37464F;
+  --text: #F1F5F9;
+  --ui-text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --ui-muted: #94A3B8;
+  --ui-accent-strong: color-mix(in srgb, var(--ui-accent, #58CC02) 76%, #FFFFFF);
+  --ui-accent-soft: color-mix(in srgb, var(--ui-accent, #58CC02) 20%, #1B2B33);
+  --ui-accent-border: color-mix(in srgb, var(--ui-accent, #58CC02) 60%, #37464F);
+  --paper: #131F24;
+  --paper-raised: #1B2B33;
+  --paper-sunk: #20323B;
+  --line: #37464F;
+  --line-strong: #37464F;
+  --ink: #F1F5F9;
+  --ink-strong: #F1F5F9;
+  --ink-soft: #94A3B8;
+  --ink-faint: #94A3B8;
+  --sd-parchment: #1B2B33;
+  --sd-parchment-deep: #20323B;
+  --sd-line-warm: #37464F;
+  --sd-ink: #F1F5F9;
+  --sd-ink-strong: #F1F5F9;
+  --sd-night: #F1F5F9;
+  --duo-n-0: #1B2B33;
+  --duo-n-1: #131F24;
+  --duo-n-2: #20323B;
+  --duo-n-3: #37464F;
+  --duo-n-4: #37464F;
+  --duo-n-5: #94A3B8;
+  --duo-n-6: #94A3B8;
+  --duo-n-7: #F1F5F9;
+  --duo-n-8: #F1F5F9;
+  --duo-bg-page: #131F24;
+  --duo-bg-surface: #1B2B33;
+  --duo-bg-sunk: #20323B;
+  --duo-border: #37464F;
+  --duo-text-title: #F1F5F9;
+  --duo-text-body: #F1F5F9;
+  --duo-text-muted: #94A3B8;
+  --dj-snow: #1B2B33;
+  --dj-polar: #131F24;
+  --dj-swan: #37464F;
+  --dj-hare: #94A3B8;
+  --dj-wolf: #94A3B8;
+  --dj-eel: #F1F5F9;
+  --dj-text: #F1F5F9;
+  --p-bg-page: #131F24;
+  --p-bg-page-mobile: #131F24;
+  --p-bg-page-queen: #131F24;
+  --p-text-primary: #F1F5F9;
+  --p-text-secondary: #94A3B8;
+  --pt-surface: #1B2B33;
+  --pt-text-primary: #F1F5F9;
+  --pt-text-secondary: #94A3B8;
+  --pt-text-faint: #94A3B8;
+  --pt-input-bg: #20323B;
+}
+
+/* --------------------------------------------------------------------------
+   2 · Pure Duolingo Canvas, Single-Layer Cards & 3D Tactile Buttons
+   -------------------------------------------------------------------------- */
+body {
+  background: var(--v4-page-bg);
+  color: var(--v4-ink);
+}
+
+.app-shell,
+.app-shell > .app-main,
+.app-shell:has(> .app-main > .view-home),
+.app-shell:has(> .app-main > .view-home.home-theme-scene) {
+  background: var(--v4-page-bg) !important;
+  color: var(--v4-ink);
+}
+
+/* Duolingo 0px-blur toy-block 3D cards (crisp 2px border + 3px solid bottom lip) */
+.app-shell .sd-panel,
+.app-shell .p13-steps-card,
+.app-shell .set-card,
+.app-shell .practice-now-card,
+.app-shell .practice-timer-card,
+.app-shell .home-current-strip,
+.app-shell .adventure-status,
+.app-shell .chest-entry,
+.app-shell .practice-library,
+.app-shell .practice-action-card,
+.app-shell .home-entry,
+.app-shell .home-squad,
+.app-shell .p13-story-entry,
+.app-shell .expedition-card,
+.app-shell .egg-dex,
+.app-shell .medal-wall,
+.app-shell .weekly-progress-summary,
+.app-shell .adventure-extras > * {
+  background: var(--v4-card-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 3px 0 var(--v4-card-lip) !important;
+  color: var(--v4-ink);
+}
+
+/* Purify WeeklyProgressSummary internal metric blocks & chips (eliminate legacy oat-beige #EDE6DC) */
+.app-shell .weekly-progress-summary .weekly-progress-metric,
+.app-shell .weekly-progress-summary .weekly-progress-source,
+.app-shell .weekly-progress-summary .weekly-progress-feedback {
+  background: var(--v4-soft-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 14px !important;
+  color: var(--v4-ink) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .weekly-progress-summary .weekly-progress-source {
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  font-weight: 800;
+  color: var(--v4-muted) !important;
+}
+
+.app-shell .weekly-progress-summary .weekly-progress-feedback {
+  padding: 10px 12px !important;
+}
+
+.app-shell .weekly-progress-summary :is(span, small, .weekly-progress-state, .weekly-progress-offline) {
+  color: var(--v4-muted) !important;
+}
+
+.app-shell .weekly-progress-summary :is(h2, b) {
+  color: var(--v4-ink) !important;
+}
+
+/* Tactile 90ms press sink for clickable Duolingo cards */
+.app-shell :is(button.home-entry, button.practice-action-card, button.p13-story-entry, button.chest-entry, .home-illustrated-card) {
+  transition: transform 90ms ease, box-shadow 90ms ease, border-color 120ms ease;
+}
+
+.app-shell :is(button.home-entry, button.practice-action-card, button.p13-story-entry, button.chest-entry, .home-illustrated-card):active {
+  transform: translateY(3px);
+  box-shadow: none !important;
+}
+
+/* Flatten triple-nested .adventure-path container on Home */
+.app-shell main.view-home.home-page .adventure-path {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  display: grid;
+  gap: 16px;
+}
+
+.app-shell main.view-home.home-page .adventure-nodes > li {
+  background: var(--v4-soft-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--v4-ink);
+}
+
+.app-shell main.view-home.home-page .adventure-nodes > li.is-done {
+  background: var(--v4-accent-pill-bg) !important;
+  border-color: var(--v4-accent-pill-border) !important;
+}
+
+.app-shell main.view-home.home-page .adventure-bubble {
+  background: var(--v4-card-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  color: var(--v4-ink) !important;
+}
+
+.app-shell main.view-home.home-page .adventure-assignment {
+  background: var(--v4-accent-pill-bg) !important;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  border-radius: 14px;
+  color: var(--v4-ink);
+}
+
+/* Scroll margin for sticky top chrome */
+.sd-panel,
+.set-card,
+.app-shell section[aria-label],
+.app-shell section[aria-labelledby] {
+  scroll-margin-top: 124px;
+}
+
+/* Primary Duolingo 3D CTA buttons */
+.app-shell button.primary,
+.app-shell .sd-btn-primary,
+.app-shell .hero-actions button.primary,
+.app-shell .home-primary-cta,
+.app-shell .practice-timer-actions .practice-timer-toggle,
+.v4-theme-modal .sd-btn-primary {
+  background: var(--ui-accent) !important;
+  color: var(--v4-cta-fg) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 var(--v4-accent-lip) !important;
+  font-weight: 800;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.app-shell button.primary:hover:not(:disabled),
+.app-shell .sd-btn-primary:hover:not(:disabled),
+.app-shell .hero-actions button.primary:hover:not(:disabled),
+.app-shell .home-primary-cta:hover:not(:disabled),
+.app-shell .practice-timer-actions .practice-timer-toggle:hover:not(:disabled),
+.v4-theme-modal .sd-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.app-shell button.primary:active:not(:disabled),
+.app-shell .sd-btn-primary:active:not(:disabled),
+.app-shell .hero-actions button.primary:active:not(:disabled),
+.app-shell .home-primary-cta:active:not(:disabled),
+.app-shell .practice-timer-actions .practice-timer-toggle:active:not(:disabled),
+.v4-theme-modal .sd-btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: none !important;
+}
+
+.app-shell button.primary:disabled,
+.app-shell .sd-btn-primary:disabled,
+.app-shell .hero-actions button.primary:disabled,
+.app-shell .home-primary-cta:disabled,
+.app-shell .practice-timer-actions .practice-timer-toggle:disabled,
+.v4-theme-modal .sd-btn-primary:disabled {
+  background: var(--v4-border) !important;
+  color: var(--v4-muted) !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 0 var(--v4-border-lip) !important;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* PracticeHub primary timer CTA: lock pure-white foreground on icon + label */
+.app-shell .practice-timer-toggle,
+.app-shell .practice-timer-toggle :is(.practice-ctl-label, .practice-ctl-circle, span, svg) {
+  color: #FFFFFF !important;
+}
+
+.app-shell .practice-timer-actions .practice-timer-toggle .practice-ctl-circle {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Secondary tactile Duolingo buttons (never clobber pressed/selected unclassed toggles) */
+:where(.app-shell) button:not([class]):not([aria-pressed="true"]):not([aria-selected="true"]),
+.app-shell :is(.home-chip-btn, .spirit-back-button),
+.app-shell main.view-practice .practice-now-tools .practice-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--v4-card-bg) !important;
+  color: var(--v4-ink) !important;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip) !important;
+  padding: 8px 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+:where(.app-shell) button:not([class]):not([aria-pressed="true"]):not([aria-selected="true"]):hover:not(:disabled),
+.app-shell :is(.home-chip-btn, .spirit-back-button):hover:not(:disabled),
+.app-shell main.view-practice .practice-now-tools .practice-tool-btn:hover:not(:disabled) {
+  background: var(--v4-soft-bg) !important;
+}
+
+:where(.app-shell) button:not([class]):not([aria-pressed="true"]):not([aria-selected="true"]):active:not(:disabled),
+.app-shell :is(.home-chip-btn, .spirit-back-button):active:not(:disabled),
+.app-shell main.view-practice .practice-now-tools .practice-tool-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip) !important;
+}
+
+/* Unified Duolingo active state for unclassed toggle/tab buttons (light + dark) */
+:where(.app-shell) button:not([class]):is([aria-pressed="true"], [aria-selected="true"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--v4-accent-pill-bg) !important;
+  color: var(--ui-accent-strong) !important;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  box-shadow: 0 3px 0 var(--v4-accent-pill-border) !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+
+:where(.app-shell) button:not([class]):is([aria-pressed="true"], [aria-selected="true"]):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-accent-pill-border) !important;
+}
+
+/* Keep language control buttons sleek inside status bar */
+.app-shell .language-control button {
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+/* Keep adventure node row buttons clean & flat */
+.app-shell .adventure-nodes li > button {
+  width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: left;
+  color: var(--v4-ink) !important;
+}
+
+/* Theme-reactive compact first-time welcome banner on Home */
+.app-shell main.view-home.home-page .home-tour-welcome {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 16px !important;
+  background: var(--v4-accent-pill-bg) !important;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  box-shadow: none !important;
+}
+
+.app-shell main.view-home.home-page .home-tour-welcome button.quiet.home-tour-trigger,
+.app-shell main.view-home.home-page .home-tour-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 6px 0 !important;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ui-accent-strong) !important;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell main.view-home.home-page .home-tour-welcome button.quiet.home-tour-trigger:hover,
+.app-shell main.view-home.home-page .home-tour-welcome button.quiet.home-tour-trigger:active,
+.app-shell main.view-home.home-page .home-tour-trigger:hover,
+.app-shell main.view-home.home-page .home-tour-trigger:active {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  transform: none !important;
+}
+
+.app-shell main.view-home.home-page .home-tour-dismiss {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  background: var(--v4-card-bg) !important;
+  color: var(--ui-accent-strong) !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Theme-reactive progress bars & truthful quest rail (only .is-done is filled) */
+.app-shell main.view-home.home-page .home-status-track {
+  background: var(--v4-soft-bg) !important;
+  border: 1px solid var(--v4-border);
+}
+
+.app-shell main.view-home.home-page .home-status-track i,
+.app-shell main.view-home.home-page .home-quest-track i.is-done,
+.app-shell .learning-status-track i {
+  background: var(--ui-accent) !important;
+}
+
+.app-shell main.view-home.home-page .home-quest-rail {
+  background: var(--v4-accent-pill-bg) !important;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  color: var(--v4-ink) !important;
+}
+
+.app-shell main.view-home.home-page .home-quest-track i {
+  background: var(--v4-border);
+}
+
+.app-shell main.view-home.home-page .home-quest-track i.is-current {
+  background: var(--v4-accent-pill-bg) !important;
+  border: 1.5px solid var(--v4-accent-pill-border) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  box-sizing: border-box;
+}
+
+/* Theme-reactive practice step guide */
+.app-shell main.view-practice .practice-step-guide {
+  background: var(--v4-accent-pill-bg) !important;
+  color: var(--ui-accent-strong) !important;
+  border: 2px solid var(--v4-accent-pill-border) !important;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+/* Subtle synced-activity footer note on PracticeHub (avoid headline prominence) */
+.app-shell main.view-practice .practice-goal-sync {
+  margin: 8px 0 6px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  color: var(--v4-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3 · Brand Marks, Quick Theme Palette Buttons & Dark Mode Surface Hygiene
+   -------------------------------------------------------------------------- */
+:is(.brand-mark, .ob-brand-mark, .login-brand-mark, .admin-shell-brand-icon, .tch-brand-mark, .tch-topbar-mark) {
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  overflow: visible;
+}
+
+.app-shell > .nav .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 10px;
+}
+
+.app-shell > .nav .brand-text b {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--v4-ink);
+}
+
+@media (max-width: 1279px) {
+  .app-shell > .nav .brand-text small {
+    display: none !important;
+  }
+}
+
+.ob-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+  border-radius: 10px;
+}
+
+:is(.brand-mark, .ob-brand-mark, .login-brand-mark, .admin-shell-brand-icon, .tch-brand-mark, .tch-topbar-mark) > img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+}
+
+/* BrandLogo vector wordmark & colorful toy-block nav icon protection */
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.brand-logo-wordmark b {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--v4-ink);
+}
+
+.brand-logo-wordmark small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--v4-muted);
+}
+
+.app-shell .tab-bar button svg[data-colorful-nav="true"] {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px;
+  fill: none !important;
+  stroke: none !important;
+  background: transparent !important;
+  color: initial !important;
+  transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.app-shell .nav-links button svg[data-colorful-nav="true"] {
+  width: 26px !important;
+  height: 26px !important;
+  flex: 0 0 26px;
+  fill: none !important;
+  stroke: none !important;
+  background: transparent !important;
+  color: initial !important;
+  transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.app-shell .tab-bar button.active svg[data-colorful-nav="true"],
+.app-shell .nav-links button.active svg[data-colorful-nav="true"] {
+  transform: scale(1.06);
+}
+
+/* Tactile quick theme buttons in nav & desktop topbar (beat styles.css .nav button { border: 0 }) */
+.nav-mobile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .nav-mobile-actions {
+    display: none !important;
+  }
+}
+
+.app-shell > .nav .nav-theme-btn,
+.app-shell .app-topbar .topbar-theme-btn,
+.topbar-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 12px !important;
+  background: var(--v4-card-bg) !important;
+  color: var(--ui-accent-strong) !important;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--v4-border-lip) !important;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease, box-shadow 80ms ease;
+}
+
+.app-shell > .nav .nav-theme-btn {
+  flex: 0 0 40px;
+  width: 40px !important;
+  padding: 0 !important;
+}
+
+.app-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell > .nav .nav-theme-btn:hover,
+.app-shell .app-topbar .topbar-theme-btn:hover,
+.topbar-theme-btn:hover {
+  background: var(--v4-accent-pill-bg) !important;
+  border-color: var(--v4-accent-pill-border) !important;
+}
+
+.app-shell > .nav .nav-theme-btn:active,
+.app-shell .app-topbar .topbar-theme-btn:active,
+.topbar-theme-btn:active {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+
+html[data-surface-mode="dark"] .app-shell > .nav .nav-theme-btn,
+html[data-surface-mode="dark"] .app-shell .app-topbar .topbar-theme-btn,
+html[data-surface-mode="dark"] .app-shell > .nav .nav-settings {
+  background: var(--v4-card-bg) !important;
+  border-color: var(--v4-border) !important;
+  box-shadow: 0 2px 0 var(--v4-border-lip) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell > .nav .nav-theme-btn,
+html[data-surface-mode="dark"] .app-shell .app-topbar .topbar-theme-btn {
+  color: var(--ui-accent-strong) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell > .nav .nav-theme-btn:hover,
+html[data-surface-mode="dark"] .app-shell .app-topbar .topbar-theme-btn:hover {
+  background: var(--v4-accent-pill-bg) !important;
+  border-color: var(--v4-accent-pill-border) !important;
+}
+
+/* Dark mode explicit overrides for chrome, pills, inputs, and charts */
+html[data-surface-mode="dark"] .app-shell > .nav,
+html[data-surface-mode="dark"] .app-shell .app-topbar,
+html[data-surface-mode="dark"] .app-shell .learning-status-bar,
+html[data-surface-mode="dark"] .app-shell .tab-bar {
+  background: var(--v4-card-bg) !important;
+  border-color: var(--v4-border) !important;
+  color: var(--v4-ink) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell .learning-status-pill {
+  background: var(--v4-soft-bg) !important;
+  border-color: var(--v4-border) !important;
+  color: var(--v4-ink) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell .learning-status-track {
+  background: var(--v4-soft-bg) !important;
+  border-color: var(--v4-border) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell .language-control button {
+  color: var(--v4-muted);
+}
+
+html[data-surface-mode="dark"] .app-shell .language-control button[aria-pressed='true'] {
+  background: var(--v4-accent-pill-bg) !important;
+  color: var(--ui-accent-strong) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+  background: var(--v4-soft-bg) !important;
+  color: var(--v4-ink) !important;
+  border-color: var(--v4-border) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell :is(h1, h2, h3, h4, b, strong, .brand-text b, .app-topbar-greeting b, .home-page-greeting b) {
+  color: var(--v4-ink);
+}
+
+html[data-surface-mode="dark"] .app-shell :is(.brand-text small, .app-topbar-greeting span, .home-page-greeting span) {
+  color: var(--v4-muted);
+}
+
+html[data-surface-mode="dark"] .app-shell .home-goal-ring-num {
+  fill: var(--v4-ink);
+}
+
+html[data-surface-mode="dark"] .app-shell .home-goal-ring-track {
+  stroke: var(--v4-border);
+}
+
+html[data-surface-mode="dark"] .app-shell .home-squad-char > span,
+html[data-surface-mode="dark"] .app-shell .home-server-stats-list li,
+html[data-surface-mode="dark"] .app-shell .view-settings .sd-settings-skills li {
+  background: var(--v4-soft-bg) !important;
+  color: var(--v4-ink) !important;
+}
+
+html[data-surface-mode="dark"] .app-shell .chest-sheet {
+  background: var(--v4-card-bg) !important;
+  color: var(--v4-ink) !important;
+  border-color: var(--v4-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4 · Home v5 Unified Game World (Unit Banner + S-Curve Path x Companion Island)
+       & Responsive Two-Column Layout + Mobile 375x812 Zero-Scroll Budget
+   -------------------------------------------------------------------------- */
+
+/* Accessible visual hide of redundant mobile/tablet greeting below 1280px
+   (keeps exact 2 DOM nodes for App.home-copy.test.tsx without clipped "..." line) */
+@media (max-width: 1279px) {
+  .app-shell main.view-home.home-page > .home-page-greeting {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+}
+
+.app-shell main.view-home.home-page .home-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
+
+.app-shell main.view-home.home-page .home-main-col,
+.app-shell main.view-home.home-page .home-side-col {
+  display: contents;
+}
+
+/* Mobile & Tablet (<1024px): prevent duo-final implicit 2nd column & guarantee full-width Hero */
+@media (max-width: 1023px) {
+  .app-shell main.view-home.home-page .home-area-welcome { order: 0; grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-hero { order: 1; grid-column: 1 / -1 !important; grid-row: auto !important; width: 100% !important; }
+  .app-shell main.view-home.home-page .home-area-piece { order: 2; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-practice-summary { order: 3; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-goal { grid-column: auto !important; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-streak { order: 4; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-steps { order: 5; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-week { order: 6; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .weekly-progress-summary { order: 7; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-discovery-pair { order: 8; grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-entries { order: 9; grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-squad { order: 10; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-area-dialogue { order: 11; grid-row: auto !important; }
+  .app-shell main.view-home.home-page .home-extensions { order: 12; grid-column: 1 / -1 !important; grid-row: auto !important; }
+}
+
+/* Tablet Portrait (768px - 1023px): Full-width Hero (704px) + Symmetric 2-Column Secondary Cards */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-shell main.view-home.home-page .home-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-area-hero {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+  }
+
+  .app-shell main.view-home.home-page .home-area-piece,
+  .app-shell main.view-home.home-page .home-practice-summary,
+  .app-shell main.view-home.home-page .home-area-streak,
+  .app-shell main.view-home.home-page .home-area-steps,
+  .app-shell main.view-home.home-page .home-area-week,
+  .app-shell main.view-home.home-page .weekly-progress-summary,
+  .app-shell main.view-home.home-page .home-area-squad,
+  .app-shell main.view-home.home-page .home-area-dialogue {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .app-shell main.view-home.home-page .home-practice-summary {
+    display: flex !important;
+  }
+
+  .app-shell main.view-home.home-page .home-practice-summary > .home-area-goal {
+    flex: 1 1 auto;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .app-shell main.view-home.home-page .home-area-streak > .p13-streak-panel,
+  .app-shell main.view-home.home-page .home-area-steps > .p13-steps-card {
+    height: 100%;
+  }
+}
+
+/* Mobile (<768px): lock every item strictly to 1 column so legacy duo-final rules cannot add column 2 */
+@media (max-width: 767px) {
+  .app-shell main.view-home.home-page .home-layout > *,
+  .app-shell main.view-home.home-page .home-side-col > *,
+  .app-shell main.view-home.home-page .home-main-col > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+}
+
+/* Unified Hero Game World Card (immune to legacy home.css square/split rules) */
+.app-shell main.view-home.home-page .sd-hero.home-practice-card.home-area-hero,
+.app-shell main.view-home.home-page.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  border-radius: 24px !important;
+  background: var(--v4-card-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  box-shadow: 0 4px 0 var(--v4-card-lip) !important;
+  overflow: visible !important;
+  grid-row: auto !important;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-shell main.view-home.home-page .sd-hero.home-practice-card.home-area-hero,
+  .app-shell main.view-home.home-page.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Top Saturated Duolingo Unit Banner */
+.app-shell main.view-home.home-page .home-unit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--ui-accent, #58CC02) !important;
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302) !important;
+  color: #FFFFFF !important;
+}
+
+.app-shell main.view-home.home-page .home-unit-title-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Override secondary-layout.css [class*='-badge'] solid-white wash so UNIT 1 pill stays crisp */
+.app-shell main.view-home.home-page .home-unit-header .home-unit-badge,
+.app-shell main.view-home.home-page .home-unit-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.app-shell main.view-home.home-page .home-unit-header .sd-hero-motto {
+  margin: 0 !important;
+  font-size: clamp(18px, 2vw, 23px) !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
+}
+
+.app-shell main.view-home.home-page .home-unit-header .sd-hero-motto span {
+  color: #FFFFFF !important;
+}
+
+/* Translucent 3D Quest Star Pill embedded on right side of Unit Banner */
+.app-shell main.view-home.home-page .home-unit-header .home-quest-rail {
+  flex: 0 0 auto;
+  width: auto !important;
+  min-width: 108px;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 2px solid rgba(255, 255, 255, 0.36) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.app-shell main.view-home.home-page .home-unit-header .home-quest-rail b {
+  color: #FFFFFF !important;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.app-shell main.view-home.home-page .home-unit-header .home-quest-track i {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 0 !important;
+}
+
+.app-shell main.view-home.home-page .home-unit-header .home-quest-track i.is-current {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border: 1.5px solid #FFFFFF !important;
+}
+
+.app-shell main.view-home.home-page .home-unit-header .home-quest-track i.is-done {
+  background: #FFC800 !important;
+}
+
+/* Middle World Canvas: Companion Island x Winding S-Curve Path */
+.app-shell main.view-home.home-page .home-world-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .app-shell main.view-home.home-page .home-world-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+    gap: 14px;
+    align-items: center;
+  }
+}
+
+.app-shell main.view-home.home-page .home-world-path {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Frameless Rounded Companion Island (replaces old #F7F7F7 grey box) */
+.app-shell main.view-home.home-page .home-hero-art,
+.app-shell main.view-home.home-page .home-layout .home-hero-art {
+  position: relative !important;
+  width: 100% !important;
+  height: 244px !important;
+  min-height: 244px !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  border-radius: 24px !important;
+  border: 2.5px solid color-mix(in srgb, var(--ui-accent, #58CC02) 28%, var(--v4-border)) !important;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ui-accent, #58CC02) 24%, var(--v4-border-lip)) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--duo-sky-soft, #DDF4FF) 72%, var(--v4-card-bg)) 0%,
+    color-mix(in srgb, var(--ui-accent, #58CC02) 12%, var(--v4-card-bg)) 100%
+  ) !important;
+  overflow: hidden !important;
+  cursor: pointer;
+}
+
+html[data-surface-mode="dark"] .app-shell main.view-home.home-page .home-hero-art,
+html[data-surface-mode="dark"] .app-shell main.view-home.home-page .home-layout .home-hero-art {
+  background: linear-gradient(180deg, #1A2E3A 0%, #15242C 100%) !important;
+  border-color: #37464F !important;
+  box-shadow: 0 4px 0 #0D161A !important;
+}
+
+.app-shell main.view-home.home-page .home-hero-art .sd-hero-scene {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+/* Center protagonist cleanly on the dedicated companion island & remove harsh muddy shadow */
+.app-shell main.view-home.home-page .home-hero-art .sd-hero-scene .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * 0.50) !important;
+}
+
+.app-shell main.view-home.home-page .home-hero-art .sd-hero-scene .sd-stage-avatar,
+.app-shell main.view-home.home-page .home-hero-art .sd-hero-scene [data-stage-protagonist] {
+  filter: none !important;
+}
+
+/* On >=768px desktop/tablet, scale anchor up from foot baseline without clobbering inner image alignment */
+@media (min-width: 768px) {
+  .app-shell main.view-home.home-page .home-hero-art,
+  .app-shell main.view-home.home-page .home-layout .home-hero-art {
+    height: 252px !important;
+    min-height: 252px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-hero-art .sd-hero-scene .sd-stage-avatar-anchor {
+    bottom: calc(var(--stage-visible-bottom, 0px) + 6px) !important;
+    transform: translate(-50%, var(--stage-avatar-transparent-bottom, 0px)) scale(1.08) !important;
+    transform-origin: center bottom !important;
+  }
+}
+
+.app-shell main.view-home.home-page .home-hero-art .sd-hero-scene .stage-floor-pedestal {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * 0.52) !important;
+  bottom: calc(var(--stage-visible-bottom, 0px) + 6px) !important;
+  width: 280px !important;
+  height: 44px !important;
+}
+
+.app-shell main.view-home.home-page .home-hero-art .adventure-bubble {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  max-width: calc(100% - 20px) !important;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 16px 16px 16px 4px !important;
+  background: var(--v4-card-bg) !important;
+  border: 2px solid var(--v4-border) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip) !important;
+  color: var(--v4-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  z-index: 4;
+}
+
+/* Hero Action Row: Single 52px Primary 3D CTA + Amber-Gold Pluck Warmup Pill */
+.app-shell main.view-home.home-page .sd-hero .hero-actions {
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.app-shell main.view-home.home-page .sd-hero .hero-actions > button.primary {
+  flex: 1 1 auto !important;
+  min-height: 52px !important;
+  padding: 12px 18px !important;
+  border-radius: 16px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.app-shell main.view-home.home-page .sd-hero .hero-actions > button.home-warmup-pill {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  min-height: 52px !important;
+  padding: 10px 16px !important;
+  border-radius: 16px !important;
+  border: 2px solid #F2BE22 !important;
+  background: #FFF6CC !important;
+  color: #8A5300 !important;
+  box-shadow: 0 4px 0 #E5B400 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.app-shell main.view-home.home-page .sd-hero .hero-actions > button.home-warmup-pill:hover {
+  filter: brightness(1.03);
+}
+
+.app-shell main.view-home.home-page .sd-hero .hero-actions > button.home-warmup-pill:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #E5B400 !important;
+}
+
+html[data-surface-mode="dark"] .app-shell main.view-home.home-page .sd-hero .hero-actions > button.home-warmup-pill {
+  background: #362C12 !important;
+  border-color: #E5B400 !important;
+  color: #FFD95A !important;
+  box-shadow: 0 4px 0 #9E7700 !important;
+}
+
+/* Sleek Discovery & Entries Grid inside Main Column */
+.app-shell main.view-home.home-page .home-discovery-pair,
+.app-shell main.view-home.home-page .home-entries {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair > .home-illustrated-card {
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-align: left;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair .home-discovery-art {
+  aspect-ratio: 16 / 6 !important;
+  border-radius: 0 !important;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair :is(.home-chapter-row, .home-discovery-caption) {
+  padding: 12px 14px !important;
+  gap: 10px !important;
+}
+
+.app-shell main.view-home.home-page .home-entries > .home-entry {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 70px !important;
+  padding: 12px 14px !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+.app-shell main.view-home.home-page .home-entries > .home-entry:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+
+.app-shell main.view-home.home-page .home-entries .home-entry-text b {
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.app-shell main.view-home.home-page .home-entries .home-entry-text small {
+  font-size: 12px;
+  color: var(--v4-muted);
+}
+
+/* Mobile (< 768px): 375x812 Zero-Scroll Height Budget & PracticeHub Cleanup */
+@media (max-width: 767px) {
+  .app-shell main.view-home.home-page {
+    padding-top: 8px !important;
+  }
+
+  .app-shell main.view-home.home-page .sd-hero.home-practice-card.home-area-hero,
+  .app-shell main.view-home.home-page.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+    padding: 10px !important;
+    gap: 8px !important;
+    border-radius: 20px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-unit-header {
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-unit-header .sd-hero-motto {
+    font-size: 17px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-hero-art,
+  .app-shell main.view-home.home-page .home-layout .home-hero-art {
+    height: 148px !important;
+    min-height: 148px !important;
+    max-height: 148px !important;
+    border-radius: 18px !important;
+  }
+
+  .app-shell main.view-home.home-page .sd-hero .hero-actions {
+    gap: 8px !important;
+  }
+
+  .app-shell main.view-home.home-page .sd-hero .hero-actions > button.primary {
+    min-height: 52px !important;
+    padding: 10px 14px !important;
+    font-size: 15px !important;
+  }
+
+  .app-shell main.view-home.home-page .sd-hero .hero-actions > button.home-warmup-pill {
+    min-height: 52px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-discovery-pair,
+  .app-shell main.view-home.home-page .home-entries {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .app-shell main.view-practice .practice-hero {
+    display: none !important;
+  }
+
+  /* Drop second stacked sticky header on phones (< 768px) & tighten PracticeHub above-the-fold
+     so 00:00 timer + primary start + stop/reset sit completely above bottom .tab-bar on 375x812 */
+  .app-shell .learning-status-bar {
+    display: none !important;
+  }
+
+  .app-shell main.view-practice.page {
+    padding-top: 10px !important;
+  }
+
+  .app-shell main.view-practice .practice-step-guide {
+    padding: 8px 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .app-shell main.view-practice > .sd-guide {
+    margin-block: 6px 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .app-shell main.view-practice .practice-layout {
+    gap: 12px !important;
+  }
+
+  .app-shell main.view-practice .practice-timer-card {
+    padding: 12px 14px !important;
+  }
+
+  .app-shell main.view-practice .practice-timer-display {
+    margin: 4px 0 !important;
+  }
+
+  .app-shell main.view-practice .practice-timer-today {
+    margin: 4px 0 8px !important;
+  }
+
+  .app-shell main.view-practice .practice-timer-actions {
+    gap: 8px !important;
+    margin-block-start: 8px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5 · Opaque Sticky Chrome & Full-Width Duolingo Navigation (< 1024px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .app-shell > .nav,
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) > .nav {
+    position: sticky !important;
+    top: 0 !important;
+    inset: 0 0 auto 0 !important;
+    z-index: 50 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+    min-height: 56px !important;
+    padding: env(safe-area-inset-top, 0px) 16px 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    background: var(--v4-card-bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 0 !important;
+    border-bottom: 2px solid var(--v4-border) !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell > .nav .brand {
+    width: auto !important;
+    min-height: 44px;
+    justify-content: flex-start !important;
+    margin-right: auto;
+    padding: 0 !important;
+  }
+
+  .app-shell > .nav .brand-text {
+    display: grid !important;
+    text-align: left;
+  }
+
+  .app-shell > .nav .nav-links,
+  .app-shell > .nav .nav-secondary {
+    display: none !important;
+  }
+
+  .app-shell > .nav .nav-settings {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 !important;
+    border: 2px solid var(--v4-border) !important;
+    border-radius: 12px !important;
+    background: var(--v4-card-bg) !important;
+    color: var(--v4-muted) !important;
+    box-shadow: 0 2px 0 var(--v4-border-lip) !important;
+  }
+
+  .app-shell .app-topbar,
+  .app-shell .learning-status-bar {
+    display: none !important;
+  }
+
+  .app-shell > .app-main,
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) > .app-main {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    padding-top: 0 !important;
+    width: 100% !important;
+  }
+
+  .app-shell main.page,
+  .app-shell .page {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 760px;
+    padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Full-width authentic Duolingo bottom tab bar with colorful toy-block icons */
+  .app-shell .tab-bar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 68px;
+    transform: none !important;
+    border-radius: 0 !important;
+    background: var(--v4-card-bg) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 0 !important;
+    border-top: 2px solid var(--v4-border) !important;
+    box-shadow: none !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center;
+    gap: 5px;
+    z-index: 90;
+  }
+
+  .app-shell .tab-bar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    padding: 4px 3px;
+    border-radius: 16px;
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--v4-muted);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .app-shell .tab-bar button:active {
+    transform: translateY(1px);
+    box-shadow: none !important;
+  }
+
+  .app-shell .tab-bar button.active {
+    background: var(--v4-accent-pill-bg) !important;
+    color: var(--ui-accent-strong) !important;
+    border: 2px solid var(--v4-accent-pill-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 0 var(--v4-accent-pill-border) !important;
+    transform: translateY(-1px);
+    font-weight: 800;
+  }
+
+  .app-shell .tab-bar button.active:active {
+    transform: translateY(1px);
+    box-shadow: none !important;
+  }
+
+  .app-shell .tab-bar button.active svg:not([data-colorful-nav="true"]) {
+    background: transparent !important;
+    color: var(--ui-accent-strong) !important;
+  }
+
+  /* Single-column PracticeHub & Growth cards under 1024px */
+  .app-shell main.view-practice .practice-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+    grid-template-areas: none !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > * {
+    grid-area: auto !important;
+    block-size: auto !important;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel,
+  .app-shell main.view-growth.page .growth-adventure-pair,
+  .app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .app-shell .shp-equipped-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6 · Desktop Chrome & Balanced Hero (>= 1024px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .app-shell > .nav {
+    background: var(--v4-card-bg) !important;
+    border-right: 2px solid var(--v4-border) !important;
+  }
+
+  .app-shell .app-topbar,
+  .app-shell .learning-status-bar {
+    background: var(--v4-card-bg) !important;
+    border-bottom: 2px solid var(--v4-border) !important;
+  }
+
+  .app-shell .nav-links button {
+    border: 2px solid transparent;
+    border-radius: 16px;
+    color: var(--v4-muted);
+    gap: 10px;
+    transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
+  }
+
+  .app-shell .nav-links button:hover {
+    background: var(--v4-soft-bg);
+    color: var(--v4-ink);
+  }
+
+  .app-shell .nav-links button.active {
+    background: var(--v4-accent-pill-bg) !important;
+    color: var(--ui-accent-strong) !important;
+    border: 2px solid var(--v4-accent-pill-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 0 var(--v4-accent-pill-border) !important;
+  }
+
+  .app-shell .nav-links button.active:active {
+    transform: translateY(2px);
+    box-shadow: none !important;
+  }
+
+  .app-shell .nav-links button.active svg:not([data-colorful-nav="true"]) {
+    color: var(--ui-accent-strong) !important;
+  }
+
+  /* Authentic Duolingo Two-Column Desktop Home Layout (>= 1024px) */
+  .app-shell main.view-home.home-page {
+    max-width: 1240px !important;
+    padding-top: 18px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.38fr) 356px !important;
+    grid-template-rows: auto !important;
+    align-items: start !important;
+    gap: 22px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-area-welcome {
+    grid-column: 1 / -1 !important;
+  }
+
+  .app-shell main.view-home.home-page .home-main-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    min-width: 0;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-width: 0;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col > *,
+  .app-shell main.view-home.home-page .home-side-col .home-practice-summary > *,
+  .app-shell main.view-home.home-page .home-side-col .home-area-piece,
+  .app-shell main.view-home.home-page .home-side-col .home-area-goal,
+  .app-shell main.view-home.home-page .home-side-col .home-area-streak,
+  .app-shell main.view-home.home-page .home-side-col .home-area-steps,
+  .app-shell main.view-home.home-page .home-side-col .home-area-week,
+  .app-shell main.view-home.home-page .home-side-col .home-area-squad,
+  .app-shell main.view-home.home-page .home-side-col .home-area-dialogue {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col .home-practice-summary {
+    display: block !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col :is(.sd-panel, .p13-steps-card, .p13-streak-panel, .home-squad, .weekly-progress-summary) {
+    padding: 16px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col .home-area-steps .p13-steps-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col .home-area-streak .p13-streak-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col .home-squad-char {
+    flex: 0 0 64px !important;
+  }
+
+  .app-shell main.view-home.home-page .home-side-col .home-squad-char img {
+    width: 60px !important;
+    height: 60px !important;
+  }
+}
+
+@media (min-width: 1160px) {
+  .app-shell:has(.topbar-theme-btn) > .nav .nav-theme-btn {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7 · Theme Studio (SettingsPage + ThemeQuickModal) & Surface Mode Picker
+   -------------------------------------------------------------------------- */
+.set-card-theme .set-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.set-card-theme .set-card-icon.set-icon-theme {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ui-accent) !important;
+  color: var(--v4-cta-fg) !important;
+  box-shadow: 0 3px 0 var(--v4-accent-lip);
+}
+
+.set-card-theme .set-card-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.set-card-theme .set-card-titles h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--v4-ink);
+}
+
+.set-card-theme .set-card-titles p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--v4-muted);
+}
+
+.set-card-theme .set-card-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.set-card-theme .set-card-fold {
+  flex: none;
+  margin-top: 4px;
+  color: var(--v4-muted);
+}
+
+/* 4-column Duolingo swatch cards with circular disc, white check & visible label */
+.set-swatch-row,
+.view-settings .set-swatch-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 6px 0 14px !important;
+}
+
+.set-card-theme .theme-preset.set-swatch,
+.view-settings .theme-preset.set-swatch {
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 78px !important;
+  padding: 10px 6px !important;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 14px !important;
+  background: var(--v4-card-bg) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip) !important;
+  color: var(--v4-ink) !important;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease, box-shadow 80ms ease;
+}
+
+.set-card-theme .theme-preset.set-swatch:hover,
+.view-settings .theme-preset.set-swatch:hover {
+  border-color: var(--v4-accent-pill-border) !important;
+  background: var(--v4-soft-bg) !important;
+}
+
+.set-card-theme .theme-preset.set-swatch:active,
+.view-settings .theme-preset.set-swatch:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip) !important;
+}
+
+.set-card-theme .theme-preset.set-swatch.is-selected,
+.view-settings .theme-preset.set-swatch.is-selected {
+  border-color: var(--ui-accent-strong) !important;
+  background: var(--v4-accent-pill-bg) !important;
+  box-shadow: 0 3px 0 var(--v4-accent-pill-border) !important;
+}
+
+.set-card-theme .set-swatch-disc,
+.view-settings .set-swatch-disc {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px;
+  border-radius: 50% !important;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+.set-card-theme .theme-preset.set-swatch.is-selected .set-swatch-disc,
+.view-settings .theme-preset.set-swatch.is-selected .set-swatch-disc {
+  box-shadow: 0 0 0 2px var(--v4-card-bg), 0 0 0 4px var(--swatch, var(--ui-accent)) !important;
+}
+
+.set-card-theme .set-swatch-disc i,
+.view-settings .set-swatch-disc i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+}
+
+.set-card-theme .set-swatch-disc svg,
+.view-settings .set-swatch-disc svg {
+  position: relative;
+  z-index: 1;
+  color: #FFFFFF !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.set-card-theme .set-swatch .theme-preset-name,
+.view-settings .set-swatch .theme-preset-name {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  color: var(--v4-ink) !important;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .set-swatch-row,
+  .view-settings .set-swatch-row {
+    gap: 6px !important;
+  }
+
+  .set-card-theme .theme-preset.set-swatch,
+  .view-settings .theme-preset.set-swatch {
+    padding: 8px 3px !important;
+  }
+
+  .set-card-theme .set-swatch .theme-preset-name,
+  .view-settings .set-swatch .theme-preset-name {
+    font-size: 11px !important;
+  }
+}
+
+/* 4 Surface Mode tactile selector */
+.v4-surface-section {
+  margin: 12px 0;
+}
+
+.v4-surface-heading {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--v4-muted);
+}
+
+.v4-surface-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.v4-surface-section .v4-surface-row {
+  margin-top: 0;
+}
+
+@media (min-width: 640px) {
+  .v4-surface-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.v4-surface-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--v4-card-bg);
+  color: var(--v4-ink);
+  border: 2px solid var(--v4-border);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--v4-border-lip);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 80ms ease, box-shadow 80ms ease;
+}
+
+.v4-surface-pill:hover {
+  background: var(--v4-soft-bg);
+  border-color: var(--v4-accent-pill-border);
+}
+
+.v4-surface-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip);
+}
+
+.v4-surface-pill.is-selected {
+  background: var(--v4-accent-pill-bg);
+  border-color: var(--ui-accent-strong);
+  box-shadow: 0 3px 0 var(--v4-accent-pill-border);
+}
+
+.v4-surface-preview {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.v4-surface-preview[data-surface-preview="snow"] {
+  background: #FFFFFF;
+  border: 2px solid #D4D4D4;
+}
+
+.v4-surface-preview[data-surface-preview="warm"] {
+  background: #FCFBF7;
+  border: 2px solid #D3C9B6;
+}
+
+.v4-surface-preview[data-surface-preview="tinted"] {
+  background: var(--ui-accent-soft, #EEFAE6);
+  border: 2px solid var(--ui-accent, #58CC02);
+}
+
+.v4-surface-preview[data-surface-preview="dark"] {
+  background: #131F24;
+  border: 2px solid #4E6370;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4);
+}
+
+.v4-surface-check {
+  flex: 0 0 20px;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ui-accent);
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.v4-surface-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.v4-surface-text > span {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--v4-ink);
+  white-space: nowrap;
+}
+
+.v4-surface-text > small {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--v4-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Custom color bar (works in both SettingsPage and ThemeQuickModal) */
+.set-theme-custom-bar,
+.view-settings .set-theme-custom-bar {
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 14px !important;
+  background: var(--v4-soft-bg) !important;
+}
+
+.set-theme-custom-bar.is-selected,
+.view-settings .set-theme-custom-bar.is-selected {
+  border-color: var(--ui-accent-strong) !important;
+  background: var(--v4-accent-pill-bg) !important;
+  box-shadow: 0 3px 0 var(--v4-accent-pill-border) !important;
+}
+
+.v4-custom-active-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 5px;
+  border-radius: 999px;
+  background: var(--ui-accent);
+  color: #FFFFFF;
+  vertical-align: -3px;
+}
+
+.set-theme-eyedropper,
+.view-settings .set-theme-eyedropper {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 12px;
+  background: var(--v4-card-bg) !important;
+  color: var(--ui-accent-strong) !important;
+  cursor: pointer;
+}
+
+.set-theme-eyedropper input[type="color"] {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.set-theme-custom-label,
+.view-settings .set-theme-custom-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v4-ink) !important;
+}
+
+.set-theme-hex,
+.view-settings .set-theme-hex {
+  flex: 1 1 104px;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--v4-border) !important;
+  border-radius: 12px;
+  background: var(--v4-card-bg) !important;
+  color: var(--v4-ink) !important;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.set-theme-preview-toggle,
+.view-settings .set-theme-preview-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--ui-accent) !important;
+  color: var(--v4-cta-fg) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 3px 0 var(--v4-accent-lip) !important;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.set-theme-preview-toggle:active,
+.view-settings .set-theme-preview-toggle:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-accent-lip) !important;
+}
+
+/* ThemeQuickModal overlay & sleek inner presentation */
+.v4-theme-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.v4-theme-modal {
+  box-sizing: border-box;
+  max-width: 560px;
+  width: calc(100vw - 32px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--v4-card-bg);
+  color: var(--v4-ink);
+  border: 2px solid var(--v4-border);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+}
+
+.v4-theme-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--v4-border);
+}
+
+.v4-theme-modal-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--v4-ink);
+}
+
+.v4-theme-modal-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--v4-border);
+  border-radius: 10px;
+  background: var(--v4-soft-bg);
+  color: var(--v4-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.v4-theme-modal-close:hover {
+  background: var(--v4-accent-pill-bg);
+  border-color: var(--v4-accent-pill-border);
+  color: var(--ui-accent-strong);
+}
+
+.v4-theme-modal .set-card.set-card-theme {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.v4-theme-modal .set-card-theme .set-card-head {
+  margin-bottom: 10px;
+}
+
+.v4-theme-modal .set-card-theme .set-card-icon,
+.v4-theme-modal .set-card-theme .set-card-fold,
+.v4-theme-modal .set-card-theme .set-card-titles h2 {
+  display: none;
+}
+
+.v4-theme-modal .set-card-theme .set-theme-custom-bar {
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   8 · Preserved View Invariants (Login, Practice, Shop/Craft, Teacher,
+       ScoreViewer 4-row mobile controlbar & Daily Chest)
+   -------------------------------------------------------------------------- */
+
+/* Clean teacher sticky topbar */
+.teacher-page .teacher-topbar,
+.app-shell .teacher-topbar {
+  background-image: none !important;
+  border-radius: 16px;
+}
+
+.page.teacher-page .tch-message-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.page.teacher-page .tch-evidence-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--tch-sub);
+  font-size: 12px;
+}
+
+/* Practice score preview top-aligned so taller panels leave no blank hole */
+.app-shell main.view-practice .practice-score-thumb {
+  justify-content: flex-start !important;
+}
+
+/* Horizontal pill rows for Shop, Craft & Daily Knowledge filters */
+:is(.shp-tabs, .gw-craft-tabs, .daily-knowledge-history-filters) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+:is(.shp-tabs, .gw-craft-tabs, .daily-knowledge-history-filters)::-webkit-scrollbar {
+  display: none;
+}
+
+:is(.shp-tabs, .gw-craft-tabs, .daily-knowledge-history-filters) > * {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+  border-radius: 999px !important;
+  padding: 8px 16px;
+}
+
+/* ScoreViewer full-screen z-index & responsive non-overlapping 4-row controlbar */
+.score-viewer-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1200 !important;
+  background: #f8f8fc !important;
+}
+
+@media (min-width: 680px) and (max-width: 1023px) {
+  .score-viewer-controlbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px 14px;
+    align-items: center;
+  }
+
+  .score-viewer-metro { justify-self: start; }
+  .score-viewer-play { justify-self: center; }
+  .score-viewer-clock { justify-self: end; }
+  .score-viewer-volume { grid-column: 1 / -1; justify-self: center; }
+}
+
+@media (max-width: 679px) {
+  .score-viewer-toolbar {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .score-viewer-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .score-viewer-heading > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .score-viewer-close {
+    flex: 0 0 40px;
+    padding-inline: 0;
+  }
+
+  .score-viewer-controlbar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .score-viewer-play,
+  .score-viewer-clock,
+  .score-viewer-metro,
+  .score-viewer-volume {
+    position: static !important;
+    transform: none !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .score-viewer-play-toggle {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px !important;
+  }
+
+  .score-viewer-metro-label,
+  .score-viewer-clock span,
+  .score-viewer-play-finish {
+    white-space: nowrap !important;
+  }
+
+  .score-viewer-volume input[type="range"] {
+    flex: 1 1 auto;
+    max-width: 180px;
+  }
+}
+
+/* Daily chest sheet & bottom bar clearance */
+.chest-sheet {
+  overflow-x: hidden;
+  background: var(--v4-card-bg);
+}
+
+.chest-mystery {
+  max-width: calc(100% - 24px);
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .chest-overlay {
+    bottom: calc(var(--tab-h, 58px) + env(safe-area-inset-bottom, 0px));
+  }
+}

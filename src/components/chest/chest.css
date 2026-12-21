@@ -1,0 +1,497 @@
+/**
+ * 宝箱开启 v2 样式(计划 §9 状态机 + §6 统一前端视觉)。
+ * 视觉基准:高保真参考图「女王手机版-23奖励探险 / 练吉他-奖励探险-桌面」+
+ * reference/prototype-site 弹层语言(遮罩 blur、24-28px 圆角、0 25px 100px 投影)。
+ * - 主色:参考图 CTA 橙渐变(#FF9E57 → #FF6E63);稀有度紫 #8B5CF6;星星金 #F5A623;
+ * - 卡片:白底 + 24px 大圆角 + 极软暖阴影,描边近无(1px 暖灰);
+ * - 变量全部前缀 --chest-*,定义在组件作用域里,不改全局 stardew.css;
+ * - Kimi 五状态素材缺失时,降级视觉是 public/assets/generated/ 静态位图链
+ *   (domain/assetLibrary.ts CHEST_STATE_BITMAPS;诚实,不用代码绘制的假图冒充);
+ * - 动效小而有趣:摇晃 / 开盖 / 光缝 / 星星音符飘浮;prefers-reduced-motion 全部静态化;
+ * - 移动端优先:抽屉停在底部导航(var(--tab-h) + safe-area)之上,关闭按钮 ≥44px,320px 无横向溢出。
+ */
+
+.chest-sheet,
+.chest-entry {
+  --chest-bg: #FFFBF4;
+  --chest-surface: #FFFFFF;
+  --chest-surface-soft: #F6F3FB;
+  --chest-text: #353A55;
+  --chest-text-muted: #8D93A9;
+  --chest-border: #F2EAE0;
+  --chest-primary: #FF8A3D;
+  --chest-primary-b: #FF6E63;
+  --chest-primary-deep: #D9531E;
+  --chest-primary-soft: #FFF1E2;
+  --chest-reward: #F5A623;
+  --chest-reward-deep: #B5670F;
+  --chest-reward-soft: #FFF3DA;
+  --chest-practice: #33B578;
+  --chest-practice-soft: #E4F7EC;
+  --chest-rare: #8B5CF6;
+  --chest-rare-soft: #F0E9FF;
+  --chest-skill: #E15A68;
+  --chest-skill-soft: #FFE9EC;
+  --chest-info: #6C8BD9;
+  --chest-glow: #FFE3BC;
+  box-sizing: border-box;
+  color: var(--chest-text);
+}
+.chest-sheet *, .chest-entry *, .chest-sheet *::before, .chest-sheet *::after,
+.chest-entry *::before, .chest-entry *::after { box-sizing: border-box; }
+
+/* ── 遮罩与抽屉(overlay 类由 AppDialog 附加;语言对齐原型 .modal-backdrop:深色 + blur) ── */
+
+.chest-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(52, 40, 62, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.chest-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 22px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  background:
+    radial-gradient(circle at 50% -60px, rgba(255, 183, 94, 0.32), transparent 62%),
+    radial-gradient(circle at 12% 32%, rgba(196, 168, 255, 0.16), transparent 55%),
+    radial-gradient(circle at 92% 78%, rgba(255, 214, 165, 0.2), transparent 52%),
+    var(--chest-bg);
+  box-shadow: 0 -12px 40px rgba(84, 58, 24, 0.18);
+  animation: chest-sheet-rise 0.4s ease-out;
+}
+/* 抽屉顶部小把手 */
+.chest-sheet::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 2px auto 12px;
+  border-radius: 999px;
+  background: #EBDDCB;
+}
+
+@keyframes chest-sheet-rise {
+  from { transform: translateY(24px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* 移动端:抽屉底边让出底部标签栏 + 刘海安全区,不遮挡导航 */
+@media (max-width: 800px) {
+  .chest-overlay {
+    bottom: calc(var(--tab-h, 58px) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* 桌面端:居中卡片式(对齐原型 .modal-box:24px+ 圆角、0 25px 100px 软投影) */
+@media (min-width: 801px) {
+  .chest-overlay { align-items: center; padding: 24px; }
+  .chest-sheet {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 28px;
+    max-height: min(86vh, 720px);
+    box-shadow: 0 24px 100px rgba(60, 40, 20, 0.28); /* 模态档：桌面宝箱弹层 */
+  }
+}
+
+.chest-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chest-sheet__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--chest-text);
+  letter-spacing: 0.01em;
+}
+.chest-close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--chest-border);
+  border-radius: 999px;
+  background: var(--chest-surface);
+  color: var(--chest-text-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, box-shadow 0.16s ease;
+}
+.chest-close:hover { color: var(--chest-text); box-shadow: 0 4px 12px rgba(84, 58, 24, 0.12); }
+.chest-close:focus-visible { outline: 3px solid var(--chest-reward); outline-offset: 2px; }
+
+.chest-stage { padding-top: 6px; }
+.chest-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.chest-headline {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.chest-note {
+  margin: 0;
+  max-width: 34em;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--chest-text-muted);
+}
+.chest-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--chest-text-muted);
+}
+
+/* ── 按钮:参考图主 CTA 橙渐变胶囊,≥44px,3D 底边 + 柔光 ── */
+
+.chest-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  min-width: 168px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.16s ease;
+}
+.chest-btn--primary {
+  background: linear-gradient(135deg, #FF9E57 0%, #FF7A45 52%, var(--chest-primary-b) 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(190, 70, 20, 0.25);
+  box-shadow: 0 4px 0 var(--chest-primary-deep), 0 12px 24px rgba(255, 122, 69, 0.35);
+}
+.chest-btn--primary:hover { filter: brightness(1.05); }
+.chest-btn--primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--chest-primary-deep), 0 4px 8px rgba(255, 122, 69, 0.26);
+}
+.chest-btn--primary:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.chest-btn--ghost {
+  background: var(--chest-surface);
+  color: var(--chest-text);
+  border: 1px solid var(--chest-border);
+  box-shadow: 0 2px 0 var(--chest-border);
+}
+.chest-btn--ghost:hover { box-shadow: 0 2px 0 var(--chest-border), 0 6px 16px rgba(84, 58, 24, 0.08); }
+.chest-btn--ghost:active { transform: translateY(2px); box-shadow: none; }
+.chest-btn:focus-visible { outline: 3px solid var(--chest-reward); outline-offset: 3px; }
+
+/* ── 宝箱位图视觉(Kimi 素材或静态位图回退链;五阶段由位图内容 + 摆动动画表达) ── */
+
+.chest-figure-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 4px;
+}
+.chest-figure-wrap--small { padding: 0; }
+.chest-asset-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--chest-text-muted);
+}
+
+.chest-figure-asset {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF3DC 0%, var(--chest-glow) 52%, rgba(255, 227, 188, 0) 75%);
+}
+.chest-figure-wrap--small .chest-figure-asset { width: 72px; height: 72px; }
+.chest-figure-asset--shaking { animation: chest-wiggle 0.55s ease-in-out infinite; }
+
+/* 阶段:摇晃(位图与摆动曲线) */
+@keyframes chest-wiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-2.6deg) translateY(-2px); }
+  75% { transform: rotate(2.6deg) translateY(-2px); }
+}
+/* 小尺寸位图要保持缩放,不被摆动覆盖 */
+.chest-figure-wrap--small .chest-figure-asset--shaking { animation: none; }
+
+/* ── 「未揭晓」悬念条:贴在宝箱视觉内下缘(ready/opening 阶段) ── */
+
+.chest-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chest-mystery {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 16px rgba(122, 72, 8, 0.14);
+  white-space: nowrap;
+}
+.chest-mystery__slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.chest-mystery__slot svg { flex: none; }
+.chest-mystery__slot--points { background: var(--chest-reward-soft); color: var(--chest-reward-deep); }
+.chest-mystery__slot--item { background: var(--chest-practice-soft); color: var(--chest-practice); }
+.chest-mystery__slot--card { background: var(--chest-rare-soft); color: var(--chest-rare); }
+.chest-mystery__slot--egg { background: var(--chest-skill-soft); color: var(--chest-skill); }
+.chest-mystery__veil {
+  padding-left: 4px;
+  border-left: 1px dashed currentColor;
+  opacity: 0.72;
+  letter-spacing: 0.04em;
+}
+
+/* ── 徽章 / 进度 / 奖励清单 ── */
+
+.chest-lock-badge,
+.chest-claim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.chest-lock-badge {
+  background: var(--chest-surface-soft);
+  color: var(--chest-text-muted);
+  border: 1px solid #E8E2F2;
+}
+.chest-claim-badge { background: var(--chest-practice-soft); color: var(--chest-practice); }
+
+.chest-goal { width: 100%; max-width: 300px; }
+.chest-goal__track {
+  height: 12px;
+  border-radius: 999px;
+  background: #F4EFF8;
+  overflow: hidden;
+}
+.chest-goal__bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFB25E, var(--chest-primary));
+  box-shadow: 0 1px 8px rgba(255, 138, 61, 0.35);
+  transition: width 0.4s ease;
+}
+.chest-goal__text { margin: 8px 0 0; font-size: 12px; color: var(--chest-text-muted); }
+
+.chest-claimed-points {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--chest-reward-soft);
+  color: var(--chest-reward-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+.chest-claimed-points svg { color: var(--chest-reward); fill: currentColor; }
+
+.chest-rewards {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chest-reward {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  border: 1px solid #F4EDF2;
+  border-radius: 18px;
+  background: var(--chest-surface);
+  box-shadow: 0 6px 16px rgba(84, 58, 24, 0.06);
+  font-size: 14px;
+  text-align: left;
+  animation: chest-reward-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.chest-reward:nth-child(2) { animation-delay: 0.08s; }
+.chest-reward:nth-child(3) { animation-delay: 0.16s; }
+.chest-reward:nth-child(4) { animation-delay: 0.4s; }
+@keyframes chest-reward-pop {
+  from { transform: translateY(10px) scale(0.94); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+/* 行首图标:彩色软圆片(参考图插画小图标语言) */
+.chest-reward > svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+.chest-reward--points > svg { background: var(--chest-reward-soft); color: var(--chest-reward); fill: currentColor; }
+.chest-reward--item > svg { background: var(--chest-practice-soft); color: var(--chest-practice); }
+.chest-reward--card > svg { background: var(--chest-rare-soft); color: var(--chest-rare); }
+.chest-reward--egg > svg { background: var(--chest-skill-soft); color: var(--chest-skill); }
+.chest-reward--special {
+  border-color: #F0D48A;
+  background: linear-gradient(120deg, #FFFDF7, var(--chest-reward-soft) 45%, var(--chest-rare-soft));
+}
+.chest-reward__name { font-weight: 700; color: var(--chest-text); }
+.chest-reward__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+/* 获得方式小注(计划 §9:小惊喜卡注明获得方式,如随机掉落) */
+.chest-reward__source {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--chest-text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* 稀有度徽章:普通灰蓝 / 稀有紫 / 闪耀金渐变(对齐参考图徽章墙配色) */
+.chest-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.chest-chip--points { background: var(--chest-reward-soft); color: var(--chest-reward-deep); }
+.chest-chip--item { background: var(--chest-practice-soft); color: var(--chest-practice); }
+.chest-chip--common { background: #EEF1F7; color: var(--chest-info); }
+.chest-chip--rare { background: var(--chest-rare-soft); color: var(--chest-rare); }
+.chest-chip--special {
+  background: linear-gradient(100deg, var(--chest-reward-soft), #FDE9F0 55%, var(--chest-rare-soft));
+  color: var(--chest-reward-deep);
+  border: 1px solid #F0D48A;
+}
+.chest-chip--dup { background: #F3F4F8; color: var(--chest-text-muted); }
+.chest-chip--muted { background: #F3F4F8; color: var(--chest-text-muted); }
+
+/* ── 入口卡(首页/奖励页挂载用;对齐手机版「每日宝箱」白卡:插画左 + 标题> + 副文案) ── */
+
+.chest-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 88px;
+  padding: 12px 18px 12px 14px;
+  border: 1px solid var(--chest-border);
+  border-radius: 24px;
+  background: var(--chest-surface);
+  box-shadow: 0 8px 24px rgba(84, 58, 24, 0.06);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.chest-entry:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(84, 58, 24, 0.10); }
+.chest-entry:focus-visible { outline: 3px solid var(--chest-reward); outline-offset: 3px; }
+.chest-entry__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.chest-entry__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--chest-text);
+  letter-spacing: 0.01em;
+}
+.chest-entry__note { font-size: 13px; line-height: 1.5; color: var(--chest-text-muted); }
+.chest-entry__track {
+  margin-top: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #F4EFF8;
+  overflow: hidden;
+}
+.chest-entry__bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFB25E, var(--chest-primary));
+  box-shadow: 0 1px 8px rgba(255, 138, 61, 0.35);
+}
+.chest-entry__chevron { flex: none; color: #C9CEDD; }
+
+/* ── 降级:减少动态时全部静态切换(计划 §9 动效可跳过 + 系统级降级) ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .chest-sheet { animation: none; }
+  .chest-btn, .chest-goal__bar, .chest-entry,
+  .chest-close { transition: none; }
+  .chest-figure-asset--shaking,
+  .chest-reward { animation: none; }
+}
+
+/* 窄屏(320px 起):内容收缩不横向溢出 */
+@media (max-width: 360px) {
+  .chest-sheet { padding-inline: 14px; }
+  .chest-btn { width: 100%; min-width: 0; }
+  .chest-headline { font-size: 20px; }
+  .chest-entry { padding-inline: 12px; }
+  .chest-mystery { gap: 4px; padding: 4px 6px; }
+  .chest-mystery__slot { padding: 2px 6px; font-size: 10.5px; }
+  .chest-mystery__veil { display: none; } /* 极窄屏只留类别,悬念语义由 aria-label 承担 */
+}

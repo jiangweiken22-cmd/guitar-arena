@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="角色素材准备中">
+  <rect width="512" height="512" rx="128" fill="#EEF1FA"/>
+  <circle cx="256" cy="190" r="92" fill="#D8DEEF"/>
+  <path d="M157 424c12-75 48-112 99-112s87 37 99 112" fill="#C7D0E8"/>
+  <circle cx="222" cy="185" r="10" fill="#7B86A4"/>
+  <circle cx="290" cy="185" r="10" fill="#7B86A4"/>
+  <path d="M226 235c18 15 42 15 60 0" fill="none" stroke="#7B86A4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M181 332h150" stroke="#AEB8D3" stroke-width="14" stroke-linecap="round"/>
+  <path d="M204 365h104" stroke="#AEB8D3" stroke-width="14" stroke-linecap="round"/>
+</svg>

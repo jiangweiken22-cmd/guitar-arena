@@ -1,0 +1,112 @@
+/* --------------------------------------------------------------------------
+   第九轮 · 壳层 chrome 收口（最后一层，覆盖 styles.css / duo-shell.css / duo-final.css）
+
+   问题：`.app-topbar` 的问候语与动作区在 <1280px 本来就是 display:none，
+   但容器自身仍然渲染 —— 手机上留下 10px padding + 2px 下边框的空壳条，
+   平板（801–1279px）由 styles.css 单独隐藏，口径不一致。
+   统一为：桌面（≥1280px）才出现顶栏，其余尺寸整条不渲染，
+   问候语由首页页首 `.home-page-greeting` 承担（见 home-layout.css）。
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1159px) {
+  .app-shell .app-topbar {
+    display: none;
+    height: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .app-shell .learning-status-bar {
+    top: 0;
+  }
+}
+
+@media (max-width: 1279px) {
+  .app-shell .learning-status-bar { top: 0; }
+}
+
+/* 桌面（≥1280px）保持 styles.css 原有顶栏形态，本层不再重复声明，避免二次覆盖。 */
+
+/* --------------------------------------------------------------------------
+   桌面顶栏对齐（用户图1）：顶栏内边距 24px 与页面栅格 32px 不一致，
+   问候语比卡片左移 8px；且 greeting 自身 padding 为 0，文字贴着上边框。
+   口径：顶栏左右内边距与页面栅格同值，问候语上下各留 6px 呼吸位。
+   -------------------------------------------------------------------------- */
+@media (min-width: 1160px) {
+  .app-shell .app-topbar {
+    display: flex;
+    height: auto;
+    padding-inline: 32px;
+  }
+
+  .app-shell .app-topbar-greeting,
+  .app-shell .app-topbar-actions {
+    display: flex;
+  }
+
+  .app-shell .app-topbar-greeting {
+    padding-block: 6px;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    line-height: 1.32;
+  }
+}
+
+@media screen and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --duo-shell-nav-h: 48px;
+    --duo-shell-tabbar-h: 56px;
+  }
+
+  .app-shell > .nav {
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+  }
+
+  .app-shell > .nav .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .app-shell .learning-status-bar {
+    height: 44px;
+    padding-block: 0;
+    gap: 6px;
+  }
+
+  .app-shell .tab-bar {
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 16px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell > .app-main {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell .page {
+    padding-top: 4px;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1159px) and (min-height: 501px) {
+  .app-shell .nav-links button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 64px;
+    min-height: 64px;
+    padding: 4px 0;
+  }
+
+  .app-shell .nav-links button span {
+    display: block;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,24 @@
+[Unit]
+Description=tingxian guitar coach API (Node monolith, SQLite WAL)
+After=network.target
+
+[Service]
+Type=simple
+User=tingxian
+WorkingDirectory=/opt/tingxian
+Environment=NODE_ENV=production
+Environment=API_PORT=8789
+Environment=TINGXIAN_DB=/opt/tingxian/data/tingxian.db
+Environment=MEDIA_DIR=/opt/tingxian/data/media
+Environment=BACKUP_DIR=/opt/tingxian/backups
+# 环境密钥只写入受保护文件(0640 root:tingxian)，不要写入本 unit 或 Git。
+# 文件可包含 TINGXIAN_CONFIG_SECRET / MOONSHOT_API_KEY / MINIMAX_API_KEY / SECURE_COOKIES。
+EnvironmentFile=-/etc/tingxian/tingxian.env
+ExecStart=/usr/bin/node server/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

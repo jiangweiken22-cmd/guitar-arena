@@ -1,0 +1,578 @@
+/* ==========================================================================
+   duo-theme.css · 练吉他主题 token 地基（Wave 2 / W2-1）
+   --------------------------------------------------------------------------
+   职责：全站唯一的设计 token 源 —— 六色彩家族 / 暖纸中性阶 / 语义色 /
+        圆角 / 间距 / 字阶 / lip 长度 / 阴影 / 暗带，外加把**旧变量层的默认值**
+        收口到暖纸轴（文件末「G. 旧变量默认值收口」）。
+        本文件不写组件规则（唯一的选择器是 .duo-band-dark 的 token 作用域）；
+        组件规则在 duo-type / duo-components / duo-shell / duo-brand / duo-cta。
+
+   数值来源
+   · 色值：docs/duo-redo/07-our-theme.md §4（完整 token 表）+ §8（可粘贴 :root 块）
+   · 几何 / 字阶 / 间距 / 圆角：docs/duo-redo/01-duo-tokens.md §2.4 §3 §4 §5 §8
+   · lip 长度与按压位移：docs/duo-redo/04-duo-motion.md（--duo-lip / --duo-press-y）
+
+   主代理裁决记录（2026-10-20 实现批，本文件按此落地）
+   · 裁决 1：**色值以 07 号为准，几何与组件结构以 01 号为准。**
+     Duolingo 绿 #58CC02 配白字对比度仅 2.09，过不了本项目 AA ≥4.5 的回归门禁。
+     因此 01 §8 的 `--color-*`（动物色板）与 `--c-*`（语义别名）两层**刻意不落地**：
+     它们会把 `--c-primary` 绑成 owl 绿（白字 2.09），是给后续批次留的门禁陷阱。
+   · 裁决 2：命名统一到 01 / 04 方案。07 §8 的 token 已按下表改名（**色值不变**）：
+        07 `--duo-lip-h`         → `--duo-lip`                （长度 4px）
+        07 `--duo-lip-h-press`   → `--duo-lip-press`          （长度）
+        07 `--duo-lip-h-compact` → `--duo-lip-compact`        （长度）
+        07 `--duo-lip`           → `--duo-lip-color`          （底边颜色）
+        07 `--duo-lip-disabled`  → `--duo-lip-color-disabled` （底边颜色）
+        07 `--duo-accent-fill`   → `--duo-face`               （填充色）
+     ⚠⚠ `--duo-lip` 在 07 号里是**颜色**、在本文件里是**长度**，同名异型 ⇒ 无法做别名。
+        `box-shadow: 0 4px 0 var(--duo-lip)` 是错的（解析成 `0 4px 0 4px`，
+        整条声明 invalid at computed-value time，硬底边静默消失）。
+        底边颜色一律写 `var(--duo-lip-color)`。其余四个旧名在「E. 过渡别名」里兜住。
+   · 裁决 3：B1 / B2 / B3 一并修（见 G 段与 src/lib/theme.ts 的 tangarine 预设）。
+   · 裁决 4：berry 采 hue 11.9°（与品牌橙差 26.6°，儿童可辨「错误红 ≠ 品牌橙」）。
+   · 裁决 5：深色只做「暗带」.duo-band-dark；**不接 prefers-color-scheme**，不做全站深色。
+   · 裁决 6：字体继续用 Nunito（duolingo-sans / feather 是专有字体，不可分发）；
+     字重扩到 700 / 800 / 900 —— src/styles/nunito.css 已含这三档（latin + latin-ext），
+     scripts/make-release.mjs 的白名单也只放行 700|800|900 的 nunito woff2；
+     Nunito 的 unicode-range 只覆盖拉丁，**汉字必须靠显式回退栈**（PingFang SC 等）。
+
+   三条铁律（回归门禁按此断言；07 §3.3 / §6.5）
+   R1 白字只准落在 700 / 800 / 900 档；500 档上出现白字即违规（实测 2.76–2.83）。
+   R2 500 档上的文字只能是 --duo-ink-night（6.67–6.84）或 --duo-ink-deep（5.82–5.96）。
+   R3 强调色作文字只准用 800 档；700 档作文字仅允许在 --duo-n-0 上。
+
+   加载顺序（src/App.tsx）：… styles.css（含其 @import 的 stardew.css /
+   prototype-theme.css）→ game-ui.css → **duo-theme.css** → duo-cta.css →
+   duo-progress.css → duo-layout.css → duo-type.css → duo-components.css →
+   duo-shell.css → duo-brand.css → nunito.css。
+   ⇒ 本文件在 styles.css 全家之后，同特异度 `:root` 覆盖才成立（G 段依赖这一点，
+     包括压过 styles.css:171-190 的 `@supports (color: color(display-p3 …))` 冷色块）。
+   ⇒ 本文件之后的 duo-* 文件**不得再定义旧变量（--paper/--ink/--brand/--sd-* 与 --pt-*）
+     的默认值**，否则会把 G 段的收口顶掉，冷暖两套底同屏打架。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A. 字体族（裁决 6：Nunito + 显式中文回退栈）
+   -------------------------------------------------------------------------- */
+:root {
+  /* Nunito 只有 latin / latin-ext 子集；汉字落到 PingFang SC /  Hiragino Sans GB /
+     Microsoft YaHei，最后才是 system-ui。缺了显式中文栈，汉字会掉到浏览器默认
+     衬线/无衬线，与拉丁字形不同族（07 §1.4 之外最常见的"糊"来源之一）。 */
+  --duo-font-ui: 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Source Han Sans SC', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* 展示体：duolingo 的 feather 是专有字体，用 Nunito 900 顶替（01 §2.1 结论） */
+  --duo-font-display: 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    system-ui, -apple-system, sans-serif;
+  /* 数字与等宽标签：沿用 styles.css 的 --font-mono，不另立一套 */
+  --duo-font-mono: var(--font-mono, ui-monospace), 'SFMono-Regular', Menlo, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   B. 字阶（01 §2.4；基准 16px，字号一律 px 以便与 44px 触控门禁对齐）
+   ⚠ 输入框字号不得降到 14px：font-size:16px 是 iOS 聚焦不缩放的硬门槛（契约钉住）。
+   -------------------------------------------------------------------------- */
+:root {
+  /* 展示（顶替 feather 36/40 −0.02em，用 Nunito 900） */
+  --duo-fs-display: 36px;  --duo-lh-display: 40px;  --duo-fw-display: 900;  --duo-ls-display: -0.02em;
+  /* 页面标题（pageTitle-small 32/36） */
+  --duo-fs-title: 28px;    --duo-lh-title: 32px;    --duo-fw-title: 800;    --duo-ls-title: 0;
+  /* 区块标题（heading-large 28/32 → 移动端降到 heading-medium 24/32） */
+  --duo-fs-h1: 24px;       --duo-lh-h1: 32px;       --duo-fw-h1: 800;
+  --duo-fs-h2: 20px;       --duo-lh-h2: 24px;       --duo-fw-h2: 800;   /* heading-small */
+  --duo-fs-h3: 16px;       --duo-lh-h3: 20px;       --duo-fw-h3: 800;   /* heading-xsmall */
+  /* 正文（Duolingo 实际 17/24 w500；我们用 600，见 07 §4.7「字重下限 600」） */
+  --duo-fs-body: 17px;     --duo-lh-body: 24px;     --duo-fw-body: 600;
+  --duo-fs-body-lg: 20px;  --duo-lh-body-lg: 28px;  --duo-fw-body-lg: 600;
+  /* 说明文（modal body 17px + wolf） */
+  --duo-fs-caption: 15px;  --duo-lh-caption: 22px;  --duo-fw-caption: 600;
+  --duo-fs-meta: 13px;     --duo-lh-meta: 16px;     --duo-fw-meta: 700;
+  /* 按钮 / 标签：实测 15px + 0.8px 字距 + uppercase。
+     ⚠ 中文红线：uppercase 对汉字是 no-op，0.8px 字距会让中文按钮松散 ⇒
+       中文一律 letter-spacing: 0（照抄 Duolingo 的 [lang=ar] 手法，见 01 §2.4）。 */
+  --duo-fs-btn: 15px;      --duo-lh-btn: 20px;      --duo-fw-btn: 800;      --duo-ls-btn: 0.8px;
+  --duo-fs-btn-sm: 14px;   --duo-lh-btn-sm: 18px;   --duo-fw-btn-sm: 800;   --duo-ls-btn-sm: 0.4px;
+  /* 07 §4.7 的组件口径（与上面同值，只是换成组件语义名，便于组件 CSS 直读） */
+  --duo-fs-cta: var(--duo-fs-btn);        /* 主 CTA 15/800/.01em */
+  --duo-fs-card-title: var(--duo-fs-btn); /* 卡片标题 15/800 */
+  --duo-fs-body-sm: 14px;  --duo-lh-body-sm: 20px;  --duo-fw-body-sm: 600;   /* 正文（紧凑） */
+  --duo-fs-muted: 12px;    --duo-lh-muted: 16px;    --duo-fw-muted: 600;     /* 次要文字，字重下限 600 */
+  --duo-fs-chip: 11px;     --duo-lh-chip: 14px;     --duo-fw-chip: 800;      /* 徽章 */
+}
+
+/* --------------------------------------------------------------------------
+   C. 间距刻度（01 §3：Duolingo 事实刻度 = 4/8/12/16/20/24/32/40/48/64/96，基准 4px）
+   -------------------------------------------------------------------------- */
+:root {
+  --duo-space-0: 0;
+  --duo-space-1: 4px;    /* 图标与文字最小间隙 */
+  --duo-space-2: 8px;    /* 卡片内元素间距、chip 内边距 */
+  --duo-space-3: 12px;   /* 列表项纵向间距 */
+  --duo-space-4: 16px;   /* ★最高频：页面左右安全边距、卡片内边距 */
+  --duo-space-5: 20px;   /* 区块内分组间距 */
+  --duo-space-6: 24px;   /* 区块之间、modal margin */
+  --duo-space-8: 32px;   /* 大区块之间（桌面 grid gap 实测 32px） */
+  --duo-space-10: 40px;  /* 页面级区块分隔、modal padding-top */
+  --duo-space-12: 48px;  /* 页面顶部 / 底部大留白 */
+  --duo-space-16: 64px;  /* 桌面级分隔 */
+  --duo-space-24: 96px;  /* 营销级分隔 */
+  /* 光学微调值（不是刻度，但 Duolingo 高频使用，登记以免各处硬编码） */
+  --duo-space-opt-6: 6px;
+  --duo-space-opt-10: 10px;
+  --duo-space-opt-15: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   D. 圆角 / 描边 / lip 长度 / 控件高度 / 阴影
+   -------------------------------------------------------------------------- */
+:root {
+  /* 圆角刻度（01 §4）。规律：圆角与高度绑定 —— h26→r16、h32→r8、h48–50→r12、
+     modal→r16、进度条→r=h/2。**不要给同一个高度用两种圆角。**
+     ⚠ 不落地 01 §8 的裸名 `--radius-sm/md/lg`：styles.css:69-72 已用同名定义了
+       28/22/14/10（39 处消费者）。覆盖它们会静默改动全部旧卡片/按钮圆角，
+       超出本批授权 ⇒ 一律走 --duo-radius-*。 */
+  --duo-radius-xs: 4px;     /* 01 补齐的一档（Duolingo 生产用 2/5/6，太碎） */
+  --duo-radius-sm: 8px;     /* 小按钮 h32、30×30 图标按钮 */
+  --duo-radius-md: 12px;    /* ★默认：按钮 h50 / 卡片 / 输入框 / 48×48 图标按钮 */
+  --duo-radius-lg: 16px;    /* 模态框、chip(h26→胶囊)、桌面大卡片 */
+  --duo-radius-pill: 9999px;/* 胶囊标签、进度条高光、圆形关闭按钮 */
+  --duo-radius-full: 50%;   /* 头像、圆形按钮、徽标点 */
+  /* 角色名（07 §4.7 的语义 + 01 §4 的实测值；冲突时按裁决 1 取 01 的几何） */
+  --duo-radius-btn: var(--duo-radius-md);    /* 12px（07 §4.7 写 14px，几何以 01 为准） */
+  --duo-radius-input: var(--duo-radius-md);  /* 12px（两份文档一致） */
+  --duo-radius-card: var(--duo-radius-lg);   /* 16px（01 §6.5：桌面大卡 16px，卡内元素 12px） */
+  --duo-radius-chip: var(--duo-radius-lg);   /* 16px：h26 chip 用 r16 即成胶囊（01 §4） */
+  --duo-radius-modal: var(--duo-radius-lg);  /* 16px */
+  --duo-radius-popover: var(--duo-radius-md);/* 12px（01 §8 --popover-radius） */
+
+  /* 描边（卡片与控件统一 2px；01 §5 的核心机制之一） */
+  --duo-border-w: 2px;
+  --duo-border-w-sm: 1px;
+  --duo-border-w-ring: 3px;
+
+  /* lip（硬底边）长度 —— 裁决 2 命名：--duo-lip 是**长度**，颜色是 --duo-lip-color */
+  --duo-lip: 4px;                     /* 高度 ≥40px 的控件（04 §token） */
+  --duo-lip-sm: 2px;                  /* 高度 <40px：小方砖 48×48、徽章 26px */
+  --duo-lip-press: 0px;               /* :active → lip 归零（04 §130/§145：剪影底边守恒） */
+  --duo-lip-compact: 3px;             /* 矮视口 max-height:500px 与 44px 控件（07 §4.4） */
+  --duo-press-y: var(--duo-lip);      /* 按压位移 = 整整一个 lip ⇒ 底边纹丝不动，只有顶边下沉 */
+
+  /* 控件高度。⚠ 触控门禁：主交互元素必须 ≥44×44（regression-mobile.mjs TOUCH_MIN=44，
+     占比阈值 ≥95%）。26px 的 chip 若可点，必须靠 min-height:44px 或
+     .text-button / .ghost-link 触控豁免类兜住，否则逐页占比会被拉低。 */
+  --duo-touch-min: 44px;
+  --duo-cta-h: 52px;        /* 主 CTA：与既有 --pt-cta-h 契约同值；矮视口降到 44px */
+  --duo-btn-h: 50px;        /* 标准按钮（01 §8 [S2] 默认档实测 50px） */
+  --duo-btn-h-sm: 32px;     /* 小按钮：仅桌面/密集区，触屏上需豁免类 */
+  --duo-control-h: 44px;    /* 通用控件下限 */
+  --duo-chip-h: 26px;       /* Duolingo 桌面 chip 高度（见上面的触控警告） */
+  --duo-field-h: 48px;      /* 输入框（01 §8 --field-h） */
+  --duo-icon-btn: 48px;
+  --duo-progress-h: 16px;
+
+  /* 焦点 / 遮罩 / 阴影（07 §4.6：阴影色统一暖墨 rgba(23,16,8,…) = --duo-ink-night 的 RGB，
+     不用现有 rgba(31,42,80,…) 冷蓝 —— 那是冷暖对撞的第二来源） */
+  --duo-focus: var(--ui-accent-border, #0051B0);
+  --duo-focus-spacer: var(--ui-surface, #FFFFFF);
+  --duo-scrim: rgba(23, 16, 8, .42); /* 暖墨遮罩，非纯黑 */
+  --duo-shadow-float: 0 12px 32px rgba(23, 16, 8, .10); /* **仅**浮层/弹窗/抽屉；卡片零阴影 */
+  --duo-shadow-press: 0 2px 6px rgba(23, 16, 8, .08);   /* 按压接触阴影（可选） */
+  /* 硬底边阴影的成品值（组件可直接用；颜色仍由 --duo-lip-color 决定） */
+  --duo-shadow-lip: 0 var(--duo-lip) 0 var(--duo-lip-color);
+  --duo-shadow-lip-sm: 0 var(--duo-lip-sm) 0 var(--duo-lip-color);
+  /* 双环焦点：白隔离环在前 + 硬底边在后。只写白环会丢掉厚度感（07 §4.6） */
+  --duo-shadow-focus: 0 0 0 var(--duo-border-w-ring) var(--duo-focus-spacer),
+    0 var(--duo-lip) 0 var(--duo-lip-color);
+}
+
+/* --------------------------------------------------------------------------
+   E. 色板 · 第 0 层 种子（唯一可变入口）
+   theme.ts 把 --primary 以 inline custom property 写到 <html>，优先级高于本层，
+   因此 9 套预设 + 自定义色零 TS 改动即自动跟随（07 §7.2）。
+   默认态由主题桥提供，fallback 只在账号主题变量缺失时触发。
+   -------------------------------------------------------------------------- */
+:root {
+  --duo-seed: var(--ui-accent-strong, var(--duo-ink-deep));
+}
+
+/* --------------------------------------------------------------------------
+   F. 色板 · 中性阶 / 墨色 / 六家族 / 语义 / 表面 / 分节（07 §8，含裁决 2 改名）
+   -------------------------------------------------------------------------- */
+:root {
+  /* ── 暖纸中性阶（hue 76°–85°，chroma 0.008–0.022）──────────────────────
+     与强调色同温度：现有中性是冷蓝 hue 264°–275°，与橙 hue 38.5° 差约 225°
+     （近互补），互补并置互相压低纯度，是"看着脏"的色彩学根因（07 §1.3）。 */
+  --duo-n-0: #FFFFFF;   /* 卡面 / 浮层 / 按钮反白字                        1.00 */
+  --duo-n-1: #FEFBF5;   /* 页面底（暖纸，永不铺纯白）                      1.03 */
+  --duo-n-2: #F8F3EB;   /* 凹陷带 / 输入底 / 进度槽 / 表头底               1.10 */
+  --duo-n-3: #EEE7DD;   /* 卡片 2px 描边（装饰性，豁免 3.0）               1.23 */
+  --duo-n-4: #DBD3C8;   /* 分隔线 / hover 底 / 禁用底 / 拖拽槽             1.48 */
+  --duo-n-5: #969086;   /* 控件 2px 描边（vs n-0 = 3.17，过 1.4.11）       3.17 */
+  --duo-n-6: #797268;   /* 次要文字（4.75 / 4.60；**禁放 n-2**，那里只有 4.30）*/
+  --duo-n-7: #5C5448;   /* 正文（7.46 / 7.22 / 6.75）                          */
+  /* 07 §4.1 的阶梯到 n-7 为止；n-8 是最深档别名（= --duo-ink-night），
+     供需要 0..8 九级索引的消费者使用，不引入新色值。 */
+  --duo-n-8: var(--duo-ink-night);
+
+  /* 墨色 3 档（hue 70°–77°；不用纯黑 —— 纯黑在暖纸上产生油墨硬边） */
+  --duo-ink-title: #3E3427;   /* 标题 / 卡片名 / 关键数字        12.17 */
+  --duo-ink-deep:  #261E12;   /* 大标题；500 档上的次选文字      16.45 */
+  --duo-ink-night: #171008;   /* 500 档上的首选文字；暗带底      18.85 */
+
+  /* ── 品牌家族 flame（100% 由 seed 派生，跟随主题）──────────────────────
+     统一派生公式（六家族一致，只有 hue 不同）：
+       900 = mix(seed, #000, 22%)   → ΔL −0.093，chroma 保留 82%，hue 偏移 <1°
+       800 = mix(seed, #000, 12%)
+       100 = oklch(0.962, 0.040, H)   200 = oklch(0.915, 0.062, H)
+       300 = oklch(0.862, 0.085, H)   500 = oklch(L700 + 0.128, C700, H)
+     下面先给 color-mix 兜底值（仓库已有 107 处同款用法），再由 @supports
+     覆盖为色相锁定版，所有明暗档都保留账号主题的色相关系。 */
+  --duo-flame-700: var(--duo-seed);
+  --duo-flame-900: color-mix(in srgb, var(--duo-seed) 78%, #000);
+  --duo-flame-800: color-mix(in srgb, var(--duo-seed) 88%, #000);
+  --duo-flame-100: color-mix(in srgb, var(--duo-seed) 8%,  #FFF);      /* #FCF2ED 800字 5.20 */
+  --duo-flame-200: color-mix(in srgb, var(--duo-seed) 18%, #FFF);      /* #F7DDD1 */
+  --duo-flame-300: color-mix(in srgb, var(--duo-seed) 30%, #FFF);      /* #F1C7B2 */
+  --duo-flame-500: var(--duo-seed);   /* 安全降级：无相对色语法时亮档=深档，白字仍达标 */
+
+  /* ── 五个固定语义家族（不随主题变，与 theme.ts SEMANTIC 同哲学）──────── */
+
+  /* success / 练习 · hue 147.5° */
+  --duo-leaf-100: #E2FAE3;  --duo-leaf-200: #C8EFCC;  --duo-leaf-300: #ADE1B2;
+  --duo-leaf-500: #42AE58;  --duo-leaf-700: #008631;  --duo-leaf-800: #00762B;
+  --duo-leaf-900: #006926;
+
+  /* warning / 奖励 · hue 76.3° */
+  --duo-amber-100: #FFF0D5; --duo-amber-200: #FBDEB5; --duo-amber-300: #F2CB92;
+  --duo-amber-500: #C5913C; --duo-amber-700: #9C6A00; --duo-amber-800: #895D00;
+  --duo-amber-900: #7A5300;
+
+  /* error / 危险 · hue 11.9°（裁决 4：特意从 27° 推开 —— 与品牌橙差 26.6°，
+     否则"错误红"会被儿童读成"品牌橙"，无法区分主行动与危险） */
+  --duo-berry-100: #FFE8EB; --duo-berry-200: #FFD3D8; --duo-berry-300: #FFBBC3;
+  --duo-berry-500: #FF6582; --duo-berry-700: #D3395D; --duo-berry-800: #BA3252;
+  --duo-berry-900: #A52C49;
+
+  /* info / 系统 · hue 252.3° */
+  --duo-sky-100: #E0F5FF;   --duo-sky-200: #C6E6FF;   --duo-sky-300: #AAD6FF;
+  --duo-sky-500: #3F9FFF;   --duo-sky-700: #0076D5;   --duo-sky-800: #0068BB;
+  --duo-sky-900: #005CA6;
+
+  /* skill / 技能 · hue 290.2°（统一 theme.ts 的 #E16A55 与 styles.css 的
+     #7C5CE8 这对矛盾定义；技能一律走紫，#E16A55 退役 —— H6） */
+  --duo-grape-100: #F2EFFF; --duo-grape-200: #E2DDFF; --duo-grape-300: #D0C9FF;
+  --duo-grape-500: #A287FF; --duo-grape-700: #7D5EE0; --duo-grape-800: #6E53C5;
+  --duo-grape-900: #6249AF;
+
+  /* ── 语义别名（对接现有契约名） ── */
+  --duo-brand:          var(--duo-seed);            /* ← --brand / --sd-wood   2.87 → 4.65 */
+  --duo-brand-bright:   var(--duo-flame-500);       /* ← #FE6A2E 品牌识别色，ΔE 0.0099 */
+  --duo-success:        var(--duo-leaf-700);        /* ← --practice #30B879    2.54 → 4.71 */
+  --duo-success-bright: var(--duo-leaf-500);        /* ← --moss #34C77B        2.19 → 墨字 6.67 */
+  --duo-warning:        var(--duo-amber-700);       /* ← --reward #F3B73F      1.80 → 4.69 */
+  --duo-warning-bright: var(--duo-amber-500);       /* ← --amber #FFC24B       1.61 → 墨字 6.72 */
+  --duo-error:          var(--duo-berry-700);       /* ← --danger #D75C65      3.74 → 4.65 */
+  --duo-error-bright:   var(--duo-berry-500);       /* ← --pt-danger/--sd-berry #FF5A4D 3.08 */
+  --duo-info:           var(--duo-sky-700);         /* ← --info #55A6D9        2.68 → 4.61 */
+  --duo-skill:          var(--duo-grape-700);       /* ← --skill #E16A55       3.28 → 4.62 */
+
+  /* ── 表面 / 文字角色（桥到现有主题契约；G 段已把默认值改成暖纸，故这里
+        解析出来的是暖轴值，用户选主题时由 theme.ts 的 inline 覆盖接管） ── */
+  --duo-bg-page:     var(--bg,           #FEFBF5);
+  --duo-bg-surface:  var(--surface,      #FFFFFF);
+  --duo-bg-sunk:     var(--surface-soft, #F8F3EB);
+  --duo-border:      var(--border,       #EEE7DD);   /* 卡片，装饰性 */
+  --duo-border-ctl:  #969086;                        /* 控件，必须 ≥3.0，**不随主题变** */
+  --duo-text-title:  var(--text,         #3E3427);
+  --duo-text-body:   var(--ink,          #5C5448);
+  --duo-text-muted:  var(--text-muted,   #797268);
+  --duo-text-on-solid: #FFFFFF;                      /* 只配 700/800/900 档（R1） */
+  --duo-text-on-bright: var(--duo-ink-night);        /* 只配 500 档（R2） */
+
+  /* ── 分节色（沿用 styles.css:704-707 的容器契约，只换值） ── */
+  --section-practice: var(--duo-leaf-700);   /* #34C77B 2.19 → 4.71 */
+  --section-reward:   var(--duo-amber-700);  /* #FFC24B 1.61 → 4.69 */
+  --section-skill:    var(--duo-grape-700);  /* #7C5CE8 4.61 → 4.62 */
+  --section-system:   var(--duo-sky-700);    /* #3B82F6 3.68 → 4.61 */
+  --section-accent:   var(--duo-seed);
+}
+
+/* --------------------------------------------------------------------------
+   G. 浅色模式下的四个角色变量（组件只认这四个，不直接引家族档）
+   放在暗带之前：`:root` 与 `.duo-band-dark` 特异度同为 (0,1,0)，若有人把
+   .duo-band-dark 挂到 <html> 上，靠后的暗带块才能赢（07 §8 原顺序相反）。
+   -------------------------------------------------------------------------- */
+:root {
+  --duo-face:        var(--duo-flame-700);   /* 填充：白字 4.65 ✓ */
+  --duo-accent-text: var(--duo-flame-800);   /* 强调色作文字：on 白 5.73 ✓ */
+  --duo-lip-color:   var(--duo-flame-900);   /* 硬底边：白字 6.89 ✓，vs 填充 1.48 */
+  --duo-tint:        var(--duo-flame-100);   /* 弱提示底：ink-title 10.48，800 字 4.94 */
+  --duo-lip-color-disabled: var(--duo-n-4);  /* 禁用底边：高度保持 4px 不变，避免布局跳动 */
+}
+
+/* 相对色语法可用时：把 flame 的浅档与亮档换成色相锁定版。
+   与 color-mix 兜底版的实测差（默认 seed #D14300）：
+     100 档 #FCF2ED → #FFEADF，ΔE_oklch 0.0222（刚过可辨阈，观感几乎相同）
+     500 档 #D14300 → #FF6E3D，ΔE_oklch 0.1286（**这才是本块的主要收益**：
+            兜底态亮档塌回深档，品牌亮橙消失；本块把它还原成 ΔE 0.0099 于
+            现品牌 #FE6A2E 的亮橙）
+   自定义主题下差别更大：srgb 混白会让色相漂 1–10°、chroma 掉到 0.11–0.14，
+   oklch 版则严格保持 seed 的色相与饱和度。                                    */
+@supports (color: oklch(from red calc(l + 0.1) c h)) {
+  :root {
+    --duo-flame-100: oklch(from var(--duo-seed) 0.962 0.040 h);
+    --duo-flame-200: oklch(from var(--duo-seed) 0.915 0.062 h);
+    --duo-flame-300: oklch(from var(--duo-seed) 0.862 0.085 h);
+    --duo-flame-500: oklch(from var(--duo-seed) calc(l + 0.128) c h);
+    /* 自定义主题下 darkenUntilReadable 会掉 chroma（#FFC800 → #816600 掉 39%），
+       亮档补 15% chroma 找回一点精神；6 个抽样色实测全在 sRGB gamut 内，
+       墨字对比仍有 5.65–6.08。预设主题不受影响（其 seed 本就饱和）。
+       ⚠ M1（P2，未落地）：若要补偿，写成 calc(c * 1.15)，需主代理裁决后再改。 */
+  }
+}
+
+/* --------------------------------------------------------------------------
+   H. 暗带（裁决 5：局部启用，挂容器类，**不挂 <html>**，与浅色主题 / 9 套预设 /
+      11 套皮肤共存）。用途：庆祝页、舞台演出、夜间练习、成就墙、视频回放、
+      Onboarding 收尾幕。分层靠 2px 描边而非明度差（d-card vs d-page 只有 1.09）。
+   ⚠ 暗带禁用 700 档（vs d-card 仅 3.71–3.79）与 800 档（on d-tint 仅 2.63–2.73），
+     强调色一律用 500 档，其上文字一律 --duo-ink-night（6.67–6.84）。
+   ⚠ d-lip 上的墨字只有 4.25–4.34 ✗ ⇒ d-lip 是阴影层，永不承载文字。
+   -------------------------------------------------------------------------- */
+.duo-band-dark {
+  --duo-d-page: #120F0A;          --duo-d-card: #1D1912;
+  --duo-d-sunk: #0C0A06;          --duo-d-border: #3A342C;
+  --duo-d-border-strong: #554F46; --duo-d-muted: #918B83;   /* 5.19 on card */
+  --duo-d-body: #CCC6BD;          /* 10.32 */
+  --duo-d-title: #EFEAE4;         /* 14.63 */
+
+  /* 暗带角色反转：强调色作文字/填充都升到 500 档 */
+  --duo-bg-page: var(--duo-d-page);
+  --duo-bg-surface: var(--duo-d-card);
+  --duo-bg-sunk: var(--duo-d-sunk);
+  --duo-border: var(--duo-d-border);
+  --duo-border-ctl: var(--duo-d-border-strong);
+  --duo-text-title: var(--duo-d-title);
+  --duo-text-body: var(--duo-d-body);
+  --duo-text-muted: var(--duo-d-muted);
+  --duo-text-on-solid: var(--duo-ink-night);   /* 填充换成 500 档，文字换成墨 */
+  --duo-face: var(--duo-flame-500);
+  --duo-accent-text: var(--duo-flame-500);
+  --duo-lip-color: color-mix(in srgb, var(--duo-flame-500) 78%, #000);   /* #C75630 */
+  --duo-tint: color-mix(in srgb, var(--duo-flame-700) 14%, var(--duo-d-card)); /* #361F0F */
+  --duo-lip-color-disabled: var(--duo-d-border);
+  --duo-scrim: rgba(12, 10, 6, .58);
+}
+
+/* 暗带降级兜底（07 §5.2 / H7，**必需**）：无相对色语法时 --duo-flame-500 会塌回
+   等于 seed（#D14300），此时"墨字 on 500"实测只有 4.05 ✗。必须把文字切回白色
+   （4.65 ✓）、lip 切回 900 档（白字 6.89 ✓）。这条不写就会在旧浏览器上静默违规。
+   表达式与上面的正向 @supports 完全一致，保证两态互补、不留第三种可能。 */
+@supports not (color: oklch(from red calc(l + 0.1) c h)) {
+  .duo-band-dark {
+    --duo-text-on-solid: #FFFFFF;
+    --duo-lip-color: var(--duo-flame-900);
+    --duo-accent-text: var(--duo-flame-500);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   I. 过渡别名（只兜"不冲突"的旧名，W3 迁移完成后整段删除）
+   ⚠ 唯一无法兜的是 07 号的 `--duo-lip`（那里是颜色，这里是长度）——
+     见文件头裁决 2 的警告。
+   -------------------------------------------------------------------------- */
+:root {
+  --duo-lip-h: var(--duo-lip);                  /* 07 旧名 → 长度 */
+  --duo-lip-h-press: var(--duo-lip-press);      /* 07 旧名 → 长度 */
+  --duo-lip-h-compact: var(--duo-lip-compact);  /* 07 旧名 → 长度 */
+  --duo-lip-disabled: var(--duo-lip-color-disabled); /* 07 旧名（颜色，不冲突） */
+  --duo-accent-fill: var(--duo-face);           /* 07 旧名 → 填充色 */
+
+  /* 01 §8 的裸名刻度（**只登记 styles.css 里没有同名的**）。
+     ⚠ 不登记 --radius-sm/md/lg/xl（styles.css:69-72 = 10/14/22/28，39 处消费者）、
+       --nav-h（styles.css:96 = 56px，5 处）、--font-display（styles.css:64，24 处）：
+       覆盖它们会静默改动全部旧组件，超出本批授权。写新 CSS 时请用 --duo-* 名。 */
+  --space-0: var(--duo-space-0);   --space-1: var(--duo-space-1);
+  --space-2: var(--duo-space-2);   --space-3: var(--duo-space-3);
+  --space-4: var(--duo-space-4);   --space-5: var(--duo-space-5);
+  --space-6: var(--duo-space-6);   --space-8: var(--duo-space-8);
+  --space-10: var(--duo-space-10); --space-12: var(--duo-space-12);
+  --space-16: var(--duo-space-16); --space-24: var(--duo-space-24);
+
+  --radius-xs: var(--duo-radius-xs);     /* 4px：styles.css 无此名，安全 */
+  --radius-pill: var(--duo-radius-pill); /* 9999px：styles.css 无此名，安全 */
+  --radius-full: var(--duo-radius-full);
+
+  --font-ui: var(--duo-font-ui);
+
+  --border-w: var(--duo-border-w);  --border-w-sm: var(--duo-border-w-sm);
+  --border-w-ring: var(--duo-border-w-ring);
+  --lip-w: var(--duo-lip);          --lip-w-sm: var(--duo-lip-sm);
+  --shadow-lip: var(--duo-shadow-lip);
+  --shadow-lip-sm: var(--duo-shadow-lip-sm);
+
+  --fs-display: var(--duo-fs-display); --lh-display: var(--duo-lh-display);
+  --fw-display: var(--duo-fw-display); --ls-display: var(--duo-ls-display);
+  --fs-title: var(--duo-fs-title);     --lh-title: var(--duo-lh-title);
+  --fw-title: var(--duo-fw-title);
+  --fs-h1: var(--duo-fs-h1); --lh-h1: var(--duo-lh-h1); --fw-h1: var(--duo-fw-h1);
+  --fs-h2: var(--duo-fs-h2); --lh-h2: var(--duo-lh-h2); --fw-h2: var(--duo-fw-h2);
+  --fs-h3: var(--duo-fs-h3); --lh-h3: var(--duo-lh-h3); --fw-h3: var(--duo-fw-h3);
+  --fs-body: var(--duo-fs-body); --lh-body: var(--duo-lh-body); --fw-body: var(--duo-fw-body);
+  --fs-body-lg: var(--duo-fs-body-lg); --lh-body-lg: var(--duo-lh-body-lg);
+  --fw-body-lg: var(--duo-fw-body-lg);
+  --fs-caption: var(--duo-fs-caption); --lh-caption: var(--duo-lh-caption);
+  --fw-caption: var(--duo-fw-caption);
+  --fs-meta: var(--duo-fs-meta); --lh-meta: var(--duo-lh-meta); --fw-meta: var(--duo-fw-meta);
+  --fs-btn: var(--duo-fs-btn); --lh-btn: var(--duo-lh-btn); --fw-btn: var(--duo-fw-btn);
+  --ls-btn: var(--duo-ls-btn);
+  --fs-btn-sm: var(--duo-fs-btn-sm); --lh-btn-sm: var(--duo-lh-btn-sm);
+  --fw-btn-sm: var(--duo-fw-btn-sm); --ls-btn-sm: var(--duo-ls-btn-sm);
+
+  --btn-h: var(--duo-btn-h);         --btn-radius: var(--duo-radius-btn);
+  --btn-h-sm: var(--duo-btn-h-sm);   --btn-radius-sm: var(--duo-radius-sm);
+  --field-h: var(--duo-field-h);     --icon-btn: var(--duo-icon-btn);
+  --progress-h: var(--duo-progress-h);
+  --modal-radius: var(--duo-radius-modal);
+  --popover-radius: var(--duo-radius-popover);
+}
+
+/* 中文：清掉英文专属的字距与大写（Duolingo 用 [lang=ar] 做同一件事，01 §2.4）。
+   这里只清字距，不动任何尺寸；text-transform 由组件层各自负责不开。 */
+[lang='zh'] .duo-btn,
+[lang='zh'] .duo-cta,
+[lang='zh'] .duo-label,
+[lang='zh'] .duo-chip,
+[lang='zh'] .duo-nav-item,
+[lang='zh'] .duo-nav-link {
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   J. 旧变量默认值收口（07 §7.8 表 + §7.3 主色分裂 B1）
+   --------------------------------------------------------------------------
+   为什么写在**这里**而不是改 styles.css / stardew.css / prototype-theme.css：
+   本批文件所有权互斥，那三个文件属 W2-2；且本文件导入在它们之后，同特异度
+   `:root` 后者胜 ⇒ 覆盖默认值等效于改源，且一处可回滚。
+   （theme.ts 的 legacyVarBridges 会在用户选了主题时用 inline 覆盖它们，不冲突。）
+
+   ⚠ 这一段会产生本批**第一次全站视觉变化**（冷蓝底 → 暖纸底、亮橙 → 深橙），
+     需按 07 §10 步骤 3 跑 9 页 × 7 视口回归截图对比。
+   ========================================================================== */
+:root {
+  /* ── J1. P3 新 token 层（stardew.css:5803-5819 的默认值）─────────────────
+     目标：让「无偏好」=「默认预设 tangarine」=「样式表默认值」三者逐项同值
+     （裁决 3 / 07 §9.1 的 B1+B2）。下列每个值都等于
+     src/lib/theme.ts 里 resolveThemeTokens(null) 的返回项。                */
+  --bg: var(--ui-canvas, var(--duo-n-1));
+  --surface: var(--ui-surface, var(--duo-n-0));
+  --surface-soft: var(--ui-accent-soft, var(--duo-n-2));
+  --text: var(--ui-text, var(--duo-ink-title));
+  --text-muted: var(--ui-muted, var(--duo-n-6));
+  --border: var(--ui-border, var(--duo-n-3));
+  --primary: var(--ui-accent-strong, var(--duo-seed));
+  --primary-soft: var(--ui-accent-soft, var(--duo-flame-100));
+  --primary-hover: var(--ui-accent-border, var(--duo-seed));
+  --on-primary: var(--ui-on-accent, var(--duo-text-on-solid));
+  /* 语义色跟随主题桥接；新组件优先读取 --duo-* 语义层。 */
+  --practice: var(--ui-secondary, var(--duo-success));
+  --reward: var(--ui-accent-strong, var(--duo-warning));
+  --skill: var(--ui-accent-strong, var(--duo-skill));
+  --info: var(--ui-accent-strong, var(--duo-info));
+  --danger: var(--duo-error);
+
+  /* ── J2. styles.css 旧色板（07 §7.8 表逐行）─────────────────────────── */
+  --paper: var(--duo-n-1);          /* was #F7F8FC（冷）→ #FEFBF5 */
+  --paper-raised: var(--duo-n-0);   /* #FFFFFF 不变，显式钉住 */
+  --paper-sunk: var(--duo-n-2);     /* was #EFF2F8（冷）→ #F8F3EB */
+  --line: var(--duo-n-3);           /* was #EDF0F6（冷）→ #EEE7DD */
+  --line-strong: var(--duo-n-4);    /* was #DCE2EE（冷）→ #DBD3C8 */
+  --ink: var(--duo-n-7);            /* was #5B6478（冷）→ #5C5448 */
+  --ink-strong: var(--duo-ink-title); /* was #1F2749（冷）→ #3E3427 */
+  --ink-soft: var(--duo-n-6);       /* was #5B6478 → #797268（4.60 ✓） */
+  --ink-faint: var(--duo-n-6);      /* was #6B7690 → #797268 */
+
+  /* --brand 与 --primary 同源，所有旧组件都跟随账号主题，不再留咖啡色 fallback。 */
+  --brand: var(--ui-accent);
+  --brand-deep: var(--ui-accent-border);
+  --sd-wood: var(--brand);
+  --sd-wood-dark: var(--brand-deep);
+
+  /* Wave 2 原型测量令牌里的文字/图标/输入底（07 §7.8） */
+  --p-icon-gray: var(--duo-n-6);   /* was #8A8FA6（3.20 ✗）→ #797268（4.60 ✓） */
+  --p-search-bg: var(--duo-n-2);   /* was #F2F4F8（冷）→ #F8F3EB */
+  --p-text-secondary: var(--duo-n-6); /* was #858BA8（3.36 ✗）；--pt-text-secondary 经
+                                         var(--p-text-secondary) 间接生效，一并钉住 */
+
+  /* 阴影：冷蓝 rgba(31,42,80,…) / rgba(20,30,60,…) → 暖墨 rgba(23,16,8,…)
+     （= --duo-ink-night 的 RGB）。几何（偏移/模糊）一律不变，只换色相。 */
+  --shadow-card: 0 1px 2px rgba(23, 16, 8, .04), 0 12px 30px rgba(23, 16, 8, .06);
+  --shadow-lift: 0 2px 4px rgba(23, 16, 8, .05), 0 18px 42px rgba(23, 16, 8, .10);
+  --shadow-pine: 0 20px 44px rgba(23, 16, 8, .22);
+  --p-shadow-card: 0 8px 30px rgba(23, 16, 8, .05);
+  --p-shadow-card-mobile: 0 6px 24px rgba(23, 16, 8, .04);
+  --sd-shadow-panel: 0 2px 8px rgba(23, 16, 8, .06);
+  --sd-shadow-lift: 0 6px 20px rgba(23, 16, 8, .10);
+  /* CTA 彩色投影跟着品牌橙走（旧值是 #FE6A2E 的 rgb），否则新橙按钮配旧橙光晕。
+     注：07 §4.6 的口径是"卡片零阴影、阴影只给浮层"，CTA 光晕本身属待废除项，
+     这里只做同色收口，废不废由 duo-cta / duo-components 的负责人决定。 */
+  --pt-shadow-cta: 0 8px 20px rgba(209, 67, 0, .3);
+}
+
+/* prototype-theme.css 的 --pt-* 层（07 §7.8 表列了两条文字色；另附 danger 收口） */
+:root {
+  --pt-text-secondary: var(--duo-n-6); /* was var(--p-text-secondary, #858BA8) → #797268 */
+  --pt-text-faint: var(--duo-n-5);     /* was #A0A2B1（2.53 ✗）→ #969086（仅非文字用途；
+                                          作文字时请用 --duo-n-6，n-5 只有 3.17） */
+  --pt-shadow-lift: 0 12px 30px rgba(23, 16, 8, .08); /* was rgba(20,30,60,.08) */
+  /* 07 §7.8 表未列这两条，但附录 B 列了：--sd-berry 收口到 berry-700 后，
+     若 --pt-danger 仍是 #FF5A4D（3.08 ✗）就会同屏两种错误红，故一并收口。 */
+  --pt-danger: var(--duo-berry-700);      /* was #FF5A4D（3.08 ✗）→ #D3395D（4.65 ✓） */
+  --pt-danger-soft: var(--duo-berry-100); /* was #FFF3F1 → #FFE8EB */
+}
+
+/* stardew.css 的 --sd-* 层（07 §7.8 表逐行） */
+:root {
+  --sd-parchment-deep: var(--duo-n-2);      /* was #F7F8FC（冷）→ #F8F3EB */
+  --sd-line-warm: var(--duo-n-3);           /* was #EDF0F6（名为 warm 实为冷，X5）→ #EEE7DD */
+  --sd-ink: var(--duo-n-7);                 /* was #5B6478 → #5C5448 */
+  --sd-ink-strong: var(--duo-ink-title);    /* was #1F2749 → #3E3427 */
+  --sd-gold: var(--duo-amber-500);          /* was #FFC24B（1.61 ✗）→ #C5913C（装饰档）。
+                                               ⚠ 承载文字时请改用 --duo-warning #9C6A00（4.69 ✓） */
+  --sd-berry: var(--duo-berry-700);         /* was #FF5A4D（3.08 ✗）→ #D3395D（4.65 ✓） */
+  --sd-skill-purple: var(--duo-grape-700);  /* was #7C5CE8 → #7D5EE0（统一 H6 的矛盾定义） */
+}
+
+/* --------------------------------------------------------------------------
+   K. 刻意**没有**在本层收口的旧变量（留给迁移批，避免超出授权范围）
+   --------------------------------------------------------------------------
+   --clay / --clay-ink / --clay-soft（#FE6427 / #D64E15 / #FDEEE2）
+     + styles.css:171-190 的 @supports(display-p3) 冷色/亮橙副本
+   --moss / --moss-soft（#34C77B）、--amber / --amber-deep / --amber-soft（#FFC24B）
+   --pine / --pine-deep / --pine-ink（深海军蓝面板 #2A3357）
+   --sd-wood-light（#FF9D5E）、--sd-sky* 、--sd-night、--sd-section-*
+   --p-cta-grad / -mobile / -queen（三套橙渐变，07 附录 B 判为"废除渐变"）
+   --p-tint-blue/-pink/-cream/-purple/-mint、--p-practice-green、--p-ring-green-*、
+   --p-skill-purple、--p-tag-purple-grad、--p-reward-yellow、--p-notify-dot
+   理由与风险见 docs/duo-redo/impl-wave2-1.md 的「不属于我范围的问题」。
+   -------------------------------------------------------------------------- */
+
+/* 主题清理最终桥：组件 fallback 只回到语义 token，不再回退到咖啡/暗橙字面量。 */
+:root {
+  --ui-theme-surface: var(--ui-surface, var(--duo-n-0));
+  --ui-theme-canvas: var(--ui-canvas, var(--duo-n-1));
+  --ui-theme-border: var(--ui-border, var(--duo-n-3));
+  --ui-theme-text: var(--ui-text, var(--duo-ink-title));
+  --ui-theme-muted: var(--ui-muted, var(--duo-n-6));
+  --ui-theme-accent: var(--ui-accent, var(--duo-face));
+  --ui-theme-accent-strong: var(--ui-accent-strong, var(--duo-accent-text));
+  --ui-theme-accent-soft: var(--ui-accent-soft, var(--duo-tint));
+  --ui-theme-success: var(--ui-secondary, var(--duo-success));
+  --ui-theme-success-soft: var(--ui-secondary-soft, var(--duo-leaf-100));
+
+  /* Shared card geometry: page-specific grids may change tracks, never the frame. */
+  --ui-card-surface: var(--ui-surface, var(--duo-bg-surface));
+  --ui-card-border: var(--ui-border, var(--duo-border));
+  --ui-card-radius: var(--duo-radius-card);
+  --ui-card-padding: var(--duo-space-4);
+}
+

@@ -1,0 +1,19 @@
+.weekly-progress-summary { display: grid; gap: 12px; }
+.weekly-progress-summary-head, .weekly-progress-feedback-head, .weekly-progress-feedback-link, .weekly-progress-offline { display: flex; align-items: center; gap: 8px; }
+.weekly-progress-summary-head { justify-content: space-between; }
+.weekly-progress-summary h2 { margin: 0; font-size: 18px; }
+.weekly-progress-source { color: var(--ink-faint); font-size: 12px; }
+.weekly-progress-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.weekly-progress-metric { display: grid; gap: 2px; padding: 10px; background: color-mix(in srgb, var(--paper, #fff) 85%, var(--sd-orange, #f39a41)); border-radius: 12px; }
+.weekly-progress-metric span, .weekly-progress-metric small, .weekly-progress-feedback small, .weekly-progress-state, .weekly-progress-offline { color: var(--ink-faint); font-size: 12px; }
+.weekly-progress-metric b { font-size: 17px; }
+.weekly-progress-feedback { display: grid; gap: 6px; }
+.weekly-progress-feedback-head { justify-content: space-between; font-size: 13px; }
+.weekly-progress-feedback ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.weekly-progress-feedback li { display: flex; justify-content: space-between; gap: 10px; }
+.weekly-progress-state, .weekly-progress-offline { margin: 0; }
+.weekly-progress-summary .weekly-progress-feedback-link.text-button { justify-content: flex-start; min-height: 44px; }
+.weekly-progress-summary.is-compact { gap: 8px; }
+.weekly-progress-summary.is-compact .weekly-progress-metrics { display: flex; flex-wrap: wrap; }
+.weekly-progress-summary.is-compact .weekly-progress-metric { display: flex; align-items: baseline; gap: 8px; padding: 0; background: none; }
+@media (max-width: 480px) { .weekly-progress-summary-head { align-items: flex-start; flex-direction: column; } }

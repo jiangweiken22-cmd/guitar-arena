@@ -1,0 +1,8 @@
+.practice-pdf-canvas { position: relative; width: 100%; min-height: 180px; overflow: auto; background: #fff; color: #242424; }
+.practice-pdf-canvas canvas { display: block; margin: 0 auto; }
+.practice-pdf-canvas p { position: absolute; top: 1rem; left: 1rem; right: 1rem; }
+.score-viewer-pdf .practice-pdf-canvas { height: 100%; }
+.score-viewer-overlay.is-focus-mode .score-viewer-heading,
+.score-viewer-overlay.is-focus-mode .score-viewer-tabs { display: none; }
+.score-viewer-overlay.is-focus-mode .score-viewer-toolbar { min-height: 48px; }
+.score-viewer-overlay .practice-focus-toggle { min-height: 44px; padding: 8px 12px; }

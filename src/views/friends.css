@@ -1,0 +1,612 @@
+/* ==========================================================================
+   伙伴页(练习伙伴)· 按原型正确图重建
+   结构:页头(标题+副题+「N位同班伙伴」胶囊+胖哒/墨墨插画+刷新) → 主区两栏:
+   左=伙伴卡(角色圆头像+名字+角色名+同班徽章 | 今日状态卡 | 待开始→练习中→今日完成
+   三步进度 | 在练曲目行 | 积分/乐力值/累计练习三统计 | 提醒一下+一起练习),
+   右=一起练卡(心形图标+说明 | 大圆环 今日练习进度 | +10 一起练奖励 | 规则说明)。
+   纪律:色值一律走 --p-* 或下方页面级 --friends-* 令牌;卡片无边框仅软阴影;
+   触控区 ≥44px;不用 overflow 掩盖布局溢出。
+   ========================================================================== */
+
+.friends-page {
+  max-width: 1560px;
+  margin-inline: auto;
+  padding-bottom: 48px;
+  /* ── 页面级令牌:本页新色值只在这里登记,规则内一律 var() 引用 ── */
+  --friends-ink: var(--p-text-primary, #0A1430);
+  --friends-muted: var(--p-text-secondary, #858BA8);
+  --friends-panel: var(--paper-raised, #FFFFFF);
+  --friends-orange: var(--ui-accent);
+  --friends-orange-ink: var(--ui-accent-strong);
+  --friends-soft: var(--p-search-bg, #F2F4F8);
+  --friends-blue-tint: var(--p-tint-blue, #EDF7FE);
+  --friends-cream: var(--p-tint-cream, #FEF7EA);
+  --friends-pink: var(--p-tint-pink, #FEEEF6);
+  --friends-purple: var(--p-tint-purple, #EEE6FC);
+  --friends-mint: var(--moss-soft, #E9F6EE);
+  --friends-mint-ink: var(--moss, #34C77B);
+  --friends-purple-ink: var(--p-skill-purple, #9A72F2);
+  --friends-icon-gray: var(--p-icon-gray, #8A8FA6);
+  --friends-note-blue: var(--section-system, #3B82F6);
+  --friends-gold: #F0A42C;
+  --friends-avatar-bg: #FDF0E2;
+  --friends-status-bg: #EFF1FA;
+  --friends-step-pending: #EDF0F7;
+  --friends-line: #E6EAF2;
+  --friends-ring-track: #E9ECF4;
+  --friends-quiet-border: #FFD6BF;
+  --friends-quiet-bg: #FFF9F4;
+}
+
+/* ── 页头:标题/副题/人数胶囊在左,角色插画与刷新在右,直接坐在页面底色上 ── */
+.friends-page-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  margin: 4px 0 20px;
+  padding: 18px 16px;
+  border-radius: var(--p-radius-card, 22px);
+  overflow: hidden;
+  /* 2026-10-03 计划 F:伙伴场景背景(「遇到伙伴」公开插画,淡处理不压文字) */
+  background:
+    linear-gradient(105deg, rgba(253, 250, 246, .94) 30%, rgba(253, 250, 246, .62) 62%, rgba(253, 250, 246, .18) 100%),
+    var(--friends-hero-bg, none) right center / cover no-repeat,
+    linear-gradient(135deg, #FDF6EA, #F3EFFF);
+  border: 1px solid var(--border, #ECE9F6);
+}
+.friends-hero-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.friends-page-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--friends-ink);
+  font-size: clamp(28px, 2.4vw, 38px);
+  letter-spacing: -.02em;
+}
+.friends-page-head h1 svg { color: var(--friends-orange); stroke-width: 2.2; }
+.friends-hero-sub { margin: 0; color: var(--friends-muted); font-size: 15px; line-height: 1.55; }
+.friends-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 17px;
+  border-radius: 999px;
+  background: var(--friends-panel);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+  color: var(--friends-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.friends-count-pill svg { color: var(--friends-muted); }
+.friends-hero-art { flex: 0 0 auto; display: flex; align-items: flex-end; pointer-events: none; }
+.friends-hero-art img { object-fit: contain; filter: drop-shadow(0 10px 16px rgba(70, 90, 160, .16)); }
+.friends-hero-lead { height: 172px; }
+.friends-hero-buddy { height: 152px; margin-left: -14px; }
+.friends-hero-note {
+  align-self: center;
+  color: var(--friends-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  opacity: .85;
+  white-space: nowrap;
+}
+.friends-hero-note-a { margin-right: 8px; margin-bottom: 58px; transform: rotate(-7deg); }
+.friends-hero-note-b { margin-left: 8px; margin-bottom: 66px; transform: rotate(6deg); }
+.friends-refresh {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 19px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.friends-refresh:not(:disabled) {
+  border-color: var(--friends-quiet-border);
+  color: var(--friends-orange-ink);
+  background: var(--friends-quiet-bg);
+}
+.friends-spin { animation: friends-spin .8s linear infinite; }
+@keyframes friends-spin { to { transform: rotate(360deg); } }
+
+/* ── 主区两栏:伙伴卡列表 + 一起练卡 ── */
+.friends-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 352px);
+  gap: 18px;
+  align-items: start;
+}
+.friends-list { display: grid; gap: 18px; min-width: 0; }
+
+/* ── 伙伴卡 ── */
+.friend-card {
+  position: relative;
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--friends-panel);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+.friend-card-head { display: flex; align-items: center; gap: 15px; min-width: 0; }
+.friend-avatar {
+  width: 86px;
+  height: 86px;
+  flex: 0 0 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, var(--friends-panel), var(--friends-avatar-bg));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.friend-avatar img { width: 92%; height: 92%; object-fit: contain; }
+.friend-avatar-unavailable { max-width: 100%; padding: 8px; color: var(--friends-muted); font-size: 12px; line-height: 1.4; text-align: center; }
+.friend-name { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* 伙伴昵称是身份文字:长名字换行完整显示，不再单行截断(与在练曲目同一口径) */
+.friend-name > b {
+  max-width: 100%;
+  color: var(--friends-ink);
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.friend-name > small { color: var(--friends-muted); font-size: 13px; }
+.friend-class-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--friends-cream);
+  color: var(--friends-orange-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.friend-status-card {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px 18px;
+  border-radius: 18px;
+  background: var(--friends-status-bg);
+}
+.friend-status-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background: var(--friends-panel);
+  color: var(--friends-icon-gray);
+}
+.friend-status-text { display: grid; gap: 3px; min-width: 0; }
+.friend-status-text b { color: var(--friends-ink); font-size: 16px; white-space: nowrap; }
+.friend-status-text small { color: var(--friends-muted); font-size: 12px; white-space: nowrap; }
+.friend-status-card.is-done { background: var(--friends-mint); }
+.friend-status-card.is-done .friend-status-icon { color: var(--friends-mint-ink); }
+
+/* 三步进度:圆钮 + 虚线连接;active=橙渐变当前态,done=奶橙已过态,pending=灰蓝未到态 */
+.friend-progress {
+  display: flex;
+  align-items: flex-start;
+  margin: 26px 0 4px;
+  padding-inline: clamp(6px, 5%, 56px);
+}
+.friend-step { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 9px; width: 78px; }
+.friend-step-dot {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--friends-step-pending);
+  color: var(--friends-icon-gray);
+}
+.friend-step-label { color: var(--friends-muted); font-size: 13px; white-space: nowrap; }
+.friend-step.is-active .friend-step-dot {
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(254, 91, 34, .28);
+}
+.friend-step.is-active .friend-step-label { color: var(--friends-orange-ink); font-weight: 800; }
+.friend-step.is-done .friend-step-dot { background: var(--friends-cream); color: var(--friends-orange); }
+.friend-step.is-done .friend-step-label { color: var(--friends-orange-ink); }
+.friend-step-line { flex: 1 1 24px; min-width: 16px; margin-top: 27px; border-top: 2px dashed var(--friends-line); }
+
+/* 在练曲目行 */
+.friend-score-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  margin-top: 20px;
+  padding: 15px 17px;
+  border-radius: var(--p-radius-card, 17px);
+  background: var(--friends-soft);
+}
+.friend-score-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 15px;
+  background: var(--friends-blue-tint);
+  color: var(--friends-note-blue);
+}
+/* 在练曲目是核心信息:曲名可能带括号注释(实测「在练曲目 · 欢乐颂(贝多芬第九交响曲)」
+   phone 盒 202px / 内容 266px,被 nowrap+overflow:hidden 隐掉 64px)。
+   语义上必须完整可读,因此按词换行,不截断、不缩字号;行高给到 1.45 让两行也舒展。 */
+.friend-score-text { flex: 1 1 auto; min-width: 0; }
+.friend-score-text b {
+  display: block;
+  color: var(--friends-ink);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.friend-score-arrow { margin-left: auto; flex: 0 0 auto; color: var(--friends-icon-gray); }
+/* 道具清单同理:可能列出多件道具,换行完整显示而不是单行截断 */
+.friend-items {
+  margin: 9px 2px 0;
+  color: var(--friends-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 三统计:奖章/柱状/时钟图标 + 标签 + 数值 */
+.friend-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+.friend-stat { display: flex; align-items: center; gap: 12px; min-width: 0; padding-inline: 8px; }
+.friend-stat + .friend-stat { border-left: 1px solid var(--friends-line); padding-left: 24px; }
+.friend-stat-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; }
+.friend-stat-icon-points { background: var(--friends-cream); color: var(--friends-gold); }
+.friend-stat-icon-power { background: var(--friends-purple); color: var(--friends-purple-ink); }
+.friend-stat-icon-time { background: var(--friends-quiet-bg); color: var(--friends-orange); }
+.friend-stat-text { display: grid; gap: 3px; min-width: 0; }
+.friend-stat-text span { color: var(--friends-muted); font-size: 12px; white-space: nowrap; }
+.friend-stat-text b { color: var(--friends-ink); font-size: 19px; letter-spacing: -.01em; }
+
+/* 一起练会话状态条(有真实会话时才出现) */
+.friend-together-state { display: flex; align-items: flex-start; gap: 6px; margin: 15px 0 -2px; padding: 9px 11px; border-radius: 12px; color: var(--ui-accent-strong, var(--duo-accent-text)); background: var(--ui-accent-soft, var(--duo-tint)); font-size: 12px; line-height: 1.45; }
+.friend-together-state svg { flex: 0 0 auto; margin-top: 1px; color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.friend-together-state.is-active { color: #23734e; background: var(--friends-mint); }
+.friend-together-state.is-active svg { color: var(--friends-mint-ink); }
+.friend-together-state.is-done { color: #23734e; background: var(--friends-mint); }
+.friend-together-state.is-done svg { color: var(--friends-mint-ink); }
+.friend-together-state.is-incoming { color: var(--ui-accent-strong, var(--duo-accent-text)); background: var(--ui-accent-soft, var(--duo-tint)); }
+.friend-together-state.is-incoming svg { color: var(--friends-orange); }
+.friend-together-state.is-pending { color: #6255a5; background: var(--friends-purple); }
+.friend-together-state.is-pending svg { color: var(--friends-purple-ink); }
+.friend-incoming-poke { margin: 9px 0 0; color: var(--friends-orange-ink); font-size: 13px; font-weight: 700; }
+
+/* 底行动作:提醒一下(描边) + 一起练习(橙渐变) */
+.friend-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 18px; }
+.friend-actions button { min-height: 44px; }
+.friend-poke {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 21px;
+  border-radius: 999px;
+}
+.friend-poke:not(:disabled) { border-color: var(--friends-quiet-border); color: var(--friends-orange-ink); background: var(--friends-quiet-bg); }
+.friend-complete { color: var(--friends-mint-ink); font-size: 13px; font-weight: 700; }
+
+/* ── 右侧「一起练」卡 ── */
+.friends-together {
+  position: relative;
+  min-width: 0;
+  padding: 21px 22px 24px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--friends-panel);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+.friends-together-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.friends-together-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+  color: #fff;
+  box-shadow: 0 8px 16px rgba(254, 91, 34, .26);
+}
+.friends-together-title { display: grid; gap: 3px; min-width: 0; }
+.friends-together-title b { color: var(--friends-ink); font-size: 17px; }
+.friends-together-title small { color: var(--friends-muted); font-size: 12.5px; line-height: 1.45; }
+.friends-ring-wrap { position: relative; display: grid; place-items: center; width: 208px; height: 208px; margin: 16px auto 4px; }
+.friends-ring { width: 200px; height: 200px; transform: rotate(-90deg); }
+.friends-ring circle { fill: none; stroke-width: 15; }
+.friends-ring-track { stroke: var(--friends-ring-track); }
+.friends-ring-value { stroke: var(--friends-orange); stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.friends-ring-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 5px; pointer-events: none; }
+.friends-ring-text b { color: var(--friends-ink); font-size: 33px; letter-spacing: -.02em; }
+.friends-ring-text span { color: var(--friends-muted); font-size: 13px; }
+.friends-ring-note { position: absolute; color: var(--friends-purple-ink); opacity: .32; }
+.friends-ring-note-a { top: 26px; right: 6px; transform: rotate(14deg); }
+.friends-ring-note-b { bottom: 34px; left: 2px; transform: rotate(-12deg); }
+.friends-ring-note-c { top: 66px; left: 14px; opacity: .22; }
+.friends-reward {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 16px;
+  padding: 15px 18px;
+  border-radius: var(--p-radius-card, 17px);
+  background: linear-gradient(105deg, var(--friends-cream) 0%, var(--friends-pink) 100%);
+}
+.friends-reward-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  background: var(--friends-panel);
+  color: var(--friends-orange);
+  box-shadow: 0 6px 12px rgba(240, 164, 44, .18);
+}
+.friends-reward-text { display: grid; gap: 2px; }
+.friends-reward-text b { color: var(--friends-ink); font-size: 21px; letter-spacing: -.01em; }
+.friends-reward-text small { color: var(--friends-muted); font-size: 12.5px; }
+.friends-together-note { margin: 15px 4px 0; color: var(--friends-muted); font-size: 13px; line-height: 1.65; text-align: center; }
+.friends-invite-alert {
+  margin: 13px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--friends-cream);
+  color: var(--friends-orange-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ── 空态 / 通知 ── */
+.friends-empty {
+  min-height: 220px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--friends-panel);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+  color: var(--friends-muted);
+  text-align: center;
+}
+.friends-empty b { color: var(--friends-ink); }
+
+/* 加载态骨架:复用空态面板,避免慢网时"一行字+全屏空白"(2026-10-20 UI-Critic) */
+.friends-loading { min-height: 260px; }
+.friends-skel {
+  width: 168px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(120, 130, 160, .14) 25%, rgba(120, 130, 160, .26) 50%, rgba(120, 130, 160, .14) 75%);
+  background-size: 200% 100%;
+  animation: friends-skel-shimmer 1.4s ease infinite;
+}
+.friends-skel-short { width: 108px; }
+@keyframes friends-skel-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+.friends-notice { margin-bottom: 12px; }
+
+/* 主操作按钮(一起练习/接受邀请/提交记录)接 --p-cta-grad 原型橙令牌 */
+.friends-page .friend-actions .primary {
+  border-color: transparent;
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(254, 91, 34, .28);
+  border-radius: 999px;
+  padding-inline: 24px;
+}
+
+@media (max-width: 800px) {
+  .friends-page .friend-actions .primary {
+    background: var(--p-cta-grad-mobile, linear-gradient(180deg, #FE8B46 0%, #FC6C2A 100%));
+  }
+}
+
+/* ── 响应式:先收插画与右栏,再收卡片内部 ── */
+.friends-page img {
+  display: block;
+  max-width: 100%;
+}
+
+@media (max-width: 1099px) {
+  .friends-stage { grid-template-columns: minmax(0, 1fr); }
+  .friends-together { max-width: 560px; }
+  .friends-hero-lead { height: 136px; }
+  .friends-hero-buddy { height: 118px; }
+  .friends-hero-note { display: none; }
+}
+
+@media (max-width: 767px) {
+  .friends-page { padding: 18px 16px calc(88px + env(safe-area-inset-bottom)); }
+  .friends-page-head { display: block; min-height: 148px; margin-bottom: 14px; }
+  .friends-page-head h1 { font-size: 26px; }
+  .friends-hero-text { padding-right: 128px; }
+  .friends-hero-sub { font-size: 13px; }
+  .friends-count-pill { padding-block: 7px; font-size: 13px; }
+  .friends-hero-art { position: absolute; right: 0; bottom: 0; }
+  .friends-hero-lead { height: 112px; }
+  .friends-hero-buddy { height: 96px; margin-left: -18px; }
+  .friends-refresh { position: absolute; top: 2px; right: 2px; padding-inline: 14px; }
+  .friend-card { padding: 17px 16px; }
+  .friend-card-head { flex-wrap: wrap; gap: 12px; }
+  .friend-avatar { width: 68px; height: 68px; flex-basis: 68px; }
+  .friend-name > b { font-size: 18px; }
+  .friend-status-card { flex: 1 1 100%; margin-left: 0; order: 3; }
+  .friend-progress { margin-top: 20px; padding-inline: 0; }
+  .friend-step { width: 64px; }
+  .friend-step-dot { width: 46px; height: 46px; }
+  .friend-step-label { font-size: 12px; }
+  .friend-step-line { margin-top: 22px; min-width: 10px; }
+  .friend-score-icon { width: 44px; height: 44px; flex-basis: 44px; }
+  .friend-stats { gap: 2px; }
+  .friend-stat { flex-direction: column; align-items: flex-start; gap: 8px; padding-inline: 2px; }
+  .friend-stat + .friend-stat { padding-left: 12px; }
+  .friend-stat-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  .friend-stat-text b { font-size: 16px; }
+  .friend-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .friend-actions button { width: 100%; padding-inline: 8px; }
+  .friend-complete { grid-column: 1 / -1; text-align: center; }
+  .friends-together { max-width: none; }
+}
+
+@media (max-width: 420px) {
+  .friends-page-head { min-height: 128px; }
+  .friends-page-head h1 { font-size: 23px; }
+  .friends-hero-text { padding-right: 100px; }
+  .friends-hero-lead { height: 92px; }
+  .friends-hero-buddy { display: none; }
+  .friend-class-badge { font-size: 11px; }
+  .friend-items { white-space: normal; line-height: 1.45; }
+}
+
+/* 伙伴卡的统计与行动区使用同一列宽，并把操作推到卡底。 */
+.friends-stage,
+.friends-list,
+.friend-card,
+.friends-together { min-width: 0; }
+.friend-card { display: flex; flex-direction: column; }
+.friend-card-head,
+.friend-score-row,
+.friend-stats { min-width: 0; }
+.friend-stats { align-items: stretch; }
+.friend-actions { margin-top: auto; }
+.friend-status-text,
+.friend-score-text,
+.friend-stat-text,
+.friends-together-title,
+.friends-reward-text { min-width: 0; }
+.friend-status-text :is(b, small),
+.friend-stat-text span { white-space: normal; overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .friends-stage { grid-template-columns: minmax(0, 1fr); }
+  .friends-list { grid-template-columns: minmax(0, 1fr); }
+  .friend-card,
+  .friends-together { width: 100%; }
+}
+
+/* 伙伴卡最终对齐：头像、状态和一起练卡均在同一主题 frame 内，同行底部一致。 */
+.friends-stage,
+.friends-list {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.friends-list > .friend-card,
+.friends-stage > .friends-together {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+  border: 2px solid var(--ui-border, var(--friends-line));
+  border-radius: var(--duo-radius-card, var(--p-radius-hero, 16px));
+}
+
+.friend-card,
+.friends-together {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.friend-actions {
+  margin-block-start: auto;
+  padding-block-start: var(--duo-space-4, 16px);
+}
+
+.friend-avatar,
+.friends-hero-art,
+.friends-together-icon,
+.friend-stat-icon {
+  overflow: hidden;
+}
+
+.friend-avatar img,
+.friends-hero-art img {
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .friends-stage { grid-template-columns: minmax(0, 1fr); }
+  .friends-list > .friend-card,
+  .friends-stage > .friends-together { inline-size: 100%; }
+}
+
+/* 伙伴卡统一底部节奏：内容可换行，动作始终贴近卡片底部且不溢出。 */
+.friend-card,
+.friends-together {
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.friend-card-head,
+.friend-score-row,
+.friend-stats,
+.friend-actions,
+.friends-together-head,
+.friends-reward {
+  min-inline-size: 0;
+}
+
+.friend-name,
+.friend-status-text,
+.friend-score-text,
+.friend-together-title,
+.friends-reward-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Friend surfaces share the same card frame and media containment. */
+.friends-stage,
+.friends-list {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.friends-list > .friend-card,
+.friends-stage > .friends-together {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+  border: var(--duo-border-w, 2px) solid var(--ui-card-border, var(--ui-border, var(--friends-line)));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  background: var(--ui-card-surface, var(--friends-panel));
+}
+
+.friends-stage img,
+.friends-list img {
+  max-inline-size: 100%;
+  object-fit: contain;
+}

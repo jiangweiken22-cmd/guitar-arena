@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   shop.css — 积分商城与装扮(高保真重排)
+   --------------------------------------------------------------------------
+   原型:练吉他-商店装扮-桌面.png / 女王手机版-26商店装扮.png(+ 奖励探险页礼品条)。
+   自包含作用域:.view-shop 下全部样式由本文件提供,不依赖 growth.css
+   (growth.css 归奖励/加点/合成页面;若其 .view-shop 规则仍在,取值与本文件一致,无副作用)。
+   色板与 collection.css 同源(两张高保真图像素取样):
+   深海军蓝 #101F4B / 珊瑚橙 #FF9061→#F96F4E / 品牌紫 #8A7BF7·#6F5DF0 /
+   薄荷绿 #31D191 / 金币金 #FDB022 / 页面浅蓝白渐变底。
+   间距 token 4/8/12/16/24/32;按钮 ≥44px,主按钮 ≥48px;标题 手机24/桌面32。
+   ========================================================================== */
+
+.view-shop.page {
+  --shp-ink: #101F4B;
+  --shp-ink-soft: #4A5578;
+  --shp-muted: #68708B;
+  --shp-faint: #6E7386;
+  --shp-line: #E9EBF3;
+  --shp-card: #FFFFFF;
+  --shp-cta-from: #FF9061;
+  --shp-cta-to: #F96F4E;
+  --shp-cta-shadow: rgba(249, 111, 78, 0.32);
+  --shp-purple: #8A7BF7;
+  --shp-purple-deep: #5847D6;
+  --shp-purple-soft: #EFECFE;
+  --shp-mint: #31D191;
+  --shp-mint-soft: #D9F5E7;
+  --shp-mint-text: #1F8F63;
+  --shp-gold: #FDB022;
+  --shp-gold-deep: #A8720C;
+  --shp-gold-soft: #FDF3D8;
+  --shp-danger: #E15B64;
+  --shp-shadow: var(--elev-card, 0 8px 30px) rgba(21, 31, 79, 0.06);
+  --shp-shadow-lift: 0 12px 28px rgba(21, 31, 79, 0.10);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 16px;
+}
+
+.view-shop.page *,
+.view-shop.page *::before,
+.view-shop.page *::after { box-sizing: border-box; }
+
+/* 整页浅蓝白梦幻渐变底(视口级墙纸,内容之下) */
+.view-shop.page::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(420px 300px at 85% -4%, rgba(255, 214, 231, 0.5), transparent 70%),
+    radial-gradient(520px 380px at -10% 12%, rgba(205, 222, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, #EDF2FD 0%, #F7F4FB 48%, #FDF5F4 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.view-shop.page > * + * { margin-top: 0; }
+
+/* ── 顶栏:返回(白胶囊) + 手机端积分 pill(<1024px 与「我的积分」卡互斥) ── */
+
+.shp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.view-shop .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+  color: var(--shp-ink-soft);
+  font-weight: 600;
+}
+
+.shp-points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+  color: var(--shp-gold-deep);
+  font-size: 14px;
+}
+
+.shp-points-pill svg { color: var(--shp-gold); }
+
+.shp-points-pill b {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--shp-ink);
+}
+
+/* ── 页头:深海军蓝粗标题 + 灰蓝说明 ── */
+
+.shp-head h1 {
+  margin: 0 0 6px;
+  color: var(--shp-ink);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.shp-head p {
+  margin: 0;
+  color: var(--shp-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 提示条:与奖励模块同色的柔和整框。 */
+.view-shop .notice {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid #FFE8BF;
+  box-shadow: 0 4px 12px rgba(176, 123, 47, 0.08);
+  border-radius: 14px;
+  background: #FFFAF0;
+  color: #8A6D2F;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ── 展示台 hero:舞台卡 / 已装备 / 我的积分(手机纵堆) ── */
+
+.shp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.shp-stage-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 0;
+  padding: 20px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: linear-gradient(160deg, #FFF8EA 0%, #FFEFE3 58%, #FFE9E4 100%);
+  box-shadow: var(--shp-shadow);
+  overflow: hidden;
+}
+
+.shp-stage-tools {
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  right: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shp-stage-tool {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(240, 138, 60, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #c05f1d;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shp-stage-tool:hover,
+.shp-stage-tool.is-active {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(240, 138, 60, 0.22);
+}
+
+.shp-stage-tool.is-active {
+  background: #fff1e7;
+}
+
+.shp-stage-tool:focus-visible {
+  outline: 2px solid #f08a3c;
+  outline-offset: 2px;
+}
+
+.shp-stage-card .sd-avatar-stage {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* 商城展示台以人物为视觉主体：StageScene 的逻辑画布会按容器缩放，
+   因而这里直接提高逻辑立绘高度，保持脚底锚点不变并让可见人物占舞台约 78%。
+   不依赖 alpha 测量（GIF/远程皮肤可能没有可读的透明边界），也不改变相框和徽章层。 */
+.shp-stage-card .sd-stage-avatar {
+  height: 560px;
+  max-width: 620px;
+}
+
+.shp-equipped-card,
+.shp-points-card {
+  display: flex;
+  flex-direction: column;
+  /* 桌面 hero 行把两张信息卡 stretch 到 327px，内容仅约 145px → 底部裸空白
+     143/150px（scripts/ui-layout-qa.mjs 实测）。拉高时内容垂直居中，自然高度下无位移。 */
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+}
+
+.shp-card-title {
+  margin: 0;
+  color: var(--shp-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.shp-equipped-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1.5px dashed #D8DCEB;
+  border-radius: 14px;
+  color: var(--shp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.shp-equipped-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shp-equipped-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  text-align: center;
+  min-width: 0;
+}
+
+.shp-equipped-thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--shp-card);
+}
+
+.shp-equipped-thumb img {
+  width: 100%;
+  height: 100%;
+  /* 2026-10-21 UI 巡检：cover 把全身立绘裁成小块，改 contain 完整展示且放大到 64px */
+  object-fit: contain;
+  display: block;
+}
+
+.shp-equipped-meta {
+  color: var(--shp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.shp-equipped-name {
+  color: var(--shp-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  /* 两行打住防撑高 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 我的积分:桌面右卡(≥1024px);手机端由顶栏 pill 承担,两者互斥不重复 */
+.shp-points-card { display: none; }
+
+.shp-points-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* 「积分明细」白 pill(原型卡右上角链接;触控区 ≥44px) */
+.shp-points-ledger-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--shp-gold-soft);
+  color: var(--shp-gold-deep);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.shp-points-ledger-toggle:hover { transform: translateY(-1px); }
+
+.shp-points-ledger-toggle:focus-visible {
+  outline: 3px solid var(--shp-purple);
+  outline-offset: 2px;
+}
+
+.shp-points-ledger-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+.shp-points-num {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--shp-muted);
+  font-size: 15px;
+}
+
+.shp-points-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--shp-gold-soft);
+  color: var(--shp-gold);
+}
+
+.shp-points-num b {
+  color: #D24E2E;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.shp-points-enc {
+  margin: 0;
+  color: var(--shp-mint-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 积分明细:就地展开的最近流水(真实本地账本,空记录走空态文案) */
+.shp-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--shp-line);
+  list-style: none;
+}
+
+.shp-ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.shp-ledger-type {
+  color: var(--shp-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shp-ledger-amount {
+  color: var(--shp-ink);
+  font-weight: 800;
+}
+
+.shp-ledger-amount.is-plus { color: var(--shp-mint-text); }
+
+.shp-ledger-date { color: var(--shp-faint); }
+
+.shp-ledger-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1.5px dashed #D8DCEB;
+  border-radius: 14px;
+  color: var(--shp-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ── 分类选项卡:白 pill,选中珊瑚橙渐变(原型桌面橙 pill / 手机图标标签) ── */
+
+.shp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+  color: var(--shp-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shp-tab:hover { transform: translateY(-1px); }
+
+.shp-tab.is-active {
+  background: linear-gradient(180deg, var(--shp-cta-from) 0%, var(--shp-cta-to) 100%);
+  box-shadow: 0 6px 16px var(--shp-cta-shadow);
+  color: #FFFFFF;
+}
+
+.shp-tab:focus-visible {
+  outline: 3px solid var(--shp-purple);
+  outline-offset: 2px;
+}
+
+/* ── 商品网格:手机单列 → Pad 双列 → 桌面最多 6 列 ── */
+
+.shp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shp-card {
+  display: flex;
+  /* 下面四个 var 是「末行孤卡通栏」开关的_consumption_端:默认值就是原来的竖排卡,
+     只有 shop.css 末尾按列数命中的规则会把它们切成横向通栏卡(见文件末尾说明)。 */
+  grid-column: var(--shp-span, auto);
+  flex-direction: var(--shp-flow, column);
+  align-items: var(--shp-cross, stretch);
+  gap: var(--shp-gap, 6px);
+  min-width: 0;
+  padding: 10px 10px 12px;
+  border: none;
+  border-radius: var(--p-radius-card, 17px);
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* 卡体包层:图片之外的「类目徽标 + 名称 + 积分 + 库存 + 槽位 + 提示 + CTA」。
+   竖排卡里它占满图片下方的剩余高度(flex:1),所以按钮的 margin-top:auto 仍把
+   CTA 钉在卡片底部,与包层引入前逐像素一致;通栏末卡里它排在图片右侧。 */
+.shp-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shp-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shp-shadow-lift);
+}
+
+.shp-card.is-equipped {
+  outline: 2px solid var(--shp-purple);
+  outline-offset: -2px;
+}
+
+/* 插画框:12px 圆角 + 轮换 pastel 底(与原型卡面色调一致) */
+.shp-card-media {
+  aspect-ratio: 1 / 1;
+  /* 通栏末卡时这一项被切成「固定方图在左」,普通卡保持默认 flex:0 1 auto */
+  flex: var(--shp-media-flex, 0 1 auto);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #F2F4FA;
+}
+
+.shp-tint-0 .shp-card-media { background: #F7F7F7; }
+.shp-tint-1 .shp-card-media { background: #F7F7F7; }
+.shp-tint-2 .shp-card-media { background: #F7F7F7; }
+.shp-tint-3 .shp-card-media { background: #F7F7F7; }
+.shp-tint-4 .shp-card-media { background: #F7F7F7; }
+.shp-tint-5 .shp-card-media { background: #F7F7F7; }
+
+.shp-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Never show retired sticker thumbnails as a skin substitute. A character
+   without a reviewed, character-scoped suite gets an honest generation state. */
+.shp-skin-pending {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 18px;
+  text-align: center;
+  color: var(--shp-purple-deep);
+  background: radial-gradient(circle at 50% 28%, rgba(255,255,255,.92), transparent 54%), linear-gradient(160deg, #efe9ff, #f9f6ff);
+}
+.shp-skin-pending strong { font-size: 14px; }
+.shp-skin-pending small { color: var(--shp-muted); font-size: 12px; line-height: 1.45; }
+
+.shp-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.shp-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F7F7F7;
+  color: #4B4B4B;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shp-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--shp-mint-soft);
+  color: var(--shp-mint-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shp-status.is-equipped {
+  background: var(--shp-purple-soft);
+  color: var(--shp-purple-deep);
+}
+
+.shp-status.is-pending {
+  background: var(--shp-gold-soft);
+  color: var(--shp-gold-deep);
+}
+
+.shp-status.is-failed {
+  background: #FBE4E6;
+  color: var(--shp-danger);
+}
+
+.shp-card-name {
+  margin: 0;
+  color: var(--shp-ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shp-card-price {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--shp-muted);
+  font-size: 13px;
+}
+
+.shp-card-price svg { color: var(--shp-gold); flex: none; }
+
+.shp-card-price b {
+  color: var(--shp-cta-to);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.shp-card-slot {
+  color: var(--shp-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 库存行:虚拟装扮不限量,如实标「充足」 */
+.shp-card-stock {
+  color: var(--shp-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.shp-card-hint {
+  color: var(--shp-gold-deep);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.shp-card-hint.is-failed { color: var(--shp-danger); }
+
+.view-shop .text-button {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  color: var(--shp-purple-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 主按钮:立即兑换(珊瑚橙,≥44px);积分不足(灰蓝,仍可点击走领域提示) */
+.shp-buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--shp-cta-from) 0%, var(--shp-cta-to) 100%);
+  box-shadow: 0 6px 16px var(--shp-cta-shadow);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shp-buy:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--shp-cta-shadow);
+}
+
+.shp-buy:active { transform: translateY(1px); }
+
+.shp-buy.is-short {
+  background: #EEF1F7;
+  box-shadow: none;
+  color: var(--shp-muted);
+}
+
+.shp-buy:focus-visible,
+.shp-equip:focus-visible {
+  outline: 3px solid var(--shp-purple);
+  outline-offset: 2px;
+}
+
+/* 已拥有:装备=实心薄荷绿全宽按钮(原型「✓ 已拥有」绿按钮的可点形态,文案保持装备/取下;
+   色值只用既有薄荷令牌);取下(装备中)= 中性浅灰 pill */
+.shp-equip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--shp-mint) 0%, var(--shp-mint-text) 100%);
+  box-shadow: 0 6px 16px rgba(49, 209, 145, 0.3);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.shp-equip:hover { transform: translateY(-1px); }
+
+.shp-equip.is-on {
+  background: #EEF1F7;
+  color: var(--shp-ink-soft);
+}
+
+/* ── 老师实物礼品兑换:白卡横幅 + 礼物网格 ── */
+
+.shp-gifts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+}
+
+.shp-gifts-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.shp-gifts-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #FFF0DC, #FFE4D6);
+  color: var(--shp-cta-to);
+}
+
+.shp-gifts-head h2 {
+  margin: 0 0 2px;
+  color: var(--shp-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.shp-gifts-head p {
+  margin: 0;
+  color: var(--shp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.shp-gift-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shp-gift-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: #FAF9FE;
+}
+
+.shp-gift-media {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--shp-card);
+  box-shadow: var(--shp-shadow);
+}
+
+.shp-gift-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shp-gift-desc {
+  color: var(--shp-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  /* 2026-10-19 线上探针:原 -webkit-line-clamp:2 在 320 窄屏把礼品说明
+     裁掉一半且无展开入口(盒 90x38 内容 90x77)。说明都很短,全量换行展示,
+     配合下方 ≤420px 单列通栏后宽度已足够。 */
+}
+
+/* 礼品卡是 align-items:flex-start 的纵列,包层必须自己撑满,
+   否则「兑换」按钮(align-self:stretch)会退化成内容宽度 */
+.shp-gift-card > .shp-card-content { align-self: stretch; }
+
+.shp-gift-buy { align-self: stretch; }
+
+.shp-gift-status {
+  color: var(--shp-mint-text);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ── 响应式 ── */
+
+@media (max-width: 767.98px) {
+  .shp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 768px) {
+  .view-shop.page { gap: 24px; }
+  .shp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .shp-gift-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+
+@media (min-width: 1024px) {
+  .view-shop.page { padding-top: 8px; }
+
+  .shp-head h1 { font-size: 32px; }
+  .shp-head p { font-size: 15px; }
+
+  .shp-gift-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+  /* 三栏节奏对齐实测参考图:展示台最宽,已装备/我的积分近等宽 */
+  .shp-hero {
+    grid-template-columns: minmax(0, 1.43fr) minmax(0, 1.13fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .shp-points-card { display: flex; }
+  .shp-points-pill { display: none; }
+
+  .shp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+
+  .shp-card { padding: 12px 12px 14px; }
+}
+
+@media (min-width: 1280px) {
+  .shp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* 移动端:内容底部让出固定标签栏 + 安全区,最后一张卡不被遮挡 */
+@media (max-width: 800px) {
+  .view-shop.page {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* reduced-motion:全部动效关闭 */
+@media (prefers-reduced-motion: reduce) {
+  .shp-card,
+  .shp-tab,
+  .shp-buy,
+  .shp-equip { transition: none; }
+
+  .shp-card:hover,
+  .shp-tab:hover,
+  .shp-buy:hover,
+  .shp-equip:hover { transform: none; }
+}
+
+/* ==========================================================================
+   Wave 6 收口块（2026-10-01，对齐测量 §6 与原型 26 商店装扮）
+   ========================================================================== */
+
+/* 令牌桥接:阴影/圆角接 --p-* 测量令牌 */
+.view-shop.page {
+  --shp-shadow: var(--p-shadow-card, 0 4px 14px rgba(21, 31, 79, 0.06));
+}
+
+/* 商品图改为透明抠图素材(20261001 批次):contain 完整呈现,不再 cover 裁切 */
+.shp-card-media img {
+  object-fit: contain;
+  padding: 6%;
+}
+.shp-gift-media img {
+  object-fit: contain;
+  padding: 8%;
+}
+
+/* 已装备缩略图同样是抠图素材 */
+.shp-equipped-thumb img { object-fit: contain; }
+
+/* 主 CTA(立即兑换/兑换)与分类激活 pill 统一为 --p-cta-grad(原型对角橙) */
+.shp-buy,
+.shp-tab.is-active {
+  background: var(--p-cta-grad, linear-gradient(180deg, var(--shp-cta-from) 0%, var(--shp-cta-to) 100%));
+}
+
+/* ==========================================================================
+   末行孤卡治理(2026-10-18 线上 DOM 几何体检:grid-lonely-row)
+   --------------------------------------------------------------------------
+   实测:手机与 Pad 的末行孤卡会留下明显半行空白;礼品条与「已装备」道具格同理。
+   手机严格单列，Pad 使用两列均分；仅在 Pad 与桌面多列时按当前列数命中末项，
+   让孤卡通栏并转为横向卡，既不裁切也不缩字号。
+   ⚠ 每条规则的模数必须等于该档位 .shp-grid / .shp-gift-strip 的列数;
+     改列数时(上面「响应式」一节)必须同步这里的 A 值。
+   消费端声明在 .shp-card / .shp-gift-card / .shp-equipped-item 上,默认值
+   与改造前完全一致(竖排卡),只有命中的这一张会被切成横向通栏卡。
+   ========================================================================== */
+
+/* 礼品卡与道具格:同款开关(默认值 = 现状) */
+.view-shop img {
+  display: block;
+  max-width: 100%;
+}
+
+.shp-gift-card {
+  grid-column: var(--shp-gift-span, auto);
+  flex-direction: var(--shp-gift-flow, column);
+  align-items: var(--shp-gift-cross, flex-start);
+  gap: var(--shp-gift-gap, 6px);
+}
+
+.shp-gift-card > .shp-gift-media { flex: var(--shp-gift-media-flex, 0 0 auto); }
+
+/* ── 商品网格:手机单列 / Pad 双列 / 桌面五六列 ── */
+
+@media (max-width: 767px) {
+  .shp-grid { grid-template-columns: minmax(0, 1fr); }
+  .shp-grid > .shp-card:last-child {
+    --shp-span: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shp-gift-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shp-grid > .shp-card:last-child:nth-child(2n+1) {
+    --shp-span: 1 / -1; --shp-flow: row; --shp-cross: flex-start; --shp-gap: 16px;
+    --shp-media-flex: 0 0 clamp(112px, 24%, 176px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .shp-grid > .shp-card:last-child:nth-child(5n+1) {
+    --shp-span: 1 / -1; --shp-flow: row; --shp-cross: flex-start; --shp-gap: 18px;
+    --shp-media-flex: 0 0 clamp(120px, 22%, 184px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .shp-grid > .shp-card:last-child:nth-child(6n+1) {
+    --shp-span: 1 / -1; --shp-flow: row; --shp-cross: flex-start; --shp-gap: 18px;
+    --shp-media-flex: 0 0 clamp(120px, 20%, 192px);
+  }
+}
+
+/* ── 礼品条:手机单列 / Pad 双列 / 桌面四列 ── */
+
+@media (max-width: 767.98px) {
+  .shp-gift-strip { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shp-gift-strip > .shp-gift-card:last-child:nth-child(2n+1) {
+    --shp-gift-span: 1 / -1; --shp-gift-flow: row; --shp-gift-cross: flex-start; --shp-gift-gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shp-gift-strip > .shp-gift-card:last-child:nth-child(4n+1) {
+    --shp-gift-span: 1 / -1; --shp-gift-flow: row; --shp-gift-cross: flex-start; --shp-gift-gap: 16px;
+  }
+}
+
+/* ── 「已装备」道具格:手机单列 / Pad 与桌面三列 ── */
+
+@media (max-width: 767.98px) {
+  .shp-equipped-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .shp-equipped-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shp-equipped-list > .shp-equipped-item:last-child:nth-child(2n+1) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px 10px;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shp-equipped-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shp-equipped-list > .shp-equipped-item:last-child:nth-child(3n+1) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px 10px;
+    text-align: left;
+  }
+}

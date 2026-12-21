@@ -1,0 +1,291 @@
+.daily-knowledge-card {
+  --dk-ink: var(--text, #3C4149);
+  --dk-muted: var(--text-muted, #666B73);
+  --dk-orange: var(--ui-accent-strong, #A05E00);
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 420px);
+  overflow: hidden;
+  margin-inline: auto;
+  color: var(--dk-ink);
+  border: 2px solid var(--ui-border, #DFE2E6);
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--ui-surface, #FFFFFF), var(--ui-accent-soft, #FFF3E4) 55%, var(--surface-soft, #F0F1F3));
+  box-shadow: 0 4px 0 var(--ui-border, #DFE2E6);
+}
+
+.daily-knowledge-card-art {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface-soft, #F0F1F3);
+}
+
+.daily-knowledge-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.daily-knowledge-card-art-placeholder {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  color: var(--dk-muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.daily-knowledge-card-art-placeholder > span:first-child { font-size: 32px; }
+
+.daily-knowledge-card-copy {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 14px clamp(14px, 3vw, 24px) max(16px, env(safe-area-inset-bottom));
+  border-top: 2px solid var(--ui-border, #DFE2E6);
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.daily-knowledge-card-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--dk-orange);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.daily-knowledge-card-copy h2 {
+  margin: 0;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 850;
+  line-height: 1.3;
+}
+
+.daily-knowledge-card-fact {
+  margin: 8px 0 0;
+  color: var(--dk-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.daily-knowledge-card-tip {
+  margin: 8px 0 0;
+  color: var(--dk-ink, #3C4149);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.daily-knowledge-card-tip strong { color: var(--ui-accent-strong, #A05E00); }
+
+.daily-knowledge-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--duo-space-2, 8px);
+  margin-top: 12px;
+}
+
+.daily-knowledge-card-actions > button {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.daily-knowledge-card-collection,
+.daily-knowledge-card-favorite {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ui-border, #DFE2E6);
+  border-radius: 14px;
+  background: var(--ui-accent-soft, #FFF3E4);
+  color: var(--ui-accent-strong, #A05E00);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.daily-knowledge-card-favorite[aria-pressed="true"] { border-color: var(--ui-accent-strong, #A05E00); background: var(--ui-accent-soft, #FFF3E4); }
+.daily-knowledge-card-favorite:disabled,
+.daily-knowledge-card-collection:disabled { opacity: 0.6; cursor: wait; }
+.daily-knowledge-card-collection:focus-visible,
+.daily-knowledge-card-favorite:focus-visible {
+  outline: 3px solid var(--ui-accent, #FF9F1C);
+  outline-offset: 2px;
+}
+
+.daily-knowledge-card-cast,
+.daily-knowledge-card-source {
+  margin: 10px 0 0;
+  color: var(--dk-muted, #666B73);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.daily-knowledge-card-panel,
+.daily-knowledge-history {
+  color: var(--dk-ink, #3C4149);
+}
+
+.home-area-daily-card {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 2px solid var(--ui-border, #DFE2E6);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ui-border, #DFE2E6);
+}
+
+.home-area-daily-card > .daily-knowledge-card-panel > .daily-knowledge-card {
+  width: min(100%, 420px);
+}
+
+.home-area-daily-card .daily-knowledge-card-art { max-width: none; }
+
+.daily-knowledge-card-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 760px);
+  margin: 14px auto 0;
+}
+
+.daily-knowledge-card-status,
+.daily-knowledge-card-error,
+.daily-knowledge-history-empty {
+  margin: 0;
+  color: var(--dk-muted, #666B73);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.daily-knowledge-card-error { color: var(--danger, #C73C46); }
+
+.daily-knowledge-card-primary,
+.daily-knowledge-card-secondary {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--dk-orange, #A05E00);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.daily-knowledge-card-secondary { background: var(--ui-accent-soft, #FFF3E4); color: var(--ui-accent-strong, #A05E00); }
+.daily-knowledge-card-primary:disabled,
+.daily-knowledge-card-secondary:disabled { opacity: 0.6; cursor: wait; }
+
+.daily-knowledge-card-locked {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 20px;
+  border: 2px solid var(--ui-border, #DFE2E6);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ui-border, #DFE2E6);
+}
+
+.daily-knowledge-card-locked h2,
+.daily-knowledge-history-head h2 { margin: 0; font-size: 20px; font-weight: 850; }
+.daily-knowledge-card-locked p { margin: 8px 0 14px; color: var(--dk-muted, #666B73); font-size: 14px; }
+
+.daily-knowledge-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.daily-knowledge-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.daily-knowledge-history-filters label {
+  display: grid;
+  gap: 4px;
+  color: var(--dk-muted, #666B73);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.daily-knowledge-history-filters select {
+  min-height: 40px;
+  min-width: 150px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--ui-border, #DFE2E6);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--dk-ink, #3C4149);
+  font: inherit;
+}
+
+.daily-knowledge-history-list { display: grid; gap: 26px; }
+.daily-knowledge-history-card { min-width: 0; }
+.daily-knowledge-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 760px);
+  margin: 10px auto 0;
+  color: var(--dk-muted, #666B73);
+  font-size: 13px;
+}
+.daily-knowledge-history-meta .daily-knowledge-card-favorite { margin-left: auto; }
+.daily-knowledge-history .daily-knowledge-card-error button {
+  margin-left: 8px;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .daily-knowledge-card-copy { padding-inline: clamp(18px, 3vw, 28px); }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .daily-knowledge-card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-knowledge-card *, .daily-knowledge-card *::before, .daily-knowledge-card *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* Frozen citations stay after the full artwork and wrap within mobile/admin cards. */
+.daily-knowledge-sources { margin-top: 12px; min-width: 0; overflow-wrap: anywhere; }
+.daily-knowledge-sources ul { margin: 4px 0 0; padding-inline-start: 20px; }
+.daily-knowledge-sources li { margin-block: 6px; font-size: 12px; line-height: 1.6; }
+.daily-knowledge-sources a { color: var(--ui-accent-strong, #A05E00); text-decoration: underline; text-underline-offset: 3px; }
+.daily-knowledge-sources a:focus-visible,
+.daily-knowledge-sources summary:focus-visible { outline: 3px solid var(--ui-accent, #FF9F1C); outline-offset: 3px; border-radius: 4px; }
+.daily-knowledge-sources a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+.daily-knowledge-sources summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.daily-knowledge-sources details p { margin: 4px 0; }
+.daily-knowledge-sources code { white-space: normal; overflow-wrap: anywhere; }

@@ -1,0 +1,55 @@
+.admin-v2 .admin-language-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--adm-muted);
+}
+
+.admin-v2 .admin-language-select select {
+  width: auto;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--adm-ink);
+}
+
+.admin-v2 .admin-shell-sidebar-foot .admin-language-select { padding: 0 8px 8px; }
+.admin-v2 .admin-shell-nav-item svg { flex-shrink: 0; }
+.admin-v2 .admin-shell-title { min-width: 0; }
+
+/* Keep the account table inside its own scroller beside the assignment rail. */
+.admin-v2 .admin-users-page {
+  container-type: inline-size;
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.admin-v2 .admin-users-page .admin-cols { grid-template-columns: minmax(0, 1fr); }
+.admin-v2 .admin-users-page .admin-rail { position: static; }
+.admin-v2 .admin-users-page .admin-main-col { grid-template-columns: minmax(0, 1fr); }
+.admin-v2 .admin-users-page .admin-main-col > .admin-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-v2 .admin-users-page .admin-tabs { flex-wrap: wrap; overflow: visible; }
+@media (min-width: 721px) {
+  .admin-v2 .admin-users-page .admin-table { min-width: 1020px; }
+  .admin-v2 .admin-users-page .admin-user-cell-meta { min-width: 110px; }
+  .admin-v2 .admin-users-page .admin-actions {
+    display: table-cell;
+    min-width: 220px;
+    white-space: normal;
+  }
+  .admin-v2 .admin-users-page .admin-actions button { margin: 2px 6px 2px 0; }
+  .admin-v2 .admin-users-page td:nth-child(7) { white-space: nowrap; }
+}
+
+@container (min-width: 1280px) {
+  .admin-v2 .admin-users-page .admin-cols { grid-template-columns: minmax(0, 1fr) 360px; }
+  .admin-v2 .admin-users-page .admin-rail { position: sticky; }
+}

@@ -1,0 +1,2665 @@
+/* ==========================================================================
+   duolingo-v7-pages-master.css — Authoritative Duolingo Feather/Juicy v7
+   Master Page Stylesheet (Loaded LAST in src/main.tsx)
+   Covers: #growth, #skills, #shop, #friends, #teacherBoard, #practice, #settings
+   ========================================================================== */
+
+/* ── 0 · Canonical Token Reset & Anti-Sage / Anti-Rivet Authority ── */
+.app-shell main.view-growth.page,
+.app-shell main.view-skills.page,
+.app-shell main.view-skill-tree.page,
+.app-shell main.view-shop.page,
+.app-shell main.friends-page.page,
+.app-shell main.view-teacher-board.page,
+.app-shell main.view-practice.page,
+.app-shell main.view-settings.page,
+main.view-growth.page,
+main.view-skills.page,
+main.view-shop.page,
+main.friends-page.page,
+main.view-teacher-board.page,
+main.view-practice.page,
+main.view-settings.page {
+  --surface-soft: #F7F7F7 !important;
+  --ui-canvas: #FFFFFF !important;
+  --ui-surface: #FFFFFF !important;
+  --ui-surface-soft: #F7F7F7 !important;
+  --ui-border: #E5E5E5 !important;
+  --ui-text: #3C3C3C !important;
+  --ui-muted: #777777 !important;
+  --ui-accent: #1CB0F6 !important;
+  --ui-accent-strong: #1899D6 !important;
+  --ui-accent-border: #84D8FF !important;
+  --ui-accent-soft: #DDF4FF !important;
+  --ui-on-accent: #FFFFFF !important;
+  --ui-secondary: #58CC02 !important;
+  --ui-secondary-soft: #D7FFB8 !important;
+  --ui-tag-bg: #DDF4FF !important;
+  --ui-tag-border: #84D8FF !important;
+  --ui-tag-text: #1899D6 !important;
+  --dj-blue: #1CB0F6 !important;
+  --dj-blue-lip: #1899D6 !important;
+  --dj-green: #58CC02 !important;
+  --dj-green-lip: #46A302 !important;
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #3C3C3C;
+  font-family: var(--duo-font-sans, 'Nunito', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+}
+
+/* Global .section-kicker pill guard across all owned views — NEVER stretch into a 0px-radius tape bar */
+.app-shell :is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) .section-kicker,
+:is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) .section-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  max-width: max-content !important;
+  justify-self: start !important;
+  align-self: flex-start !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  color: #1899D6 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+
+main.view-growth.page::before,
+main.view-skills.page::before,
+main.view-skill-tree.page::before,
+main.view-shop.page::before,
+main.friends-page.page::before,
+main.view-teacher-board.page::before,
+main.view-practice.page::before,
+main.view-settings.page::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+/* Strip all skeuomorphic wood/dark-green plaques & brass rivets across owned views */
+.app-shell :is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header),
+:is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header) {
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  color: #3C3C3C !important;
+  padding: 0 !important;
+  margin: 0 0 12px !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+  justify-content: flex-start !important;
+}
+
+.app-shell :is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header)::before,
+.app-shell :is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header)::after,
+:is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header)::before,
+:is(main.view-growth, main.view-skills, main.view-shop, main.friends-page, main.view-teacher-board, main.view-practice, main.view-settings) :is(.sd-section-title, .sd-panel-header)::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* ==========================================================================
+   1 · Page 4 (#growth): Single-Column Stack, Trophy Shelf, Leaderboard & Bento
+   ========================================================================== */
+
+.app-shell.duo-v6-shell main.view-growth.page.growth-page,
+.app-shell main.view-growth.page.growth-page,
+main.view-growth.page.growth-page,
+main.view-growth.page {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 20px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.app-shell main.view-growth.page.growth-page > *,
+main.view-growth.page > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+.app-shell main.view-growth.page :is(.gw-v6-dual-hub, .gw-v6-panes, .gw-v6-leaderboard-pane, .gw-v6-trophies-pane, .growth-grid, .rewards-grid),
+main.view-growth.page :is(.gw-v6-dual-hub, .gw-v6-panes, .gw-v6-leaderboard-pane, .gw-v6-trophies-pane, .growth-grid, .rewards-grid) {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 20px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Bug 2 Fix: Clean Responsive 5-Column (>=540px) / 3-Column (<540px) Trophy Shelf */
+.app-shell main.view-growth.page .medal-wall,
+main.view-growth.page .medal-wall {
+  order: 1 !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-grid,
+main.view-growth.page .medal-wall .medal-wall-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding: 4px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  width: 100% !important;
+}
+
+@media (max-width: 539px) {
+  .app-shell main.view-growth.page .medal-wall .medal-wall-grid,
+  main.view-growth.page .medal-wall .medal-wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-grid > :last-child:nth-child(odd),
+main.view-growth.page .medal-wall .medal-wall-grid > :last-child:nth-child(odd) {
+  grid-column: auto !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item,
+main.view-growth.page .medal-wall .medal-wall-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 12px 6px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: #FFFDF2 !important;
+  border: 2px solid #FFC800 !important;
+  box-shadow: 0 3px 0 #E5B400 !important;
+  text-align: center !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item.is-locked,
+main.view-growth.page .medal-wall .medal-wall-item.is-locked {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item img,
+main.view-growth.page .medal-wall .medal-wall-item img {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  filter: none !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item.is-locked img,
+main.view-growth.page .medal-wall .medal-wall-item.is-locked img {
+  opacity: 0.45 !important;
+  filter: grayscale(0.9) !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-lock,
+main.view-growth.page .medal-wall .medal-wall-lock {
+  display: none !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item figcaption,
+main.view-growth.page .medal-wall .medal-wall-item figcaption {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item figcaption b,
+main.view-growth.page .medal-wall .medal-wall-item figcaption b {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #3C3C3C !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item figcaption span,
+main.view-growth.page .medal-wall .medal-wall-item figcaption span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: #FFC800 !important;
+  color: #4A3400 !important;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item.is-locked figcaption span,
+main.view-growth.page .medal-wall .medal-wall-item.is-locked figcaption span {
+  background: #EAEAEA !important;
+  color: #777777 !important;
+}
+
+/* Bug 3 Fix: Authentic Open-Source Duolingo Leaderboard */
+.app-shell main.view-growth.page .gw-v6-leaderboard-card,
+main.view-growth.page .gw-v6-leaderboard-card {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 18px 20px !important;
+}
+
+.view-growth.page .gw-v7-trophy-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #FFF5D6;
+  border: 2px solid #FFC800;
+  flex-shrink: 0;
+}
+
+.view-growth.page .gw-v6-metric-btn.is-active {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 2px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+}
+
+.view-growth.page .gw-v6-rank-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+}
+
+.view-growth.page .gw-v6-rank-row.is-self {
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+}
+
+.view-growth.page .gw-v6-rank-badge {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-growth.page .gw-v6-rank-badge.rank-1 {
+  background: #FFC800 !important;
+  border: 2px solid #E5B400 !important;
+  box-shadow: 0 3px 0 #E5B400 !important;
+  color: #4A3400 !important;
+}
+
+.view-growth.page .gw-v6-rank-badge.rank-2 {
+  background: #CECECE !important;
+  border: 2px solid #A8A8A8 !important;
+  box-shadow: 0 3px 0 #A8A8A8 !important;
+  color: #3C3C3C !important;
+}
+
+.view-growth.page .gw-v6-rank-badge.rank-3 {
+  background: #FF9600 !important;
+  border: 2px solid #E58700 !important;
+  box-shadow: 0 3px 0 #E58700 !important;
+  color: #FFFFFF !important;
+}
+
+.view-growth.page .gw-v6-rank-avatar {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #F7F7F7 !important;
+}
+
+.view-growth.page .gw-v6-rank-avatar img {
+  object-fit: contain !important;
+}
+
+.view-growth.page .gw-v6-rank-score {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+
+.view-growth.page .gw-v6-rank-score.is-points { color: #FF9600 !important; }
+.view-growth.page .gw-v6-rank-score.is-power { color: #1CB0F6 !important; }
+
+/* Bug 4 Fix: Personal Best 2x2 Duolingo Bento Grid & Flat Green .gw-guide-btn */
+.app-shell main.view-growth.page .p13-bests-panel,
+main.view-growth.page .p13-bests-panel {
+  order: 2 !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-panel .section-kicker,
+main.view-growth.page .p13-bests-panel .section-kicker {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  max-width: max-content !important;
+  justify-self: start !important;
+  align-self: flex-start !important;
+  padding: 4px 12px !important;
+  margin: 0 0 12px !important;
+  border-radius: 999px !important;
+  background: #FFF5D6 !important;
+  border: 2px solid #FFC800 !important;
+  color: #9A5B00 !important;
+  font-weight: 900 !important;
+}
+
+/* Crisp high-contrast Duolingo dress-up CTA (#1CB0F6 + pure #FFFFFF Sparkles & label) */
+html body .app-shell main.view-growth.page .avatar-stage-footer .sd-btn.sd-btn-primary,
+html body main.view-growth.page .avatar-stage-footer .sd-btn.sd-btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  padding: 0 18px !important;
+  border-radius: 14px !important;
+  background: #1CB0F6 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #1899D6 !important;
+  color: #FFFFFF !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+html body .app-shell main.view-growth.page .avatar-stage-footer .sd-btn.sd-btn-primary svg,
+html body main.view-growth.page .avatar-stage-footer .sd-btn.sd-btn-primary svg {
+  color: #FFFFFF !important;
+  stroke: currentColor !important;
+  flex-shrink: 0 !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid,
+main.view-growth.page .p13-bests-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid > p,
+main.view-growth.page .p13-bests-grid > p {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 14px 16px !important;
+  margin: 0 !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  height: auto !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid > p:last-child:nth-child(5),
+main.view-growth.page .p13-bests-grid > p:last-child:nth-child(5) {
+  grid-column: 1 / -1 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid > p small,
+main.view-growth.page .p13-bests-grid > p small {
+  color: #777777 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid > p b,
+main.view-growth.page .p13-bests-grid > p b {
+  color: #3C3C3C !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell main.view-growth.page .p13-bests-grid > p:nth-child(1) small::before { content: "🔥 "; }
+.app-shell main.view-growth.page .p13-bests-grid > p:nth-child(2) small::before { content: "⏱️ "; }
+.app-shell main.view-growth.page .p13-bests-grid > p:nth-child(3) small::before { content: "⚡ "; }
+.app-shell main.view-growth.page .p13-bests-grid > p:nth-child(4) small::before { content: "🎸 "; }
+.app-shell main.view-growth.page .p13-bests-grid > p:nth-child(5) small::before { content: "✨ "; }
+
+.app-shell main.view-growth.page :is(.gw-guide-btn, h2.reward-collection-title.gw-guide-btn),
+main.view-growth.page :is(.gw-guide-btn, h2.reward-collection-title.gw-guide-btn),
+.gw-guide-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start !important;
+  min-height: 42px !important;
+  padding: 8px 18px !important;
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  border-radius: 14px !important;
+  color: #FFFFFF !important;
+  text-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.gw-guide-btn::before,
+.gw-guide-btn::after,
+h2.reward-collection-title::before,
+h2.reward-collection-title::after {
+  content: none !important;
+  display: none !important;
+}
+
+.app-shell main.view-growth.page :is(.reward-entry-grid, .sd-egg-shelf),
+main.view-growth.page :is(.reward-entry-grid, .sd-egg-shelf) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+@media (max-width: 539px) {
+  .app-shell main.view-growth.page :is(.reward-entry-grid, .sd-egg-shelf),
+  main.view-growth.page :is(.reward-entry-grid, .sd-egg-shelf) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ==========================================================================
+   2 · Page 5 (#skills): 4-Attribute Bars, Mastery Summary, Level Legend & Cards
+   ========================================================================== */
+
+.app-shell main.view-skills.page,
+main.view-skills.page {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Crisp Duolingo Gold ★ Available Points Pill & 12px Non-Bulging Attribute Bars */
+html body .app-shell main.view-skills.page .duo-compact-points-badge,
+html body .app-shell main.view-skills.page .duo-compact-points-badge.is-zero,
+html body main.view-skills.page .duo-compact-points-badge,
+html body main.view-skills.page .duo-compact-points-badge.is-zero {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #FFF5D6 !important;
+  border: 2px solid #FFC800 !important;
+  box-shadow: none !important;
+  color: #9A5B00 !important;
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+html body .app-shell main.view-skills.page .duo-compact-stat-track,
+html body main.view-skills.page .duo-compact-stat-track {
+  display: block !important;
+  flex: 1 1 auto !important;
+  height: 12px !important;
+  min-height: 12px !important;
+  max-height: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #E5E5E5 !important;
+  overflow: hidden !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+
+html body .app-shell main.view-skills.page .duo-compact-stat-fill,
+html body main.view-skills.page .duo-compact-stat-fill {
+  display: block !important;
+  position: relative !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  min-width: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+}
+
+html body .app-shell main.view-skills.page .duo-compact-stat-fill::after,
+html body main.view-skills.page .duo-compact-stat-fill::after {
+  top: 2px !important;
+  left: 4px !important;
+  right: 4px !important;
+  height: 3px !important;
+}
+
+.sk-hero-empty-actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+}
+
+html body .app-shell main.view-skills.page .sk-go-practice-btn,
+html body main.view-skills.page .sk-go-practice-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: #1CB0F6 !important;
+  background-image: none !important;
+  box-shadow: 0 4px 0 #1899D6 !important;
+  color: #FFFFFF !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+html body .app-shell main.view-skills.page .sk-go-practice-btn:active,
+html body main.view-skills.page .sk-go-practice-btn:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #1899D6 !important;
+}
+
+.app-shell main.view-skills.page .sk-current-hero,
+main.view-skills.page .sk-current-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.app-shell main.view-skills.page .sk-current-copy h1,
+main.view-skills.page .sk-current-copy h1 {
+  color: #3C3C3C !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  margin: 0 0 4px !important;
+}
+
+.app-shell main.view-skills.page .sk-hero-song,
+main.view-skills.page .sk-hero-song {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+}
+
+.app-shell main.view-skills.page .sk-hero-companion,
+main.view-skills.page .sk-hero-companion {
+  display: none !important;
+}
+
+.app-shell main.view-skills.page .sk-hero-tech-chip,
+main.view-skills.page .sk-hero-tech-chip {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+  padding: 6px 10px !important;
+  white-space: nowrap !important;
+}
+
+/* 3-Column Mastery Summary Cards (正在学习 / 下一步 / 已掌握) */
+.app-shell main.view-skills.page .sk-path-summary,
+main.view-skills.page .sk-path-summary {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 18px 20px !important;
+  margin: 0 !important;
+}
+
+.app-shell main.view-skills.page .sk-path-grid,
+main.view-skills.page .sk-path-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+@media (max-width: 559px) {
+  .app-shell main.view-skills.page .sk-path-grid,
+  main.view-skills.page .sk-path-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.app-shell main.view-skills.page .sk-path-card,
+main.view-skills.page .sk-path-card {
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.app-shell main.view-skills.page .sk-path-card.is-learning,
+main.view-skills.page .sk-path-card.is-learning {
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 4px 0 #84D8FF !important;
+}
+
+.app-shell main.view-skills.page .sk-path-card.is-next,
+main.view-skills.page .sk-path-card.is-next {
+  background: #FFF5D6 !important;
+  border: 2px solid #FFC800 !important;
+  box-shadow: 0 4px 0 #E5B400 !important;
+}
+
+.app-shell main.view-skills.page .sk-path-card.is-mastered,
+main.view-skills.page .sk-path-card.is-mastered {
+  background: #D7FFB8 !important;
+  border: 2px solid #58CC02 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+}
+
+.app-shell main.view-skills.page .sk-path-card-head b,
+main.view-skills.page .sk-path-card-head b {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: #3C3C3C !important;
+  white-space: nowrap !important;
+}
+
+.app-shell main.view-skills.page .sk-path-card-head span,
+main.view-skills.page .sk-path-card-head span {
+  min-width: 30px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  color: #3C3C3C !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3-Stage Level Legend — ZERO 1-Char Vertical Wrapping! */
+.app-shell main.view-skills.page .sk-practice-zone,
+main.view-skills.page .sk-practice-zone {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.app-shell main.view-skills.page .sk-level-legend,
+main.view-skills.page .sk-level-legend {
+  order: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+.app-shell main.view-skills.page .sk-ribbon,
+main.view-skills.page .sk-ribbon {
+  display: inline-flex !important;
+  align-self: flex-start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  color: #3C3C3C !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+
+.sk-ribbon::before,
+.sk-ribbon::after {
+  content: none !important;
+  display: none !important;
+}
+
+.app-shell main.view-skills.page .sk-level-legend .sk-level-grid,
+main.view-skills.page .sk-level-legend .sk-level-grid,
+.sk-detail-overlay .sk-detail-levels {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+
+@media (max-width: 599px) {
+  .app-shell main.view-skills.page .sk-level-legend .sk-level-grid,
+  main.view-skills.page .sk-level-legend .sk-level-grid,
+  .sk-detail-overlay .sk-detail-levels {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.app-shell main.view-skills.page .sk-level-legend .sk-level-card,
+main.view-skills.page .sk-level-legend .sk-level-card,
+.sk-detail-overlay .sk-detail-levels .sk-level-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  min-width: 0 !important;
+}
+
+.sk-level-pill-head {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.sk-level-card .sk-level-badge,
+.sk-level-card b {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  word-break: keep-all !important;
+}
+
+.sk-level-card.sk-level-1 .sk-level-badge { background: #1CB0F6 !important; color: #FFFFFF !important; }
+.sk-level-card.sk-level-2 .sk-level-badge { background: #FF9600 !important; color: #FFFFFF !important; }
+.sk-level-card.sk-level-3 .sk-level-badge { background: #58CC02 !important; color: #FFFFFF !important; }
+.sk-level-card b { color: #3C3C3C !important; font-size: 14px !important; font-weight: 900 !important; }
+
+/* Authentic Duolingo 2-Column 3D Tactile Skill Cards Grid */
+.app-shell main.view-skills.page .current-skill-nodes,
+main.view-skills.page .current-skill-nodes {
+  order: 3 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+@media (max-width: 599px) {
+  .app-shell main.view-skills.page .current-skill-nodes,
+  main.view-skills.page .current-skill-nodes {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.app-shell main.view-skills.page .current-skill-nodes .sd-skill-node,
+main.view-skills.page .current-skill-nodes .sd-skill-node {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  padding: 16px !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+}
+
+.app-shell main.view-skills.page .current-skill-nodes .sd-skill-node.is-current,
+main.view-skills.page .current-skill-nodes .sd-skill-node.is-current {
+  border-color: #84D8FF !important;
+  box-shadow: 0 4px 0 #84D8FF !important;
+}
+
+.app-shell main.view-skills.page .current-skill-nodes .sd-skill-node.is-lit,
+main.view-skills.page .current-skill-nodes .sd-skill-node.is-lit {
+  background: #FFFDF2 !important;
+  border-color: #FFC800 !important;
+  box-shadow: 0 4px 0 #E5B400 !important;
+}
+
+.app-shell main.view-skills.page .current-skill-nodes .sd-skill-node :is(.sk-node-ill, .sd-skill-icon),
+main.view-skills.page .current-skill-nodes .sd-skill-node :is(.sk-node-ill, .sd-skill-icon) {
+  display: block !important;
+  width: 100% !important;
+  max-height: 120px !important;
+  height: 120px !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #EFEFEF !important;
+  object-fit: contain !important;
+  box-shadow: none !important;
+}
+
+.app-shell main.view-skills.page .current-skill-nodes .sd-skill-name,
+main.view-skills.page .current-skill-nodes .sd-skill-name {
+  color: #3C3C3C !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-skills.page .practice-action-card,
+main.view-skills.page .practice-action-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+}
+
+.app-shell main.view-skills.page .practice-action-card::after,
+main.view-skills.page .practice-action-card::after {
+  content: none !important;
+  display: none !important;
+}
+
+.app-shell main.view-skills.page .skills-video-entry,
+main.view-skills.page .skills-video-entry {
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  border-radius: 16px !important;
+  padding: 16px 20px !important;
+  justify-content: space-between !important;
+}
+
+.app-shell main.view-skills.page .skills-video-entry .primary,
+main.view-skills.page .skills-video-entry .primary {
+  position: static !important;
+  width: auto !important;
+  opacity: 1 !important;
+  background: #FFFFFF !important;
+  color: #46A302 !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 14px !important;
+  padding: 0 16px !important;
+  min-height: 44px !important;
+}
+
+.app-shell main.view-skills.page .skills-video-entry .primary > *,
+main.view-skills.page .skills-video-entry .primary > * {
+  visibility: visible !important;
+}
+
+/* ==========================================================================
+   3 · Page 6 (#shop): Compact Stage Showcase, Super Purple Banner & 3D Cards
+   ========================================================================== */
+
+.app-shell main.view-shop.page,
+main.view-shop.page {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-top: 4px !important;
+}
+
+.app-shell main.view-shop.page > *,
+main.view-shop.page > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  grid-column: auto !important;
+}
+
+/* Crisp Duolingo Shop Header with ★ Points Badge + Point Ledger Toggle */
+.app-shell main.view-shop.page .shp-topbar,
+main.view-shop.page .shp-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px 14px !important;
+  padding: 12px 16px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+}
+
+.app-shell main.view-shop.page .shp-head,
+main.view-shop.page .shp-head {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.app-shell main.view-shop.page .shp-head h1,
+main.view-shop.page .shp-head h1 {
+  margin: 0 !important;
+  color: #3C3C3C !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+}
+
+.shp-v7-topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-shell main.view-shop.page .shp-points-pill,
+main.view-shop.page .shp-points-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  background: #FFF5D6 !important;
+  border: 2px solid #FFC800 !important;
+  box-shadow: 0 3px 0 #E5B400 !important;
+  color: #9A5B00 !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+}
+
+.shp-v7-star {
+  color: #FF9600;
+  font-size: 16px;
+}
+
+/* Hide duplicate big desktop points card visually while keeping DOM node for tests */
+.app-shell main.view-shop.page .shp-points-card,
+main.view-shop.page .shp-points-card {
+  display: none !important;
+}
+
+/* Flat Duolingo Super Purple Expedition Banner */
+.app-shell main.view-shop.page .shp-v6-purple-banner,
+main.view-shop.page .shp-v6-purple-banner {
+  background: #CE82FF !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: 0 4px 0 #A568CC !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  color: #FFFFFF !important;
+}
+
+.app-shell main.view-shop.page .shp-v6-banner-btn,
+main.view-shop.page .shp-v6-banner-btn {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 3px 0 #A568CC !important;
+  color: #7E3AF2 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+/* Sleek Compact Dress-Up Stage Showcase (edge-to-edge stage frame, side-by-side with 已装备!) */
+.app-shell main.view-shop.page .shp-hero,
+main.view-shop.page .shp-hero {
+  display: grid !important;
+  grid-template-columns: 244px minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 10px 12px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+}
+
+html body .app-shell main.view-shop.page .shp-hero > .shp-stage-card,
+html body main.view-shop.page .shp-hero > .shp-stage-card,
+html body .view-shop.page.shp-v6 .shp-stage-card,
+html body .shp-stage-card {
+  position: relative !important;
+  overflow: hidden !important;
+  grid-column: auto !important;
+  aspect-ratio: 10 / 7 !important;
+  max-height: 174px !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: none !important;
+  display: block !important;
+}
+
+html body .sd-avatar-stage {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-stage-card .sd-avatar-stage,
+html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .sd-avatar-stage,
+html body .app-shell main.view-shop.page .shp-stage-card .sd-avatar-stage,
+html body .view-shop.page.shp-v6 .shp-stage-card .sd-avatar-stage,
+html body .shp-stage-card .sd-avatar-stage,
+html body .shp-stage-card .stage-scene {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  display: block !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+}
+
+html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-stage-card .sd-stage-canvas > img.sd-stage-bg,
+html body .app-shell main.view-shop.page .shp-stage-card .sd-stage-canvas > img.sd-stage-bg,
+html body .shp-stage-card .sd-stage-canvas > img.sd-stage-bg,
+html body .shp-stage-card img.scene-background {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-stage-tools,
+html body .app-shell main.view-shop.page .shp-stage-tools,
+html body main.view-shop.page .shp-stage-tools,
+html body .shp-stage-card .shp-stage-tools {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  z-index: 6 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  max-width: calc(100% - 16px) !important;
+}
+
+.app-shell main.view-shop.page .shp-stage-tool,
+main.view-shop.page .shp-stage-tool {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  border-radius: 9px !important;
+  border: 1.5px solid rgba(229, 229, 229, 0.92) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #3C3C3C !important;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08) !important;
+}
+
+.app-shell main.view-shop.page .shp-stage-tool svg,
+main.view-shop.page .shp-stage-tool svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.app-shell main.view-shop.page .shp-equipped-card,
+main.view-shop.page .shp-equipped-card {
+  grid-column: auto !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border: 2px solid #EFEFEF !important;
+  background: #FAFAFA !important;
+  border-radius: 14px !important;
+  height: auto !important;
+  min-width: 0 !important;
+}
+
+.app-shell main.view-shop.page .shp-equipped-list,
+main.view-shop.page .shp-equipped-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.app-shell main.view-shop.page .shp-equipped-list > .shp-equipped-item,
+main.view-shop.page .shp-equipped-list > .shp-equipped-item {
+  flex: 0 0 auto !important;
+  width: 78px !important;
+  height: auto !important;
+  padding: 6px 4px !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+}
+
+.app-shell main.view-shop.page .shp-equipped-thumb,
+main.view-shop.page .shp-equipped-thumb {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px !important;
+}
+
+/* Mobile (<640px): Compact Topbar + Purple Strip + 2-Column 112px Stage Hero so Shop Items sit ABOVE THE FOLD! */
+@media (max-width: 639px) {
+  .app-shell main.view-shop.page,
+  main.view-shop.page {
+    gap: 8px !important;
+    padding-top: 4px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-topbar,
+  main.view-shop.page .shp-topbar {
+    flex-wrap: nowrap !important;
+    padding: 10px 12px !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-head,
+  main.view-shop.page .shp-head {
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v7-store-icon svg,
+  main.view-shop.page .shp-v7-store-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-head h1,
+  main.view-shop.page .shp-head h1 {
+    font-size: 16px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v7-topbar-right,
+  main.view-shop.page .shp-v7-topbar-right {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app-shell main.view-shop.page .shp-points-pill,
+  main.view-shop.page .shp-points-pill {
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-points-ledger-toggle,
+  main.view-shop.page .shp-points-ledger-toggle {
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-purple-banner,
+  main.view-shop.page .shp-v6-purple-banner {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-banner-copy,
+  main.view-shop.page .shp-v6-banner-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-banner-title,
+  main.view-shop.page .shp-v6-banner-title {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    gap: 5px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-banner-sub,
+  main.view-shop.page .shp-v6-banner-sub {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-banner-actions,
+  main.view-shop.page .shp-v6-banner-actions {
+    flex: 0 0 auto !important;
+  }
+
+  .app-shell main.view-shop.page .shp-v6-banner-btn,
+  main.view-shop.page .shp-v6-banner-btn {
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-hero,
+  .app-shell main.view-shop.page .shp-hero,
+  main.view-shop.page .shp-hero {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+    padding: 10px !important;
+    border-radius: 14px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-hero > .shp-stage-card,
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-hero > .shp-stage-card,
+  html body .app-shell main.view-shop.page .shp-hero > .shp-stage-card,
+  html body main.view-shop.page .shp-hero > .shp-stage-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 196px !important;
+    border-radius: 12px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-stage-card .sd-avatar-stage,
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .sd-avatar-stage,
+  html body .app-shell main.view-shop.page .shp-stage-card .sd-avatar-stage,
+  html body main.view-shop.page .shp-stage-card .sd-avatar-stage {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: auto !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .sd-stage-avatar-anchor,
+  html body main.view-shop.page .shp-stage-card .sd-stage-avatar-anchor {
+    bottom: 156px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .sd-stage-avatar,
+  html body main.view-shop.page .shp-stage-card .sd-stage-avatar {
+    max-height: 460px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .sd-stage-canvas::after,
+  html body main.view-shop.page .shp-stage-card .sd-stage-canvas::after {
+    bottom: 152px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page .shp-stage-card .stage-floor-pedestal,
+  html body main.view-shop.page .shp-stage-card .stage-floor-pedestal {
+    bottom: 140px !important;
+  }
+
+  html body .app-shell.duo-v6-shell main.view-shop.page.shp-v7.shp-v8 .shp-stage-tools,
+  html body .app-shell main.view-shop.page .shp-stage-tools,
+  html body main.view-shop.page .shp-stage-tools {
+    top: auto !important;
+    bottom: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    gap: 4px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-stage-tool,
+  main.view-shop.page .shp-stage-tool {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    border-radius: 8px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-stage-tool svg,
+  main.view-shop.page .shp-stage-tool svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-card,
+  main.view-shop.page .shp-equipped-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-card .shp-card-title,
+  main.view-shop.page .shp-equipped-card .shp-card-title {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-list,
+  main.view-shop.page .shp-equipped-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    scrollbar-width: none !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-list::-webkit-scrollbar,
+  main.view-shop.page .shp-equipped-list::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-list > .shp-equipped-item,
+  main.view-shop.page .shp-equipped-list > .shp-equipped-item {
+    flex: 0 0 auto !important;
+    width: 72px !important;
+    height: auto !important;
+    padding: 6px 5px !important;
+    border-radius: 10px !important;
+    gap: 3px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-thumb,
+  main.view-shop.page .shp-equipped-thumb {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-meta,
+  main.view-shop.page .shp-equipped-meta {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+  }
+
+  .app-shell main.view-shop.page .shp-equipped-name,
+  main.view-shop.page .shp-equipped-name {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .app-shell main.view-shop.page .shp-tabs > .shp-tab,
+  main.view-shop.page .shp-tabs > .shp-tab {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* Crisp Category Pills (#DDF4FF + #84D8FF active, hidden native scrollbar, wrap on >=1024px) */
+.app-shell main.view-shop.page .shp-tabs,
+main.view-shop.page .shp-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  padding: 2px 2px 6px !important;
+  grid-template-columns: none !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.app-shell main.view-shop.page .shp-tabs::-webkit-scrollbar,
+main.view-shop.page .shp-tabs::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@media (min-width: 1024px) {
+  .app-shell main.view-shop.page .shp-tabs,
+  main.view-shop.page .shp-tabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+}
+
+.app-shell main.view-shop.page .shp-tabs > .shp-tab,
+main.view-shop.page .shp-tabs > .shp-tab {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 14px !important;
+  white-space: nowrap !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #777777 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-shop.page .shp-tabs > .shp-tab.is-active,
+main.view-shop.page .shp-tabs > .shp-tab.is-active {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+}
+
+/* Shop Item Cards Grid — Compact 76x76 Icon Well + 3D #58CC02 Redeem CTA */
+.app-shell main.view-shop.page :is(.shp-grid, .shp-gift-strip),
+main.view-shop.page :is(.shp-grid, .shp-gift-strip) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+@media (max-width: 539px) {
+  .app-shell main.view-shop.page :is(.shp-grid, .shp-gift-strip),
+  main.view-shop.page :is(.shp-grid, .shp-gift-strip) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.app-shell main.view-shop.page :is(.shp-grid, .shp-gift-strip) > :last-child:nth-child(odd),
+main.view-shop.page :is(.shp-grid, .shp-gift-strip) > :last-child:nth-child(odd) {
+  grid-column: auto !important;
+}
+
+.app-shell main.view-shop.page :is(.shp-card, .shp-gift-card),
+main.view-shop.page :is(.shp-card, .shp-gift-card) {
+  display: grid !important;
+  grid-template-columns: 76px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+  height: auto !important;
+}
+
+.app-shell main.view-shop.page .shp-card.is-equipped,
+main.view-shop.page .shp-card.is-equipped {
+  border-color: #58CC02 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+}
+
+.app-shell main.view-shop.page :is(.shp-card-media, .shp-gift-media),
+main.view-shop.page :is(.shp-card-media, .shp-gift-media) {
+  width: 76px !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  max-height: 76px !important;
+  border-radius: 14px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #EFEFEF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+}
+
+.app-shell main.view-shop.page :is(.shp-card-media, .shp-gift-media) img,
+main.view-shop.page :is(.shp-card-media, .shp-gift-media) img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.app-shell main.view-shop.page .shp-card-content,
+main.view-shop.page .shp-card-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+
+.app-shell main.view-shop.page .shp-card-name,
+main.view-shop.page .shp-card-name {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #3C3C3C !important;
+}
+
+.app-shell main.view-shop.page .shp-card-price,
+main.view-shop.page .shp-card-price {
+  margin: 0 !important;
+  color: #FF9600 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+
+.app-shell main.view-shop.page .shp-buy,
+main.view-shop.page .shp-buy {
+  margin-top: 6px !important;
+  min-height: 42px !important;
+  border-radius: 12px !important;
+  background: #58CC02 !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.app-shell main.view-shop.page .shp-buy.is-short,
+main.view-shop.page .shp-buy.is-short {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: none !important;
+  color: #AFAFAF !important;
+}
+
+.app-shell main.view-shop.page .shp-equip,
+main.view-shop.page .shp-equip {
+  margin-top: 6px !important;
+  min-height: 42px !important;
+  border-radius: 12px !important;
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-shop.page .shp-equip.is-on,
+main.view-shop.page .shp-equip.is-on {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #4B4B4B !important;
+}
+
+/* ==========================================================================
+   4 · Pages 2 (Friends), 3 (Goals & Practice), and Profile (SettingsPage)
+   ========================================================================== */
+
+/* Page 2: FriendsPage — Sweep Legacy Petrol-Blue to Crisp Duolingo Sky & Neutral Slate */
+.app-shell main.friends-page.page,
+main.friends-page.page {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 14px !important;
+}
+
+.app-shell main.friends-page :is(.friends-stage, .friends-list),
+main.friends-page :is(.friends-stage, .friends-list) {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.app-shell main.friends-page .friends-page-head,
+main.friends-page .friends-page-head {
+  background-color: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+}
+
+.app-shell main.friends-page .friends-count-pill,
+main.friends-page .friends-count-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: fit-content !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  color: #1899D6 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.friends-page .friend-class-badge,
+main.friends-page .friend-class-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: fit-content !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  color: #777777 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.app-shell main.friends-page .friend-step.is-active .friend-step-dot,
+main.friends-page .friend-step.is-active .friend-step-dot {
+  background: #1CB0F6 !important;
+  border: 2px solid #1899D6 !important;
+  box-shadow: 0 2px 0 #1899D6 !important;
+  color: #FFFFFF !important;
+}
+
+.app-shell main.friends-page .friend-step.is-active .friend-step-label,
+main.friends-page .friend-step.is-active .friend-step-label {
+  color: #1CB0F6 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.friends-page .friend-step.is-done .friend-step-dot,
+main.friends-page .friend-step.is-done .friend-step-dot {
+  background: #58CC02 !important;
+  border: 2px solid #46A302 !important;
+  color: #FFFFFF !important;
+}
+
+.app-shell main.friends-page .friend-step.is-done .friend-step-label,
+main.friends-page .friend-step.is-done .friend-step-label {
+  color: #46A302 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.friends-page .friend-step.is-pending .friend-step-dot,
+main.friends-page .friend-step.is-pending .friend-step-dot {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  color: #AFAFAF !important;
+}
+
+.app-shell main.friends-page .friend-step.is-pending .friend-step-label,
+main.friends-page .friend-step.is-pending .friend-step-label {
+  color: #777777 !important;
+}
+
+.app-shell main.friends-page .friends-refresh,
+main.friends-page .friends-refresh {
+  width: auto !important;
+  grid-column: auto !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  border-radius: 12px !important;
+  color: #1CB0F6 !important;
+  font-weight: 800 !important;
+  padding: 0 14px !important;
+  min-height: 40px !important;
+}
+
+.app-shell main.friends-page .friend-status-card.is-done,
+main.friends-page .friend-status-card.is-done {
+  background: #D7FFB8 !important;
+  border: 2px solid #58CC02 !important;
+  color: #2A6B00 !important;
+}
+
+.app-shell main.friends-page .friend-score-row,
+.app-shell main.friends-page .friend-stat {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+}
+
+.app-shell main.friends-page .friend-actions button.quiet {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #1CB0F6 !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.friends-page .friend-actions button.primary {
+  background: #58CC02 !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+
+/* Page 3: TeacherBoard (#goals) Friendly Empty State & PracticeHub (#practice) Polish */
+.app-shell main.view-teacher-board .tb-item button.quiet {
+  background: #58CC02 !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+}
+
+.app-shell main.view-teacher-board .onboarding-hint,
+main.view-teacher-board .onboarding-hint {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #777777 !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+}
+
+.tb-empty-assignments {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: #FAFAFA;
+  border: 2px dashed #E5E5E5;
+}
+
+.tb-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+}
+
+.tb-empty-assignments .onboarding-hint {
+  color: #3C3C3C !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.tb-empty-sub {
+  max-width: 420px;
+  color: #777777;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.app-shell main.view-teacher-board .tb-empty-cta,
+main.view-teacher-board .tb-empty-cta {
+  margin-top: 4px !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 12px !important;
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+}
+
+/* PracticeHub (#practice): Clean Single-Layer Timer Pills + Mobile Score-First + Desktop 3-Col Toolbar */
+.app-shell main.view-practice.page,
+main.view-practice.page {
+  padding-top: 6px !important;
+  gap: 10px !important;
+}
+
+.app-shell main.view-practice .guitar-warmup-drawer,
+main.view-practice .guitar-warmup-drawer {
+  margin: 0 0 6px !important;
+}
+
+.app-shell main.view-practice .guitar-warmup-toggle,
+main.view-practice .guitar-warmup-toggle {
+  min-height: 40px !important;
+  padding: 6px 12px !important;
+}
+
+/* Compact redundant white intro header above score while preserving every heading/text node in DOM */
+.app-shell main.view-practice .practice-hero,
+main.view-practice .practice-hero {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 2px 4px !important;
+  margin: 0 0 4px !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.app-shell main.view-practice .practice-hero-art,
+main.view-practice .practice-hero-art {
+  display: none !important;
+}
+
+.app-shell main.view-practice .practice-hero-copy,
+main.view-practice .practice-hero-copy {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 4px 10px !important;
+}
+
+.app-shell main.view-practice .practice-hero-copy > p,
+main.view-practice .practice-hero-copy > p {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.app-shell main.view-practice .practice-hero-copy h1,
+main.view-practice .practice-hero-copy h1 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  color: #3C3C3C !important;
+}
+
+.app-shell main.view-practice .practice-hero-copy > span,
+main.view-practice .practice-hero-copy > span {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #777777 !important;
+}
+
+.app-shell main.view-practice.page > .sd-guide,
+main.view-practice.page > .sd-guide {
+  --person-media-size: 34px;
+  padding: 6px 12px !important;
+  margin: 0 0 6px !important;
+  min-height: 0 !important;
+  border-radius: 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  background-color: #FAFAFA !important;
+  font-size: 13px !important;
+}
+
+.app-shell main.view-practice :is(.practice-now-card, .practice-timer-card, .practice-metro-card, .practice-volume-card, .practice-action-card, .practice-library) {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  border-radius: 16px !important;
+}
+
+/* 3-Column Single-Row Score Toolbar (专注看谱 / 更换曲谱 / 上传新曲谱) */
+.app-shell main.view-practice .practice-now-tools,
+main.view-practice .practice-now-tools {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+@media (min-width: 640px) {
+  .app-shell main.view-practice .practice-now-tools,
+  main.view-practice .practice-now-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+.app-shell main.view-practice .practice-now-tools > .practice-tool-btn,
+main.view-practice .practice-now-tools > .practice-tool-btn {
+  grid-column: auto !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 42px !important;
+  padding: 6px 8px !important;
+  border-radius: 12px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #3C3C3C !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.app-shell main.view-practice .practice-now-tools > .practice-tool-btn:first-child,
+main.view-practice .practice-now-tools > .practice-tool-btn:first-child {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+}
+
+/* Strip bloated pink/green inner capsules inside .practice-timer-card buttons across ALL viewports */
+html body .app-shell main.view-practice .practice-timer-card button,
+html body main.view-practice .practice-timer-card button {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card button > span:first-child,
+html body .app-shell main.view-practice .practice-timer-card button > i,
+html body .app-shell main.view-practice .practice-timer-card .practice-ctl-circle,
+html body main.view-practice .practice-timer-card button > span:first-child,
+html body main.view-practice .practice-timer-card button > i,
+html body main.view-practice .practice-timer-card .practice-ctl-circle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  color: currentColor !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-ctl-label,
+html body main.view-practice .practice-timer-card .practice-ctl-label {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: currentColor !important;
+  font-size: inherit !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-actions button svg,
+html body main.view-practice .practice-timer-card .practice-timer-actions button svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  color: currentColor !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-actions > button,
+html body main.view-practice .practice-timer-card .practice-timer-actions > button {
+  min-height: 46px !important;
+  height: 46px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-toggle:not(:disabled),
+html body main.view-practice .practice-timer-card .practice-timer-toggle:not(:disabled) {
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-toggle.is-running:not(:disabled),
+html body main.view-practice .practice-timer-card .practice-timer-toggle.is-running:not(:disabled) {
+  background: #1CB0F6 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #1899D6 !important;
+  color: #FFFFFF !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-stop:not(:disabled),
+html body main.view-practice .practice-timer-card .practice-timer-stop:not(:disabled) {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #EA2B2B !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-reset:not(:disabled),
+html body main.view-practice .practice-timer-card .practice-timer-reset:not(:disabled) {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #1CB0F6 !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-timer-actions > button:disabled,
+html body main.view-practice .practice-timer-card .practice-timer-actions > button:disabled {
+  opacity: 1 !important;
+  background: #F7F7F7 !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: none !important;
+  color: #AFAFAF !important;
+}
+
+html body .app-shell main.view-practice .practice-timer-card .practice-history-link,
+html body main.view-practice .practice-timer-card .practice-history-link {
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: none !important;
+  color: #1CB0F6 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-practice .practice-timer-metronome,
+main.view-practice .practice-timer-metronome {
+  display: none !important;
+}
+
+/* Mobile (<1024px): Sheet Music (.practice-now-card) FIRST above the fold (rect.top < 220px), Compact Timer SECOND! */
+@media (max-width: 1023px) {
+  .app-shell main.view-practice .practice-hero,
+  main.view-practice .practice-hero {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .app-shell main.view-practice.page > .sd-guide,
+  main.view-practice.page > .sd-guide {
+    --person-media-size: 30px;
+    padding: 5px 10px !important;
+    margin: 0 0 4px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+
+  .app-shell main.view-practice .practice-layout,
+  main.view-practice .practice-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-now-card,
+  main.view-practice .practice-layout > .practice-now-card {
+    order: 1 !important;
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-tools-group,
+  main.view-practice .practice-layout > .practice-tools-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    order: 2 !important;
+  }
+
+  .app-shell main.view-practice .practice-tools-group > .practice-timer-card,
+  main.view-practice .practice-tools-group > .practice-timer-card {
+    order: 1 !important;
+    padding: 12px 14px !important;
+  }
+
+  .app-shell main.view-practice .practice-tools-group > .practice-audio-tools,
+  main.view-practice .practice-tools-group > .practice-audio-tools {
+    order: 2 !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-cheer,
+  main.view-practice .practice-layout > .practice-cheer {
+    display: none !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-adventure-card,
+  main.view-practice .practice-layout > .practice-adventure-card {
+    order: 3 !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-action-grid,
+  main.view-practice .practice-layout > .practice-action-grid {
+    order: 4 !important;
+  }
+
+  .app-shell main.view-practice .practice-layout > .practice-library,
+  main.view-practice .practice-layout > .practice-library {
+    order: 5 !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .app-shell main.view-practice .practice-now-tools > .practice-tool-btn,
+  main.view-practice .practice-now-tools > .practice-tool-btn {
+    min-height: 38px !important;
+    padding: 4px 6px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+  }
+
+  .app-shell main.view-practice .practice-now-tools > .practice-tool-btn svg,
+  main.view-practice .practice-now-tools > .practice-tool-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app-shell main.view-practice .practice-score-thumb,
+  main.view-practice .practice-score-thumb {
+    max-block-size: 22rem !important;
+    padding: 8px !important;
+  }
+}
+
+/* Avatar Profile: SettingsPage (#settings) — Sweep Petrol-Blue Kickers & Action Links */
+.app-shell main.view-settings.page > .page-title > p,
+main.view-settings.page > .page-title > p {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  align-self: flex-start !important;
+  padding: 3px 10px !important;
+  margin: 0 0 4px !important;
+  border-radius: 999px !important;
+  background: #DDF4FF !important;
+  border: 1.5px solid #84D8FF !important;
+  color: #1899D6 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-settings.page :is(.sd-btn-quiet, .set-account-action),
+main.view-settings.page :is(.sd-btn-quiet, .set-account-action) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #1CB0F6 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-settings.page .c-v6-btn.is-sky,
+main.view-settings.page .c-v6-btn.is-sky {
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-settings.page .set-v6-avatar-ring,
+main.view-settings.page .set-v6-avatar-ring {
+  flex: 0 0 80px !important;
+  width: 80px !important;
+  height: 80px !important;
+  background: #DDF4FF !important;
+  border: 3px solid #84D8FF !important;
+}
+
+.app-shell main.view-settings.page .set-v6-avatar-ring img,
+main.view-settings.page .set-v6-avatar-ring img {
+  object-fit: contain !important;
+}
+
+.set-v7-stat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.set-v7-stat-badge.is-streak { background: #FFF0D6; border: 2px solid #FF9600; }
+.set-v7-stat-badge.is-points { background: #FFF5D6; border: 2px solid #FFC800; }
+.set-v7-stat-badge.is-trophies { background: #DDF4FF; border: 2px solid #84D8FF; }
+.set-v7-stat-badge.is-guitar { background: #F3E5FF; border: 2px solid #CE82FF; }
+
+.app-shell main.view-settings.page .set-hero-card,
+main.view-settings.page .set-hero-card {
+  background: #FFFDF2 !important;
+  background-image: none !important;
+  border: 2px solid #FFC800 !important;
+  box-shadow: 0 3px 0 #E5B400 !important;
+  border-radius: 16px !important;
+}
+
+.app-shell main.view-settings.page .set-companion-grid > li,
+main.view-settings.page .set-companion-grid > li {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 14px !important;
+}
+
+.app-shell main.view-settings.page .onboarding-choice-row button,
+main.view-settings.page .onboarding-choice-row button {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  border-radius: 12px !important;
+  color: #3C3C3C !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-settings.page .onboarding-choice-row button.selected,
+main.view-settings.page .onboarding-choice-row button.selected {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+  color: #1CB0F6 !important;
+}
+
+.app-shell main.view-settings.page .sd-btn-primary,
+main.view-settings.page .sd-btn-primary {
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  border-radius: 14px !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+.app-shell main.view-settings.page .set-logout-btn,
+main.view-settings.page .set-logout-btn {
+  background: #FFFFFF !important;
+  border: 2px solid #FF4B4B !important;
+  box-shadow: 0 3px 0 #EA2B2B !important;
+  border-radius: 12px !important;
+  color: #EA2B2B !important;
+  font-weight: 800 !important;
+}
+
+/* ==========================================================================
+   5 · Teacher Dashboard (laoshi · .page.teacher-page): Authentic Duolingo v7
+   ========================================================================== */
+
+html body main.page.teacher-page,
+html body .page.teacher-page {
+  --ui-accent: #1CB0F6 !important;
+  --ui-accent-strong: #1899D6 !important;
+  --ui-accent-border: #84D8FF !important;
+  --ui-accent-soft: #DDF4FF !important;
+  --ui-on-accent: #FFFFFF !important;
+  --ui-secondary: #58CC02 !important;
+  --ui-secondary-soft: #D7FFB8 !important;
+  --tch-face: #1CB0F6 !important;
+  --tch-lip-color: #1899D6 !important;
+  --tch-stroke: #E5E5E5 !important;
+  --tch-line: #E5E5E5 !important;
+  --tch-sunk: #F7F7F7 !important;
+  --tch-ink: #3C3C3C !important;
+  --tch-sub: #5A5A5A !important;
+  --tch-faint: #777777 !important;
+  background: #F7F7F7 !important;
+  background-image: none !important;
+  color: #3C3C3C !important;
+  font-family: var(--duo-font-sans, 'Nunito', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif) !important;
+}
+
+/* Pure-White Tactile Teacher Topbar Card — Zero Clipped Forest-Green Border or 0px White Patch! */
+html body main.page.teacher-page .tch-main > .teacher-topbar,
+html body .page.teacher-page .teacher-topbar {
+  margin: 12px 0 0 !important;
+  margin-inline: 0 !important;
+  padding: 16px 20px !important;
+  height: auto !important;
+  min-height: 64px !important;
+  overflow: visible !important;
+  top: 12px !important;
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 639px) {
+  html body main.page.teacher-page .tch-main > .teacher-topbar,
+  html body .page.teacher-page .teacher-topbar {
+    margin-top: 8px !important;
+    top: 8px !important;
+    padding: 12px 14px !important;
+  }
+}
+
+html body main.page.teacher-page .tch-topbar-heading,
+html body main.page.teacher-page .tch-topbar-heading > *,
+html body .page.teacher-page .tch-topbar-heading,
+html body .page.teacher-page .tch-topbar-heading > * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html body main.page.teacher-page .tch-topbar-heading b,
+html body .page.teacher-page .tch-topbar-heading b {
+  color: #3C3C3C !important;
+  font-weight: 900 !important;
+}
+
+html body main.page.teacher-page .tch-topbar-heading small,
+html body .page.teacher-page .tch-topbar-heading small {
+  color: #777777 !important;
+  font-weight: 700 !important;
+}
+
+/* Clean Circular #E5E5E5 Framed Topbar Avatar Badge (墨墨 mentor mascot) */
+html body main.page.teacher-page .tch-topbar-art,
+html body .page.teacher-page .tch-topbar-art {
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: 50% !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  background: #DDF4FF !important;
+  background-image: none !important;
+  padding: 2px !important;
+  object-fit: contain !important;
+}
+
+html body main.page.teacher-page .tch-topbar-search,
+html body .page.teacher-page .tch-topbar-search {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+html body main.page.teacher-page .tch-topbar-search:focus-within,
+html body .page.teacher-page .tch-topbar-search:focus-within {
+  background: #FFFFFF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 2px 0 #84D8FF !important;
+}
+
+/* Custom Duolingo Dropdown Pills for ALL <select> in Teacher Dashboard */
+html body main.page.teacher-page select,
+html body .page.teacher-page select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-height: 40px !important;
+  padding: 0 36px 0 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+  background-color: #F7F7F7 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23777777' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 16px !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #3C3C3C !important;
+  cursor: pointer !important;
+}
+
+html body main.page.teacher-page select:focus-visible,
+html body .page.teacher-page select:focus-visible {
+  background-color: #FFFFFF !important;
+  border-color: #84D8FF !important;
+  box-shadow: 0 2px 0 #84D8FF !important;
+  outline: none !important;
+}
+
+/* Sweep Legacy Dark Forest-Green / Warm Mud in Teacher Nav, Filter Pills, Cards & Table Headers */
+html body main.page.teacher-page .teacher-area-tabs,
+html body .page.teacher-page .teacher-area-tabs {
+  background: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+}
+
+html body main.page.teacher-page .teacher-area-tabs button,
+html body .page.teacher-page .teacher-area-tabs button {
+  border-radius: 14px !important;
+  color: #777777 !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page .teacher-area-tabs button.active,
+html body .page.teacher-page .teacher-area-tabs button.active {
+  background: #DDF4FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: inset 0 0 0 2px #84D8FF !important;
+}
+
+html body main.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode),
+html body .page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode) {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 14px !important;
+  padding: 4px !important;
+}
+
+html body main.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode) button,
+html body .page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode) button {
+  border-radius: 10px !important;
+  color: #777777 !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode) button.active,
+html body .page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs, .tch-video-tabs, .tch-status-filter, .tch-assign-mode) button.active {
+  background: #DDF4FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: inset 0 0 0 2px #84D8FF, 0 2px 0 #84D8FF !important;
+}
+
+html body main.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-video-tabs) button.active :is(.todo-count, .tab-count, .tch-note-count),
+html body .page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-video-tabs) button.active :is(.todo-count, .tab-count, .tch-note-count) {
+  background: #1CB0F6 !important;
+  color: #FFFFFF !important;
+}
+
+html body main.page.teacher-page .sd-panel,
+html body .page.teacher-page .sd-panel {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+}
+
+html body main.page.teacher-page :is(.tch-todo-head, .teacher-rate-head, .admin-table thead th),
+html body .page.teacher-page :is(.tch-todo-head, .teacher-rate-head, .admin-table thead th) {
+  background: #F7F7F7 !important;
+  color: #777777 !important;
+  border-color: #E5E5E5 !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page :is(.primary, .tch-submit, .tch-quickpost-go, .tch-cta-green, .tch-cta-orange):not(:disabled),
+html body .page.teacher-page :is(.primary, .tch-submit, .tch-quickpost-go, .tch-cta-green, .tch-cta-orange):not(:disabled) {
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page .tch-cta-purple:not(:disabled),
+html body .page.teacher-page .tch-cta-purple:not(:disabled) {
+  background: #1CB0F6 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 0 #1899D6 !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page :is(.quiet, .tch-logout, .tch-back, .tch-back-learner):not(:disabled),
+html body .page.teacher-page :is(.quiet, .tch-logout, .tch-back, .tch-back-learner):not(:disabled) {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  color: #3C3C3C !important;
+  font-weight: 800 !important;
+}
+
+html body main.page.teacher-page .language-control button[aria-pressed='true'],
+html body .page.teacher-page .language-control button[aria-pressed='true'] {
+  background: #DDF4FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: inset 0 0 0 2px #84D8FF !important;
+}
+
+/* Round-2 Final Micro-Polish:
+   1. Prevent .sk-hero-song CTA button inner icons from inheriting .sk-hero-song's 44x44 pale-pink icon box
+   2. Keep mobile <640px .shp-equipped-card crisp & centered without dashed empty-slot hint pushing protagonist out */
+html body main.view-skills.page .sk-hero-song button span,
+html body main.view-skills.page .sk-hero-song button i,
+html body main.view-skills.page .sk-hero-song button svg,
+html body .view-skills.page .sk-hero-song .sk-go-practice-btn span,
+html body .view-skills.page .sk-hero-song .sk-go-practice-btn svg {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+}
+
+html body main.view-skills.page .sk-hero-song button svg,
+html body .view-skills.page .sk-hero-song .sk-go-practice-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 639px) {
+  html body main.view-shop.page .shp-equipped-card .shp-equipped-empty,
+  html body .view-shop.page .shp-equipped-card .shp-equipped-empty {
+    display: none !important;
+  }
+
+  html body main.view-shop.page .shp-equipped-card .shp-equipped-list,
+  html body .view-shop.page .shp-equipped-card .shp-equipped-list {
+    margin: 0 !important;
+    align-items: center !important;
+  }
+}

@@ -1,0 +1,187 @@
+/* ==========================================================================
+   练吉他 · 习惯养成地图 (Habit Path Map) 视觉层
+   风格参考: Duolingo-style gamification
+   ========================================================================== */
+
+:root {
+  --hp-node-size: 84px;
+  --hp-node-active-size: 96px;
+  --hp-node-gap: 48px;
+  --hp-path-color: #E2E8F0;
+  --hp-path-active-color: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+  --hp-node-shadow: 0 6px 0 var(--hp-node-shadow-color, #CBD5E1);
+  --hp-node-active-shadow: 0 8px 0 #D97316;
+}
+
+.habit-path-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px 120px 20px;
+  gap: 0;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* 纵向连接线 */
+.habit-path-line {
+  position: absolute;
+  top: 60px;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  background: var(--hp-path-color);
+  transform: translateX(-50%);
+  z-index: 0;
+  border-radius: 6px;
+}
+
+.habit-path-line-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0%; /* 由 JS 控制进度 */
+  background: var(--hp-path-active-color);
+  border-radius: 6px;
+  transition: height 0.5s ease-out;
+}
+
+/* 节点包装器 (用于实现交错排列) */
+.habit-node-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: var(--hp-node-gap);
+  transition: transform 0.3s ease;
+}
+
+/* 交错偏移 */
+.habit-node-wrapper:nth-child(even) {
+  transform: translateX(30px);
+}
+.habit-node-wrapper:nth-child(odd) {
+  transform: translateX(-30px);
+}
+
+/* 节点核心 */
+.habit-node {
+  width: var(--hp-node-size);
+  height: var(--hp-node-size);
+  border-radius: 50%;
+  background: white;
+  border: 6px solid var(--hp-path-color);
+  box-shadow: var(--hp-node-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+}
+
+.habit-node:active {
+  transform: scale(0.9);
+  box-shadow: 0 2px 0 var(--hp-node-shadow-color);
+}
+
+.habit-node--completed {
+  background: #4ADE80;
+  border-color: #22C55E;
+  --hp-node-shadow-color: #16A34A;
+  color: white;
+}
+
+.habit-node--active {
+  width: var(--hp-node-active-size);
+  height: var(--hp-node-active-size);
+  background: white;
+  border-color: #F97316;
+  box-shadow: var(--hp-node-active-shadow);
+  animation: hp-bounce 2s infinite ease-in-out;
+}
+
+@keyframes hp-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.habit-node-label {
+  position: absolute;
+  top: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--pt-text-primary);
+  background: white;
+  padding: 4px 12px;
+  border-radius: var(--pt-radius-pill);
+  box-shadow: var(--pt-shadow-card);
+}
+
+/* 顶部状态条 */
+.habit-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--pt-surface);
+  border-bottom: 2px solid var(--p-search-bg, #EDF0F6);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 16px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--pt-text-primary);
+}
+
+.status-item-streak { color: #F97316; }
+.status-item-xp { color: #3B82F6; }
+.status-item-hearts { color: #EF4444; }
+
+/* 底部导航栏 */
+.habit-nav-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+  padding: 10px 24px;
+  background: white;
+  border-radius: var(--pt-radius-pill);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  z-index: 100;
+}
+
+.habit-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--pt-text-secondary);
+  transition: color 0.2s;
+}
+
+.habit-nav-item.active {
+  color: var(--pt-text-primary);
+}
+
+.habit-nav-item span {
+  font-size: 10px;
+  font-weight: 700;
+}

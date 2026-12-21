@@ -1,0 +1,2498 @@
+/* ==========================================================================
+   duolingo-v6-shell.css · Authoritative v7 Duolingo Feather Shell, Exact
+   sidebarOutline Active Nav, Mini-Program Safe Topbar, Centered Sinuous Home,
+   3-Step Onboarding Guide, Glossy Quests Rail & 2-Column Practice Studio
+   --------------------------------------------------------------------------
+   Loaded LAST in src/main.tsx so it cleanly supersedes legacy shell layers
+   without modifying historical regex-locked CSS files.
+   ========================================================================== */
+
+:root {
+  --duo-green: #58CC02;
+  --duo-green-lip: #46A302;
+  --duo-blue: #1CB0F6;
+  --duo-blue-lip: #1899D6;
+  --duo-nav-active-bg: #DDF4FF;
+  --duo-nav-active-border: #84D8FF;
+  --duo-gold: #FFC800;
+  --duo-gold-lip: #E5B400;
+  --duo-orange: #FF9600;
+  --duo-orange-lip: #E58700;
+  --duo-red: #FF4B4B;
+  --duo-red-lip: #EA2B2B;
+  --duo-purple: #CE82FF;
+  --duo-purple-lip: #A568CC;
+
+  --duo-ink: #3C3C3C;
+  --duo-wolf: #777777;
+  --duo-hare: #AFAFAF;
+  --duo-swan: #E5E5E5;
+  --duo-polar: #F7F7F7;
+  --duo-snow: #FFFFFF;
+
+  --mp-capsule-safe-right: 0px;
+}
+
+:root[data-mp-capsule='true'],
+.app-shell[data-mp-capsule='true'],
+.app-shell.is-mp-mode {
+  --mp-capsule-safe-right: 108px;
+}
+
+/* Global accessible screen-reader-only clip so .sr-only semantic anchors never occupy legacy CSS Grid/Flex tracks */
+.sr-only,
+.app-shell .sr-only,
+.app-shell .learning-status-bar.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 1px !important;
+  max-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Hard-constrain root & v6/v7 shell against horizontal overflow and legacy multi-column .app-shell grids */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app-shell.duo-v6-shell {
+  display: block !important;
+  grid-template: none !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--v4-page-bg, #FFFFFF) !important;
+}
+
+/* Authentic Duolingo pure #FFFFFF canvas in light mode (dark mode preserves dark variables) */
+html:not([data-surface-mode='dark']),
+html:not([data-surface-mode='dark']) body,
+html:not([data-surface-mode='dark']) #root,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell > .app-main,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell .duo-body-split,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell .duo-body-main,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell main.page,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell main[class*='view-'] {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell main.page::before,
+html:not([data-surface-mode='dark']) .app-shell.duo-v6-shell main[class*='view-']::before {
+  background: none !important;
+  background-image: none !important;
+}
+
+/* Eliminate any legacy pseudo-elements or background tiles on .brand / .brand-mark so <BrandLogo /> is 100% crisp */
+.app-shell.duo-v6-shell > .nav > .brand::before,
+.app-shell.duo-v6-shell > .nav > .brand::after,
+.app-shell.duo-v6-shell > .nav > .brand .brand-mark::before,
+.app-shell.duo-v6-shell > .nav > .brand .brand-mark::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
+.app-shell.duo-v6-shell > .nav > .brand .brand-mark,
+.app-shell.duo-v6-shell > .nav > .brand .brand-mark.brand-mark {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  flex: 0 0 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.app-shell.duo-v6-shell > .nav > .brand .brand-mark svg {
+  display: block !important;
+  visibility: visible !important;
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+}
+
+/* ==========================================================================
+   Universal Navigation Reset & Exact Open-Source Duolingo `sidebarOutline`
+   Eliminates ALL legacy dark-green borders, box-padding SVG hacks & outlines!
+   ========================================================================== */
+.app-shell.duo-v6-shell .nav-links button::before,
+.app-shell.duo-v6-shell .nav-links button::after,
+.app-shell.duo-v6-shell .tab-bar button::before,
+.app-shell.duo-v6-shell .tab-bar button::after {
+  display: none !important;
+  content: none !important;
+}
+
+.app-shell.duo-v6-shell .tab-bar button svg,
+.app-shell.duo-v6-shell .nav-links button svg,
+.app-shell.duo-v6-shell .tab-bar button.active svg,
+.app-shell.duo-v6-shell .nav-links button.active svg {
+  box-sizing: border-box !important;
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  transform: none !important;
+}
+
+/* Exact Duolingo `sidebarOutline` on ALL active navigation pills across all breakpoints */
+.app-shell.duo-v6-shell .nav-links button.active,
+.app-shell.duo-v6-shell > .nav > .nav-links > button.active,
+.app-shell.duo-v6-shell .tab-item.active,
+.app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar > button.active {
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: none !important;
+  color: #1CB0F6 !important;
+  border-radius: 12px !important;
+  transform: none !important;
+}
+
+.app-shell.duo-v6-shell .nav-links button.active:hover,
+.app-shell.duo-v6-shell > .nav > .nav-links > button.active:hover,
+.app-shell.duo-v6-shell .tab-item.active:hover,
+.app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar > button.active:hover {
+  background: #DDF4FF !important;
+  border-color: #84D8FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: none !important;
+}
+
+/* Never paint legacy dark-green focus ring around sky-blue active nav items */
+.app-shell.duo-v6-shell .nav-links button:focus:not(:focus-visible),
+.app-shell.duo-v6-shell .tab-bar button:focus:not(:focus-visible),
+.app-shell.duo-v6-shell > .nav > .brand:focus:not(:focus-visible),
+.app-shell.duo-v6-shell .duo-nav-avatar-btn:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+.app-shell.duo-v6-shell .nav-links button:focus-visible,
+.app-shell.duo-v6-shell .tab-bar button:focus-visible,
+.app-shell.duo-v6-shell > .nav > .brand:focus-visible,
+.app-shell.duo-v6-shell .duo-nav-avatar-btn:focus-visible {
+  outline: 2px solid #1CB0F6 !important;
+  outline-offset: 2px !important;
+}
+
+html[data-surface-mode='dark'] .app-shell.duo-v6-shell .nav-links button.active,
+html[data-surface-mode='dark'] .app-shell.duo-v6-shell > .nav > .nav-links > button.active,
+html[data-surface-mode='dark'] .app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar > button.active {
+  background: #16364A !important;
+  border-color: #1CB0F6 !important;
+  color: #7AD7FF !important;
+  box-shadow: none !important;
+}
+
+/* Bare Duolingo Streak & Points counters */
+.duo-stat-bare {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 2px;
+}
+
+.duo-stat-bare > i {
+  font-style: normal;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.duo-stat-bare > svg,
+.duo-user-progress-pill > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: block;
+}
+
+/* Tablet Top Incentive Strip (hidden on <768px and >=1160px; shown on 768px-1159px) */
+.duo-tablet-status-bar {
+  display: none !important;
+}
+
+.duo-stat-bare.is-streak,
+.duo-stat-bare.is-streak > b {
+  color: #FF9600 !important;
+}
+
+.duo-stat-bare.is-points,
+.duo-stat-bare.is-points > b {
+  color: #E5B400 !important;
+}
+
+html[data-surface-mode='dark'] .duo-stat-bare.is-points,
+html[data-surface-mode='dark'] .duo-stat-bare.is-points > b {
+  color: #FFC800 !important;
+}
+
+/* Avatar settings button shared foundation */
+.app-shell .duo-nav-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  cursor: pointer;
+  transition: transform 90ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.app-shell .duo-nav-avatar-btn > img {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 40px;
+}
+
+.app-shell .duo-nav-avatar-btn.is-active {
+  border-color: #84D8FF !important;
+  background: #DDF4FF !important;
+  box-shadow: none !important;
+}
+
+.app-shell .duo-nav-avatar-btn:active {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+
+.duo-nav-avatar-meta {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   1 · Mobile Portrait (<768px) & Compact Landscape (<=500px height):
+       52px Pure-White Top Status Bar + Leftmost Avatar(设置) + Mini-Program
+       Safe Right Clearance (112px) + 6-Tab Pure-Icon Bottom Bar
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px), (max-width: 1159px) and (max-height: 500px) {
+  .app-shell.duo-v6-shell > .nav,
+  .app-shell.duo-v6-shell.is-home-shell > .nav {
+    position: sticky !important;
+    top: 0 !important;
+    inset: 0 0 auto 0 !important;
+    z-index: 60 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+    min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: 0 !important;
+    padding-left: calc(12px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(14px + env(safe-area-inset-right, 0px) + var(--mp-capsule-safe-right, 0px)) !important;
+    background: var(--v4-card-bg, #FFFFFF) !important;
+    border: 0 !important;
+    border-bottom: 2px solid #E5E5E5 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .brand,
+  .app-shell.duo-v6-shell > .nav > .nav-links {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-mobile-topbar-cluster {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-btn {
+    width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px !important;
+    padding: 0 !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-mobile-bare-stats {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav .duo-mobile-theme-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex: 0 0 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #777777 !important;
+  }
+
+  .app-shell.duo-v6-shell > .app-main {
+    display: block !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-split,
+  .app-shell.duo-v6-shell .duo-body-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .page,
+  .app-shell.duo-v6-shell main.page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Authentic Duolingo Mobile Pure-Icon 6-Tab Bottom Bar */
+  .app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 70 !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    background: var(--v4-card-bg, #FFFFFF) !important;
+    border: 0 !important;
+    border-top: 2px solid #E5E5E5 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar > button {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border: 2px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .app-shell.duo-v6-shell .tab-bar.duo-v6-tabbar > button > span.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2 · Tablet Compact Rail (768px - 1159px, height > 500px):
+       Strict 88px Fixed Left Rail + 6 Short-Label Vertical Buttons (>=48x56px)
+       + Bottom Avatar Settings Button (aria-label="设置")
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1159px) and (min-height: 501px) {
+  .app-shell.duo-v6-shell > .nav,
+  .app-shell.duo-v6-shell.is-home-shell > .nav {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    z-index: 60 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 88px !important;
+    min-width: 88px !important;
+    max-width: 88px !important;
+    height: 100dvh !important;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    background: var(--v4-card-bg, #FFFFFF) !important;
+    border: 0 !important;
+    border-right: 2px solid #E5E5E5 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    overflow-y: auto !important;
+    scrollbar-width: none;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .brand {
+    order: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 48px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .brand .brand-text {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 48px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 4px 2px !important;
+    border-radius: 12px !important;
+    border: 2px solid transparent !important;
+    background: transparent !important;
+    color: #777777 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button:hover:not(.active) {
+    background: #F7F7F7 !important;
+    color: #4B4B4B !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button svg,
+  .app-shell.duo-v6-shell > .nav > .nav-links > button.active svg {
+    box-sizing: border-box !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button > span,
+  .app-shell.duo-v6-shell > .nav > .nav-links > button:first-child > span,
+  .app-shell.duo-v6-shell > .nav > .nav-links > button.active > span {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: 14px !important;
+    min-height: 14px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 14px !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    color: inherit !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-mobile-topbar-cluster {
+    order: 3 !important;
+    margin-top: auto !important;
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-mobile-bare-stats .duo-stat-bare {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav .duo-mobile-theme-btn {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-tablet-status-bar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) calc(24px + var(--mp-capsule-safe-right, 0px)) 6px 24px;
+    box-sizing: border-box;
+    background: var(--v4-card-bg, #FFFFFF);
+    border-bottom: 2px solid #E5E5E5;
+  }
+
+  .app-shell.duo-v6-shell .duo-tablet-status-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .app-shell.duo-v6-shell.is-home-shell .duo-tablet-status-inner {
+    max-width: 660px;
+  }
+
+  .app-shell.duo-v6-shell .duo-tablet-stats-left,
+  .app-shell.duo-v6-shell .duo-tablet-stats-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-btn {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+
+  .app-shell.duo-v6-shell > .app-main {
+    display: block !important;
+    margin-left: 88px !important;
+    padding: 0 !important;
+    width: calc(100% - 88px) !important;
+    max-width: calc(100% - 88px) !important;
+    min-width: 0 !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .tab-bar {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-split {
+    display: block !important;
+    width: 100% !important;
+    max-width: 680px !important;
+    margin-inline: auto !important;
+    padding: 20px 24px 56px !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-split.is-home-feed {
+    max-width: 660px !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-split.is-focused-workspace {
+    max-width: 1040px !important;
+  }
+
+  /* Only add top safe-area padding on focused workspaces where .duo-tablet-status-bar is absent,
+     eliminating the double 52px top band when .duo-tablet-status-bar already occupies the header. */
+  .app-shell[data-mp-capsule='true'].duo-v6-shell .duo-body-split.is-focused-workspace {
+    padding-top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-main > .page,
+  .app-shell.duo-v6-shell .duo-body-main > main.page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3 · Wide Desktop (>=1160px, height > 500px):
+       Left 256px Fixed Duolingo Sidebar + Center FeedWrapper (620px Home /
+       680px Feed / 1060px Focused Studio) + Right 356px StickyWrapper
+   -------------------------------------------------------------------------- */
+@media (min-width: 1160px) and (min-height: 501px) {
+  .app-shell.duo-v6-shell > .nav,
+  .app-shell.duo-v6-shell.is-home-shell > .nav {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 60 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 256px !important;
+    min-width: 256px !important;
+    max-width: 256px !important;
+    height: 100dvh !important;
+    padding: 20px 16px 18px !important;
+    box-sizing: border-box !important;
+    background: var(--v4-card-bg, #FFFFFF) !important;
+    border: 0 !important;
+    border-right: 2px solid #E5E5E5 !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .brand {
+    order: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    padding: 4px 12px !important;
+    margin-bottom: 6px !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .brand .brand-text {
+    display: grid !important;
+    text-align: left !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  /* Exact Open-Source Duolingo Idle SidebarItem (52px height, 16px pad, 16px gap, #777777 15px/800) */
+  .app-shell.duo-v6-shell > .nav > .nav-links > button {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 16px !important;
+    border-radius: 12px !important;
+    border: 2px solid transparent !important;
+    background: transparent !important;
+    color: #777777 !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button:hover:not(.active) {
+    background: #F7F7F7 !important;
+    color: #4B4B4B !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button svg,
+  .app-shell.duo-v6-shell > .nav > .nav-links > button.active svg {
+    width: 32px !important;
+    height: 32px !important;
+    flex: 0 0 32px !important;
+  }
+
+  .app-shell.duo-v6-shell > .nav > .nav-links > button > span {
+    display: block !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0.03em !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    color: inherit !important;
+  }
+
+  /* Bottom compact personal avatar settings card in 256px sidebar */
+  .app-shell.duo-v6-shell .duo-mobile-topbar-cluster {
+    order: 3 !important;
+    margin-top: auto !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-mobile-bare-stats {
+    display: none !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-btn {
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 6px 12px !important;
+    border-radius: 14px !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-meta > b {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #3C3C3C;
+    max-width: 144px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-shell.duo-v6-shell .duo-nav-avatar-meta > small {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #777777;
+  }
+
+  .app-shell.duo-v6-shell > .app-main {
+    display: block !important;
+    margin-left: 256px !important;
+    padding: 0 !important;
+    width: calc(100% - 256px) !important;
+    max-width: calc(100% - 256px) !important;
+    min-width: 0 !important;
+    flex: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell.duo-v6-shell .tab-bar {
+    display: none !important;
+  }
+
+  /* 3-Column Feed Body Split: Centered FeedWrapper + 356px Sticky Right Rail */
+  .app-shell.duo-v6-shell .duo-body-split {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 356px !important;
+    gap: 36px !important;
+    align-items: start !important;
+    width: 100% !important;
+    max-width: 1120px !important;
+    margin-inline: auto !important;
+    padding: 24px 28px 64px !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell[data-mp-capsule='true'].duo-v6-shell .duo-body-split {
+    padding-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 680px !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Authentic Centered 620px FeedWrapper on #home */
+  .app-shell.duo-v6-shell .duo-body-split.is-home-feed > .duo-body-main {
+    max-width: 620px !important;
+  }
+
+  /* Focused Workspaces (#practice, #video, #poster, #import, etc.): Unmounted Right Rail -> Full 1060px Studio! */
+  .app-shell.duo-v6-shell .duo-body-split.is-focused-workspace {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 1120px !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-split.is-focused-workspace .duo-body-main {
+    max-width: 1060px !important;
+    width: 100% !important;
+    margin-inline: auto !important;
+  }
+
+  .app-shell.duo-v6-shell .duo-body-main > .page,
+  .app-shell.duo-v6-shell .duo-body-main > main.page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Prevent legacy 3-column wide grids inside untouched pages from overflowing 680px center column */
+  .app-shell.duo-v6-shell .duo-body-main main.view-growth.page {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  .app-shell.duo-v6-shell .app-rail {
+    width: 356px !important;
+    min-width: 356px !important;
+    max-width: 356px !important;
+  }
+
+  .app-shell.duo-v6-shell .app-rail-inner {
+    position: sticky !important;
+    top: 24px !important;
+    width: 356px !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4 · ChallengeFloatingRail: Open-Source Duolingo RightBar (`UserProgress`
+       Strip + Glossy #FFC800 3D Tube Quest Bars + Clean #F7F7F7 Stat Chips)
+   -------------------------------------------------------------------------- */
+.duo-rail-top-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  padding: 2px 0;
+}
+
+.app-shell button.duo-user-progress-pill,
+button.duo-user-progress-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.app-shell button.duo-user-progress-pill:hover,
+button.duo-user-progress-pill:hover {
+  background: #F7F7F7 !important;
+}
+
+.duo-user-progress-pill.is-streak,
+.duo-user-progress-pill.is-streak > b {
+  color: #FF9600 !important;
+}
+
+.duo-user-progress-pill.is-points,
+.duo-user-progress-pill.is-points > b {
+  color: #E5B400 !important;
+}
+
+.app-shell button.duo-rail-util-btn,
+button.duo-rail-util-btn,
+.app-shell button.duo-rail-theme-btn,
+button.duo-rail-theme-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 10px !important;
+  border-radius: 12px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #4B4B4B !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.app-shell button.duo-rail-util-btn:hover,
+button.duo-rail-util-btn:hover,
+.app-shell button.duo-rail-theme-btn:hover,
+button.duo-rail-theme-btn:hover {
+  background: #F7F7F7 !important;
+}
+
+.app-shell button.duo-rail-util-btn:active,
+button.duo-rail-util-btn:active,
+.app-shell button.duo-rail-theme-btn:active,
+button.duo-rail-theme-btn:active {
+  transform: translateY(2px);
+  box-shadow: none !important;
+}
+
+.duo-rail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.duo-rail-card {
+  background: #FFFFFF !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #3C3C3C;
+}
+
+.duo-rail-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.duo-rail-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-icon-flame { color: #FF9600; }
+.duo-icon-grape { color: #CE82FF; }
+.duo-icon-gold  { color: #FFC800; }
+.duo-icon-sky   { color: #1CB0F6; }
+
+.duo-rail-badge-orange,
+.duo-rail-badge-purple {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.duo-rail-badge-orange {
+  background: #FFF0D6;
+  color: #E58700;
+}
+
+.duo-rail-badge-purple {
+  background: #F3E5FF;
+  color: #A568CC;
+}
+
+.duo-quest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.duo-quest-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.duo-quest-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.duo-quest-icon.tone-sky   { background: #1CB0F6; box-shadow: 0 3px 0 #1899D6; }
+.duo-quest-icon.tone-green { background: #58CC02; box-shadow: 0 3px 0 #46A302; }
+.duo-quest-icon.tone-gold  { background: #FFC800; box-shadow: 0 3px 0 #E5B400; color: #9A5B00; }
+
+.duo-quest-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.duo-quest-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.duo-quest-row > b {
+  font-weight: 800;
+  color: #3C3C3C;
+}
+
+.duo-quest-row > span {
+  font-size: 12px;
+  font-weight: 900;
+  color: #777777;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Glossy Open-Source Duolingo 3D Tube Progress Bar + End-Cap Chest */
+.duo-quest-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duo-quest-bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 16px;
+  border-radius: 999px;
+  background: #E5E5E5;
+  overflow: hidden;
+}
+
+.duo-quest-bar > i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #FFC800;
+  transition: width 320ms ease;
+}
+
+/* Signature Duolingo inner white specular tube highlight */
+.duo-quest-bar > i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.duo-quest-item.is-done .duo-quest-bar > i {
+  background: #58CC02;
+}
+
+.duo-quest-bar.is-purple > i {
+  background: #CE82FF;
+}
+
+.duo-quest-chest-cap {
+  flex: 0 0 26px;
+  display: block;
+}
+
+.app-shell button.duo-rail-cta-btn,
+button.duo-rail-cta-btn {
+  width: 100%;
+  min-height: 46px !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  border: 0 !important;
+  background: #1CB0F6 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #1899D6 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+}
+
+.app-shell button.duo-rail-cta-btn:active,
+button.duo-rail-cta-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1899D6 !important;
+}
+
+.app-shell button.duo-rail-link-row,
+button.duo-rail-link-row {
+  width: 100%;
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  border-radius: 12px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #3C3C3C !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px;
+  text-align: left;
+}
+
+.app-shell button.duo-rail-link-row:hover,
+button.duo-rail-link-row:hover {
+  background: #F7F7F7 !important;
+}
+
+.duo-rail-link-row > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.duo-special-poster-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+}
+
+.duo-special-sub {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #777777;
+}
+
+/* Eliminate legacy muddy sage-green (#E4EEE0) & coffee boxes inside StreakPanel & ChestEntryCard */
+.duo-rail-streak-wrap .p13-streak-panel,
+.duo-rail-chest-wrap .chest-entry {
+  background: #F7F7F7 !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 12px 14px !important;
+  color: #3C3C3C !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-panel .section-kicker {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: #FF9600 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-grid p {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  padding: 8px 6px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 2px !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-grid p small {
+  color: #777777 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-grid p b {
+  color: #3C3C3C !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+}
+
+.duo-rail-streak-wrap .p13-streak-grid p:first-child b {
+  color: #FF9600 !important;
+}
+
+.duo-rail-streak-wrap .p13-shield-note {
+  margin: 10px 0 0 !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #E5E5E5 !important;
+  color: #777777 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+/* Home-Only 52x52px 3D Golden Chest FAB on <1160px */
+.app-shell button.duo-challenge-fab,
+button.duo-challenge-fab,
+.app-shell button.duo-rail-fab,
+button.duo-rail-fab {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 80 !important;
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
+  padding: 0 !important;
+  border-radius: 16px !important;
+  border: 2px solid #FFE047 !important;
+  background: #FFC800 !important;
+  box-shadow: 0 4px 0 #E58700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) and (max-width: 1159px) and (min-height: 501px) {
+  .app-shell button.duo-challenge-fab,
+  button.duo-challenge-fab,
+  .app-shell button.duo-rail-fab,
+  button.duo-rail-fab {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    bottom: 20px !important;
+    right: 20px !important;
+  }
+}
+
+.app-shell button.duo-challenge-fab:active,
+button.duo-challenge-fab:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #E58700 !important;
+}
+
+.duo-challenge-fab-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #FF9600;
+  border: 2px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Mobile / Tablet Challenge Drawer Sheet */
+.duo-challenge-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  background: rgba(15, 23, 42, 0.56);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .duo-challenge-drawer-overlay {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.duo-challenge-drawer-sheet {
+  width: min(520px, 100%);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 6px 0 #E5E5E5;
+  overflow: hidden;
+}
+
+.duo-challenge-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #FFFFFF;
+  border-bottom: 2px solid #E5E5E5;
+}
+
+.duo-challenge-drawer-head > h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-challenge-drawer-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  color: #777777;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-challenge-drawer-body {
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* --------------------------------------------------------------------------
+   5 · Page 1 Home (#home): Sticky 3D UnitBanner + 3-Step Interactive Guide +
+       Centered Sinuous 3D Puck Path + Full-Width Companion Stage Card Below
+   -------------------------------------------------------------------------- */
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home,
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .home-layout.duo-v6-home-layout,
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .sd-hero.home-practice-card.home-area-hero.duo-v6-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template: none !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  grid-template-areas: none !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 767px), (max-width: 1159px) and (max-height: 500px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home {
+    padding: 12px 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-hero,
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home.home-theme-scene .duo-v6-hero {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 16px !important;
+}
+
+/* Layer 1: Sticky Colored 3D Duolingo UnitBanner */
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner {
+  position: sticky !important;
+  top: 12px !important;
+  z-index: 25 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 16px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 18px 22px !important;
+  border-radius: 16px !important;
+  border: 0 !important;
+  background: #58CC02 !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  color: #FFFFFF !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 768px) and (max-width: 1159px) and (min-height: 501px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner {
+    top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  }
+}
+
+@media (max-width: 767px), (max-width: 1159px) and (max-height: 500px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner {
+    top: calc(60px + env(safe-area-inset-top, 0px)) !important;
+    padding: 14px 16px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home {
+    padding: 8px 14px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-hero,
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home.home-theme-scene .duo-v6-hero {
+    gap: 10px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner,
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-unit-banner {
+    padding: 10px 14px !important;
+    gap: 8px 10px !important;
+  }
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .home-unit-title-group {
+  flex: 1 1 200px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+}
+
+.duo-v6-unit-eyebrow-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .home-unit-badge {
+  display: inline-block !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9) !important;
+  white-space: nowrap !important;
+}
+
+.duo-v6-unit-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .sd-hero-motto,
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .sd-hero-motto > span {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+  writing-mode: horizontal-tb !important;
+  font-size: clamp(18px, 4vw, 22px) !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  color: #FFFFFF !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-shadow: none !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-guide-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 40px !important;
+  padding: 6px 12px !important;
+  border-radius: 12px !important;
+  border: 2px solid rgba(255, 255, 255, 0.36) !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 #46A302 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-guide-pill:hover {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-guide-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #46A302 !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border-radius: 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #3C3C3C !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-btn:hover {
+  background: #F7F7F7 !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #46A302 !important;
+}
+
+@media (max-width: 639px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .home-unit-title-group {
+    flex: 1 1 136px !important;
+    gap: 2px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .home-unit-badge {
+    font-size: 11.5px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .sd-hero-motto,
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-banner .sd-hero-motto > span {
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-unit-actions {
+    gap: 6px;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-guide-pill {
+    min-height: 34px !important;
+    padding: 4px 9px !important;
+    font-size: 12px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-unit-btn {
+    min-height: 36px !important;
+    padding: 5px 10px !important;
+    border-radius: 12px !important;
+    font-size: 12px !important;
+    box-shadow: 0 3px 0 #46A302 !important;
+  }
+}
+
+/* Layer 2: Interactive 3-Step Guided Onboarding Banner (DuolingoOnboardingCard) */
+.duo-onboard-card {
+  width: 100%;
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #E5E5E5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.duo-onboard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-onboard-title-wrap {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.duo-onboard-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #1CB0F6;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.duo-onboard-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #777777;
+  text-align: left !important;
+}
+
+.duo-onboard-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.app-shell button.duo-onboard-tour-btn,
+button.duo-onboard-tour-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  border-radius: 10px !important;
+  border: 2px solid #84D8FF !important;
+  background: #DDF4FF !important;
+  color: #1CB0F6 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.app-shell button.duo-onboard-close-btn,
+button.duo-onboard-close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #AFAFAF !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+}
+
+.app-shell button.duo-onboard-close-btn:hover,
+button.duo-onboard-close-btn:hover {
+  background: #F7F7F7 !important;
+  color: #777777 !important;
+}
+
+.duo-onboard-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .duo-onboard-card {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    box-shadow: 0 3px 0 #E5E5E5 !important;
+  }
+
+  .duo-onboard-head {
+    align-items: center !important;
+  }
+
+  .duo-onboard-title-wrap {
+    gap: 0 !important;
+  }
+
+  .duo-onboard-kicker {
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+
+  .duo-onboard-sub {
+    display: none !important;
+  }
+
+  .app-shell button.duo-onboard-tour-btn,
+  button.duo-onboard-tour-btn {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+
+  .app-shell button.duo-onboard-close-btn,
+  button.duo-onboard-close-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
+
+  .duo-onboard-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .app-shell button.duo-onboard-step,
+  button.duo-onboard-step {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-height: 54px !important;
+    padding: 7px 4px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 0 #E5E5E5 !important;
+    text-align: center !important;
+  }
+
+  .duo-onboard-step-num {
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 12px !important;
+  }
+
+  .duo-onboard-step-copy {
+    align-items: center !important;
+    gap: 0 !important;
+  }
+
+  .duo-onboard-step-copy > b {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  .duo-onboard-step-copy > small {
+    display: none !important;
+  }
+}
+
+.app-shell button.duo-onboard-step,
+button.duo-onboard-step {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #F7F7F7 !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #3C3C3C !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.app-shell button.duo-onboard-step:hover,
+button.duo-onboard-step:hover {
+  background: #FFFFFF !important;
+  border-color: #84D8FF !important;
+}
+
+.app-shell button.duo-onboard-step:active,
+button.duo-onboard-step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #E5E5E5 !important;
+}
+
+.app-shell button.duo-onboard-step.is-done,
+button.duo-onboard-step.is-done {
+  background: #EEFCE2 !important;
+  border-color: #A5ED6E !important;
+  box-shadow: 0 3px 0 #A5ED6E !important;
+}
+
+.duo-onboard-step-num {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.duo-onboard-step.is-sky .duo-onboard-step-num {
+  background: #1CB0F6;
+  box-shadow: 0 2px 0 #1899D6;
+}
+
+.duo-onboard-step.is-green .duo-onboard-step-num {
+  background: #58CC02;
+  box-shadow: 0 2px 0 #46A302;
+}
+
+.duo-onboard-step.is-gold .duo-onboard-step-num {
+  background: #FFC800;
+  color: #9A5B00;
+  box-shadow: 0 2px 0 #E5B400;
+}
+
+.duo-onboard-step.is-done .duo-onboard-step-num {
+  background: #58CC02;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 #46A302;
+}
+
+.duo-onboard-step-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duo-onboard-step-copy > b {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #3C3C3C;
+}
+
+.duo-onboard-step-copy > small {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #777777;
+}
+
+/* Layer 3: Centered Sinuous Path + Full-Width Companion Stage Banner BELOW Path */
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-world-stage {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 20px !important;
+  padding-top: 4px !important;
+  width: 100% !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-path-col {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Soft translucent pill backing on path node labels so the green sinuous trail never cuts through text */
+.app-shell.duo-v6-shell main.view-home.home-page .duo-map-caption,
+.duo-map .duo-map-caption {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+html[data-surface-mode='dark'] .app-shell.duo-v6-shell main.view-home.home-page .duo-map-caption,
+html[data-surface-mode='dark'] .duo-map .duo-map-caption {
+  background: rgba(19, 31, 36, 0.9);
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-companion-frame {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  height: 208px !important;
+  min-height: 208px !important;
+  max-height: 208px !important;
+  margin: 0 !important;
+  border-radius: 20px !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  background: #F7F7F7 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: hidden !important;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-companion-frame {
+    height: 176px !important;
+    min-height: 176px !important;
+    max-height: 176px !important;
+    border-radius: 18px !important;
+  }
+}
+
+.duo-v6-stage-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-stage-toggle,
+button.duo-v6-stage-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 6px 16px !important;
+  border-radius: 999px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #F7F7F7 !important;
+  color: #777777 !important;
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home button.duo-v6-stage-toggle:hover,
+button.duo-v6-stage-toggle:hover {
+  background: #FFFFFF !important;
+  border-color: #84D8FF !important;
+  color: #1899D6 !important;
+}
+
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-companion-frame.is-folded {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  max-height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+}
+
+.duo-v6-stage-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+  color: #3C3C3C;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* Pin Home companion protagonist cleanly to the visible stage floor across ALL viewports */
+.app-shell.duo-v6-shell main.view-home.home-page.duo-v6-home .duo-v6-companion-frame .sd-hero-scene .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * 0.66) !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(var(--stage-visible-bottom, 0px) + 6px) !important;
+  transform: translate(-50%, var(--stage-avatar-transparent-bottom, 0px)) !important;
+  transform-origin: center bottom !important;
+}
+
+.duo-v6-assignment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-radius: 16px !important;
+  border: 2px solid #84D8FF !important;
+  background: #DDF4FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+}
+
+.duo-v6-assignment-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.duo-v6-assignment-copy > span {
+  font-size: 13px;
+  color: #4B4B4B;
+}
+
+/* --------------------------------------------------------------------------
+   6 · Focused #practice Studio: Crisp 2-Column Duolingo Guitar Studio
+       Left 62% Full Uncropped Sheet Music + Right 38% Sticky Timer/Metronome
+   -------------------------------------------------------------------------- */
+.app-shell.duo-v6-shell main.view-practice.page {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+/* Crisp Duolingo Studio Header Card */
+.app-shell.duo-v6-shell main.view-practice .practice-hero {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  padding: 16px 20px !important;
+  min-height: 0 !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-hero h1 {
+  color: #3C3C3C !important;
+  font-size: clamp(20px, 2.4vw, 24px) !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-hero-copy > p {
+  color: #58CC02 !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-hero-copy > span {
+  color: #777777 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+/* Clean Duolingo Elevated Cards across Practice Studio (zero soft shadows or parchment fills) */
+.app-shell.duo-v6-shell main.view-practice .practice-now-card,
+.app-shell.duo-v6-shell main.view-practice .practice-timer-card,
+.app-shell.duo-v6-shell main.view-practice .practice-metro-card,
+.app-shell.duo-v6-shell main.view-practice .practice-volume-card,
+.app-shell.duo-v6-shell main.view-practice .practice-adventure-card,
+.app-shell.duo-v6-shell main.view-practice .practice-action-card,
+.app-shell.duo-v6-shell main.view-practice .practice-library {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+}
+
+/* Never crop top of sheet music! Full uncropped top-aligned score preview */
+.app-shell.duo-v6-shell main.view-practice .practice-score-thumb {
+  width: 100% !important;
+  min-height: 360px !important;
+  max-height: none !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #F7F7F7 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-score-thumb img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 740px !important;
+  object-fit: contain !important;
+  object-position: top center !important;
+  border-radius: 8px !important;
+}
+
+/* Duolingo Timer Numerals, Glossy Goal Track & Primary 3D Feather Green Button */
+.app-shell.duo-v6-shell main.view-practice .practice-timer-display b {
+  font-size: 38px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #3C3C3C !important;
+  letter-spacing: 0.02em !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-track {
+  height: 16px !important;
+  border-radius: 999px !important;
+  background: #E5E5E5 !important;
+  overflow: hidden !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-track > span {
+  position: relative;
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: #58CC02 !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-toggle:not(:disabled) {
+  background: #58CC02 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-toggle:not(:disabled) .practice-ctl-circle {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-timer-toggle.is-running:not(:disabled) {
+  background: #FF9600 !important;
+  box-shadow: 0 4px 0 #E58700 !important;
+}
+
+.app-shell.duo-v6-shell main.view-practice .practice-server-stats {
+  background: #F7F7F7 !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+}
+
+/* Desktop >=1024px: Crisp 62% Score / 38% Sticky Controls 2-Column Guitar Studio */
+@media (min-width: 1024px) and (min-height: 501px) {
+  .app-shell.duo-v6-shell main.view-practice .practice-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 62fr) minmax(320px, 38fr) !important;
+    grid-template-rows: auto !important;
+    grid-template-areas:
+      'score tools'
+      'cheer adventure'
+      'actions actions'
+      'library library' !important;
+    align-items: start !important;
+    gap: 24px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-practice .practice-layout > .practice-now-card {
+    grid-area: score !important;
+    height: auto !important;
+    block-size: auto !important;
+    padding: 20px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-practice .practice-score-thumb {
+    min-height: 480px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-practice .practice-layout > .practice-tools-group {
+    grid-area: tools !important;
+    position: sticky !important;
+    top: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    height: auto !important;
+    block-size: auto !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-practice .practice-audio-tools {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .app-shell.duo-v6-shell main.view-practice .duo-practice-toolbox-bar {
+    margin-top: 0 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7 · Modal / CoachTour Z-Index & Duolingo Feather Dialog Styling
+   -------------------------------------------------------------------------- */
+.app-dialog-overlay,
+.duo-toolbox-overlay,
+.duo-coach-tour-overlay {
+  z-index: 10050 !important;
+}
+
+.duo-coach-tour-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.duo-coach-tour-card {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 22px 22px 20px !important;
+  border-radius: 20px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 6px 0 #E5E5E5 !important;
+  color: #3C3C3C !important;
+  margin: 0 !important;
+}
+
+.duo-coach-tour-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #777777 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.duo-coach-tour-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 36px;
+}
+
+.duo-coach-tour-avatar {
+  width: 68px !important;
+  height: 68px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+.duo-coach-tour-speech {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.duo-coach-tour-speech .coach-tour-kicker {
+  margin: 0;
+  color: #1CB0F6 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.05em;
+}
+
+.duo-coach-tour-speech h2 {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1.3 !important;
+  color: #3C3C3C !important;
+}
+
+.duo-coach-tour-body {
+  margin: 14px 0 0 !important;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55 !important;
+  color: #4B4B4B;
+}
+
+.duo-coach-tour-dots {
+  margin-top: 16px !important;
+}
+
+.duo-coach-tour-dots span {
+  background: #E5E5E5 !important;
+}
+
+.duo-coach-tour-dots span.is-current {
+  background: #58CC02 !important;
+}
+
+.duo-coach-tour-actions {
+  margin-top: 16px !important;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+.duo-coach-btn-outline {
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border-radius: 12px !important;
+  border: 2px solid #E5E5E5 !important;
+  background: #FFFFFF !important;
+  color: #4B4B4B !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.duo-coach-btn-outline.is-blue {
+  color: #1CB0F6 !important;
+}
+
+.duo-coach-btn-green {
+  min-height: 44px !important;
+  padding: 8px 18px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: #58CC02 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-quest-bar > i,
+  .duo-onboard-step {
+    transition: none !important;
+  }
+}

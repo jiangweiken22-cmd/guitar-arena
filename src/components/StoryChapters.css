@@ -1,0 +1,258 @@
+/**
+ * P13「章节故事」弹窗样式(绘本风重制)。
+ *
+ * 视觉基准:女王手机版-23奖励探险「故事章节」卡 + 练吉他-奖励探险-桌面「探险故事」卡:
+ * - 白卡 24–28px 圆角 + 极软暖阴影;深海军蓝粗圆标题,灰蓝正文(不纯黑);
+ * - 对白气泡=白底圆角泡 + 角色圆头像,左右交替如绘本对话页;
+ * - 章节行=白卡列表,重播入口为橙软 pill;主按钮沿用全局 sd-btn(共享设计系统);
+ * - 遮罩深色 + blur(对齐宝箱抽屉语言);移动端底部抽屉停在底部导航之上;
+ * - 变量全部前缀 --p13-*,不依赖 stardew 像素风旧样式;320px 无横向溢出。
+ */
+
+.p13-chapter-overlay {
+  background: rgba(52, 40, 62, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* 移动端:底部抽屉,停在底部标签栏 + 刘海安全区之上 */
+@media (max-width: 800px) {
+  .p13-chapter-overlay {
+    place-items: end center;
+    padding-bottom: calc(var(--tab-h, 58px) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
+
+.p13-pop {
+  --p13-surface: #ffffff;
+  --p13-text: #2e3a5c;          /* 深海军蓝标题 */
+  --p13-text-body: #4a5670;     /* 灰蓝正文 */
+  --p13-text-muted: #8d93a9;
+  --p13-border: #f0ebdf;
+  --p13-primary: #ff8a3d;
+  --p13-primary-soft: #fff1e2;
+  --p13-reward: #f5a623;
+  --p13-reward-soft: #fff6da;
+
+  position: relative;
+  box-sizing: border-box;
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 22px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% -70px, rgba(255, 183, 94, 0.28), transparent 60%),
+    var(--p13-surface);
+  box-shadow: 0 24px 80px rgba(60, 40, 20, 0.26); /* 模态档：章节浮层离地投影 */
+  color: var(--p13-text-body);
+  font-size: 14px;
+  line-height: 1.7;
+  animation: p13-pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.p13-pop *, .p13-pop *::before, .p13-pop *::after { box-sizing: border-box; }
+
+/* 移动端底部抽屉形态:上圆角 + 顶部小把手 */
+@media (max-width: 800px) {
+  .p13-pop {
+    border-radius: 28px 28px 20px 20px;
+    box-shadow: 0 -12px 40px rgba(84, 58, 24, 0.18);
+    padding-top: 24px;
+  }
+  .p13-pop::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ebddcb;
+  }
+}
+
+@keyframes p13-pop-in {
+  from { transform: translateY(18px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.p13-pop__spark {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--p13-reward);
+  text-shadow: 0 0 12px rgba(255, 217, 100, 0.9);
+}
+
+.p13-pop__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--p13-text);
+  text-align: center;
+}
+.p13-pop__title svg { color: var(--p13-primary); flex: none; }
+
+.p13-pop__line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--p13-text-body);
+  text-align: center;
+}
+
+/* ── 对白气泡(绘本对话页:左右交替) ── */
+
+.p13-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.p13-bubble {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 94%;
+  align-self: flex-start;
+}
+.p13-bubble.is-right {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.p13-bubble-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f4f6fd;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #e9e4f2, 0 4px 8px rgba(60, 40, 20, 0.12);
+}
+
+.p13-bubble-text {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--p13-border);
+  border-radius: 16px 16px 16px 5px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(84, 58, 24, 0.06);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--p13-text-body);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.p13-bubble.is-right .p13-bubble-text {
+  border-radius: 16px 16px 5px 16px;
+  background: var(--p13-primary-soft);
+  border-color: #ffe0c2;
+}
+.p13-bubble-text b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--p13-primary);
+}
+
+/* ── 章节列表 ── */
+
+.p13-chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.p13-chapter-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--p13-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(84, 58, 24, 0.06);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.p13-chapter-row:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(84, 58, 24, 0.1);
+}
+.p13-chapter-row:focus-visible {
+  outline: 3px solid var(--p13-reward);
+  outline-offset: 2px;
+}
+.p13-chapter-row b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--p13-text);
+  white-space: nowrap;
+}
+.p13-chapter-row small {
+  font-size: 12px;
+  color: var(--p13-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p13-chapter-replay {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--p13-primary-soft);
+  color: var(--p13-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.p13-chapter-next {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--p13-text-muted);
+}
+
+/* ── 底部操作行 ── */
+
+.p13-chapter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* ── 降级:减少动态 ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .p13-pop { animation: none; }
+  .p13-chapter-row { transition: none; }
+}

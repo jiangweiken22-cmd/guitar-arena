@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "tool": "scripts/derive-home-images.py",
+  "pillow": "11.3.0",
+  "webp": "1.5.0",
+  "scope": "Existing approved art only; no new composition or character changes.",
+  "entries": [
+    {
+      "source": "prototype-icon-entry-rewards-20261001-transparent.png",
+      "sourceSha256": "c4cec6a916255e5f590bc1ae705ea920e3357bcf6d4b3af6cb4ea3af39cbcb83",
+      "sourceBytes": 787216,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-entry-rewards-20261001-transparent-192.webp",
+      "sha256": "cd8f3b62c6cd2ae7fcfdb1ba3603c5b02ba08185d9146640bebce41b7df39320",
+      "bytes": 20866,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "14809c40b0260361dbdbd19407cf61ca286d3b60969749b94643415eb809a09e"
+    },
+    {
+      "source": "prototype-icon-entry-skilltree-20261001-transparent.png",
+      "sourceSha256": "f5bb4160202426db9401ccca11375685222fdba1c2dd3cd195dc04f3ba2fe0bc",
+      "sourceBytes": 791141,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-entry-skilltree-20261001-transparent-192.webp",
+      "sha256": "88fd874a4cc88a66d9f9d4273ebbcdad57695b5b11387030e2990854e7c2733b",
+      "bytes": 18436,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "2d07d5f906af395076a8467d470038e838bb06f84434c4dcef9d4aa039d80bab"
+    },
+    {
+      "source": "prototype-icon-entry-video-20261001-transparent.png",
+      "sourceSha256": "24fc961af8eb58c88ff8c23c26772b46b7a50d3c7bb8dfb6ad070bebed834ee3",
+      "sourceBytes": 687154,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-entry-video-20261001-transparent-192.webp",
+      "sha256": "7cc4dd081ad81cfd5301ba9d0cfeead6c566462b07f48fd937d73b51bdb3bba0",
+      "bytes": 9592,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "7b1445490611881e6ba082e4d27668cd6278eae9d2e23bbb7bf94f5772aac9cc"
+    },
+    {
+      "source": "prototype-icon-entry-story-20261001-transparent.png",
+      "sourceSha256": "2665dca681682fd5738fe3abb167ff4a2ac34b2025d6a398eee04e2b53d36cdd",
+      "sourceBytes": 706915,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-entry-story-20261001-transparent-192.webp",
+      "sha256": "45d9a72b7f4132812721094e3d0c9167501a4fe8d59270a30669669b09de50d0",
+      "bytes": 14760,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "b017f6ea139243b4afca374019aec2c499ca2a93f46ebcf551e30320b6fdf83d"
+    },
+    {
+      "source": "prototype-icon-entry-poster-20261003-transparent.png",
+      "sourceSha256": "8c831bcf528682da836df2c418010fbac97f6aea531e83f307afda7886b0a86f",
+      "sourceBytes": 1074687,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-entry-poster-20261003-transparent-192.webp",
+      "sha256": "0d7eac1c16e142d312ff2a7eeee29bbad906b8c06c6dc86f7013ef893b531821",
+      "bytes": 23996,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "16a6dd5bc65764eee82fcca149cc71ee4713461876779c992e4237ad2ef9116e"
+    },
+    {
+      "source": "prototype-icon-score-music-20261002-transparent.png",
+      "sourceSha256": "440fba9ae488f3737c7f6aa25ca2f81f7e29c96df26ed651c78d38c8ab02252b",
+      "sourceBytes": 973942,
+      "sourceDimensions": [
+        1024,
+        1024
+      ],
+      "sourceMode": "RGBA",
+      "file": "prototype-icon-score-music-20261002-transparent-192.webp",
+      "sha256": "1f38b133eebd715d750c7190892c075217c21e466eac89946642207afcc153fc",
+      "bytes": 21236,
+      "dimensions": [
+        192,
+        192
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "lossless": true,
+        "method": 6,
+        "exact": true
+      },
+      "rgbaSha256": "d69781841c517eba4047e4f015951719084111892d5ec9ec6ee0ce0d8a818602"
+    },
+    {
+      "source": "prototype-chapter-banner-castle-20261001.png",
+      "sourceSha256": "157ec08501deeabeac15d9eff873dd7f8c4672a33f249b06eb02d804642fa334",
+      "sourceBytes": 5027658,
+      "sourceDimensions": [
+        3024,
+        1296
+      ],
+      "sourceMode": "RGB",
+      "file": "prototype-chapter-banner-castle-20261001-1440.webp",
+      "sha256": "8bce83088a84f7f78d7974beecb5a2d9153c72a41f1b0ccb9a92096f36d63b2c",
+      "bytes": 145798,
+      "dimensions": [
+        1440,
+        617
+      ],
+      "resize": "Pillow LANCZOS, contain, no crop",
+      "encoder": {
+        "format": "WEBP",
+        "quality": 84,
+        "method": 6
+      },
+      "rgbaSha256": null
+    }
+  ]
+}

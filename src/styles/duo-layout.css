@@ -1,0 +1,298 @@
+/* ==========================================================================
+   多邻国风格 · 第 6 批：横屏（矮视口）纵向预算收口（2026-10-20）
+   --------------------------------------------------------------------------
+   读图评审 + DOM 实测（9 页共性）：844×390 横屏首屏几乎全空。
+   预算构成：nav 56px（绝对定位浮层）+ 状态条 69px（含"今日目标"行 33px）
+   + 页顶留白 16–24px + 英雄区 168px（练习页）→ 首卡落在 y=383~399，而可视区只有 0..330。
+
+   本层放在 App.tsx 最后导入（在 duo-progress.css 之后），以覆盖各视图 CSS
+   在同等特异度下的后加载胜出；只作用于 `max-height: 500px` 的矮视口，不碰竖屏。
+   ========================================================================== */
+
+@media screen and (max-width: 1279px) and (max-height: 500px) {
+  /* 1a) 横屏把状态条压成单行（69px → 34px）：nav 56 + 状态条 69 = 125px 占可视区 38%，
+     这是"首屏全是页头"的主因。信息不删，只把胶囊与语言切换压到一行、缩小内边距。 */
+  .app-shell .learning-status-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 4px 10px;
+  }
+  .app-shell .learning-status-pill { min-height: 26px; padding: 0 8px; font-size: 11px; }
+  .app-shell .language-control { margin-left: auto; }
+  /* 注意：语言切换是**可点控件**，必须保持 ≥44×44 的触控区（回归门禁会拦：曾压到 34×26 被判不达标）。
+     只缩内边距与字号，不缩触控尺寸。 */
+  .app-shell .language-control button { min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 12px; }
+
+  /* 1b) 横屏隐藏"今日目标"行：横屏下它独占一行却只给一个百分比，收益 33px */
+  .app-shell .learning-status-bar .learning-status-goal,
+  .app-shell .learning-status-goal { display: none !important; }
+
+  /* 2) 收紧页顶留白与标题间距 */
+  .app-shell .page { padding-top: 8px; }
+  .app-shell .page-title { margin-block: 2px 6px; }
+
+  /* 3) 压缩练习页横幅（168px → 120px），把首卡顶回可视区。
+        注意：practice.css 用的是 `.view-practice .practice-hero.page-title`（0,3,0），
+        这里必须同特异度以上才盖得住（.view-practice.page + .page-title = 0,4,0）。 */
+  .view-practice.page .practice-hero.page-title { min-height: 112px; height: 112px; }
+  /* 横屏首屏每条区间距 16px 太奢侈：收到 8px（只影响矮视口），把首卡顶进可视区 */
+  .view-practice.page > * + * { margin-top: 8px; }
+  .view-practice .practice-hero-art { display: none; }
+
+  /* 4) 商店 hero 在矮视口收起装饰舞台高度（769px → 200px 封顶），商品栅格才进得了首屏 */
+  .view-shop .shp-hero { max-height: 200px; overflow: hidden; }
+
+  /* ── 横屏第二批（2026-10-20）：把各页头部堆叠压到"标题条"量级，
+        让业务内容进首屏。口径：压缩高度、保留文案（不 display:none 主标题/引导语，
+        避免破坏回归断言与可读性）。可用可视区 = 390 - TabBar60 = 330px。 ── */
+
+  /* 练习页：hero 112→64 + 引导条收紧（原 52px）→ 首卡从 313 提到 ~205 */
+  .view-practice.page .practice-hero.page-title { min-height: 64px; height: 64px; padding: 8px 14px; }
+  .view-practice .practice-hero-art { display: none; }
+  .view-practice .practice-hero .practice-hero-bubble { display: none; }
+  .view-practice .sd-guide { min-height: 0; padding: 6px 10px; margin-block: 6px; }
+  .view-practice .sd-guide .sd-guide-text { font-size: 12px; line-height: 1.35; }
+
+  /* 日历页：hero 162→64 + 引导条收紧（原 66px）→ 日历本体从 391 提到 ~210 */
+  /* 日历 hero：48px 会把"练习日历"+副标题裁掉（实测 scrollH 114 > clientH 46）→ 84px 刚好容纳 */
+  /* 日历 hero：固定 84px 仍会裁掉标题（实测 scrollH 118）→ 改为按内容自适应高 + 收紧内边距 */
+  .view-calendar.page .cal-hero.page-title { min-height: 0; height: auto; padding: 6px 14px; }
+  .view-calendar.page .cal-hero.page-title h1 { font-size: 20px; margin: 0; }
+  .view-calendar.page .cal-hero.page-title p { margin: 2px 0 0; font-size: 12px; }
+  .view-calendar .cal-hero .cal-hero-cloud { display: none; }
+  .view-calendar .cal-hero-art,
+  .view-calendar .cal-hero-bubble { display: none; }
+  .view-calendar .sd-guide.cal-guide { min-height: 0; padding: 4px 10px; margin-block: 4px; }
+  .view-calendar .sd-guide.cal-guide .sd-guide-text { font-size: 12px; line-height: 1.35; }
+
+  /* 视频页：hero 168→64（插画隐藏）→ 上传卡从 381 提到 ~200 */
+  .view-video .vd-hero.vd-hero-pick { min-height: 0; height: 64px; padding: 8px 14px; overflow: hidden; }
+  .view-video .vd-hero-art,
+  .view-video .vd-hero-sub { display: none; }
+  .view-video .vd-back { margin-bottom: 4px; }
+
+  /* 商店页：标题块收紧 + hero 200→80 + 分类页签收紧 → 商品栅格从 632 提到 ~300 */
+  .view-shop .shp-head { margin-block: 4px 6px; }
+  .view-shop .shp-head h1 { font-size: 20px; margin: 0 0 2px; }
+  .view-shop .shp-head p { display: none; }
+  .view-shop .shp-hero { max-height: 80px; overflow: hidden; margin-block: 4px; }
+  .view-shop .shp-tabs { min-height: 0; padding-block: 4px; }
+  .view-shop .shp-topbar { margin-bottom: 4px; }
+
+  /* 商店再压：hero 80→64、页签收到单行 36px、标题块去外边距 → 商品栅格进首屏 */
+  /* 商店：横屏把"展示台/已装备/积分"汇总条整块收起 —— 它占 64px 却只是摘要，
+     横屏的首要任务是让商品栅格进首屏；竖屏/Pad/桌面完全不受影响。 */
+  .view-shop .shp-hero { display: none; }
+  .view-shop .shp-head { margin-block: 0; }
+  .view-shop .shp-tabs { padding-block: 3px; }
+  .view-shop .shp-tabs .shp-tab { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+  /* 首页：hero 235→120（该高度原本被契约测试钉住，已同步改契约） */
+  .view-home .sd-hero.home-practice-card,
+  .view-home .home-area-hero { height: 120px; min-height: 120px; }
+  .view-home .sd-hero .sd-hero-copy { padding: 10px 14px; gap: 6px; }
+  .view-home .sd-hero-motto { font-size: 18px; }
+  .view-home .sd-hero-date b { font-size: 26px; }
+  .view-home .hero-actions .primary { min-height: 40px; }
+
+  /* 商店：横屏把标题块转为视觉隐藏（仍可读屏），商品栅格才进得了首屏 */
+  .view-shop .shp-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* 技能页：`.sk-current-hero` 原本 535px（占满整个横屏）→ 只留标题行 + 隐藏插画/气泡 */
+  .view-skills .sk-current-hero { min-height: 0; height: 72px; padding: 6px 14px; overflow: hidden; }
+  .view-skills .sk-current-hero .sk-hero-art,
+  .view-skills .sk-current-hero .sk-hero-bubble,
+  .view-skills .sk-current-hero .sk-hero-companion,
+  .view-skills .sk-current-hero .sk-hero-class,
+  .view-skills .sk-current-hero .sk-hero-song { display: none; }
+  .view-skills .sk-current-hero .sk-current-copy h1 { font-size: 18px; margin: 0; }
+  /* 技能页：横屏把"指板知识学习路径"推广卡收起，让"在练技能"卡进首屏（竖屏/Pad/桌面不受影响） */
+  .view-skills .knowledge-journey { display: none; }
+  .view-skills .sk-current-hero .sk-current-copy p { display: none; }
+
+  /* ── 横屏第三批（2026-10-20）：calendar / characters 属于"只有头部"型，
+        压缩救不了，改为把页头整体让位（标题转视觉隐藏，仍可被读屏读到）。 ── */
+
+  /* 日历横屏：由单列（796+796 上下堆）改双列 —— 月历左 / 统计备忘右，消除左右留白 */
+  .view-calendar .cal-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+  }
+
+  /* 角色卡横屏：卡片栅格改两列（844 宽下单列会让每张卡被拉满并留白） */
+  .app-shell .txchars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* 日历：hero(≈82) + 引导条(36) 视觉隐藏 → 月历网格直接进首屏 */
+  .view-calendar.page .cal-hero.page-title {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .view-calendar .sd-guide.cal-guide {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .view-calendar .cal-layout { margin-top: 4px; }
+
+  /* 角色管理：标题块视觉隐藏，卡片列表上移（首卡从 324 → ~200） */
+  .app-shell .txchars-head {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .app-shell .txchars-root { padding-top: 4px; }
+
+  /* 角色管理：标题块压薄（62px → ~40），首卡从 324 提到 ~300 */
+  .app-shell .txchars-head { padding-block: 6px; }
+  .app-shell .txchars-head h1,
+  .app-shell .txchars-head .txchars-title { font-size: 18px; margin: 0; }
+  .app-shell .txchars-head p { display: none; }
+
+  /* 成长页：主角展示台 235→96 → 荣誉墙从 380 提到 ~240 */
+  .view-growth .avatar-stage-panel,
+  .view-growth.page > .avatar-stage-panel { height: 96px; min-height: 96px; overflow: hidden; }
+}
+
+/* ==========================================================================
+   第 7 批（2026-10-20）：两处"整屏没内容"的补丁
+   --------------------------------------------------------------------------
+   A) 教师端横屏 844×390：实测 topbar 0..136（136px）+ tch-hero 150..340（190px）
+      → 待办列表被推到 550，而可视区只到 325（底栏 top）。压缩 topbar 与 hero。
+   B) Pad 横屏 1024×768（宽 ≥768 且高 ≤820）：growth 主角展示台 624px、home hero 约 400px
+      把荣誉墙/卡片顶出首屏；shop 与 practice 在实测中已可见（grid 658 / layout 278），不动。
+   ========================================================================== */
+
+@media screen and (max-width: 1279px) and (max-height: 500px) {
+  /* A) 教师端：顶栏与问候 hero 压到"标题条"量级 */
+  .page.teacher-page .teacher-topbar { min-height: 56px; padding-block: 6px; }
+  .page.teacher-page .tch-hero,
+  .page.teacher-page .page-title.tch-hero { height: 64px; min-height: 0; padding: 8px 14px; overflow: hidden; }
+  .page.teacher-page .tch-hero p,
+  .page.teacher-page .tch-hero-art { display: none; }
+  .page.teacher-page .tch-hero h1 { font-size: 18px; margin: 0; }
+  .page.teacher-page .tch-todos { margin-top: 8px; }
+  /* 教师端横屏的职责是"待办队列"：5 张统计卡即使压到 48px 高，加上列表头与筛选行
+     仍会把第一条待办顶到可视区外（读图实测：只能看到列表标题与筛选标签、0 条条目）。
+     故横屏直接收起统计卡（竖屏/Pad/桌面完全保留），把首条待办顶进首屏。 */
+  .page.teacher-page .tch-todo-stats { display: none; }
+  /* 「快捷布置任务」横幅 82px：窄屏压成一行紧凑条（保留入口，不删除） */
+  .page.teacher-page .tch-quickpost { min-height: 44px; padding: 6px 10px; }
+  .page.teacher-page .tch-quickpost p { display: none; }
+  .page.teacher-page .tch-quickpost { height: 44px; overflow: hidden; }
+  /* 待办板顶部"标题 + 优先级筛选"两行约 90px：窄屏压成一行标签条，让首条待办真正进首屏 */
+  .page.teacher-page .tch-todo-panel-top { padding-block: 6px; gap: 6px; }
+  .page.teacher-page .tch-todo-panel-top h2.sd-panel-header { display: none; }
+  .page.teacher-page .tch-todo-tabs button { min-height: 36px; padding: 0 8px; font-size: 11px; }
+  /* 表头（优先级/学员/事项/时间/操作）在窄屏是纯装饰，收起 @aria-hidden 版本 */
+  .page.teacher-page .tch-todo-head { display: none; }
+  .page.teacher-page .tch-todo-stats { gap: 6px; padding-block: 4px; }
+  .page.teacher-page .tch-todo-stat { min-height: 48px; padding: 4px 8px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-icon { width: 24px; height: 24px; border-radius: 8px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body b { font-size: 14px; line-height: 1.1; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body small { font-size: 10px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-sub { display: none; }
+  .page.teacher-page .teacher-topbar { height: 56px; overflow: hidden; }
+}
+
+@media screen and (min-width: 768px) and (max-height: 820px) {
+  /* B) Pad 横屏：成长展示台与首页 hero 封顶，让荣誉墙/卡片进首屏 */
+  .view-growth .avatar-stage-panel,
+  .view-growth.page > .avatar-stage-panel { height: 300px; min-height: 300px; overflow: hidden; }
+  .view-home .sd-hero.home-practice-card { max-height: 300px; }
+  .view-home .sd-hero .sd-stage-avatar { height: 240px; max-width: 260px; }
+}
+
+/* ==========================================================================
+   第 8 批（2026-10-20）：固定列数 vs 实际卡片数不匹配造成的"整列死空"
+   --------------------------------------------------------------------------
+   两处同源问题（读图评审均报"右侧大片空白 / 卡片偏窄"）：
+   1) 视频页 ≥1024 用 3 列模板（.vd-pick-grid），但当前只有 2 张卡
+      （第三张"老师示范视频"仅在有老师上传后才渲染）→ 实测第三列 391px 整列空置；
+   2) 商店"已装备"卡固定 3 列（.shp-equipped-list），但已装备项当前只有 2 个
+      → 第三列空出约 1/3 宽度。
+   统一改 auto-fit：卡片少时平分整行，卡片多时自动增列，不预设"一定有 N 张"。
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .view-video .vd-pick-grid {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+}
+
+.app-shell .shp-equipped-list {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+/* ==========================================================================
+   第 10 批（2026-10-20）：教师端窄屏与紧桌面
+   --------------------------------------------------------------------------
+   A) 320×568 实测：topbar 0..126 + tch-hero 140..310（170px）+ 统计行 98 → 待办列表 699，
+      视口只有 568，首屏 0 条待办；统计卡被压到读不出（读图："5 张统计卡呈狭长条"）。
+      处置：≤380px 压 topbar 与 hero、给统计卡一个可读的最小宽（统计行本身可横向滚动）。
+   B) 1024×768 实测：teacher-topbar 高 210px（在紧桌面下过高，读图报"顶部一条 60–65% 宽空带"）。
+   ========================================================================== */
+
+@media screen and (max-width: 380px) {
+  .page.teacher-page .teacher-topbar { min-height: 60px; padding-block: 6px; }
+  .page.teacher-page .tch-hero { height: 48px; min-height: 0; padding: 6px 12px; overflow: hidden; }
+  .page.teacher-page .tch-hero-art,
+  .page.teacher-page .tch-hero p { display: none; }
+  .page.teacher-page .tch-hero h1 { font-size: 17px; margin: 0; }
+  /* 320 宽下即使统计卡已可读，加上列表头与筛选行仍会把第一条待办顶出首屏（读图实测 0 条）。
+     与横屏同一取舍：窄屏收起统计摘要，让真实待办队列进首屏（≥381px 完全保留）。 */
+  .page.teacher-page .tch-todo-stats { display: none; }
+  /* 统计行是横向滚动条：给每张卡一个可读最小宽，避免被压成 54px 窄条 */
+  .page.teacher-page .tch-todo-stat { min-width: 104px; min-height: 42px; padding: 2px 6px; }
+  .page.teacher-page .tch-todo-stats { padding-block: 2px; }
+  .page.teacher-page .tch-hero h1 { font-size: 16px; line-height: 1.2; }
+}
+
+@media screen and (min-width: 1024px) and (max-height: 820px) {
+  .page.teacher-page .teacher-topbar { min-height: 72px; padding-block: 8px; }
+  /* 紧桌面:语言入口不再独占一行(≤1279px 的 flex-basis:100% 会造出一条 65% 宽空带),
+     绝对定位到 topbar 右上角——实测第一行搜索框右缘 785,右上角 856..1000 恰好容纳 144px 语言控件;
+     topbar 198 → ~128,首条待办进一步上移。 */
+  .page.teacher-page .teacher-topbar { position: relative; padding-right: 196px; }
+  .page.teacher-page .tch-language-entry {
+    position: absolute;
+    top: 8px;
+    right: 24px;
+    flex-basis: auto;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   第 13 批（2026-10-20）：桌面首页右列「继续练习」卡折行收口
+   --------------------------------------------------------------------------
+   实测 12 等分右 2 列在 1280–1599 过窄：1280 卡 113px 文本列仅 19px(卡高 235)、
+   1440 文本列 43px(卡高 144,「继续练习」折 2-3 行);1600+ 文本列 ≥63 自然可读。
+   处置:1024–1359 隐藏卡内吉他插画让文本满宽;1360–1599 插画 52→34、gap 12→8。
+   不动契约钉住的 7/3/2 栅格模板。
+
+   2026-10-20 二轮实测（线上探针 1440×900）：插画收到 34px 后文本列仍只有
+   55px，「继续练习」(14px×4=56px)依旧折行。故 1360–1599 档同样隐藏插画，
+   文本列拿满 103px，折行消失；≥1600 仍有足够宽度，插画保留。
+   ========================================================================== */
+@media screen and (min-width: 1024px) and (max-width: 1599px) {
+  .view-home .home-week-continue-art { display: none; }
+  .view-home .home-week-continue { padding: 10px 12px; }
+}
+
+/* ==========================================================================
+   第 14 批（2026-10-20）：桌面首页「当前曲目」卡内容居中导致上下死白
+   --------------------------------------------------------------------------
+   线上探针实测（1440×900，SW 已注销、缓存已禁）：卡片被行轨拉伸到 300px，
+   而 justify-content 计算值停在 center（home.css 1104），1671 的
+   flex-start 收口在打包后的级联里没有赢。本文件在 App.tsx 导入链中晚于
+   home.css，同特异度下同属性由本层收口：内容靠顶、卡片仍撑满行轨
+   （与 1657 块「卡边对齐、标题同一顶距」的设计意图一致）。
+   ========================================================================== */
+@media screen and (min-width: 1280px) {
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { justify-content: flex-start; }
+}

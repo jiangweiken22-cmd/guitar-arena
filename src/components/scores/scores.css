@@ -1,0 +1,2332 @@
+/* ── P3 曲谱库/查看器/校对器样式(儿童向绘本风;移动端竖屏优先) ──
+   2026-09 视觉重制:按「女王手机版-08上传识谱 / 09沉浸曲谱 + 桌面版」高保真参考图。
+   设计取自参考图:浅紫水彩 hero、白卡 + 柔和紫阴影、橙色渐变主按钮、
+    pastel 技巧 chip、浅色乐谱纸质感沉浸查看器。全部样式以
+   .import-page / .score-viewer-* / .score-proof-* / .source-score-preview 作用域,
+   不改全局 token。 */
+
+/* ══════════════════════════════════════════════════════════════════
+   沉浸曲谱查看器:浅色乐谱纸质感(参考:09沉浸曲谱 / 沉浸曲谱-桌面)
+   ══════════════════════════════════════════════════════════════════ */
+.score-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: linear-gradient(180deg, #edf0fb 0%, #f6f5fd 55%, #fbfafe 130%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 10px;
+}
+
+.score-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 980px;
+  flex-wrap: wrap;
+}
+
+.score-viewer-back {
+  flex: 0 0 auto;
+}
+
+.score-viewer-back span {
+  font-size: 14px;
+}
+
+/* 曲名 + 副标题:顶栏居中(对照沉浸曲谱桌面原型) */
+.score-viewer-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.score-viewer-title {
+  max-width: 100%;
+  overflow: hidden;
+  color: #1b2451;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-viewer-subtitle {
+  max-width: 100%;
+  overflow: hidden;
+  color: #8a93ac;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-viewer-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(96, 110, 180, .14);
+}
+
+.score-viewer-zoom-val {
+  min-width: 52px;
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.score-viewer-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(96, 110, 180, .14);
+}
+
+.score-viewer-zoom-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: #f1f3fa;
+  box-shadow: none;
+}
+
+.score-viewer-zoom-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.score-viewer-close {
+  padding: 0;
+}
+
+.score-viewer-fullscreen span {
+  font-size: 14px;
+}
+
+/* 窄屏视图行(对照 09 沉浸曲谱):缩放 + 页码 + 适屏,白 pill 浮在谱面与底栏之间 */
+.score-viewer-viewbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 980px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 12px 30px rgba(96, 110, 180, .18);
+}
+
+/* 行内控件拍平:外条已是白 pill,内层不再叠阴影 */
+.score-viewer-viewbar .score-viewer-zoom,
+.score-viewer-viewbar .score-viewer-pager {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.score-viewer-viewbar > .score-viewer-btn {
+  background: transparent;
+  box-shadow: none;
+}
+
+.score-viewer-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px 6px;
+  box-shadow: 0 4px 12px rgba(96, 110, 180, .14);
+}
+
+.score-viewer-pager .score-viewer-btn {
+  box-shadow: none;
+  background: #f1f3fa;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.score-viewer-pager .score-viewer-btn:disabled {
+  opacity: .35;
+}
+
+.score-viewer-page-no {
+  font-size: 14px;
+  font-weight: 700;
+  color: #5a6480;
+  white-space: nowrap;
+}
+
+/* 谱面切换 tabs(对照 07 练习曲谱库「五线谱/六线谱」双 pill;诚实版:原谱/六线谱,
+   仅在两种谱面都有真实数据时渲染——本应用不渲染五线谱,原谱即上传照片/PDF 原样) */
+.score-viewer-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 8px 20px rgba(96, 110, 180, .14);
+}
+
+.score-viewer-tabs button {
+  min-height: 40px;
+  padding: 8px 22px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #5a6480;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.score-viewer-tabs button[aria-pressed="true"] {
+  background: linear-gradient(92deg, #ffa245, #ff7043);
+  color: #fff;
+  box-shadow: 0 6px 12px rgba(255, 122, 60, .35);
+}
+
+/* 六线谱视图:谱纸卡内纵向滚动;表格过宽时横向滚动,不挤压缩放/翻页手势 */
+.score-viewer-tabview {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
+
+.score-viewer-tabview > section {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+}
+
+/* 谱纸质感:对照原谱白卡,六线谱表格用等宽字体 + 横向弦线 */
+.score-viewer-tabview h2 {
+  margin: 0;
+  color: #1b2451;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.score-viewer-tabview header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.score-viewer-tabview [role='group'] {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1f3fa;
+}
+
+.score-viewer-tabview [role='group'] button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #5a6480;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.score-viewer-tabview [role='group'] button[aria-pressed='true'] {
+  background: #fff;
+  color: #1b2451;
+  box-shadow: 0 2px 8px rgba(96, 110, 180, .18);
+}
+
+.score-viewer-tabview table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  color: #3a4364;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+}
+
+.score-viewer-tabview th,
+.score-viewer-tabview td {
+  min-width: 42px;
+  height: 28px;
+  padding: 4px 6px;
+  text-align: center;
+  border-bottom: 1px solid #e3e7f4;
+}
+
+.score-viewer-tabview th {
+  width: 76px;
+  color: #8a93ac;
+  text-align: left;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.score-viewer-tabview tr:last-child td {
+  color: #8a6d1f;
+  background: #fff6df;
+  font-family: inherit;
+}
+
+.score-viewer-tabview ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-viewer-tabview li {
+  min-width: 36px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f1f3fa;
+  color: #3a4364;
+  text-align: center;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.score-viewer-tabview p {
+  margin: 0 0 8px;
+  color: #8a93ac;
+  font-size: 12px;
+}
+
+/* 乐谱纸:白卡 + 柔和紫阴影,像一页摊开的谱纸 */
+.score-viewer-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(96, 110, 180, .14);
+  touch-action: none;
+  min-height: 0;
+}
+
+.score-viewer-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  background: #fff;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.12s ease-out;
+}
+
+.score-viewer-stage.is-zoomed img {
+  max-width: none;
+  max-height: none;
+  cursor: grab;
+}
+
+.score-viewer-pdf {
+  background: #fff;
+}
+
+.score-viewer-pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.score-zoom-hint {
+  color: #8a93ac;
+  font-size: 12px;
+}
+
+/* ── 沉浸底栏:共享真实节拍器 / 开始·暂停·结束(真实计时) / 节拍器音量 / 练习计时 ── */
+.score-viewer-controlbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 980px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 12px 30px rgba(96, 110, 180, .18);
+}
+
+.score-viewer-metro,
+.score-viewer-volume,
+.score-viewer-clock,
+.score-viewer-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.score-viewer-metro-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #5a6480;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.score-viewer-demo-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef1f8;
+  color: #9aa3bd;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 真实节拍器开关；触控区 44px，视觉胶囊 26px 居中。 */
+.score-viewer-switch {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 9px 0;
+  border: none;
+  border-radius: 999px;
+  background: #dfe3ee;
+  background-clip: content-box;
+  cursor: pointer;
+  transition: background 0.16s ease;
+  flex: 0 0 auto;
+}
+
+.score-viewer-switch i {
+  position: absolute;
+  top: 12px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(30, 40, 80, .22);
+  transition: transform 0.16s ease;
+}
+
+.score-viewer-switch.is-on {
+  background: linear-gradient(92deg, #ffa245, #ff7043);
+  background-clip: content-box;
+}
+
+.score-viewer-switch.is-on i {
+  transform: translateX(18px);
+}
+
+.score-viewer-metro-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.score-viewer-metro-stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f3fa;
+  color: #1b2451;
+  cursor: pointer;
+}
+
+.score-viewer-metro-stepper b,
+.score-viewer-metro-stepper input {
+  min-width: 30px;
+  width: 54px;
+  min-height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-viewer-test-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #f1f3fa;
+  color: #5a6480;
+  cursor: pointer;
+}
+
+/* 中央大圆钮:开始/暂停(真实计时),橙色渐变对照原型 */
+.score-viewer-play-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffa245, #ff5f6d);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 122, 60, .35);
+}
+
+.score-viewer-play-finish {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: #eef0f7;
+  color: #5a6480;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.score-viewer-play-finish:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.score-viewer-volume {
+  color: #5a6480;
+}
+
+.score-viewer-volume input[type="range"] {
+  width: 96px;
+  accent-color: #ff7a45;
+  cursor: pointer;
+}
+
+.score-viewer-volume-val {
+  color: #8a93ac;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-viewer-clock {
+  color: #8a93ac;
+  font-size: 12px;
+}
+
+.score-viewer-clock b {
+  color: #1b2451;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 更换曲谱选择器(练习中心共用;高保真:白卡大圆角 + 淡紫描边 + 珊瑚橙当前态) */
+.score-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(35, 32, 82, .42);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.score-picker-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 76vh;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #efeaf7;
+  border-radius: 24px 24px 18px 18px;
+  padding: 16px;
+  box-shadow: 0 16px 40px rgba(35, 32, 82, .26);
+}
+
+.score-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.score-picker-head b {
+  font-size: 18px;
+  font-weight: 900;
+  color: #232052;
+}
+
+.score-picker-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: #f5f3fa;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #6f6c93;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.score-picker-list li {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.score-picker-item {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid #efeaf7;
+  border-radius: 18px;
+  background: #fff;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.score-picker-item:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(106, 86, 168, .12);
+}
+
+.score-picker-item:disabled {
+  cursor: default;
+  border-color: #dfe6ff;
+  background: linear-gradient(135deg, #edf3ff, #f5efff);
+}
+
+.score-picker-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.score-picker-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-picker-item b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #232052;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-picker-item small {
+  color: #a5a2bf;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.score-picker-item:disabled small {
+  color: #ff5f6d;
+  font-weight: 700;
+}
+
+.score-picker-item > svg {
+  flex: 0 0 auto;
+  color: #c6c3da;
+}
+
+.score-picker-delete {
+  min-width: 44px;
+  min-height: 44px;
+  align-self: center;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: #ffe9ef;
+  color: #e0506e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.score-picker-delete.is-confirm {
+  background: #e0506e;
+  color: #fff;
+}
+
+.score-picker-empty {
+  color: #a5a2bf;
+  text-align: center;
+  padding: 16px 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   识谱校对器(参考:桌面版「识谱结果(草稿)」右栏 + 手机版曲谱草稿)
+   ══════════════════════════════════════════════════════════════════ */
+.score-proof-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.score-proof-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-proof-toolbar small {
+  color: #98a1bc;
+}
+
+.score-proof-history-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1.5px solid #e5e7f2;
+  border-radius: 12px;
+  background: #fff;
+  color: #5a6480;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-proof-history-btn:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.score-proof-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f8f9fe;
+  border: 1px solid #eef0f7;
+}
+
+.score-proof-row.is-editable {
+  background: #fff;
+  border-color: #e5e7f2;
+}
+
+.score-proof-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7590;
+}
+
+/* 「需要确认」= 低置信度黄色标记(产品规则);「待确认」= 不确定字段,不静默猜测 */
+.score-proof-badge {
+  font-size: 11px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #b45309;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.score-proof-badge.is-unknown {
+  background: #eeeff4;
+  color: #8a93a8;
+  font-style: italic;
+}
+
+.score-proof-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b2451;
+  word-break: break-all;
+}
+
+.score-proof-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.score-proof-edit input {
+  min-height: 46px;
+  font-size: 16px;
+  border: 1.5px solid #e5e7f2;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #1b2451;
+}
+
+.score-proof-edit input:focus {
+  border-color: var(--ui-accent, #FF9F1C);
+  outline: 3px solid rgba(167, 139, 250, .22);
+}
+
+.score-proof-edit small {
+  color: #98a1bc;
+}
+
+.score-proof-edit .text-button {
+  align-self: flex-start;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ui-accent-strong, #A05E00);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+/* 确认保存 = 参考图橙色渐变 CTA */
+.score-proof-panel .primary,
+.import-page .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(92deg, #ffa245 0%, #ff7043 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 122, 60, .35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.score-proof-panel .primary:hover:not(:disabled),
+.import-page .primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 30px rgba(255, 122, 60, .35);
+}
+
+.score-proof-panel .primary:disabled,
+.import-page .primary:disabled {
+  opacity: .55;
+  box-shadow: none;
+  cursor: default;
+}
+
+.score-proof-panel .primary {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* 宽屏:只读字段 label/value 左右排布(参考桌面草稿卡) */
+@media (min-width: 640px) {
+  .score-proof-row:not(.is-editable) {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .score-proof-row:not(.is-editable) .score-proof-value {
+    text-align: right;
+  }
+}
+
+/* 校对/预览布局:确认曲名=双列;识谱校对=三栏(左原图|中识别谱面摘要|右事件校对) */
+.import-page .score-review-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* 识别谱面摘要卡(中栏):只展示识别结果的真实字段;不确定一律「待确认」黄卡 */
+.import-page .recognized-notation-card {
+  padding: 14px 16px;
+  border: 1px solid #eef0f7;
+  border-radius: 18px;
+  background: #f8f9fe;
+}
+
+.import-page .recognized-notation-card .txp-preview-label {
+  margin: 0 0 10px;
+  color: #6b7590;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.import-page .recognized-notation-card dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.import-page .recognized-notation-card dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #eef0f7;
+}
+
+.import-page .recognized-notation-card dt {
+  color: #6b7590;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.import-page .recognized-notation-card dd {
+  margin: 0;
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-all;
+}
+
+/* 低置信度/不确定:黄色标记 + 「待确认」 */
+.import-page .recognized-notation-card dd.is-pending {
+  background: #fef3c7;
+  color: #b45309;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.import-page .recognized-notation-hint {
+  margin: 12px 0 0;
+  color: #98a1bc;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* 步骤条:原图 → 确认识谱 → 校对保存(手机步骤式导航) */
+.import-page .txp-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.import-page .txp-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f4f5fb;
+  color: #98a1bc;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.import-page .txp-steps li i {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e3e6f2;
+  color: #98a1bc;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.import-page .txp-steps li.is-current {
+  background: #efeafd;
+  color: var(--ui-accent-strong, #A05E00);
+}
+
+.import-page .txp-steps li.is-current i {
+  background: var(--ui-accent-strong, #A05E00);
+  color: #fff;
+}
+
+.import-page .txp-steps li.is-done {
+  background: #e7f6eb;
+  color: #2fa463;
+}
+
+.import-page .txp-steps li.is-done i {
+  background: #2fa463;
+  color: #fff;
+}
+
+/* 上传页 PDF 预览与提示 */
+.score-upload-pdf-preview {
+  width: 100%;
+  min-height: 320px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.score-upload-pdf-hint {
+  color: #8a6420;
+  background: #fdf3dc;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   上传识谱页(参考:女王手机版-08上传识谱 / 上传曲谱与识谱-桌面)
+   全部覆盖样式以 .import-page 为作用域,优先级高于全局 styles.css。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 页面底:顶部浅紫水彩渐变,向下渐隐融入全局暖纸底(参考图整体浅紫氛围) */
+.import-page {
+  background: linear-gradient(180deg, #e7ebfa 0%, #efedfa 300px, rgba(239, 237, 250, 0) 640px);
+}
+
+/* 返回练习(对照原型顶部「‹ 返回练习」):文字链形态,触控 ≥44px */
+.import-page .txp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: 0 0 4px;
+  padding: 6px 14px 6px 4px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #6b7590;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.import-page .txp-back:hover {
+  color: #1b2451;
+  background: rgba(255, 255, 255, .6);
+}
+
+/* hero:浅紫水彩 + 右侧女王插画(无文字图,文字由前端排版) */
+.import-page .page-title.txp-hero {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  max-width: none;
+  min-height: 188px;
+  margin: 6px 0 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(105deg, #e8eaf9 0%, #eef0fc 48%, #f5f1fb 100%);
+  box-shadow: 0 8px 30px rgba(96, 110, 180, .10);
+}
+
+.import-page .txp-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 60%;
+  padding: 24px 0 24px 24px;
+}
+
+.import-page .page-title.txp-hero > .txp-hero-copy > p {
+  margin: 0 0 8px;
+  color: var(--ui-accent-strong, #A05E00);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.import-page .page-title.txp-hero h1 {
+  margin: 0 0 10px;
+  color: #1b2451;
+  font-family: inherit;
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.16;
+}
+
+.import-page .page-title.txp-hero > .txp-hero-copy > span {
+  max-width: 34em;
+  color: #6b7590;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.import-page .txp-hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  pointer-events: none;
+}
+
+.import-page .txp-hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 30%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+}
+
+/* 上传区:虚线主卡 + 淡紫侧卡 */
+.import-page .import-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: stretch;
+  margin: 0;
+}
+
+.import-page .drop-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 216px;
+  margin: 0;
+  padding: 30px 20px 26px;
+  border: 2px dashed #c9b8f4;
+  border-radius: 20px;
+  background: #fbfaff;
+  box-shadow: none;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.import-page .drop-zone:hover {
+  border-color: var(--ui-accent, #FF9F1C);
+  background: #f6f2ff;
+  transform: translateY(-1px);
+}
+
+/* 文件输入铺满整个投放区:真实点击面 = 整张卡(≥44px 触控),视觉由卡内元素承担 */
+.import-page .drop-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-page .drop-zone .txp-drop-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--ui-accent, #FF9F1C) 0%, var(--ui-accent-strong, #A05E00) 100%);
+  color: #fff;
+  box-shadow: 0 8px 16px rgba(124, 92, 232, .35);
+}
+
+.import-page .drop-zone .txp-drop-icon::after {
+  content: '+';
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ui-accent-strong, #A05E00);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.import-page .drop-zone h2 {
+  margin: 2px 0 0;
+  color: #1b2451;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.import-page .drop-zone p {
+  margin: 0;
+  color: #98a1bc;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.import-page .drop-zone b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 28px;
+  border: none;
+  border-radius: 999px;
+  background: #efeafd;
+  color: var(--ui-accent-strong, #A05E00);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 侧卡:隐私说明(淡紫底,对应参考图「选择文件」副卡位置) */
+.import-page .import-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 20px;
+  border: none;
+  border-radius: 20px;
+  background: #f4f1fe;
+  box-shadow: none;
+}
+
+.import-page .import-note svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #e5defb;
+  color: var(--ui-accent-strong, #A05E00);
+  box-sizing: content-box;
+}
+
+.import-page .import-note h3 {
+  margin: 0 0 6px;
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.import-page .import-note p {
+  margin: 0;
+  color: #6b7590;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* 内置示例卡:简洁入口；谱面内容仅在练习页展示。 */
+.import-page .example-score-card {
+  display: block;
+  margin: 14px 0 0;
+  padding: 18px;
+  border: 1px solid #f1e7ce;
+  border-radius: 20px;
+  background: #fbf6ea;
+  box-shadow: 0 8px 30px rgba(96, 110, 180, .08);
+}
+
+.import-page .example-score-card h2 {
+  color: #1b2451;
+  font-weight: 700;
+}
+
+.import-page .example-score-card span,
+.import-page .example-score-card p {
+  color: #7a7261;
+}
+
+.import-page .example-score-card .tiny-tag {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 4px 10px;
+  border: 1px solid #f1e3c0;
+  border-radius: 999px;
+  background: #fff;
+  color: #c08a2d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.import-page .example-score-card .primary {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+/* 拍摄提示横幅(参考图底部蓝色 info banner) */
+.import-page .txp-upload-tips {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #eaf2fd;
+  color: #6e7fa3;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.import-page .txp-upload-tips svg {
+  flex: none;
+  margin-top: 2px;
+  color: #5b9bf6;
+}
+
+.import-page .txp-upload-tips b {
+  margin-right: 6px;
+  color: #4e6ea8;
+  font-weight: 700;
+}
+
+.import-page .inline-error {
+  border-radius: 14px;
+}
+
+/* ── 桌面双栏:左主流程 + 右栏常驻草稿卡(参考 练吉他-上传曲谱与识谱-桌面 右栏「识谱结果(草稿)」)。
+   窄屏两个包装均 display:contents,布局与加栏之前完全一致;右栏仅 ≥1024px 显示。 */
+.import-page .txp-columns,
+.import-page .txp-main { display: contents; }
+
+.import-page .txp-rail { display: none; }
+
+.import-page .txp-rail-card {
+  margin: 0;
+  padding: 20px;
+  border: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(96, 110, 180, .10);
+}
+
+.import-page .txp-rail-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #1b2451;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.import-page .txp-rail-card h2 svg { color: var(--ui-accent-strong, #A05E00); }
+
+.import-page .txp-rail-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.import-page .txp-rail-status > b {
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+/* 状态 pill:紫 = 已保存;橙 = 当前会话进行中 */
+.import-page .txp-rail-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f0ebfd;
+  color: var(--ui-accent-strong, #A05E00);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.import-page .txp-rail-pill.is-live {
+  background: #fff1e3;
+  color: #e8821e;
+}
+
+.import-page .txp-rail-status > small {
+  color: #98a1bc;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.import-page .txp-rail-go {
+  align-self: stretch;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(92deg, #ffa245 0%, #ff7043 100%);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(255, 122, 60, .30);
+}
+
+.import-page .txp-rail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0 2px;
+  color: #98a1bc;
+}
+
+.import-page .txp-rail-empty b { color: #6b7590; font-size: 14px; }
+
+.import-page .txp-rail-empty p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (min-width: 1024px) {
+  .import-page .txp-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .import-page .txp-main { display: block; min-width: 0; }
+
+  /* 常驻:主栏内容变长时草稿卡吸附在视口顶部 */
+  .import-page .txp-rail {
+    display: block;
+    position: sticky;
+    top: 20px;
+  }
+}
+
+/* 草稿/校对卡:白卡 + 紫调柔影 */
+.import-page .draft-card {
+  max-width: none;
+  margin-top: 18px;
+  padding: 22px;
+  border: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(96, 110, 180, .10);
+}
+
+.import-page .draft-status {
+  color: #6b7590;
+}
+
+.import-page .draft-status > svg {
+  color: var(--ui-accent-strong, #A05E00);
+}
+
+.import-page .draft-status b {
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.import-page .draft-status span {
+  color: #98a1bc;
+  font-size: 12px;
+}
+
+/* 「请校对后保存」粉 pill(参考图草稿角标) */
+.import-page .txp-draft-tag {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fce7ef;
+  color: #e5558a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 识谱中 loading 圈 */
+.import-page .draft-status .loader {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border: 3px solid #e5defb;
+  border-top-color: var(--ui-accent-strong, #A05E00);
+  border-radius: 50%;
+  animation: txp-spin .9s linear infinite;
+}
+
+@keyframes txp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 原谱预览:米色卡(参考「原谱预览 / 识谱结果」米色底) */
+.import-page .source-score-image {
+  padding: 14px;
+  border: 1px solid #f1e7ce;
+  border-radius: 18px;
+  background: #fbf6ea;
+  box-shadow: none;
+}
+
+.import-page .source-score-image .txp-preview-label {
+  margin: 0 0 10px;
+  color: #8a7a55;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.import-page .source-score-image img {
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(120, 96, 40, .10);
+}
+
+/* 曲名输入(参考:白底圆角输入框) */
+.import-page .photo-score-form {
+  gap: 18px;
+}
+
+.import-page .photo-score-title span,
+.import-page .photo-score-techniques > span {
+  color: #1b2451;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.import-page .photo-score-title input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid #e5e7f2;
+  border-radius: 14px;
+  background: #fff;
+  color: #1b2451;
+  box-shadow: none;
+  font-size: 16px;
+}
+
+.import-page .photo-score-title input:focus {
+  border-color: var(--ui-accent, #FF9F1C);
+  outline: 3px solid rgba(167, 139, 250, .22);
+}
+
+/* 技巧 pastel chips(参考:曲谱主要技巧多选) */
+.import-page .photo-score-technique-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 10px;
+}
+
+.import-page .photo-score-technique {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 44px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.import-page .photo-score-technique:hover {
+  transform: translateY(-1px);
+}
+
+.import-page .photo-score-technique input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.import-page .photo-score-technique b {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.import-page .photo-score-technique small {
+  color: #8a93a8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.import-page .photo-score-technique .txp-chip-check {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(30, 30, 60, .18);
+}
+
+.import-page .photo-score-technique.is-on .txp-chip-check {
+  display: grid;
+}
+
+.import-page .photo-score-technique.tone-0 { background: #fff1e3; }
+.import-page .photo-score-technique.tone-0 b { color: #e8821e; }
+.import-page .photo-score-technique.tone-0.is-on { border-color: #f2a65a; background: #ffe8cf; }
+.import-page .photo-score-technique.tone-0 .txp-chip-check { background: #f2a65a; }
+
+.import-page .photo-score-technique.tone-1 { background: #e4f5f6; }
+.import-page .photo-score-technique.tone-1 b { color: #1fa3b0; }
+.import-page .photo-score-technique.tone-1.is-on { border-color: #4bc2cd; background: #d5f0f2; }
+.import-page .photo-score-technique.tone-1 .txp-chip-check { background: #4bc2cd; }
+
+.import-page .photo-score-technique.tone-2 { background: #e7f6eb; }
+.import-page .photo-score-technique.tone-2 b { color: #2fa463; }
+.import-page .photo-score-technique.tone-2.is-on { border-color: #4cc183; background: #d9f1e0; }
+.import-page .photo-score-technique.tone-2 .txp-chip-check { background: #4cc183; }
+
+.import-page .photo-score-technique.tone-3 { background: #fdebf2; }
+.import-page .photo-score-technique.tone-3 b { color: #e5558a; }
+.import-page .photo-score-technique.tone-3.is-on { border-color: #f27ea9; background: #fcdde9; }
+.import-page .photo-score-technique.tone-3 .txp-chip-check { background: #f27ea9; }
+
+.import-page .photo-score-technique.tone-4 { background: #f0ebfd; }
+.import-page .photo-score-technique.tone-4 b { color: var(--ui-accent-strong, #A05E00); }
+.import-page .photo-score-technique.tone-4.is-on { border-color: #9b84ee; background: #e7defb; }
+.import-page .photo-score-technique.tone-4 .txp-chip-check { background: #9b84ee; }
+
+.import-page .photo-score-technique.tone-5 { background: #e8f1fe; }
+.import-page .photo-score-technique.tone-5 b { color: #4a8af4; }
+.import-page .photo-score-technique.tone-5.is-on { border-color: #7aaef8; background: #dbe9fd; }
+.import-page .photo-score-technique.tone-5 .txp-chip-check { background: #7aaef8; }
+
+/* 主操作:保存并开始练习(全宽橙色渐变) */
+.import-page .photo-score-form .primary {
+  width: 100%;
+}
+
+/* Kimi 识谱(可选)= 参考图「请小伙伴识谱」紫色软 pill */
+.import-page .photo-score-form .quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 999px;
+  background: #efeafd;
+  color: var(--ui-accent-strong, #A05E00);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.import-page .photo-score-form .quiet:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+/* 原始乐谱侧栏预览卡(独立组件,米色系) */
+.source-score-preview {
+  padding: 16px;
+  border: 1px solid #f1e7ce;
+  border-radius: 18px;
+  background: #fbf6ea;
+}
+
+.source-score-preview h2 {
+  margin: 0 0 12px;
+  color: #1b2451;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.source-score-preview-img {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 8px rgba(120, 96, 40, .10);
+}
+
+.source-score-preview-empty {
+  margin: 0;
+  color: #98a1bc;
+  font-size: 13px;
+}
+
+/* ── ≥640px:上传区双卡并排(参考手机版左右两卡比例) ── */
+@media (min-width: 640px) {
+  .import-page .import-grid {
+    grid-template-columns: 1.65fr 1fr;
+  }
+
+  .import-page .page-title.txp-hero {
+    min-height: 210px;
+  }
+}
+
+/* ── ≥1024px:按桌面参考图展开 ── */
+@media (min-width: 1024px) {
+  /* 英雄区:对照桌面原型收成纯文字标题(无插画横幅;插画英雄区仅移动/平板) */
+  .import-page .page-title.txp-hero {
+    min-height: 0;
+    margin: 0 0 24px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .import-page .txp-hero-copy {
+    max-width: none;
+    padding: 0;
+    align-items: center;
+    text-align: center;
+  }
+
+  .import-page .page-title.txp-hero > .txp-hero-copy > span {
+    margin: 0 auto;
+  }
+
+  .import-page .txp-hero-art {
+    display: none;
+  }
+
+  .import-page .import-grid {
+    grid-template-columns: 1.9fr 1fr;
+    gap: 18px;
+  }
+
+  .import-page .drop-zone {
+    min-height: 250px;
+  }
+
+  /* 校对/预览左右双列(桌面版左原谱右结果) */
+  .import-page .score-review-workspace {
+    grid-template-columns: minmax(280px, .92fr) minmax(0, 1.08fr);
+    gap: 20px;
+  }
+
+  /* 识谱校对三栏:左原图 | 中识别谱面摘要 | 右事件校对(计划书三栏布局) */
+  .import-page .score-review-workspace.with-notation {
+    grid-template-columns: minmax(240px, .8fr) minmax(220px, .7fr) minmax(0, 1fr);
+  }
+
+  .import-page .example-score-card {
+    padding: 22px;
+  }
+}
+
+/* ── 窄屏(≤480px):hero 文案收窄,插画更靠右 ── */
+@media (max-width: 480px) {
+  .import-page .page-title.txp-hero {
+    min-height: 172px;
+  }
+
+  .import-page .txp-hero-copy {
+    /* Keep a real text column.  The character is decorative and must never
+       cover the title or its upload instructions on narrow phones. */
+    max-width: 57%;
+    padding: 20px 0 20px 18px;
+  }
+
+  .import-page .page-title.txp-hero h1 {
+    font-size: clamp(26px, 7.6vw, 32px);
+  }
+
+  .import-page .page-title.txp-hero > .txp-hero-copy > span {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .import-page .txp-hero-art {
+    width: 43%;
+  }
+
+  .import-page .txp-hero-art img {
+    object-position: 74% 32%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 44%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 44%);
+  }
+
+  .import-page .draft-card {
+    padding: 16px 14px;
+  }
+}
+
+/* ── 320–360px:标题一行放下,插画让位 ── */
+@media (max-width: 360px) {
+  .import-page .page-title.txp-hero h1 {
+    font-size: 24px;
+  }
+
+  .import-page .txp-hero-copy {
+    max-width: 60%;
+    padding: 16px 0 16px 16px;
+  }
+
+  .import-page .txp-hero-art {
+    width: 40%;
+  }
+
+  /* 步骤条三项在 320px 不顶出横向滚动 */
+  .import-page .txp-steps li {
+    gap: 6px;
+    padding: 6px 6px;
+    font-size: 12px;
+  }
+}
+
+/* 窄屏:顶栏曲名保持可见(对照 09 沉浸曲谱),工具栏与底栏允许换行 */
+@media (max-width: 560px) {
+  .score-viewer-title {
+    font-size: 14px;
+  }
+
+  .score-viewer-back span {
+    font-size: 13px;
+  }
+
+  .score-viewer-controlbar {
+    gap: 6px 14px;
+    padding: 8px 12px;
+    border-radius: 24px;
+  }
+
+  .score-viewer-volume input[type="range"] {
+    width: 72px;
+  }
+}
+
+@media (max-width: 360px) {
+  .score-viewer-overlay {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .score-viewer-btn {
+    padding: 0 12px;
+  }
+
+  .score-viewer-stage {
+    padding: 8px;
+  }
+}
+
+/* 沉浸曲谱视觉契约：桌面是近似 16:9 的轻灰舞台，谱纸占据中心；
+   移动端是 9:16 的上下结构，底部控制条始终位于安全区内。 */
+.score-viewer-overlay {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.9), transparent 58%),
+    linear-gradient(180deg, #f0f3fb 0%, #f8f8fc 72%, #fff8f2 100%);
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.score-viewer-stage {
+  border: 1px solid rgba(220, 226, 238, .72);
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(31, 42, 80, .12);
+  flex: 1 0 160px;
+  min-height: 160px;
+}
+.score-viewer-toolbar,
+.score-viewer-controlbar,
+.score-viewer-viewbar,
+.score-viewer-tabs {
+  border: 1px solid rgba(220, 226, 238, .72);
+  flex-shrink: 0;
+}
+.score-viewer-controlbar {
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 16px 40px rgba(31, 42, 80, .14);
+  max-height: 35vh;
+  max-height: 35dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border-radius: 24px;
+}
+.score-viewer-controlbar:focus-visible { outline: 3px solid #1cb0f6; outline-offset: 2px; }
+.score-viewer-controlbar > * { flex-shrink: 0; }
+.score-viewer-toolbar,
+.score-viewer-viewbar,
+.score-zoom-hint { flex-shrink: 0; }
+.score-viewer-play-toggle,
+.score-viewer-switch.is-on,
+.score-viewer-tabs button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #ffa245, #fe6427);
+}
+
+/* Desktop immersive viewer: use the viewport like the source prototype.
+   The score remains the learner's actual image; these rules only enlarge the
+   surrounding paper and controls without cropping or replacing it. */
+@media (min-width: 1024px) {
+  .score-viewer-overlay {
+    gap: 14px;
+    padding: 24px 28px 26px;
+  }
+
+  .score-viewer-toolbar,
+  .score-viewer-stage,
+  .score-viewer-controlbar {
+    max-width: none;
+    width: 100%;
+  }
+
+  .score-viewer-toolbar {
+    min-height: 62px;
+    gap: 12px;
+  }
+
+  .score-viewer-btn {
+    min-height: 52px;
+    min-width: 52px;
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+
+  .score-viewer-back {
+    padding-inline: 24px;
+  }
+
+  .score-viewer-title { font-size: 22px; }
+  .score-viewer-subtitle { font-size: 14px; }
+
+  .score-viewer-stage {
+    flex: 1 0 160px;
+    min-height: 160px;
+    padding: 20px;
+    border-radius: 28px;
+    box-shadow: 0 16px 40px rgba(96, 110, 180, .18);
+  }
+
+  .score-viewer-stage img,
+  .score-viewer-pdf-frame { border-radius: 16px; }
+
+  .score-viewer-controlbar {
+    width: min(1180px, 94vw);
+    min-height: 84px;
+    padding: 12px 32px;
+    gap: 10px 26px;
+  }
+
+  .score-viewer-metro,
+  .score-viewer-volume,
+  .score-viewer-clock,
+  .score-viewer-play { min-height: 58px; }
+
+  .score-viewer-play-toggle { width: 72px; height: 72px; }
+  .score-viewer-volume input[type=range] { width: 132px; }
+  .score-viewer-clock b { font-size: 18px; }
+}
+
+/* Keep the actual score usable on short phones; auxiliary tools scroll in their
+   own named keyboard-focusable region instead of shrinking the score to a strip. */
+@media (max-width: 560px) {
+  .score-viewer-overlay { gap: 8px; }
+  .score-viewer-toolbar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+    min-height: 46px;
+  }
+  .score-viewer-back { width: 44px; padding: 0; }
+  .score-viewer-back span { display: none; }
+  .score-viewer-close { width: 44px; padding: 0; }
+  .score-viewer-heading { width: 100%; }
+  .score-viewer-tabs { max-width: 100%; }
+  .score-viewer-tabs button { min-width: 0; padding-inline: 16px; }
+  .score-viewer-stage { flex-basis: 160px; }
+  .score-viewer-viewbar { gap: 4px; padding-inline: 6px; }
+  .score-viewer-viewbar > .score-viewer-btn { padding-inline: 6px; font-size: 13px; }
+  .score-viewer-controlbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 8px;
+    padding: 8px;
+    max-height: 30vh;
+    max-height: 30dvh;
+  }
+  .score-viewer-controlbar > * { min-width: 0; justify-self: center; }
+  .score-viewer-metro {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 2px 6px;
+    width: 100%;
+  }
+  .score-viewer-metro-label { justify-content: center; }
+  .score-viewer-metro-stepper { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .score-viewer-test-sound { grid-column: 3; grid-row: 1; }
+  .score-viewer-play-toggle { width: 48px; height: 48px; }
+}
+
+/* Very short landscape windows can scroll the viewer, while its single header
+   remains available to leave it. No second sticky or nested sheet is needed. */
+@media (max-height: 600px) {
+  .score-viewer-toolbar { position: sticky; top: 0; z-index: 2; background: #f3f5fc; border-radius: 18px; }
+}
+
+/* 上传识谱视觉契约：桌面 16:9 以「上传原图 / 识谱结果草稿」双栏为首屏，
+   手机 9:16 先给上传 CTA，再按真实状态展开预览、校对和保存。 */
+.import-page {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.45), transparent 20rem),
+    #f7f8fc;
+}
+.import-page .page-title.txp-hero {
+  background: linear-gradient(105deg, #e9edfb 0%, #f1effb 54%, #fff4ed 100%);
+  box-shadow: 0 12px 30px rgba(31, 42, 80, .08);
+}
+.import-page .txp-steps {
+  max-width: 920px;
+  margin-inline: auto;
+}
+.import-page .drop-zone,
+.import-page .txp-recognition-card,
+.import-page .draft-card,
+.import-page .txp-rail-card {
+  border-color: #e9edf5;
+  box-shadow: 0 12px 30px rgba(31, 42, 80, .08);
+}
+.import-page .drop-zone {
+  background: #fff;
+}
+.import-page .drop-zone b,
+.import-page .photo-score-form .quiet {
+  background: #f0ebfd;
+  color: #7956d9;
+}
+.import-page .txp-recognition-card {
+  display: flex;
+  min-height: 216px;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid #eeeaf8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(96, 110, 180, .08);
+}
+
+.import-page .txp-recognition-head,
+.import-page .txp-recognition-head > span {
+  display: flex;
+  align-items: center;
+}
+
+.import-page .txp-recognition-head { justify-content: space-between; gap: 12px; }
+.import-page .txp-recognition-head > span:first-child { gap: 8px; color: #1b2451; }
+.import-page .txp-recognition-head svg { color: #8c66ec; }
+.import-page .txp-recognition-head b { font-size: 18px; font-weight: 900; }
+.import-page .txp-recognition-head em {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff1df;
+  color: #f08728;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+.import-page .txp-recognition-live {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1edff;
+  color: #7956d9;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.import-page .txp-recognition-empty,
+.import-page .txp-recognition-waiting {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 12px 4px;
+  color: #8d98b4;
+  text-align: center;
+}
+.import-page .txp-recognition-empty > svg { color: #ab8cf0; }
+.import-page .txp-recognition-waiting > svg { color: #8c66ec; }
+.import-page .txp-recognition-empty b,
+.import-page .txp-recognition-waiting b { color: #334066; font-size: 14px; font-weight: 800; }
+.import-page .txp-recognition-empty p,
+.import-page .txp-recognition-waiting p { max-width: 29rem; margin: 0; color: #8d98b4; font-size: 12px; line-height: 1.7; }
+
+@media (max-width: 639px) {
+  .import-page {
+    padding-top: 12px;
+    background: linear-gradient(180deg, #f2f0fb 0, #f7f8fc 24rem);
+  }
+
+  .import-page .page-title.txp-hero {
+    min-height: 188px;
+    border-radius: 20px;
+  }
+
+  .import-page .txp-steps {
+    gap: 6px;
+  }
+
+  .import-page .txp-steps li {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+
+  .import-page .drop-zone,
+  .import-page .txp-recognition-card {
+    min-height: 248px;
+    border-radius: 20px;
+  }
+
+  .import-page .draft-card {
+    border-radius: 20px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .import-page {
+    max-width: 1440px;
+    padding-top: 26px;
+    background: linear-gradient(180deg, #f9fbff 0, #f3f6ff 580px, #f7f8fc 100%);
+  }
+
+  .import-page .txp-back { margin-left: 8px; }
+  .import-page .page-title.txp-hero {
+    justify-content: center;
+    margin: 0 0 24px;
+  }
+  .import-page .txp-hero-copy > p { display: none; }
+  .import-page .page-title.txp-hero h1 { font-size: clamp(38px, 3.1vw, 58px); letter-spacing: -.04em; }
+  .import-page .page-title.txp-hero > .txp-hero-copy > span { max-width: 52rem; font-size: 16px; }
+  .import-page .txp-steps { max-width: 760px; margin: 0 auto 22px; }
+  .import-page .txp-columns { display: block; }
+  .import-page .txp-main { display: block; }
+  .import-page .import-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .import-page .drop-zone,
+  .import-page .txp-recognition-card { min-height: 420px; border-radius: 28px; }
+  .import-page .drop-zone { padding: 48px 32px; }
+  .import-page .drop-zone .txp-drop-icon { width: 80px; height: 80px; border-radius: 24px; }
+  .import-page .drop-zone h2 { font-size: 24px; }
+  .import-page .drop-zone p { font-size: 14px; }
+  .import-page .txp-recognition-card { padding: 30px; }
+  .import-page .txp-recognition-head b { font-size: 28px; }
+  .import-page .txp-recognition-empty,
+  .import-page .txp-recognition-waiting { gap: 12px; }
+  .import-page .txp-recognition-empty b,
+  .import-page .txp-recognition-waiting b { font-size: 18px; }
+  .import-page .txp-recognition-empty p,
+  .import-page .txp-recognition-waiting p { font-size: 14px; }
+  .import-page .import-note {
+    max-width: none;
+    margin: 18px 0 0;
+    padding: 16px 20px;
+    border-radius: 18px;
+  }
+  .import-page .example-score-card,
+  .import-page .txp-upload-tips,
+  .import-page .draft-card { max-width: none; }
+  .import-page .txp-rail { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Wave 4 收口块(2026-10-01):对齐 练吉他-上传曲谱与识谱-桌面 / 女王手机版-08
+   与 沉浸曲谱-桌面 / 女王手机版-09。
+   · 主 CTA 切 --p-cta-grad 令牌(桌面对角渐变;手机纵向渐变),手机端全宽加高;
+   · 桌面非 idle 阶段压缩上传双卡高度,让「保存曲谱,去练习 / 确认保存」
+     进入首屏(原型右栏草稿卡 CTA 首屏可见);
+   · 识别中(tx)与预览/校对共用同一骨架(左原谱预览 + 右状态面板);
+   · 沉浸查看器 chrome 去硬边框,靠软阴影分界(测量 §6 无边框约定)。
+   -------------------------------------------------------------------------- */
+.score-proof-panel .primary,
+.import-page .primary {
+  background: var(--p-cta-grad, linear-gradient(92deg, #ffa245 0%, #ff7043 100%));
+}
+
+.import-page .txp-rail-go {
+  background: var(--p-cta-grad, linear-gradient(92deg, #ffa245 0%, #ff7043 100%));
+}
+
+/* 识别中面板:与 picked/review 同一 score-review-workspace 骨架 */
+.import-page .txp-working-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.import-page .txp-working-status {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 12px;
+  color: #8d98b4;
+  text-align: center;
+}
+
+.import-page .txp-working-status .loader {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #e5defb;
+  border-top-color: var(--ui-accent-strong, #A05E00);
+  border-radius: 50%;
+  animation: txp-spin .9s linear infinite;
+}
+
+.import-page .txp-working-status b { color: #334066; font-size: 14px; font-weight: 800; }
+.import-page .txp-working-status p { max-width: 26rem; margin: 0; font-size: 12px; line-height: 1.7; }
+
+/* 桌面:文件已选/识别中/待校对时,上传双卡收成紧凑行,CTA 随之进入首屏;
+   卡内文案与文件输入点击面完整保留,仅减少空白。 */
+@media (min-width: 1024px) {
+  .import-page[data-stage='picked'] .drop-zone,
+  .import-page[data-stage='working'] .drop-zone,
+  .import-page[data-stage='review'] .drop-zone {
+    min-height: 170px;
+    padding-block: 22px;
+  }
+  .import-page[data-stage='picked'] .txp-recognition-card,
+  .import-page[data-stage='working'] .txp-recognition-card,
+  .import-page[data-stage='review'] .txp-recognition-card {
+    min-height: 170px;
+  }
+  .import-page[data-stage='picked'] .drop-zone .txp-drop-icon,
+  .import-page[data-stage='working'] .drop-zone .txp-drop-icon,
+  .import-page[data-stage='review'] .drop-zone .txp-drop-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0;
+    border-radius: 16px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .import-page[data-stage='picked'] .drop-zone,
+  .import-page[data-stage='working'] .drop-zone,
+  .import-page[data-stage='review'] .drop-zone,
+  .import-page[data-stage='picked'] .txp-recognition-card,
+  .import-page[data-stage='working'] .txp-recognition-card,
+  .import-page[data-stage='review'] .txp-recognition-card {
+    min-height: 190px;
+  }
+  .import-page[data-stage='picked'] .drop-zone,
+  .import-page[data-stage='working'] .drop-zone,
+  .import-page[data-stage='review'] .drop-zone {
+    padding: 26px 32px;
+  }
+}
+
+/* 手机:底部主 CTA 全宽加高(原型 08 通栏橙色按钮);纵向渐变令牌 */
+@media (max-width: 639px) {
+  .import-page .photo-score-form .primary,
+  .import-page .score-proof-panel .primary {
+    min-height: 54px;
+    background: var(--p-cta-grad-mobile, linear-gradient(180deg, #fe8b46 0%, #fc6c2a 100%));
+    font-size: 16px;
+  }
+}
+
+/* 沉浸查看器:谱纸与控制条只留软阴影,去掉硬边框线(原型近满屏白谱纸) */
+.score-viewer-stage,
+.score-viewer-toolbar,
+.score-viewer-controlbar,
+.score-viewer-viewbar,
+.score-viewer-tabs {
+  border-color: transparent;
+}

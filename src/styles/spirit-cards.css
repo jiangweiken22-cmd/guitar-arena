@@ -1,0 +1,1479 @@
+/* ==========================================================================
+   Spirit Cards — Museum-Grade Collectible TCG + Theme-Reactive Duolingo Shell
+   - Shell containers & controls consume modern Duolingo / v4 theme tokens
+     (zero legacy brown parchment tones).
+   - .spirit-card itself remains vividly faction-colored with crisp foil,
+     crystal cost gem, metallic rarity crest, symmetric art frame, and
+     sculpted stat medallions.
+   - Full-bleed portraits keep normal blending; legacy sticker portraits melt
+     into soft faction pastel radial backdrops.
+   ========================================================================== */
+
+.spirit-hub {
+  --spirit-ink: var(--v4-ink, var(--ui-text, #3C3C3C));
+  --spirit-muted: var(--v4-muted, var(--ui-muted, #666B73));
+  --spirit-card-bg: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  --spirit-border: var(--v4-border, var(--ui-border, #E5E5E5));
+  --spirit-accent: var(--ui-accent, #58CC02);
+  --spirit-accent-strong: var(--ui-accent-strong, #337502);
+  --spirit-accent-lip: var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+  --spirit-pill-bg: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  --spirit-cta-fg: var(--v4-cta-fg, #FFFFFF);
+  color: var(--spirit-ink);
+  padding-bottom: 36px;
+}
+
+.spirit-hub button,
+.spirit-dialog button,
+.spirit-reveal-dialog button:not(.spirit-flip-back) {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  border-radius: 14px;
+  padding: 10px 16px;
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  background: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  box-shadow: 0 3px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+
+.spirit-hub button:hover:not(:disabled),
+.spirit-dialog button:hover:not(:disabled),
+.spirit-reveal-dialog button:not(.spirit-flip-back):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ui-accent, #58CC02) 45%, var(--v4-border, var(--ui-border, #E5E5E5)));
+  background: color-mix(in srgb, var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6)) 45%, var(--v4-card-bg, var(--ui-surface, #FFFFFF)));
+  transform: translateY(-1px);
+}
+
+.spirit-hub button:active:not(:disabled),
+.spirit-dialog button:active:not(:disabled),
+.spirit-reveal-dialog button:not(.spirit-flip-back):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+}
+
+.spirit-hub button:disabled,
+.spirit-dialog button:disabled,
+.spirit-reveal-dialog button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.spirit-hub button:focus-visible,
+.spirit-overlay button:focus-visible,
+.spirit-entry:focus-visible,
+.spirit-filters input:focus-visible {
+  outline: 3px solid var(--ui-accent-border, var(--ui-accent-strong, #337502));
+  outline-offset: 3px;
+}
+
+.spirit-hub button.primary,
+.spirit-dialog button.primary,
+.spirit-reveal-dialog button.primary {
+  background: var(--ui-accent, #58CC02);
+  color: var(--v4-cta-fg, #FFFFFF);
+  border: 2px solid var(--ui-accent, #58CC02);
+  box-shadow: 0 4px 0 var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+  font-weight: 900;
+}
+
+.spirit-hub button.primary:hover:not(:disabled),
+.spirit-dialog button.primary:hover:not(:disabled),
+.spirit-reveal-dialog button.primary:hover:not(:disabled) {
+  background: var(--ui-accent, #58CC02);
+  border-color: var(--ui-accent, #58CC02);
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.spirit-hub button.primary:active:not(:disabled),
+.spirit-dialog button.primary:active:not(:disabled),
+.spirit-reveal-dialog button.primary:active:not(:disabled) {
+  filter: none;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+}
+
+.spirit-back-button {
+  margin-bottom: 16px;
+}
+
+.spirit-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6)) 85%, transparent), transparent 58%),
+    var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  box-shadow: 0 4px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+}
+
+.spirit-hub-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.spirit-hub-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spirit-hub-header h1 {
+  margin: 6px 0 4px;
+  font-size: clamp(24px, 3.6vw, 34px);
+  font-weight: 900;
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  letter-spacing: -0.01em;
+}
+
+.spirit-hub-header p,
+.spirit-hub-stats {
+  margin: 0 0 10px;
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+  font-weight: 700;
+}
+
+.spirit-hub-header .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--ui-accent-strong, #337502);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.spirit-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.spirit-practice-note {
+  margin: 14px 0 0;
+  padding: 13px 18px;
+  border: 2px solid color-mix(in srgb, var(--ui-accent, #58CC02) 28%, var(--v4-border, var(--ui-border, #E5E5E5)));
+  border-radius: 16px;
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--ui-accent-strong, #337502);
+  font-weight: 700;
+  line-height: 1.65;
+  font-size: 13px;
+}
+
+.spirit-progress-track {
+  width: 100%;
+  min-width: 160px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v4-border, var(--ui-border, #E5E5E5)) 52%, transparent);
+  border: 1.5px solid var(--v4-border, var(--ui-border, #E5E5E5));
+}
+
+.spirit-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ui-accent, #58CC02), color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #FFFFFF));
+  transition: width .45s ease;
+}
+
+.spirit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 18px 0 20px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.spirit-filters-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.spirit-filters-extra {
+  display: contents;
+}
+
+.spirit-filter-toggle {
+  display: none;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  background: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  box-shadow: 0 3px 0 var(--v4-border-lip, var(--v4-border, #E5E5E5));
+}
+
+.app-shell .spirit-hub .spirit-filter-toggle.has-active,
+.app-shell .spirit-hub .spirit-filter-toggle[aria-expanded="true"],
+.spirit-hub .spirit-filter-toggle.has-active,
+.spirit-hub .spirit-filter-toggle[aria-expanded="true"] {
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--ui-accent-strong, #337502);
+  border-color: var(--v4-accent-pill-border, var(--ui-accent, #58CC02));
+  box-shadow: 0 3px 0 var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+}
+
+.spirit-pill-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 8px;
+  padding: 2px 8px 6px 2px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.spirit-pill-group::-webkit-scrollbar,
+.spirit-faction-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.app-shell .spirit-hub .spirit-pill-group button.spirit-pill,
+.spirit-pill-group button,
+.spirit-hub button.spirit-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 38px;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  background: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  box-shadow: 0 3px 0 var(--v4-border-lip, var(--v4-border, #E5E5E5));
+}
+
+.app-shell .spirit-hub .spirit-pill-group button[aria-pressed="true"],
+.app-shell .spirit-hub .spirit-deck button[aria-pressed="true"],
+.app-shell .spirit-hub .spirit-print-controls button[aria-pressed="true"],
+.spirit-hub .spirit-pill-group button[aria-pressed="true"],
+.spirit-hub .spirit-deck button[aria-pressed="true"],
+.spirit-hub .spirit-print-controls button[aria-pressed="true"] {
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--ui-accent-strong, #337502);
+  border: 2px solid var(--v4-accent-pill-border, var(--ui-accent, #58CC02));
+  box-shadow: 0 3px 0 var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+  font-weight: 900;
+}
+
+.app-shell .spirit-hub .spirit-pill-group button[aria-pressed="true"]:hover:not(:disabled),
+.app-shell .spirit-hub .spirit-deck button[aria-pressed="true"]:hover:not(:disabled),
+.spirit-hub .spirit-pill-group button[aria-pressed="true"]:hover:not(:disabled),
+.spirit-hub .spirit-deck button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  border-color: var(--v4-accent-pill-border, var(--ui-accent, #58CC02));
+  color: var(--ui-accent-strong, #337502);
+}
+
+.spirit-faction-pills {
+  flex: 1 0 100%;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .spirit-filters-primary {
+    flex: 0 1 auto;
+  }
+  .spirit-filters-extra {
+    display: contents !important;
+  }
+  .spirit-filter-toggle {
+    display: none !important;
+  }
+  .spirit-pill-group,
+  .spirit-faction-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 2px 2px 6px;
+  }
+}
+
+.spirit-filters input {
+  min-width: 0;
+  flex: 1 1 160px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  background: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  padding: 10px 16px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.spirit-filters input::placeholder {
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+}
+
+.spirit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.spirit-tile {
+  min-width: 0;
+}
+
+.spirit-hub button.spirit-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  box-shadow: none;
+  text-align: initial;
+  transition: transform .18s ease;
+}
+
+.spirit-hub button.spirit-open:hover:not(:disabled) {
+  background: none;
+  border: 0;
+  transform: translateY(-4px);
+}
+
+.spirit-hub button.spirit-open:active:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Collectible TCG Spirit Card — Vividly Faction-Colored Museum Craft
+   ========================================================================== */
+
+.spirit-card {
+  --faction-light: #fff4cf;
+  --faction-deep: #ecc97b;
+  --faction-ink: #6e4d1e;
+  --rim: #cfd6df;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  border: 4px solid var(--rim);
+  border-radius: 20px;
+  color: #2c2a29;
+  background:
+    radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(155deg, var(--faction-light) 0%, var(--faction-deep) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.88),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.24),
+    0 6px 0 rgba(15, 23, 42, 0.16),
+    0 12px 24px rgba(15, 23, 42, 0.12);
+}
+
+.spirit-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 13px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(40deg, transparent 0 26px, rgba(255, 255, 255, 0.16) 27px 28px, transparent 29px 48px);
+}
+
+/* Factions: vivid, collectible TCG palettes */
+.spirit-faction-verdant { --faction-light: #e4f8c9; --faction-deep: #96c792; --faction-ink: #275b2d; }
+.spirit-faction-verdant::before { background-image: repeating-linear-gradient(35deg, transparent 0 20px, rgba(39, 91, 45, 0.08) 21px 22px, transparent 23px 36px), repeating-linear-gradient(145deg, transparent 0 20px, rgba(39, 91, 45, 0.08) 21px 22px, transparent 23px 36px); }
+.spirit-faction-tide { --faction-light: #dff4ff; --faction-deep: #7ec0e8; --faction-ink: #1d5780; }
+.spirit-faction-tide::before { background-image: repeating-radial-gradient(ellipse at 0 30%, transparent 0 16px, rgba(29, 87, 128, 0.09) 17px 18px, transparent 19px 28px); }
+.spirit-faction-ember { --faction-light: #ffefc2; --faction-deep: #f0a86b; --faction-ink: #8a3e19; }
+.spirit-faction-ember::before { background-image: radial-gradient(circle, rgba(255, 246, 196, 0.7) 1px, transparent 3px); background-size: 24px 31px; }
+.spirit-faction-astral { --faction-light: #efe1ff; --faction-deep: #b098dc; --faction-ink: #553c82; }
+.spirit-faction-astral::before { background-image: repeating-radial-gradient(ellipse at 100% 0, transparent 0 24px, rgba(255, 248, 252, 0.38) 25px 26px, transparent 27px 44px); }
+.spirit-faction-prism {
+  --faction-light: #fff1dc;
+  --faction-deep: #d2bfe0;
+  --faction-ink: #6e487a;
+  background: linear-gradient(140deg, #ffe3d2, #fbf1c6 28%, #d4f0d6 54%, #d6e4fc 76%, #eed8f6);
+}
+.spirit-faction-prism::before {
+  background-image: conic-gradient(from 45deg, rgba(255, 255, 255, 0.22) 25%, transparent 0 50%, rgba(255, 255, 255, 0.22) 0 75%, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Rarities: distinct metallic frame finishes & holographic foil */
+.spirit-rarity-common {
+  --rim: #cfd6df;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.85),
+    0 5px 0 #94a3b8,
+    0 10px 20px rgba(15, 23, 42, 0.12);
+}
+
+.spirit-rarity-rare {
+  --rim: #4ea2d4;
+  box-shadow:
+    inset 0 0 0 2px #d9f4ff,
+    0 5px 0 #266b96,
+    0 12px 24px rgba(38, 107, 150, 0.22);
+}
+
+.spirit-rarity-special {
+  --rim: #9868c9;
+  box-shadow:
+    inset 0 0 0 2px #efe0ff,
+    0 5px 0 #643991,
+    0 12px 26px rgba(100, 57, 145, 0.24);
+}
+
+.spirit-rarity-special::after,
+.spirit-rarity-legendary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 15px;
+  pointer-events: none;
+  background: linear-gradient(125deg, transparent 22%, rgba(255, 255, 255, 0.22) 35%, transparent 48%);
+}
+
+.spirit-rarity-legendary {
+  --rim: #d9a02b;
+  box-shadow:
+    inset 0 0 0 2px #fff4b8,
+    0 5px 0 #996612,
+    0 14px 30px rgba(217, 160, 43, 0.34);
+}
+
+.spirit-rarity-legendary::after {
+  background: linear-gradient(115deg, transparent 15%, rgba(255, 204, 228, 0.26) 28%, rgba(252, 243, 177, 0.42) 38%, rgba(184, 244, 238, 0.26) 48%, transparent 62%);
+  background-size: 260% 100%;
+  animation: spiritFoilShimmer 6s ease-in-out infinite;
+}
+
+@keyframes spiritFoilShimmer {
+  0%, 100% { background-position: 150% 0; }
+  50% { background-position: -60% 0; }
+}
+
+.spirit-card > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.spirit-card h3 {
+  margin: 0;
+  text-align: center;
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #242220;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  overflow-wrap: anywhere;
+}
+
+/* Sculpted circular crystal cost gem */
+.spirit-cost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(12, 42, 74, 0.55);
+  background: radial-gradient(circle at 32% 28%, #b3f3ff 0%, #3eb5e6 38%, #1d6ea8 78%, #144a75 100%);
+  box-shadow:
+    0 2px 0 rgba(16, 48, 80, 0.36),
+    0 3px 8px rgba(30, 110, 168, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.68),
+    inset 0 -2px 4px rgba(10, 38, 68, 0.36);
+  white-space: nowrap;
+}
+
+.spirit-rarity-legendary .spirit-cost {
+  border-color: #fff8d6;
+  color: #4f2f08;
+  text-shadow: 0 1px 0 rgba(255, 250, 224, 0.72);
+  background: radial-gradient(circle at 32% 28%, #fffbe0 0%, #ffd966 40%, #d4901e 82%, #9e6210 100%);
+  box-shadow:
+    0 2px 0 rgba(132, 78, 12, 0.42),
+    0 3px 10px rgba(212, 144, 30, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(130, 72, 10, 0.35);
+}
+
+/* Metallic pill rarity crests: silver / sapphire / amethyst / royal-gold */
+.spirit-rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 1.5px 0 rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.spirit-rarity-common .spirit-rarity-badge {
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%);
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.spirit-rarity-rare .spirit-rarity-badge {
+  background: linear-gradient(180deg, #dff4ff 0%, #6ac2f0 48%, #267cb8 100%);
+  color: #ffffff;
+  border-color: #bae6fd;
+  text-shadow: 0 1px 1px rgba(15, 58, 96, 0.45);
+}
+
+.spirit-rarity-special .spirit-rarity-badge {
+  background: linear-gradient(180deg, #f3e8ff 0%, #b17ce8 48%, #733bb5 100%);
+  color: #ffffff;
+  border-color: #e9d5ff;
+  text-shadow: 0 1px 1px rgba(68, 28, 118, 0.48);
+}
+
+.spirit-rarity-legendary .spirit-rarity-badge {
+  background: linear-gradient(180deg, #fff9d6 0%, #ffd252 46%, #cc8816 100%);
+  color: #523007;
+  border-color: #fff3b0;
+  text-shadow: 0 1px 0 rgba(255, 250, 220, 0.72);
+  box-shadow:
+    0 1.5px 0 rgba(140, 84, 14, 0.35),
+    0 0 8px rgba(255, 210, 82, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Symmetric art frame with crisp metallic inner highlight */
+.spirit-art-frame {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--rim) 72%, #ffffff);
+  border-radius: 12px;
+  background: var(--faction-light);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 2px 6px rgba(15, 23, 42, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.78);
+  aspect-ratio: 1.12;
+}
+
+.spirit-art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+}
+
+.spirit-art-frame.is-fullbleed {
+  background: var(--faction-light);
+}
+
+.spirit-art-frame:not(.is-fullbleed) {
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--faction-light) 78%, #ffffff) 0%,
+    var(--faction-light) 58%,
+    color-mix(in srgb, var(--faction-deep) 44%, var(--faction-light)) 100%
+  );
+}
+
+/* Full-bleed storybook portraits keep normal blending; legacy sticker cards melt white boxes into faction pastel backdrops */
+.spirit-portrait {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: normal;
+}
+
+.spirit-art-frame.is-fullbleed > img.spirit-portrait {
+  mix-blend-mode: normal;
+  object-fit: cover;
+  object-position: center 48%;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.spirit-art-frame:not(.is-fullbleed) > img.spirit-portrait {
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  padding: 10px;
+}
+
+/* Soft, airy misted state for locked cards (no heavy dark tombstone wall) */
+.spirit-card.is-locked {
+  opacity: 0.92;
+}
+
+.spirit-card.is-locked .spirit-portrait {
+  filter: grayscale(0.62) brightness(1.06) contrast(0.92);
+  opacity: 0.92;
+}
+
+.spirit-lock {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 14px);
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  text-align: center;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.88);
+  color: #475569;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Protect light-card TCG typography against global dark-mode heading overrides */
+html[data-surface-mode="dark"] .app-shell .spirit-card h3 {
+  color: #242220;
+}
+
+html[data-surface-mode="dark"] .app-shell .spirit-card .spirit-ability b {
+  color: var(--faction-ink);
+}
+
+html[data-surface-mode="dark"] .app-shell .spirit-card .spirit-cost {
+  color: #ffffff;
+}
+
+html[data-surface-mode="dark"] .app-shell .spirit-card.spirit-rarity-legendary .spirit-cost {
+  color: #4f2f08;
+}
+
+html[data-surface-mode="dark"] .app-shell .spirit-card.spirit-card-back strong {
+  color: #f9e2a7;
+}
+
+.spirit-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.spirit-faction-label {
+  align-self: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--faction-ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.spirit-ability {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(15, 23, 42, 0.06);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.spirit-ability b {
+  display: block;
+  font-size: 12px;
+  color: var(--faction-ink);
+}
+
+.spirit-ability p {
+  margin: 4px 0 0;
+  color: #374151;
+}
+
+.spirit-flavor {
+  margin: 0;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.6;
+  color: rgba(30, 41, 59, 0.76);
+  overflow-wrap: anywhere;
+}
+
+.spirit-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.spirit-card footer small {
+  color: rgba(30, 41, 59, 0.72);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+}
+
+/* Sculpted bordered medallions for Attack & Performance stats */
+.spirit-stat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+  box-shadow:
+    0 2px 0 rgba(15, 23, 42, 0.24),
+    0 3px 6px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(15, 23, 42, 0.22);
+}
+
+.spirit-stat-attack {
+  background: linear-gradient(180deg, #f2846b 0%, #d44a38 55%, #a83022 100%);
+  border-color: #ffe3dc;
+}
+
+.spirit-stat-stage {
+  background: linear-gradient(180deg, #7cd96e 0%, #3ca64a 55%, #267834 100%);
+  border-color: #defae0;
+}
+
+.spirit-card--full {
+  min-height: 450px;
+}
+
+.spirit-card--compact {
+  aspect-ratio: 63/94;
+  gap: 6px;
+  padding: 8px;
+  border-width: 3px;
+  border-radius: 16px;
+}
+
+.spirit-card--compact h3 {
+  font-size: clamp(11.5px, 1.2vw, 15.5px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.spirit-card--compact .spirit-art-frame {
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+
+.spirit-card--compact .spirit-ability {
+  padding: 5px 7px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spirit-card--compact .spirit-ability b {
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.spirit-card--compact .spirit-card-body {
+  flex: 0;
+  gap: 5px;
+}
+
+.spirit-card--compact .spirit-stat {
+  font-size: 12px;
+  padding: 3px 8px;
+  min-width: 34px;
+  border-width: 1.5px;
+}
+
+.spirit-card--compact .spirit-cost {
+  font-size: 10.5px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-width: 1.5px;
+}
+
+.spirit-card--compact .spirit-rarity-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+
+.spirit-tile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+  flex-wrap: wrap;
+}
+
+.spirit-tile-actions button {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  border-radius: 12px;
+}
+
+.spirit-deck,
+.spirit-print-controls {
+  margin-top: 28px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  border-radius: 22px;
+  padding: 22px;
+  background: var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  box-shadow: 0 4px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+}
+
+.spirit-deck h2,
+.spirit-print-controls h2 {
+  margin-top: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+}
+
+.spirit-deck p,
+.spirit-print-controls p {
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+}
+
+.spirit-deck ul {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+}
+
+.spirit-deck li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Cosmic Navy & Gold Card Back */
+.spirit-card-back {
+  min-height: 440px;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  text-align: center;
+  color: #f9e2a7;
+  border-color: #cba34f;
+  background: radial-gradient(circle, #304d6c, #172b48 65%, #102039);
+}
+
+.spirit-card-back::before {
+  inset: 10px;
+  border: 2px solid #d9bd76;
+  background: repeating-conic-gradient(from 0deg, #d5b66a0a 0deg 10deg, transparent 10deg 20deg);
+}
+
+.spirit-back-compass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  width: 132px;
+  height: 190px;
+  border: 2px solid #e0be78;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px #172b48, 0 0 0 8px #bf984e, inset 0 0 32px #d5b56b33;
+  transform: rotate(-12deg);
+}
+
+.spirit-back-compass > * {
+  transform: rotate(12deg);
+}
+
+.spirit-back-compass > span {
+  font-size: 25px;
+}
+
+.spirit-card-back strong {
+  font-size: 25px;
+  letter-spacing: .1em;
+}
+
+.spirit-card-back small {
+  font-size: 10px;
+}
+
+/* Detail & Reveal Overlays — Theme-Reactive Duolingo Dialogs */
+.spirit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.62);
+  overflow: auto;
+  backdrop-filter: blur(8px);
+}
+
+.spirit-dialog,
+.spirit-reveal-dialog {
+  position: relative;
+  box-sizing: border-box;
+  max-height: 92dvh;
+  overflow: auto;
+  width: min(100%, 640px);
+  padding: 52px 24px 24px;
+  border-radius: 26px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6)) 80%, transparent), transparent 58%),
+    var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+}
+
+.spirit-overlay button.spirit-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 22px;
+  line-height: 1;
+  z-index: 3;
+  box-shadow: none;
+}
+
+.spirit-detail {
+  text-align: center;
+}
+
+.spirit-detail > .spirit-card {
+  max-width: 320px;
+  margin: auto;
+  text-align: initial;
+}
+
+.spirit-detail > p {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+  line-height: 1.8;
+}
+
+.spirit-reveal-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 540px);
+  text-align: center;
+}
+
+.spirit-reveal-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+}
+
+.spirit-reveal-hint {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+}
+
+.spirit-collection-progress {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.spirit-flip-scene {
+  width: min(320px, 100%);
+  perspective: 1200px;
+  filter: drop-shadow(0 0 20px rgba(148, 163, 184, 0.3));
+}
+
+.spirit-flip-inner {
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+
+.spirit-flip-scene.is-flipped .spirit-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.spirit-flip-front,
+.spirit-flip-back {
+  grid-area: 1/1;
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  min-width: 0;
+}
+
+.spirit-flip-back {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.spirit-flip-back .spirit-card {
+  height: 100%;
+}
+
+.spirit-flip-front {
+  transform: rotateY(180deg);
+}
+
+.spirit-reveal.rarity-legendary .spirit-flip-scene {
+  filter: drop-shadow(0 0 24px rgba(255, 201, 95, 0.6));
+}
+
+.spirit-reveal.rarity-special .spirit-flip-scene {
+  filter: drop-shadow(0 0 24px rgba(177, 124, 232, 0.56));
+}
+
+.spirit-reveal.rarity-rare .spirit-flip-scene {
+  filter: drop-shadow(0 0 24px rgba(106, 194, 240, 0.56));
+}
+
+.spirit-flip-scene:not(.is-flipped) .spirit-flip-back {
+  animation: spiritCardBreathe 2s ease-in-out infinite;
+}
+
+@keyframes spiritCardBreathe {
+  50% { transform: translateY(-6px); }
+}
+
+/* Spirit Entry Banner — Clean Theme-Reactive Duolingo Card */
+.spirit-entry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 112px;
+  padding: 20px;
+  border: 2px solid var(--v4-border, var(--ui-border, #E5E5E5));
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 10% 20%, color-mix(in srgb, var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6)) 90%, transparent), transparent 55%),
+    var(--v4-card-bg, var(--ui-surface, #FFFFFF));
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+  box-shadow: 0 4px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+
+.spirit-entry:hover {
+  border-color: var(--ui-accent, #58CC02);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--v4-accent-lip, color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000));
+}
+
+.spirit-entry:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--v4-border, var(--ui-border, #E5E5E5));
+}
+
+.spirit-entry-fan {
+  display: block;
+  position: relative;
+  width: 68px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.spirit-entry-fan i {
+  position: absolute;
+  inset: 6px 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 2px solid #d9a02b;
+  background: linear-gradient(150deg, #3c6380, #1c2f4d);
+  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.2);
+}
+
+.spirit-entry-fan i:first-child {
+  transform: rotate(-20deg) translateX(-9px);
+  border-color: #79b875;
+  background: linear-gradient(155deg, #d9f5bc, #8fc58b);
+}
+
+.spirit-entry-fan i:nth-child(2) {
+  transform: rotate(15deg) translateX(10px);
+  border-color: #a67cd4;
+  background: linear-gradient(155deg, #efe1ff, #b398dd);
+}
+
+.spirit-entry-copy {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+
+.spirit-entry-copy small {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent, #58CC02) 32%, transparent);
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--v4-accent-pill-bg, var(--ui-accent-soft, #EEFAE6));
+  color: var(--ui-accent-strong, #337502);
+}
+
+.spirit-entry-copy strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--v4-ink, var(--ui-text, #3C3C3C));
+}
+
+.spirit-entry-copy > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--v4-muted, var(--ui-muted, #666B73));
+}
+
+.spirit-entry-arrow {
+  color: var(--ui-accent-strong, #337502);
+  font-size: 26px;
+  font-weight: 900;
+  transition: transform .2s ease;
+}
+
+.spirit-entry:hover .spirit-entry-arrow {
+  transform: translateX(4px);
+}
+
+.spirit-print-area {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .spirit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile Portrait (< 768px): compact header & collapsible secondary filters so Row 1 (2 cards) shows above the fold on 375x812 */
+@media (max-width: 767px) {
+  .spirit-back-button {
+    margin-bottom: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .spirit-hub-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+
+  .spirit-hub-header .eyebrow {
+    display: none;
+  }
+
+  .spirit-hub-title-row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .spirit-hub-header h1 {
+    font-size: 19px;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .spirit-hub-stats {
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .spirit-progress-track {
+    margin-top: 6px;
+    height: 8px;
+  }
+
+  .spirit-hub-header .spirit-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .spirit-hub-header .spirit-toolbar .primary {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .spirit-hub-header .spirit-toolbar .spirit-action-btn {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .spirit-practice-note {
+    margin: 6px 0 0;
+    padding: 6px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .spirit-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+
+  .spirit-filters-primary {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .spirit-ownership-pills {
+    flex: 1 1 auto;
+    gap: 5px;
+    padding: 2px 2px 5px;
+  }
+
+  .app-shell .spirit-hub .spirit-ownership-pills button.spirit-pill,
+  .spirit-ownership-pills button.spirit-pill {
+    padding: 6px 9px;
+    font-size: 12px;
+    min-height: 38px;
+  }
+
+  .app-shell .spirit-hub .spirit-filter-toggle,
+  .spirit-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    min-height: 38px;
+  }
+
+  .spirit-filters-extra {
+    display: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .spirit-filters-extra.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .spirit-filters-extra .spirit-pill-group {
+    width: 100%;
+    gap: 6px;
+    padding: 2px 10px 6px 2px;
+  }
+
+  .app-shell .spirit-hub .spirit-filters-extra .spirit-pill-group button.spirit-pill,
+  .spirit-filters-extra .spirit-pill-group button.spirit-pill {
+    padding: 6px 11px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .spirit-filters input {
+    width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .spirit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .spirit-card--compact {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .spirit-card--compact > header {
+    gap: 3px;
+    min-height: 26px;
+  }
+
+  .spirit-card--compact .spirit-rarity-badge {
+    font-size: 8px;
+    padding: 2px 5px;
+  }
+
+  .spirit-card--compact .spirit-cost {
+    min-width: 22px;
+    height: 22px;
+    font-size: 9.5px;
+    padding: 0 4px;
+  }
+
+  .spirit-tile-actions {
+    margin-top: 6px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .app-shell .spirit-hub .spirit-tile-actions button.spirit-action-btn,
+  .spirit-tile-actions button {
+    padding: 5px 8px;
+    font-size: 11px;
+    min-height: 36px;
+  }
+
+  .spirit-entry {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .spirit-entry-copy strong {
+    font-size: 14px;
+  }
+
+  .spirit-entry-arrow {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spirit-flip-inner { transition: none; }
+  .spirit-card::after,
+  .spirit-flip-scene:not(.is-flipped) .spirit-flip-back { animation: none; }
+  .spirit-hub button,
+  .spirit-entry,
+  .spirit-entry-arrow,
+  .spirit-progress-track > span { transition: none; }
+}
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body > *:not(.spirit-print-area) { display: none !important; }
+  .spirit-print-area { display: block !important; color: #2c2a29; background: white; }
+  .spirit-print-sheet { display: grid; grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm); gap: 1mm; break-after: page; page-break-after: always; }
+  .spirit-print-slot { width: 63mm; height: 88mm; }
+  .spirit-print-slot .spirit-card { width: 63mm; height: 88mm; min-height: 0; gap: 1mm; padding: 2mm; border-width: .8mm; border-radius: 4mm; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .spirit-print-slot .spirit-card::after { display: none; animation: none; }
+  .spirit-print-slot .spirit-card > header { min-height: 7mm; }
+  .spirit-print-slot .spirit-card h3 { font-size: 9pt; }
+  .spirit-print-slot .spirit-cost { min-width: 6mm; height: 6mm; font-size: 7pt; padding: 0 1.2mm; border-width: .4mm; box-shadow: none; }
+  .spirit-print-slot .spirit-rarity-badge { font-size: 6pt; padding: .5mm 1.5mm; box-shadow: none; }
+  .spirit-print-slot .spirit-art-frame { flex: 0 0 34mm; aspect-ratio: auto; border-radius: 2.5mm; }
+  .spirit-print-slot .spirit-faction-label { font-size: 6pt; padding: .5mm 2mm; }
+  .spirit-print-slot .spirit-ability { font-size: 6pt; line-height: 1.3; padding: 1mm 1.5mm; }
+  .spirit-print-slot .spirit-ability b { font-size: 6.5pt; }
+  .spirit-print-slot .spirit-ability p { margin: .5mm 0 0; }
+  .spirit-print-slot .spirit-flavor { font-size: 5.5pt; line-height: 1.3; display: block; }
+  .spirit-print-slot .spirit-card-body { gap: 1mm; }
+  .spirit-print-slot .spirit-stat { font-size: 8.5pt; padding: .8mm 2mm; min-width: 8mm; border-width: .4mm; box-shadow: none; }
+  .spirit-print-slot .spirit-card footer { padding: 0; }
+  .spirit-print-slot .spirit-rarity-legendary { border-color: #b68a2b; }
+  .spirit-print-rules { font-size: 9pt; line-height: 1.5; }
+  .spirit-print-rules h1 { font-size: 16pt; }
+  .spirit-print-rules h2 { font-size: 11pt; }
+}

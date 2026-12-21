@@ -1,0 +1,3725 @@
+/* ==========================================================================
+   练吉他 · 教师端视觉重制(scoped)
+   对齐高保真参考图:教师待办/学员列表/学员详情/任务管理/视频管理/评级礼品
+   (默认角色手机版 + 桌面版)。
+   作用域:页面规则挂在 .page.teacher-page 下，评级 portal 使用独立业务遮罩作用域；
+   不改 stardew.css / styles.css 与任何全局 token，仅覆盖教师端元素。
+
+   设计 token(取自参考图像素采样):
+   - 主橙 #FE6B35(按钮/激活态),渐变 #FF9A52 → #F8551F
+   - 各设备统一浅蓝白页面底色；暖色只用于局部 Hero 与功能卡
+   - 粉彩统计卡:橙 #FFF1E8 / 黄 #FEF6E2 / 紫 #F3EDFD / 绿 #E8FAF1 / 蓝 #EBF5FE
+   - 强调色:橙 #FE6B35 黄 #F5A623 紫 #8969EF 绿 #25CF83 蓝 #3B96FE 粉 #FD4877
+   - 卡片:白底 + 1px 暖线 #F3EDE3 + 圆角 18-20px + 单层暖阴影
+   - 字体层级:hero 24-28/800,卡题 15-16/700,正文 13-14,辅助 11-12
+   ========================================================================== */
+
+.page.teacher-page {
+  --tch-orange: #fe6b35;
+  --tch-orange-deep: #f0511f;
+  --tch-grad: linear-gradient(135deg, #ff9a52 0%, #fe6b35 58%, #f8551f 100%);
+  --tch-ink: #2a2a32;
+  --tch-sub: #6f6f7a;
+  --tch-faint: #75757f;
+  --tch-line: #f3ede3;
+  --tch-blue: #3b96fe;
+  --tch-green: #1fc97c;
+  --tch-purple: #8969ef;
+  --tch-yellow: #f5a623;
+  --tch-pink: #fd4877;
+  --tch-red: #D92B21;
+  --tch-tint-orange: #fff1e8;
+  --tch-tint-yellow: #fef6e2;
+  --tch-tint-purple: #f3edfd;
+  --tch-tint-green: #e8faf1;
+  --tch-tint-blue: #ebf5fe;
+  --tch-tint-pink: #feecf2;
+  --tch-shadow: var(--elev-card, 0 8px 30px) rgba(166, 112, 58, 0.07);
+  --tch-shadow-lift: 0 10px 28px rgba(166, 112, 58, 0.12);
+
+  max-width: none;
+  margin: 0;
+  padding: 0 0 calc(92px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--paper, #f7f8fc);
+  color: var(--tch-ink);
+  font-family: var(--sd-font);
+}
+
+/* 抵消 .page 通用节奏,教师端自己掌控间距 */
+.page.teacher-page > * + * { margin-top: 0; }
+.page.teacher-page .tch-main > * + * { margin-top: 14px; }
+.page.teacher-page .tch-content > * + * { margin-top: 14px; }
+.page.teacher-page .tch-content > :first-child { margin-top: 0; }
+
+.page.teacher-page .tch-main {
+  padding: 0 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   顶部品牌条(移动端 app bar;桌面端为主列顶条)
+   -------------------------------------------------------------------------- */
+.page.teacher-page .teacher-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
+  color: var(--tch-ink);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.page.teacher-page .teacher-topbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 0;
+}
+
+.page.teacher-page .tch-topbar-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(254, 107, 53, 0.35);
+}
+
+.page.teacher-page .tch-topbar-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.page.teacher-page .tch-topbar-name small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--tch-faint);
+  letter-spacing: 0.06em;
+}
+
+/* 搜索允许收缩与换行，各档位均保留可输入的搜索框。 */
+.page.teacher-page .tch-topbar-search {
+  display: inline-flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 340px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--tch-line);
+  border-radius: 999px;
+  background: rgba(248, 250, 253, .92);
+  color: var(--tch-faint);
+}
+
+.page.teacher-page .tch-topbar-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--tch-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.page.teacher-page .tch-topbar-search button {
+  display: inline-grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tch-sub);
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-topbar-search:focus-within {
+  border-color: #f3b17d;
+  box-shadow: 0 0 0 3px rgba(240, 139, 81, .12);
+}
+
+.page.teacher-page .tch-topbar-bell {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+.page.teacher-page .tch-topbar-bell-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef625d;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.page.teacher-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page.teacher-page .tch-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--tch-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tch-sub);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--tch-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   问候 hero(kicker + 大标题 + 副标题 + 水彩插画)
+   插画为白底水彩素材,mix-blend-mode: multiply 融入奶油底(沿用原型手法)
+   -------------------------------------------------------------------------- */
+.page.teacher-page .tch-hero {
+  position: relative;
+  max-width: none;
+  margin: 14px 0 0;
+  padding: 22px 20px;
+  min-height: 128px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #ffe9c8 0%, #fff1de 52%, #ffe4d6 100%);
+  overflow: hidden;
+  box-shadow: var(--tch-shadow);
+  display: flex;
+  align-items: center;
+}
+
+.page.teacher-page .tch-hero-copy { position: relative; z-index: 1; max-width: 62%; }
+
+.page.teacher-page .tch-hero-copy > p {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--tch-orange);
+}
+
+.page.teacher-page .tch-hero h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-hero-copy > span {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--tch-sub);
+}
+
+.page.teacher-page .tch-hero-art {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 不同功能区给 hero 轻微色相变化,贴近参考图各页氛围 */
+.page.teacher-page .tch-hero-students { background: linear-gradient(120deg, #ffe7c4 0%, #ffefd9 55%, #ffe9d2 100%); }
+.page.teacher-page .tch-hero-tasks { background: linear-gradient(120deg, #ffdfba 0%, #ffecd4 55%, #ffe3cf 100%); }
+.page.teacher-page .tch-hero-videos { background: linear-gradient(120deg, #efe9ff 0%, #f6f1ff 55%, #fdeee8 100%); }
+.page.teacher-page .tch-hero-rating { background: linear-gradient(120deg, #f3e8ff 0%, #f8efff 55%, #ffeede 100%); }
+
+/* --------------------------------------------------------------------------
+   手机/平板(≤1023px):顶栏问候标题隐藏(品牌条已接管问候,标题+问候+按钮挤一行);
+   hero 改上下排布——插画锚定右上角只陪文案区,统计卡/便签整行移到文案之下,不再与插画重叠
+   (对齐 女王手机版-31~-36 教师系列:插画居右上,卡片在 hero 下部通栏)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .page.teacher-page .tch-topbar-heading { display: none; }
+
+  .page.teacher-page .tch-topbar-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .page.teacher-page .tch-hero { flex-wrap: wrap; row-gap: 14px; }
+
+  /* 文案和人物各占自己的安全区，角色素材不得覆盖标题或说明。 */
+  .page.teacher-page .tch-hero-copy { max-width: calc(100% - 124px); }
+
+  .page.teacher-page .tch-hero-art {
+    top: 10px;
+    right: 10px;
+    transform: none;
+    width: 116px;
+    height: 116px;
+  }
+
+  /* 学员页统计卡:整行排在文案之下,两卡等宽(参考手机原型统计条) */
+  .page.teacher-page .tch-hero-stats {
+    display: flex;
+    gap: 10px;
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .page.teacher-page .tch-hero-stats .tch-todo-stat { flex: 1 1 0; }
+
+  /* 任务页薄荷绿便签:同样整行移到文案之下 */
+  .page.teacher-page .tch-hero-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 100%;
+    order: 3;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #e8faf1, #d8f5e5);
+    box-shadow: var(--tch-shadow);
+  }
+
+  .page.teacher-page .tch-hero-note svg { color: #149a5f; flex: 0 0 auto; }
+  .page.teacher-page .tch-hero-note span { display: flex; flex-direction: column; gap: 2px; }
+  .page.teacher-page .tch-hero-note b { font-size: 13.5px; font-weight: 800; color: var(--tch-ink); }
+  .page.teacher-page .tch-hero-note small { font-size: 11.5px; color: #149a5f; font-weight: 600; }
+}
+
+/* --------------------------------------------------------------------------
+   功能导航:移动端 = 底部五栏(参考图底 tab);桌面端 = 左侧侧栏
+   -------------------------------------------------------------------------- */
+.page.teacher-page .teacher-area-tabs {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 50;
+  margin: 0;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid #f1ebe0;
+  box-shadow: 0 -4px 20px rgba(166, 112, 58, 0.08);
+}
+
+.page.teacher-page .tch-brand { display: none; }
+
+.page.teacher-page .tch-nav-items {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  width: 100%;
+}
+
+.page.teacher-page .teacher-area-tabs button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #756e62;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.page.teacher-page .teacher-area-tabs button svg { width: 21px; height: 21px; }
+
+.page.teacher-page .teacher-area-tabs button.active {
+  color: var(--tch-orange);
+  background: var(--tch-tint-orange);
+}
+
+.page.teacher-page .teacher-area-tabs .tab-count {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 22px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--tch-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   通用元件:面板卡 / 分节标 / 按钮 / 输入 / 提示
+   -------------------------------------------------------------------------- */
+.page.teacher-page .sd-panel {
+  padding: 18px;
+  border: 1px solid var(--tch-line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .sd-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tch-ink);
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.page.teacher-page .sd-panel-header svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--tch-tint-orange);
+  color: var(--tch-orange);
+  box-sizing: border-box;
+}
+
+.page.teacher-page .onboarding-hint { color: var(--tch-faint); font-size: 12px; line-height: 1.7; }
+
+.page.teacher-page .notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--tch-tint-blue);
+  color: #2b6cb0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page.teacher-page .notice .quiet { margin-left: 8px; }
+
+/* quiet 按钮 → 参考图 ghost pill */
+.page.teacher-page .quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--tch-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tch-sub);
+  font-family: var(--sd-font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page.teacher-page .quiet:hover:not(:disabled) { box-shadow: var(--tch-shadow-lift); transform: translateY(-1px); }
+.page.teacher-page .quiet:disabled { opacity: 0.5; cursor: not-allowed; }
+.page.teacher-page .quiet.danger { color: var(--tch-red); border-color: #ffd9d6; background: #fff7f6; }
+
+/* 渐变主按钮(发布任务/保存评语/确认提交) */
+.page.teacher-page .tch-submit,
+.page.teacher-page .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tch-grad);
+  color: #fff;
+  font-family: var(--sd-font);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(254, 107, 53, 0.38);
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-submit:disabled,
+.page.teacher-page .primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+/* 表单控件:浅灰底 + 圆角,聚焦橙边(参考图表单) */
+.page.teacher-page .onboarding-field { gap: 7px; font-size: 13px; font-weight: 700; color: var(--tch-ink); }
+
+.page.teacher-page .onboarding-field input,
+.page.teacher-page .onboarding-field select,
+.page.teacher-page .onboarding-field textarea,
+.page.teacher-page .teacher-student-picker select,
+.page.teacher-page .teacher-video-commentbox select,
+.page.teacher-page input[type='search'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: #f5f6f8;
+  color: var(--tch-ink);
+  font-size: 14px;
+}
+
+.page.teacher-page .onboarding-field input:focus,
+.page.teacher-page .onboarding-field select:focus,
+.page.teacher-page .onboarding-field textarea:focus,
+.page.teacher-page input[type='search']:focus {
+  outline: none;
+  border-color: var(--tch-orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(254, 107, 53, 0.14);
+}
+
+.page.teacher-page .onboarding-field textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+
+/* 状态 chip */
+.page.teacher-page .tch-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.page.teacher-page .tch-chip-green { background: var(--tch-tint-green); color: #149a5f; }
+.page.teacher-page .tch-chip-gray { background: #f1f1f4; color: var(--tch-sub); }
+.page.teacher-page .tch-chip-orange { background: var(--tch-tint-orange); color: var(--tch-orange-deep); }
+
+/* 首字圆形头像(无头像数据时的诚实占位,装饰) */
+.page.teacher-page .tch-initial {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.page.teacher-page .tch-initial-orange { background: linear-gradient(135deg, #ffb26b, #fe6b35); }
+.page.teacher-page .tch-initial-yellow { background: linear-gradient(135deg, #ffd66b, #f5a623); }
+.page.teacher-page .tch-initial-purple { background: linear-gradient(135deg, #b39df7, #8969ef); }
+.page.teacher-page .tch-initial-green { background: linear-gradient(135deg, #6fe3ae, #1fc97c); }
+.page.teacher-page .tch-initial-blue { background: linear-gradient(135deg, #7db9fe, #3b96fe); }
+
+/* --------------------------------------------------------------------------
+   待办:可换行粉彩统计条 + 快捷布置横幅 + 统一待办列表 + 右侧栏
+   -------------------------------------------------------------------------- */
+.page.teacher-page .tch-todos { display: grid; gap: 14px; }
+
+.page.teacher-page .tch-todos > .tch-todo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 10px;
+  padding: 6px;
+  overflow: visible;
+}
+
+.page.teacher-page .tch-todo-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 0 102px;
+  min-width: 0;
+  padding: 12px 8px 10px;
+  border-radius: 16px;
+  box-shadow: var(--tch-shadow);
+  text-align: center;
+}
+
+.page.teacher-page .tch-stat-orange { background: linear-gradient(150deg, #fff1e8, #ffe4d2); }
+.page.teacher-page .tch-stat-yellow { background: linear-gradient(150deg, #fef6e2, #fdeccb); }
+.page.teacher-page .tch-stat-purple { background: linear-gradient(150deg, #f3edfd, #e9defc); }
+.page.teacher-page .tch-stat-green { background: linear-gradient(150deg, #e8faf1, #d8f5e5); }
+.page.teacher-page .tch-stat-blue { background: linear-gradient(150deg, #ebf5fe, #dcecfd); }
+
+.page.teacher-page .tch-stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.page.teacher-page .tch-stat-orange .tch-stat-icon { background: linear-gradient(135deg, #ff9a52, #fe6b35); }
+.page.teacher-page .tch-stat-yellow .tch-stat-icon { background: linear-gradient(135deg, #ffce54, #f5a623); }
+.page.teacher-page .tch-stat-purple .tch-stat-icon { background: linear-gradient(135deg, var(--ui-accent, #FF9F1C), #8969ef); }
+.page.teacher-page .tch-stat-green .tch-stat-icon { background: linear-gradient(135deg, #4ade80, #1fc97c); }
+.page.teacher-page .tch-stat-blue .tch-stat-icon { background: linear-gradient(135deg, #60a5fa, #3b96fe); }
+
+.page.teacher-page .tch-stat-body { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.page.teacher-page .tch-stat-body b { font-size: 18px; font-weight: 800; color: var(--tch-ink); }
+.page.teacher-page .tch-stat-body small { font-size: 10.5px; color: var(--tch-sub); font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.page.teacher-page .tch-stat-sub {
+  display: none;
+  margin-top: 2px;
+  color: var(--tch-sub);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+/* 统计卡可点击(原型卡片右侧「>」):slot 只承担 listitem 角色,按钮即卡片 */
+.page.teacher-page .tch-todo-stat-slot { display: contents; }
+
+.page.teacher-page button.tch-todo-stat {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page.teacher-page button.tch-todo-stat:hover { transform: translateY(-2px); box-shadow: var(--tch-shadow-lift); }
+.page.teacher-page button.tch-todo-stat:focus-visible { outline: 2.5px solid var(--tch-orange); outline-offset: 2px; }
+.page.teacher-page button.tch-todo-stat .tch-stat-body small svg { vertical-align: -1.5px; margin-left: 1px; }
+
+/* 快捷布置任务横幅(原型手机版蓝色横幅;桌面端由右侧栏承担,隐藏) */
+.page.teacher-page .tch-quickpost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #e8f1ff, #f4f9ff);
+  box-shadow: var(--tch-shadow);
+  text-align: left;
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-quickpost-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #60a5fa, #3b96fe);
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.page.teacher-page .tch-quickpost-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.page.teacher-page .tch-quickpost-copy b { font-size: 14.5px; font-weight: 800; color: var(--tch-ink); }
+.page.teacher-page .tch-quickpost-copy small { font-size: 11.5px; color: var(--tch-sub); }
+
+.page.teacher-page .tch-quickpost-go {
+  flex: 0 0 auto;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #60a5fa, #3b96fe);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(59, 150, 254, 0.35);
+}
+
+/* 快捷布置横幅只在手机显示;平板/桌面由右侧栏「快捷发布任务」承担(信息去重) */
+@media (min-width: 721px) {
+  .page.teacher-page .tch-quickpost { display: none; }
+}
+
+/* 统一待办列表 */
+.page.teacher-page .tch-todo-board { display: grid; gap: 14px; align-items: start; }
+
+.page.teacher-page .tch-todo-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.page.teacher-page .tch-todo-panel-top .sd-panel-header { margin: 0; }
+
+.page.teacher-page .tch-todo-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.page.teacher-page .tch-todo-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f5f8;
+  color: var(--tch-sub);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-todo-tabs button b {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tch-ink);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.page.teacher-page .tch-todo-tabs button.active {
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(254, 107, 53, 0.26);
+}
+
+.page.teacher-page .tch-todo-tabs button.active b { color: var(--tch-orange-deep); }
+
+.page.teacher-page .tch-todo-list-panel .todo-count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tch-tint-orange);
+  color: var(--tch-orange-deep);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.page.teacher-page .tch-todo-head { display: none; }
+
+.page.teacher-page .tch-todo-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 真正没有待办时使用独立场景层和程序文案层。插画左侧留白，确保标题和
+   按钮始终位于素材之上；筛选结果为空仍使用轻量文字提示。 */
+.page.teacher-page .tch-todos-empty {
+  position: relative;
+  min-height: clamp(230px, 24vw, 340px);
+  overflow: hidden;
+  border: 1px solid #e9edf7;
+  border-radius: 18px;
+  background: #f5f9ff;
+  isolation: isolate;
+}
+
+.page.teacher-page .tch-todos-empty > img {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.page.teacher-page .tch-todos-empty-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 9px;
+  width: min(42%, 360px);
+  min-height: clamp(230px, 24vw, 340px);
+  padding: 28px;
+}
+
+.page.teacher-page .tch-todos-empty-copy b {
+  color: var(--tch-ink);
+  font-size: clamp(18px, 1.8vw, 25px);
+  line-height: 1.3;
+}
+
+.page.teacher-page .tch-todos-empty-copy p {
+  margin: 0;
+  color: var(--tch-sub);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.page.teacher-page .tch-todos-empty-copy .tch-submit {
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+@media (max-width: 560px) {
+  .page.teacher-page .tch-todos-empty { min-height: 250px; }
+  .page.teacher-page .tch-todos-empty > img { object-position: 58% center; }
+  .page.teacher-page .tch-todos-empty-copy {
+    width: 50%;
+    min-height: 250px;
+    padding: 18px 8px 18px 16px;
+  }
+  .page.teacher-page .tch-todos-empty-copy b { font-size: 17px; }
+  .page.teacher-page .tch-todos-empty-copy p { font-size: 11.5px; line-height: 1.5; }
+  .page.teacher-page .tch-todos-empty-copy .tch-submit { padding-inline: 12px; font-size: 12px; }
+}
+
+.page.teacher-page .tch-todo-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'pri matter action'
+    'student matter action'
+    'time matter action';
+  align-items: center;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  border: 1px solid #f6f1e9;
+  border-radius: 16px;
+  background: #fdfcf9;
+}
+
+.page.teacher-page .tch-pri {
+  grid-area: pri;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.page.teacher-page .tch-pri-high { background: var(--tch-tint-pink); color: var(--tch-pink); }
+.page.teacher-page .tch-pri-mid { background: var(--tch-tint-yellow); color: #b97a0d; }
+.page.teacher-page .tch-pri-low { background: var(--tch-tint-blue); color: var(--tch-blue); }
+
+.page.teacher-page .tch-todo-student {
+  grid-area: student;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-todo-student .tch-initial { width: 28px; height: 28px; font-size: 12px; }
+
+.page.teacher-page .tch-todo-matter {
+  grid-area: matter;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.page.teacher-page .tch-todo-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-kind-orange { color: var(--tch-orange-deep); }
+.page.teacher-page .tch-kind-yellow { color: #b97a0d; }
+.page.teacher-page .tch-kind-purple { color: var(--tch-purple); }
+.page.teacher-page .tch-kind-green { color: #149a5f; }
+.page.teacher-page .tch-kind-blue { color: var(--tch-blue); }
+
+.page.teacher-page .tch-todo-matter small { font-size: 11.5px; color: var(--tch-faint); }
+
+.page.teacher-page .tch-todo-skill-details summary {
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+  color: var(--tch-ink);
+  font-size: 12px;
+}
+.page.teacher-page .tch-todo-skill-details summary:focus-visible { outline: 2px solid var(--tch-orange-deep); outline-offset: 2px; }
+.page.teacher-page .tch-todo-skill-details ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.page.teacher-page .tch-todo-skill-details li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.page.teacher-page .tch-todo-skill-details .tch-action { min-width: 44px; min-height: 44px; }
+
+.page.teacher-page .tch-todo-time { grid-area: time; font-size: 11.5px; color: var(--tch-faint); }
+
+.page.teacher-page .tch-todo-action { grid-area: action; justify-self: end; }
+.page.teacher-page .tch-todo-action .tch-action { min-height: 44px; }
+
+/* 右侧栏:快捷发布 + 礼品说明 */
+.page.teacher-page .tch-todo-side { display: grid; gap: 14px; }
+.page.teacher-page .tch-side-post .tch-submit { margin-top: 12px; }
+.page.teacher-page .tch-side-note .sd-panel-header svg { background: var(--tch-tint-pink); color: var(--tch-pink); }
+
+/* 面板头里的「仅本机可见」chip */
+.page.teacher-page .tch-local-chip { margin-left: auto; }
+
+/* --------------------------------------------------------------------------
+   学员列表:搜索 + 表格
+   -------------------------------------------------------------------------- */
+/* 面板头里的学员总数(原型「共 2 位学员」) */
+.page.teacher-page .tch-students-total {
+  margin-left: auto;
+  color: var(--tch-faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 分区头里的轻量附注 */
+.page.teacher-page .tch-sec-note {
+  margin-left: auto;
+  color: var(--tch-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.page.teacher-page .tch-student-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.page.teacher-page .tch-student-controls .tch-search { flex: 1 1 220px; }
+
+/* 无绑定学员时使用独立场景层和程序文字层；插画左侧专门留白，文字不进入
+   吉他与座椅区域。搜索无结果仍保留轻量文字提示，避免大图反复出现。 */
+.page.teacher-page .tch-students-empty {
+  position: relative;
+  min-height: clamp(220px, 30vw, 360px);
+  overflow: hidden;
+  border: 1px solid #e9edf7;
+  border-radius: 20px;
+  background: #f5f8ff;
+}
+
+.page.teacher-page .tch-students-empty > img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.page.teacher-page .tch-students-empty-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: min(38%, 360px);
+  min-height: clamp(220px, 30vw, 360px);
+  padding: 28px;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-students-empty-copy b { font-size: clamp(18px, 1.8vw, 26px); line-height: 1.3; }
+.page.teacher-page .tch-students-empty-copy p { margin: 0; color: var(--tch-sub); font-size: 13px; line-height: 1.7; }
+
+@media (max-width: 560px) {
+  .page.teacher-page .tch-students-empty { min-height: 250px; }
+  .page.teacher-page .tch-students-empty > img { object-position: 57% center; }
+  .page.teacher-page .tch-students-empty-copy {
+    width: 46%;
+    min-height: 250px;
+    padding: 18px 10px 18px 16px;
+  }
+  .page.teacher-page .tch-students-empty-copy b { font-size: 17px; }
+  .page.teacher-page .tch-students-empty-copy p { font-size: 11.5px; line-height: 1.55; }
+}
+
+.page.teacher-page .tch-status-filter {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 36px 10px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: #f5f6f8;
+  color: var(--tch-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.page.teacher-page .tch-status-filter:focus {
+  outline: none;
+  border-color: var(--tch-orange);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(254, 107, 53, 0.14);
+}
+
+.page.teacher-page .tch-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #f5f6f8;
+  color: var(--tch-faint);
+}
+
+.page.teacher-page .tch-search input {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 12px 0;
+}
+
+.page.teacher-page .tch-search input:focus { box-shadow: none; background: none; }
+.page.teacher-page .tch-search:focus-within { background: #fff; box-shadow: 0 0 0 3px rgba(254, 107, 53, 0.14); }
+
+.page.teacher-page .admin-table { min-width: 0; font-size: 13.5px; }
+
+.page.teacher-page .admin-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tch-line);
+  color: var(--tch-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.page.teacher-page .admin-table td {
+  padding: 12px;
+  border-bottom: 1px solid #f8f3ec;
+  vertical-align: middle;
+}
+
+.page.teacher-page .admin-table tbody tr:last-child td { border-bottom: 0; }
+.page.teacher-page .admin-table tbody tr:hover td { background: #fffaf4; }
+
+.page.teacher-page .tch-student-id { display: inline-flex; align-items: center; gap: 10px; }
+
+.page.teacher-page .tch-student-name { display: flex; flex-direction: column; line-height: 1.3; }
+.page.teacher-page .tch-student-name b { font-size: 14px; }
+.page.teacher-page .tch-student-name small { color: var(--tch-faint); font-size: 11.5px; }
+
+/* 三键操作(参考图:查看详情蓝 / 布置任务橙 / 技能评级紫) */
+.page.teacher-page .tch-action {
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.page.teacher-page .tch-action-blue { background: var(--tch-tint-blue); color: var(--tch-blue); }
+.page.teacher-page .tch-action-orange { background: var(--tch-tint-orange); color: var(--tch-orange-deep); }
+.page.teacher-page .tch-action-purple { background: var(--tch-tint-purple); color: var(--tch-purple); }
+.page.teacher-page .tch-action-yellow { background: var(--tch-tint-yellow); color: #b97a0d; }
+.page.teacher-page .tch-action-green { background: var(--tch-tint-green); color: #149a5f; }
+
+/* 待办列表「去点评」与视频行「点评」= 原型实心橙主按钮 */
+.page.teacher-page .tch-todo-list .tch-action-orange,
+.page.teacher-page .tch-video-row .tch-action-orange {
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(254, 107, 53, 0.3);
+}
+
+.page.teacher-page .admin-actions button + button { margin-left: 8px; }
+
+/* --------------------------------------------------------------------------
+   学员详情:hero 卡 + 数据 chips + 分区
+   -------------------------------------------------------------------------- */
+.page.teacher-page .tch-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0 0 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--tch-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tch-sub);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .tch-detail-hero { gap: 14px; }
+
+.page.teacher-page .tch-detail-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff3e2, #ffe9d6);
+}
+
+.page.teacher-page .tch-detail-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb26b, #fe6b35);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgba(254, 107, 53, 0.3);
+  flex: 0 0 auto;
+}
+
+.page.teacher-page .tch-detail-id { flex: 1 1 200px; min-width: 0; }
+.page.teacher-page .tch-detail-id .sd-panel-header { margin: 0 0 4px; font-size: 17px; }
+.page.teacher-page .tch-detail-id .sd-panel-header svg { width: 26px; height: 26px; padding: 5px; }
+.page.teacher-page .tch-detail-id .sd-panel-header small { color: var(--tch-faint); font-weight: 600; }
+.page.teacher-page .tch-detail-sub { margin: 0 0 8px; font-size: 12px; color: var(--tch-sub); }
+
+/* hero 三枚数据快照(原型:当前曲目 / 累计练习 / 最近打卡) */
+.page.teacher-page .td-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.page.teacher-page .td-hero-stats p {
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid #f6f1e9;
+  border-radius: 16px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .td-hero-stats small { color: var(--tch-faint); font-size: 11.5px; font-weight: 600; }
+.page.teacher-page .td-hero-stats b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tch-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 操作栏:移动端三枚一排(原型手机版),桌面端右栏竖排(原型桌面版) */
+.page.teacher-page .teacher-detail { display: grid; gap: 14px; align-items: start; }
+
+.page.teacher-page .td-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.page.teacher-page .tch-cta {
+  border: 0;
+  color: #fff;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 10px 8px;
+  gap: 6px;
+  font-size: 13px;
+  border-radius: 14px;
+}
+
+.page.teacher-page .tch-cta-orange { background: var(--tch-grad); box-shadow: 0 5px 14px rgba(254, 107, 53, 0.35); }
+.page.teacher-page .tch-cta-purple { background: linear-gradient(135deg, var(--ui-accent, #FF9F1C), var(--ui-accent-strong, #A05E00)); box-shadow: 0 5px 14px rgba(137, 105, 239, 0.35); }
+.page.teacher-page .tch-cta-green { background: linear-gradient(135deg, #4ade80, #1fc97c); box-shadow: 0 5px 14px rgba(31, 201, 124, 0.35); }
+
+.page.teacher-page .td-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.page.teacher-page .td-kv-grid p {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8f9fb;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.page.teacher-page .td-kv-grid small { color: var(--tch-faint); font-size: 11.5px; font-weight: 600; }
+.page.teacher-page .td-kv-grid b { font-size: 15px; font-weight: 800; color: var(--tch-ink); }
+
+/* tb-list 行 → 参考图列表行 */
+.page.teacher-page .tb-list { gap: 8px; }
+
+.page.teacher-page .tb-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f6f1e9;
+  border-radius: 14px;
+  background: #fdfcf9;
+}
+
+.page.teacher-page .tb-item.mine { background: var(--tch-tint-blue); border-color: #dcecfd; }
+.page.teacher-page .tb-item b { color: var(--tch-ink); }
+.page.teacher-page .tb-item small { color: var(--tch-faint); font-size: 11.5px; }
+
+.page.teacher-page .td-comment { padding: 8px 10px; border-radius: 10px; background: #f5f8fc; }
+.page.teacher-page .td-comment small { color: var(--tch-blue); font-weight: 700; }
+
+/* --------------------------------------------------------------------------
+   任务管理:学员 chips + 表单 + 任务行
+   -------------------------------------------------------------------------- */
+.page.teacher-page .tch-assign-grid { display: grid; gap: 14px; }
+.page.teacher-page .teacher-assign-students { display: flex; flex-wrap: wrap; gap: 8px; }
+.page.teacher-page .teacher-assign-students legend { color: var(--tch-sub); font-size: 12.5px; font-weight: 600; }
+
+.page.teacher-page .teacher-assign-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border: 1.5px solid var(--tch-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tch-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.page.teacher-page .teacher-assign-check .tch-initial { width: 30px; height: 30px; font-size: 12px; }
+.page.teacher-page .teacher-assign-check small { color: var(--tch-faint); font-weight: 600; }
+
+/* 视觉隐藏 checkbox,保留可聚焦/可点击 */
+.page.teacher-page .teacher-assign-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page.teacher-page .teacher-assign-check.checked {
+  border-color: var(--tch-orange);
+  background: var(--tch-tint-orange);
+  box-shadow: 0 0 0 3px rgba(254, 107, 53, 0.12);
+}
+
+.page.teacher-page .teacher-assign-check:has(input:focus-visible) {
+  outline: 3px solid rgba(254, 107, 53, 0.4);
+  outline-offset: 2px;
+}
+
+.page.teacher-page .teacher-assign-fields { gap: 12px; }
+.page.teacher-page .teacher-assign-submit { margin-top: 14px; }
+
+/* 移动端「新建任务/管理任务」分栏(桌面端隐藏,两栏并排) */
+.page.teacher-page .tch-assign-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #eef1f5;
+}
+
+.page.teacher-page .tch-assign-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--tch-sub);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.page.teacher-page .tch-assign-tabs button.active {
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(254, 107, 53, 0.3);
+}
+
+/* 移动端按分栏显隐(桌面端两栏始终并排显示) */
+@media (max-width: 1023px) {
+  .page.teacher-page .tch-assign-tab-create .tch-assign-manage { display: none; }
+  .page.teacher-page .tch-assign-tab-manage .tch-assign-create { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .page.teacher-page .tch-assign-tabs { display: none; }
+}
+
+/* 表单分步(原型手机版「拆步骤」;桌面端隐藏步标,保持单卡表单) */
+.page.teacher-page .tch-step-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-step-title b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tch-grad);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.page.teacher-page .tch-step + .tch-step { margin-top: 14px; }
+
+@media (min-width: 1024px) {
+  .page.teacher-page .tch-step-title { display: none; }
+  .page.teacher-page .tch-step + .tch-step { margin-top: 12px; }
+}
+
+.page.teacher-page .tch-assign-hint {
+  margin-left: auto;
+  color: var(--tch-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* 管理列状态页签(原型「全部/进行中/已完成/已结束」) */
+.page.teacher-page .tch-assign-status-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.page.teacher-page .tch-assign-status-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f4f5f8;
+  color: var(--tch-sub);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-assign-status-tabs button b {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tch-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 页签文字经 data-label + ::before 呈现:不进入 DOM 文本节点,
+   避免与任务/视频状态徽章(待完成/已完成/已点评…)的精确文本断言撞名 */
+.page.teacher-page .tch-assign-status-tabs button::before,
+.page.teacher-page .tch-video-tabs button::before { content: attr(data-label); }
+
+.page.teacher-page .tch-assign-status-tabs button.active {
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(254, 107, 53, 0.3);
+}
+
+.page.teacher-page .tch-assign-status-tabs button.active b { color: var(--tch-orange-deep); }
+
+.page.teacher-page .teacher-student-picker span { font-size: 13px; font-weight: 700; color: var(--tch-ink); }
+.page.teacher-page .teacher-student-picker select { flex: 1 1 220px; }
+
+.page.teacher-page .teacher-task-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border: 1px solid #f6f1e9;
+  border-radius: 16px;
+  background: #fdfcf9;
+}
+
+.page.teacher-page .teacher-task-status {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-style: normal;
+}
+
+.page.teacher-page .teacher-task-status.status-pending { background: var(--tch-tint-orange); color: var(--tch-orange-deep); }
+.page.teacher-page .teacher-task-status.status-completed { background: var(--tch-tint-green); color: #149a5f; }
+.page.teacher-page .teacher-task-status.status-expired { background: var(--tch-tint-pink); color: var(--tch-pink); }
+.page.teacher-page .teacher-task-status.status-withdrawn { background: #f1f1f4; color: var(--tch-sub); }
+
+.page.teacher-page .teacher-task-actions .quiet { min-height: 44px; padding: 6px 14px; font-size: 12.5px; }
+
+/* --------------------------------------------------------------------------
+   视频管理:主从工作台 + 列表行 + 点评编辑器 + AI 卡 + 参考视频库
+   -------------------------------------------------------------------------- */
+/* 移动端:未选中只显示列表;选中后列表让位给点评页(可返回)。桌面端见 ≥1024 规则 */
+.page.teacher-page .tch-video-workbench { display: grid; gap: 14px; align-items: start; }
+.page.teacher-page .tch-video-workbench.has-selection .tch-videos { display: none; }
+
+.page.teacher-page .tch-video-row { align-items: center; flex-wrap: wrap; }
+/* 2026-10-19 线上实截:中间文本列无 min-width:0,长标题把右侧操作钮顶出行外互压;
+   文本列可收缩且有最小宽度,空间不足时操作组整体换到下一行靠右,不再互相挤压。 */
+.page.teacher-page .tch-video-row > div { min-width: 0; flex: 1 1 10em; }
+.page.teacher-page .tch-video-row > div > b { display: block; overflow-wrap: anywhere; }
+.page.teacher-page .tch-video-row .teacher-task-actions { flex: none; margin-left: auto; }
+.page.teacher-page .tch-video-row.selected { border-color: #ffd9c4; background: #fff7f0; }
+
+/* 列表工具行:状态页签 + 学员筛选(原型「待点评/已点评」+ 全部学员) */
+.page.teacher-page .tch-video-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.page.teacher-page .tch-video-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1f2f6;
+  flex: 1 1 auto;
+}
+
+.page.teacher-page .tch-video-tabs button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--tch-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-video-tabs button b {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--tch-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.page.teacher-page .tch-video-tabs button.active {
+  background: var(--tch-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(254, 107, 53, 0.28);
+}
+
+.page.teacher-page .tch-video-student-filter {
+  flex: 0 1 190px;
+  min-height: 44px;
+  padding: 10px 34px 10px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: #f5f6f8;
+  color: var(--tch-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 未选中占位卡(桌面端右栏) */
+.page.teacher-page .tch-video-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.page.teacher-page .tch-video-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--tch-tint-orange);
+  color: var(--tch-orange);
+  margin-bottom: 4px;
+}
+
+.page.teacher-page .tch-video-empty p { margin: 0; }
+.page.teacher-page .tch-video-empty b { font-size: 15px; color: var(--tch-ink); }
+
+.page.teacher-page .tch-video-editor .teacher-video-player {
+  width: 100%;
+  max-height: 400px;
+  border: 0;
+  border-radius: 16px;
+  background: #1d2330;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .tch-video-placeholder {
+  padding: 28px 18px;
+  border: 1.5px dashed #ecd9c3;
+  border-radius: 16px;
+  background: #fff8f1;
+  text-align: center;
+}
+
+.page.teacher-page .tch-ai-card {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--tch-tint-blue);
+}
+
+.page.teacher-page .tch-ai-card b { display: inline-flex; align-items: center; gap: 6px; color: var(--tch-blue); font-size: 13.5px; }
+.page.teacher-page .tch-ai-card p { color: var(--tch-ink); font-size: 13px; line-height: 1.8; }
+
+.page.teacher-page .teacher-comment-field { position: relative; }
+.page.teacher-page .teacher-comment-field textarea { min-height: 130px; }
+
+/* 字数角标(评语/备注共用) */
+.page.teacher-page .tch-note-count {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: var(--tch-faint);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* 快捷标签 chips(原型:节奏/音准/手型/表现力/完整性/很棒) */
+.page.teacher-page .tch-quick-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 2px;
+}
+
+.page.teacher-page .tch-quick-tags button {
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 1px solid #ece4d8;
+  border-radius: 999px;
+  background: #f8f9fb;
+  color: var(--tch-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page.teacher-page .tch-quick-tags button:hover { background: var(--tch-tint-blue); color: var(--tch-blue); border-color: #dcecfd; }
+
+.page.teacher-page .tch-skillv .teacher-video-commentbox {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.page.teacher-page .tch-skillv .teacher-ref-upload {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px dashed var(--tch-orange);
+  border-radius: 999px;
+  background: var(--tch-tint-orange);
+  color: var(--tch-orange-deep);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   评级与礼品
+   -------------------------------------------------------------------------- */
+/* 基础(移动端):主卡 + 说明栏 + 礼品依次纵排;桌面端双栏见 ≥1024 */
+.page.teacher-page .tch-rating-grid { display: grid; gap: 14px; align-items: start; }
+.page.teacher-page .tch-rating-side { display: grid; gap: 14px; }
+
+.page.teacher-page .tch-rating-note-field { position: relative; }
+.page.teacher-page .tch-rating-note-field input { padding-right: 64px; }
+
+.page.teacher-page .teacher-rate-head {
+  display: none;
+}
+
+.page.teacher-page .tch-gift-flow {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--tch-tint-blue);
+  color: #2b6cb0;
+}
+
+.page.teacher-page .tch-chip-yellow { background: var(--tch-tint-yellow); color: #b97a0d; }
+.page.teacher-page .tch-chip-blue { background: var(--tch-tint-blue); color: var(--tch-blue); }
+
+.page.teacher-page .tch-gift-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.page.teacher-page .tch-gift-actions .quiet { min-height: 44px; }
+
+.page.teacher-page .teacher-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 13px 14px;
+  border: 1px solid #f6f1e9;
+  border-radius: 16px;
+  background: #fdfcf9;
+}
+
+.page.teacher-page .teacher-rate-name { flex: 0 0 92px; color: var(--tch-ink); font-size: 13.5px; }
+
+.page.teacher-page .teacher-rate-buttons { gap: 8px; }
+
+.page.teacher-page .teacher-rate-buttons .tier-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--tch-ink);
+  text-shadow: none;
+  opacity: 1;
+  box-shadow: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page.teacher-page .teacher-rate-buttons .tier-btn.tier-D { background: var(--tch-tint-green); }
+.page.teacher-page .teacher-rate-buttons .tier-btn.tier-C { background: var(--tch-sunk); }
+.page.teacher-page .teacher-rate-buttons .tier-btn.tier-B { background: var(--tch-tint-yellow); }
+.page.teacher-page .teacher-rate-buttons .tier-btn.tier-A { background: var(--tch-tint-blue); }
+.page.teacher-page .teacher-rate-buttons .tier-btn.tier-S { background: var(--tch-tint-purple); }
+
+.app-dialog-overlay.teacher-rating-preview-overlay {
+  background: var(--duo-scrim);
+}
+
+.teacher-rating-preview-overlay .rating-preview {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  min-height: 0;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 20px;
+  border: 2px solid var(--ui-accent-border);
+  border-radius: var(--duo-radius-modal);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--duo-font-ui);
+  overflow-wrap: anywhere;
+  box-shadow: var(--duo-shadow-float);
+}
+
+.teacher-rating-preview-overlay .rating-preview b { font-size: 16px; }
+.teacher-rating-preview-overlay .rating-preview ul { margin: 12px 0 16px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.teacher-rating-preview-overlay .rating-preview .td-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.teacher-rating-preview-overlay .rating-preview .td-actions button { flex: 1 1 160px; min-width: 44px; min-height: 44px; max-width: 100%; white-space: normal; }
+.teacher-rating-preview-overlay .rating-preview .primary { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+.teacher-rating-preview-overlay .rating-preview .quiet { background: var(--ui-surface); color: var(--ui-text); border-color: var(--duo-border-ctl); }
+.teacher-rating-preview-overlay .rating-preview button:focus-visible { outline: 3px solid var(--ui-accent-strong); outline-offset: 3px; }
+
+.page.teacher-page .tch-pending { border-color: #ffe1b3; background: #fffcf5; }
+.page.teacher-page .tch-pending .sd-panel-header svg { background: var(--tch-tint-yellow); color: var(--tch-yellow); }
+
+.page.teacher-page .tch-gifts .sd-panel-header svg { background: var(--tch-tint-pink); color: var(--tch-pink); }
+
+/* 学员留言 */
+.page.teacher-page .teacher-gift-row {
+  border: 1px solid #f6f1e9;
+  border-radius: 12px;
+  background: #fdfcf9;
+  padding: 10px 14px;
+}
+
+/* --------------------------------------------------------------------------
+   移动端(≤720px):表格卡片化在 stardew 已有,这里按参考图再包装
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .page.teacher-page .quiet { min-height: 44px; }
+  .page.teacher-page .tch-todo-panel-top { display: grid; }
+  .page.teacher-page .tch-todo-tabs {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .page.teacher-page .tch-todo-tabs::-webkit-scrollbar { display: none; }
+  .page.teacher-page .tch-todo-tabs button { flex: 0 0 auto; min-height: 44px; }
+  .page.teacher-page .tch-gifts .tb-item { align-items: stretch; flex-direction: column; }
+  .page.teacher-page .tch-gift-actions { justify-content: space-between; width: 100%; }
+  /* 待办页问候语按参考图折行:「老师，今天 / 辛苦啦！」 */
+  .page.teacher-page .tch-hero-todos h1 { max-width: 5.4em; }
+
+  /* 学员表 → 原型卡片:首行学员格通栏,中间三项数据等宽,底部三键一排 */
+  .page.teacher-page .admin-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    border: 1px solid var(--tch-line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--tch-shadow);
+    padding: 14px;
+  }
+
+  .page.teacher-page .admin-table td { display: block; border-bottom: 0; padding: 0; }
+  .page.teacher-page .admin-table td::before {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--tch-faint);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* 学员格:头像 + 姓名 + 状态 chip 整行,不带 data-label 前缀 */
+  .page.teacher-page .admin-table td[data-label='学员'] { grid-column: 1 / -1; padding-bottom: 6px; }
+  .page.teacher-page .admin-table td[data-label='学员']::before { content: none; }
+
+  /* 操作格:参考图三键等宽一排 */
+  .page.teacher-page .admin-table td[data-label='操作'] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .page.teacher-page .admin-table td[data-label='操作']::before { content: none; }
+
+  .page.teacher-page .admin-actions button + button { margin: 0; }
+  .page.teacher-page .admin-table .admin-actions button { min-height: 44px; width: 100%; }
+  .page.teacher-page .admin-table .admin-actions .tch-action { padding: 6px 6px; font-size: 12px; gap: 4px; }
+
+  .page.teacher-page .tch-detail-hero-top { flex-direction: column; align-items: flex-start; }
+  .page.teacher-page .tch-detail-id { flex: initial; }
+
+  /* 待办卡 → 原型手机版:头像+名称 / 事项 / 时间,右侧实心橙按钮;优先级小丸让位 */
+  .page.teacher-page .tch-pri { display: none; }
+  .page.teacher-page .tch-todo-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'student action'
+      'matter action'
+      'time action';
+    gap: 4px 12px;
+    padding: 13px 14px;
+  }
+  .page.teacher-page .tch-todo-student .tch-initial { width: 34px; height: 34px; font-size: 13px; }
+  .page.teacher-page .tch-todo-action .tch-action { min-height: 44px; padding: 8px 16px; border-radius: 999px; }
+
+  /* 任务学员 chips → 原型手机版圆形头像 + 选中勾 */
+  .page.teacher-page .teacher-assign-check {
+    position: relative;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    min-width: 64px;
+    text-align: center;
+  }
+  .page.teacher-page .teacher-assign-check .tch-initial { width: 44px; height: 44px; font-size: 16px; }
+  .page.teacher-page .teacher-assign-check > span { font-size: 12px; line-height: 1.3; }
+  .page.teacher-page .teacher-assign-check > span small { display: block; }
+  .page.teacher-page .teacher-assign-check.checked::after {
+    content: '✓';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--tch-orange);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  /* 学员详情 hero 三统计:窄屏等宽一排,超长值省略 */
+  .page.teacher-page .td-hero-stats { gap: 8px; }
+  .page.teacher-page .td-hero-stats p { padding: 11px 10px; }
+  .page.teacher-page .td-hero-stats b { font-size: 13.5px; }
+
+  /* 窄屏统计卡按可读宽度换行，保留粉彩卡的紧凑节奏。 */
+  .page.teacher-page .tch-todo-stats { gap: 6px; }
+  .page.teacher-page .tch-todo-stat { flex: 1 1 0; padding: 10px 4px 9px; gap: 4px; border-radius: 13px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-icon { width: 30px; height: 30px; border-radius: 10px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body b { font-size: 15px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body small { font-size: 9.5px; white-space: normal; line-height: 1.25; }
+
+  .page.teacher-page .teacher-task-actions { width: 100%; }
+  .page.teacher-page .teacher-task-actions .quiet { flex: 1 1 auto; }
+}
+
+/* Four filters fit as a complete 2×2 group on narrow phones; showing half of
+   the last pill looked like clipped content even though the row was scrollable. */
+@media (max-width: 420px) {
+  .page.teacher-page .tch-todo-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .page.teacher-page .tch-todo-tabs button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 手机首屏先给老师可处理的高优先级待办；统计卡仍在同页保留原地筛选。 */
+  .page.teacher-page .tch-todos > .tch-todo-board { order: -2; }
+  .page.teacher-page .tch-todos > .tch-todo-stats { order: -1; }
+
+  .page.teacher-page .tch-hero-todos {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 8px;
+    min-height: 0;
+    padding: 14px;
+  }
+  .page.teacher-page .tch-hero-todos .tch-hero-copy { grid-column: 1; grid-row: 1; }
+  .page.teacher-page .tch-hero-todos .tch-hero-art {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* 超窄屏(≤360px):收紧角色与统计图标尺寸，文字下限由 T4 统一。 */
+@media (max-width: 360px) {
+  .page.teacher-page .tch-hero-art { width: 104px; height: 104px; }
+  .page.teacher-page .tch-hero-copy { max-width: calc(100% - 108px); }
+  .page.teacher-page .tch-todo-stats .tch-stat-body small { font-size: 9px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-icon { width: 26px; height: 26px; }
+}
+
+@media (max-width: 420px) {
+  /* 双角色账号会多一个“返回学员端”，窄屏只显示其图标，避免挤压品牌。 */
+  .page.teacher-page .tch-back-learner {
+    width: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   桌面端(≥1024px):左侧品牌侧栏 + 主列
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .page.teacher-page {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* 侧栏 */
+  .page.teacher-page .teacher-area-tabs {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 14px;
+    background: #fff;
+    border-top: 0;
+    border-right: 1px solid #efeff2;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .page.teacher-page .tch-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 20px;
+  }
+
+  .page.teacher-page .tch-brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    background: var(--tch-grad);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(254, 107, 53, 0.35);
+  }
+
+  .page.teacher-page .tch-brand-name {
+    display: flex;
+    flex-direction: column;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--tch-ink);
+  }
+
+  .page.teacher-page .tch-brand-name small {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--tch-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .page.teacher-page .tch-nav-items { display: flex; flex-direction: column; gap: 4px; }
+
+  .page.teacher-page .teacher-area-tabs button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 11px;
+    min-height: 46px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    font-size: 14px;
+    color: #6b6f77;
+  }
+
+  .page.teacher-page .teacher-area-tabs button svg { width: 19px; height: 19px; }
+
+  .page.teacher-page .teacher-area-tabs button:hover { background: #faf7f2; color: var(--tch-ink); }
+
+  .page.teacher-page .teacher-area-tabs button.active {
+    background: var(--tch-tint-orange);
+    color: var(--tch-orange);
+    font-weight: 700;
+  }
+
+  .page.teacher-page .teacher-area-tabs .tab-count {
+    position: static;
+    margin-left: auto;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 11px;
+  }
+
+  /* 主列 */
+  .page.teacher-page .tch-main { padding: 0 32px 56px; }
+
+  .page.teacher-page .teacher-topbar {
+    margin: 0 -32px;
+    padding: 14px 32px;
+    background: rgba(247, 248, 252, 0.9);
+    border-bottom: 1px solid #efeff2;
+    gap: 18px;
+  }
+
+  /* 桌面顶栏:品牌进侧栏,顶条展示当前页标题(对齐原型) */
+  .page.teacher-page .teacher-topbar .teacher-topbar-title { display: none; }
+
+  .page.teacher-page .tch-topbar-heading {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    background-color: rgba(255, 255, 255, 0.88);
+  }
+
+  .page.teacher-page .tch-topbar-heading b {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--tch-ink);
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .page.teacher-page .tch-topbar-heading small {
+    font-size: 12px;
+    color: var(--tch-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 原型桌面端:待办/视频/评级没有 banner(标题已在顶栏);学员/任务保留 banner */
+  .page.teacher-page .tch-hero-todos,
+  .page.teacher-page .tch-hero-videos,
+  .page.teacher-page .tch-hero-rating { display: none; }
+
+  .page.teacher-page .tch-hero {
+    margin-top: 20px;
+    padding: 26px 30px;
+    min-height: 132px;
+    border-radius: 22px;
+    gap: 22px;
+  }
+
+  .page.teacher-page .tch-hero h1 { font-size: 27px; }
+  .page.teacher-page .tch-hero-copy > span { font-size: 13px; }
+
+  /* banner 内插画转为文档流(右侧),统计卡/便签卡居中排 */
+  .page.teacher-page .tch-hero-art {
+    position: static;
+    transform: none;
+    width: 148px;
+    height: 148px;
+    flex: 0 0 auto;
+    order: 3;
+  }
+
+  /* 学员列表 banner:标题左 + 插画右 + 两张统计卡 */
+  .page.teacher-page .tch-hero-stats {
+    display: flex;
+    gap: 12px;
+    flex: 0 0 auto;
+    order: 2;
+    margin-left: auto;
+  }
+
+  .page.teacher-page .tch-hero-stats .tch-todo-stat {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    min-width: 132px;
+    text-align: left;
+  }
+
+  .page.teacher-page .tch-hero-stats .tch-stat-icon { width: 40px; height: 40px; border-radius: 14px; }
+  .page.teacher-page .tch-hero-stats .tch-stat-body b { font-size: 21px; }
+  .page.teacher-page .tch-hero-stats .tch-stat-body small { font-size: 11.5px; }
+
+  /* 任务管理 banner 右侧薄荷绿便签卡 */
+  .page.teacher-page .tch-hero-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 0 auto;
+    padding: 18px 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #e8faf1, #d8f5e5);
+    color: #149a5f;
+    box-shadow: var(--tch-shadow);
+    order: 2;
+  }
+
+  .page.teacher-page .tch-hero-note span { display: flex; flex-direction: column; gap: 3px; }
+  .page.teacher-page .tch-hero-note b { font-size: 14.5px; font-weight: 800; color: var(--tch-ink); }
+  .page.teacher-page .tch-hero-note small { font-size: 11.5px; color: #149a5f; font-weight: 600; }
+
+  /* 待办:统计 5 列(原型桌面版:图标 + 角标计数 / 粗体标签 / 副标题) */
+  .page.teacher-page .tch-todo-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 2px; }
+  .page.teacher-page .tch-todo-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 16px 16px 14px;
+    gap: 10px;
+    min-width: 0;
+    border-radius: 18px;
+  }
+  .page.teacher-page .tch-todo-stats .tch-stat-icon { position: relative; width: 40px; height: 40px; border-radius: 14px; }
+
+  /* 计数角标(CSS 生成,数据来自 data-count;为 0 不显示) */
+  .page.teacher-page .tch-todo-stats .tch-stat-icon::after {
+    content: attr(data-count);
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--tch-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(251, 64, 57, 0.4);
+  }
+  .page.teacher-page .tch-todo-stats .tch-stat-icon[data-count='0']::after { content: none; }
+
+  /* 桌面版式:大数字让位给角标;标签加粗、副标题露出 */
+  .page.teacher-page .tch-todo-stats .tch-stat-body { gap: 3px; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body b { display: none; }
+  .page.teacher-page .tch-todo-stats .tch-stat-body small { font-size: 13.5px; font-weight: 800; color: var(--tch-ink); }
+  .page.teacher-page .tch-todo-stats .tch-stat-sub { display: block; }
+
+  .page.teacher-page .tch-todo-board { grid-template-columns: minmax(0, 1fr) 320px; }
+
+  /* banner 内文案自适应(与统计卡/便签卡同排) */
+  .page.teacher-page .tch-hero .tch-hero-copy { flex: 1 1 auto; max-width: none; }
+
+  /* 列表表头与行:优先级 / 学员 / 事项 / 时间 / 操作 五列 */
+  .page.teacher-page .tch-todo-head {
+    display: grid;
+    grid-template-columns: 64px 150px minmax(0, 1fr) 110px 96px;
+    gap: 12px;
+    padding: 0 14px 8px;
+    border-bottom: 1px solid var(--tch-line);
+    margin-bottom: 8px;
+    color: var(--tch-faint);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* 桌面待办行:去卡片化,贴原型表格行(底部分隔线) */
+  .page.teacher-page .tch-todo-list { gap: 0; }
+
+  .page.teacher-page .tch-todo-item {
+    grid-template-columns: 64px 150px minmax(0, 1fr) 110px 96px;
+    grid-template-areas: 'pri student matter time action';
+    gap: 12px;
+    border: 0;
+    border-bottom: 1px solid #f6f1e9;
+    border-radius: 0;
+    background: none;
+  }
+
+  .page.teacher-page .tch-todo-item:last-child { border-bottom: 0; }
+  .page.teacher-page .tch-todo-item:hover { background: #fffaf4; }
+
+  .page.teacher-page .tch-todo-time { justify-self: start; }
+  .page.teacher-page .tch-todo-action .tch-action { min-height: 44px; }
+
+  /* 学员:统计卡已并入 banner(见 .tch-hero-stats) */
+
+  /* 学员详情:主两列 + 右侧操作栏(原型桌面三栏) */
+  .page.teacher-page .teacher-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 280px;
+    gap: 14px;
+    align-items: start;
+  }
+  .page.teacher-page .teacher-detail > * { min-width: 0; }
+  .page.teacher-page .teacher-detail > .tch-back,
+  .page.teacher-page .teacher-detail > .td-sec-overview { grid-column: 1 / -1; }
+
+  .page.teacher-page .td-rail {
+    grid-column: 3;
+    grid-row: 3 / 5;
+    position: sticky;
+    top: 76px;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--tch-line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--tch-shadow);
+  }
+
+  .page.teacher-page .td-rail .tch-cta { justify-content: flex-start; padding: 12px 16px; min-height: 52px; font-size: 14px; border-radius: 14px; }
+
+  .page.teacher-page .td-sec-sessions { grid-column: 1; grid-row: 3; }
+  .page.teacher-page .td-sec-assignments { grid-column: 2; grid-row: 3; }
+  .page.teacher-page .td-sec-videos { grid-column: 1; grid-row: 4; }
+  .page.teacher-page .td-sec-ratings { grid-column: 2; grid-row: 4; }
+  .page.teacher-page .td-sec-score { grid-column: 1; grid-row: 5; }
+  .page.teacher-page .td-sec-world { grid-column: 2; grid-row: 5; }
+
+  /* 角色/每日知识卡/收藏等其余分区整行 */
+  .page.teacher-page .teacher-detail > section:not([class*='td-sec']):not(.td-rail) { grid-column: 1 / -1; }
+
+  .page.teacher-page .td-kv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* 任务:新建(左) / 管理(右)双列,对齐桌面参考图 */
+  .page.teacher-page .tch-assign-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: start; }
+
+  /* 评级:左评级卡 + 右说明栏,礼品整行(原型桌面版) */
+  .page.teacher-page .tch-rating-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  .page.teacher-page .tch-rating-grid > .tch-rating { grid-column: 1; }
+  .page.teacher-page .tch-rating-side { display: grid; gap: 14px; grid-column: 2; }
+  .page.teacher-page .tch-rating-grid > .tch-gifts { grid-column: 1 / -1; }
+
+  /* 评级:列头与行对齐(技巧项 / 当前等级 / 本次等级) */
+  .page.teacher-page .teacher-rate-head {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 10px 14px;
+    padding: 0 14px 8px;
+    border-bottom: 1px solid var(--tch-line);
+    margin-bottom: 8px;
+    color: var(--tch-faint);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* 视频:左列表 + 右工作台主从同屏(原型桌面三栏的合并演绎) */
+  .page.teacher-page .tch-video-workbench { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .page.teacher-page .tch-video-workbench.has-selection .tch-videos { display: block; }
+  .page.teacher-page .tch-videos { position: sticky; top: 76px; }
+  .page.teacher-page .tch-video-empty { display: flex; }
+
+  /* 视频点评编辑器:左播放+AI,右评语 */
+  .page.teacher-page .tch-editor-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+  .page.teacher-page .tch-editor-side { position: sticky; top: 76px; }
+
+  .page.teacher-page .sd-panel { padding: 22px; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .page.teacher-page .tch-todo-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page.teacher-page .tch-todo-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 紧桌面:保持单主区，辅助操作横置到内容下方。 */
+  .page.teacher-page .teacher-detail { grid-template-columns: minmax(0, 1fr); }
+  .page.teacher-page .td-rail {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    position: static;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px;
+  }
+  .page.teacher-page .td-rail .tch-cta { justify-content: center; min-height: 48px; }
+  .page.teacher-page .td-sec-sessions,
+  .page.teacher-page .td-sec-assignments,
+  .page.teacher-page .td-sec-videos,
+  .page.teacher-page .td-sec-ratings,
+  .page.teacher-page .td-sec-score,
+  .page.teacher-page .td-sec-world { grid-column: auto; grid-row: auto; }
+
+  .page.teacher-page .tch-assign-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* 紧桌面:视频工作台收为单列(列表在上,选中后编辑器接在下) */
+  .page.teacher-page .tch-video-workbench { grid-template-columns: minmax(0, 1fr); }
+  .page.teacher-page .tch-videos { position: static; }
+  .page.teacher-page .tch-editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .page.teacher-page .tch-editor-side { position: static; }
+
+  /* 紧桌面:评级说明栏并入主列下方 */
+  .page.teacher-page .tch-rating-grid { grid-template-columns: minmax(0, 1fr); }
+  .page.teacher-page .tch-rating-side { grid-column: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page.teacher-page .tch-rating-grid > .tch-gifts { grid-column: 1; }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .page.teacher-page .tch-todo-board {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 280px);
+  }
+}
+
+/* 超宽屏主列上限 */
+@media (min-width: 1440px) {
+  .page.teacher-page { grid-template-columns: 248px minmax(0, 1fr); }
+  .page.teacher-page .tch-main { max-width: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Prototype fidelity pass: the teacher reference uses a calm blue-white
+   workspace, a quiet fixed rail, and warm editorial accents. Keep the
+   existing data/interaction model intact while tightening the first-screen
+   geometry at the requested 16:9 / 3:4 / 9:16 breakpoints.
+   -------------------------------------------------------------------------- */
+.page.teacher-page {
+  --tch-orange: #f08b51;
+  --tch-orange-deep: #c96d42;
+  --tch-grad: linear-gradient(135deg, #f7b978 0%, #ec8d63 56%, #d97b7c 100%);
+  --tch-ink: #3b4656;
+  --tch-sub: #6b7a8d;
+  --tch-faint: #7b8496;
+  --tch-line: #e6ebf1;
+  --tch-tint-orange: #fff5e8;
+  --tch-tint-yellow: #fff8e9;
+  --tch-tint-purple: #f4effb;
+  --tch-tint-green: #effaf6;
+  --tch-tint-blue: #edf5fb;
+  --tch-tint-pink: #fbf0f2;
+  --tch-shadow: var(--elev-card, 0 8px 30px) rgba(87, 105, 125, .08);
+  --tch-shadow-lift: 0 14px 32px rgba(87, 105, 125, .14);
+  background: #f9fbfd;
+}
+
+.page.teacher-page .tch-main {
+  max-width: 1440px;
+  padding: 0 clamp(18px, 3vw, 48px) 64px;
+}
+
+.page.teacher-page .teacher-topbar {
+  background: rgba(255, 255, 255, .92);
+  border-bottom-color: #e8edf2;
+}
+
+.page.teacher-page .tch-hero {
+  background: linear-gradient(120deg, #fff8ea 0%, #f5f7ff 100%);
+  border: 1px solid rgba(230, 235, 241, .85);
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .tch-hero-students { background: linear-gradient(120deg, #fff8eb 0%, #f2f7fb 100%); }
+.page.teacher-page .tch-hero-tasks { background: linear-gradient(120deg, #eff8f8 0%, #fff8ec 100%); }
+.page.teacher-page .tch-hero-videos { background: linear-gradient(120deg, #f4effc 0%, #f5f8fd 100%); }
+.page.teacher-page .tch-hero-rating { background: linear-gradient(120deg, #f4effc 0%, #fff6ec 100%); }
+
+.page.teacher-page .tch-hero-art {
+  mix-blend-mode: normal;
+  filter: saturate(.82) contrast(.98);
+}
+
+.page.teacher-page .sd-panel {
+  border-color: var(--tch-line);
+  border-radius: 22px;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .tb-item,
+.page.teacher-page .teacher-task-row,
+.page.teacher-page .teacher-rate-row {
+  border-color: var(--tch-line);
+  background: rgba(255, 255, 255, .88);
+}
+
+.page.teacher-page .tch-todo-item {
+  border-color: #edf1f5;
+  background: rgba(255, 255, 255, .7);
+}
+
+.page.teacher-page .tch-todo-item:hover { background: #fffaf1; }
+.page.teacher-page .tch-quickpost { background: linear-gradient(120deg, #eef6ff, #fff8ea); }
+
+@media (min-width: 1024px) {
+  .page.teacher-page {
+    grid-template-columns: clamp(224px, 18vw, 280px) minmax(0, 1fr);
+    background: #f9fbfd;
+  }
+
+  .page.teacher-page .teacher-area-tabs {
+    padding: 28px 18px;
+    background: rgba(255, 255, 255, .94);
+    border-right-color: #e7edf3;
+  }
+
+  .page.teacher-page .tch-brand {
+    padding: 4px 12px 24px;
+  }
+
+  .page.teacher-page .tch-brand-mark {
+    background: linear-gradient(135deg, #f4c18a, #dc8a76);
+    box-shadow: 0 6px 16px rgba(219, 138, 118, .24);
+  }
+
+  .page.teacher-page .teacher-area-tabs button.active {
+    background: #fff4e7;
+    color: #c56e48;
+  }
+
+  .page.teacher-page .tch-main { padding-inline: clamp(28px, 3.2vw, 56px); }
+  .page.teacher-page .teacher-topbar { margin-inline: calc(clamp(28px, 3.2vw, 56px) * -1); padding-inline: clamp(28px, 3.2vw, 56px); }
+  .page.teacher-page .tch-hero { margin-top: 22px; min-height: 150px; padding: 28px 32px; }
+  .page.teacher-page .tch-hero h1 { font-size: clamp(27px, 2.25vw, 38px); }
+  .page.teacher-page .tch-todo-stat { min-height: 112px; }
+  .page.teacher-page .tch-todo-board { gap: 20px; }
+  .page.teacher-page .tch-todo-side { gap: 20px; }
+  .page.teacher-page .tch-assign-grid,
+  .page.teacher-page .tch-rating-grid { gap: 20px; }
+  .page.teacher-page .teacher-detail { gap: 20px; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .page.teacher-page .tch-main { padding-inline: 24px; }
+  .page.teacher-page .teacher-topbar { margin-inline: -24px; padding-inline: 24px; }
+}
+
+@media (min-width: 1280px) {
+  .page.teacher-page .tch-main > .tch-hero + .tch-content {
+    margin-top: 20px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .page.teacher-page { grid-template-columns: clamp(248px, 17vw, 300px) minmax(0, 1fr); }
+}
+
+@media (max-width: 1023px) {
+  .page.teacher-page { background: #f9fbfd; }
+  .page.teacher-page .tch-main { padding-inline: 16px; }
+  .page.teacher-page .tch-hero { margin-top: 14px; border-radius: 24px; }
+  .page.teacher-page .tch-hero-copy > p { color: #b77455; }
+  .page.teacher-page .teacher-area-tabs { background: rgba(255, 255, 255, .96); border-top-color: #e7edf3; }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .page.teacher-page .tch-main { padding-inline: 24px; }
+  .page.teacher-page .tch-hero { min-height: 190px; padding: 26px 28px; }
+  .page.teacher-page .tch-hero-copy { max-width: calc(100% - 170px); }
+  .page.teacher-page .tch-hero-art { width: 156px; height: 156px; right: 18px; top: 18px; }
+  .page.teacher-page .tch-todo-stats { gap: 12px; }
+  .page.teacher-page .tch-todo-stat { flex-basis: 140px; }
+}
+
+@media (max-width: 640px) {
+  .page.teacher-page .tch-main { padding-inline: 12px; }
+  .page.teacher-page .teacher-topbar { margin-inline: -12px; padding-inline: 12px; }
+  .page.teacher-page .tch-hero { border-radius: 20px; padding: 18px 16px; }
+  .page.teacher-page .tch-hero h1 { font-size: 24px; }
+  .page.teacher-page .tch-hero-copy > span { font-size: 12px; }
+  .page.teacher-page .tch-hero-art { width: 108px; height: 108px; right: 6px; top: 8px; }
+  .page.teacher-page .tch-topbar-search { flex: 1 1 100%; min-width: 0; max-width: none; padding: 0 8px; }
+  .page.teacher-page .sd-panel { border-radius: 18px; padding: 16px; }
+}
+
+@media (max-width: 360px) {
+  .page.teacher-page .tch-main { padding-inline: 10px; }
+  .page.teacher-page .teacher-topbar { margin-inline: -10px; padding-inline: 10px; }
+  .page.teacher-page .tch-hero h1 { font-size: 22px; }
+}
+
+/* ==========================================================================
+   Wave 9 收口块(2026-10-01)· 教师端原型 1:1 收尾 + 世界主题素材切换
+
+   数据源:练吉他-教师*-桌面.png 六张 + 女王手机版-31~-36 + 默认角色手机版-教师* 六张
+   ① 令牌桥接:页面底色/阴影/CTA 接 --p-*(wave2 测量 §4/§6);主 CTA 回原型鲜活橙渐变
+     (--p-cta-grad),撤销前一轮 fidelity pass 的灰化(原型按钮是饱和橙);
+   ② 静态白卡无边框化(测量 §6:全部卡片无边框线,仅软阴影分界);选中/勾选/优先级丸/
+     状态 chip 等状态描边特异性更高,不受影响;
+   ③ 主题类:.tch-theme-default(胖哒世界:浅蓝白/三维绘本)与 .tch-theme-queen
+     (一一女王世界:薰衣草紫/梦幻水彩)共享交互结构,只换背景/立绘/色调;主题类与
+     立绘由 TeacherDashboard 按账号故事世界下发(ken 授权才命中女王);
+   ④ 女王手机(≤640px)hero 全 bleed:顶栏在文档流中换行,hero 通栏衬水晶城堡水彩场景
+     (--tch-queen-scene 由 TSX 内联注入运行时路径;场景加载失败时只剩渐变+立绘,
+     不阻塞内容),底部淡出到页面底色;641px 以上保留卡片式 hero(无平板原型依据,
+     与 Wave 3 首页同口径);默认主题手机 hero 保持奶油卡片(原型即卡片);
+   ⑤ 顶栏主题立绘(.tch-topbar-art):桌面常驻(原型桌面顶栏右侧角色圆头像);
+     手机仅女王主题显示(女王 31 顶栏有女王圆头像,默认主题手机顶栏无头像);
+   ⑥ 待办问候双色调(.tch-hero-accent,默认橙/女王珊瑚);移动端账号格隐藏
+     (账号已在学员格姓名下,桌面表格保留独立账号列)。
+   ========================================================================== */
+
+/* ① 令牌桥接 + 鲜活 CTA */
+.page.teacher-page {
+  --tch-orange: #fe6b35;
+  --tch-orange-deep: #f0511f;
+  --tch-grad: var(--p-cta-grad, linear-gradient(135deg, #ff8148 0%, #fe5b22 100%));
+  --tch-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+  background: var(--p-bg-page, #fafbfc);
+}
+
+.page.teacher-page .notice { background: var(--p-tint-blue, #edf7fe); }
+
+/* 立绘均为透明抠图/水彩:不需要 multiply,也不做灰化滤镜(原型角色是饱和 3D 绘本) */
+.page.teacher-page .tch-hero-art { mix-blend-mode: normal; filter: none; }
+
+/* ⑥ 待办问候「辛苦啦」强调色 */
+.page.teacher-page .tch-hero-accent { font-style: normal; color: var(--tch-orange); }
+
+/* ② 静态白卡无边框(状态描边类特异性更高,不受影响) */
+.page.teacher-page .sd-panel,
+.page.teacher-page .tch-hero,
+.page.teacher-page .tch-todo-stat,
+.page.teacher-page .tch-quickpost,
+.page.teacher-page .tch-todos-empty,
+.page.teacher-page .tch-students-empty,
+.page.teacher-page .td-hero-stats p,
+.page.teacher-page .tch-detail-hero-top,
+.page.teacher-page .tb-item,
+.page.teacher-page .teacher-task-row,
+.page.teacher-page .teacher-rate-row,
+.page.teacher-page .teacher-gift-row,
+.page.teacher-page .td-rail {
+  border-color: transparent;
+}
+
+/* ③ 女王主题:页面冷白底 + 珊瑚 CTA + 薰衣草 hero */
+.page.teacher-page.tch-theme-queen {
+  --tch-grad: var(--p-cta-grad-queen, linear-gradient(135deg, #fe8f74 0%, #fd6640 100%));
+  background: var(--p-bg-page-queen, #fdfdfd);
+}
+
+.page.teacher-page.tch-theme-queen .tch-hero { background: linear-gradient(120deg, #eae6fb 0%, #f4eefc 52%, #fdf0f4 100%); }
+.page.teacher-page.tch-theme-queen .tch-hero-students { background: linear-gradient(120deg, #f0e9fb 0%, #f7f0fc 55%, #fdeff5 100%); }
+.page.teacher-page.tch-theme-queen .tch-hero-tasks { background: linear-gradient(120deg, #eaf2fb 0%, #f1effc 52%, #eaf9f1 100%); }
+.page.teacher-page.tch-theme-queen .tch-hero-videos { background: linear-gradient(120deg, #e9eafb 0%, #f0eefc 55%, #fdeff3 100%); }
+.page.teacher-page.tch-theme-queen .tch-hero-rating { background: linear-gradient(120deg, #efe8fc 0%, #f6edfb 55%, #fdf2ec 100%); }
+.page.teacher-page.tch-theme-queen .tch-hero-copy > p { color: #9678d6; }
+.page.teacher-page.tch-theme-queen .tch-hero-accent { color: #f0704a; }
+.page.teacher-page.tch-theme-queen .teacher-area-tabs button.active { background: #fdeee8; color: #e85d3d; }
+.page.teacher-page.tch-theme-queen .tch-detail-hero-top { background: linear-gradient(120deg, #f0ebfc, #f8f2fd); }
+
+/* ⑤ 顶栏主题立绘:桌面常驻;手机仅女王主题(女王 31 顶栏右侧女王圆头像) */
+.page.teacher-page .tch-topbar-art { display: none; }
+.page.teacher-page.tch-theme-queen .tch-topbar-art {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #f3edfb;
+  object-fit: contain;
+  box-sizing: border-box;
+  box-shadow: var(--tch-shadow);
+}
+
+/* 移动端:卡片/底色/账号格/hero 立绘档位 */
+@media (max-width: 1023px) {
+  .page.teacher-page { background: var(--p-bg-page-mobile, #fdfbf9); }
+  .page.teacher-page.tch-theme-queen { background: var(--p-bg-page-queen, #fdfdfd); }
+  .page.teacher-page .tch-todo-item {
+    border-color: transparent;
+    background: #fff;
+    box-shadow: var(--tch-shadow);
+  }
+}
+
+@media (max-width: 720px) {
+  /* 学员卡片内账号已在姓名下,独立账号格只在桌面表格出现 */
+  .page.teacher-page .admin-table td[data-label='账号'] { display: none; }
+}
+
+@media (max-width: 640px) {
+  .page.teacher-page .tch-hero { min-height: 168px; }
+  .page.teacher-page .tch-hero-art { width: 132px; height: 132px; right: 2px; top: 10px; }
+  .page.teacher-page .tch-hero-copy { max-width: calc(100% - 140px); }
+  /* 手机主 CTA 用纵向橙渐变(与首页/上传页同令牌) */
+  .page.teacher-page .tch-submit,
+  .page.teacher-page .primary { background: var(--p-cta-grad-mobile, linear-gradient(180deg, #fe8b46 0%, #fc6c2a 100%)); }
+  .page.teacher-page.tch-theme-queen .tch-submit,
+  .page.teacher-page.tch-theme-queen .primary { background: var(--p-cta-grad-queen, linear-gradient(135deg, #fe8f74 0%, #fd6640 100%)); }
+}
+
+@media (max-width: 360px) {
+  .page.teacher-page .tch-hero-art { width: 112px; height: 112px; }
+  .page.teacher-page .tch-hero-copy { max-width: calc(100% - 118px); }
+}
+
+/* ④ 女王手机保留通栏水彩 hero，顶栏留在文档流中容纳换行。 */
+@media (max-width: 640px) {
+  .page.teacher-page.tch-theme-queen { padding-top: 0; }
+
+  .page.teacher-page.tch-theme-queen .tch-main:has(> .tch-hero) .teacher-topbar {
+    position: relative;
+    top: 0;
+    margin: 0 -12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .page.teacher-page.tch-theme-queen .tch-main > .tch-hero {
+    margin: 0 -12px;
+    padding: 18px 18px 22px;
+    min-height: 292px;
+    border: 0;
+    border-radius: 0 0 26px 26px;
+    align-items: flex-end;
+    background:
+      linear-gradient(180deg, rgba(250, 248, 255, .82) 0%, rgba(246, 242, 253, .52) 40%, rgba(253, 243, 245, .78) 74%, var(--p-bg-page-queen, #fdfdfd) 100%),
+      var(--tch-queen-scene, linear-gradient(180deg, #dce5fe 0%, #e6d9fb 48%, #fef3f5 100%)) center 24% / cover no-repeat,
+      linear-gradient(180deg, #dce5fe 0%, #e6d9fb 48%, #fef3f5 100%);
+  }
+
+  .page.teacher-page.tch-theme-queen .tch-hero-art {
+    top: auto;
+    bottom: 8px;
+    right: 2px;
+    width: 148px;
+    height: 148px;
+  }
+
+  .page.teacher-page.tch-theme-queen .tch-hero-copy { max-width: calc(100% - 156px); }
+}
+
+@media (max-width: 360px) {
+  .page.teacher-page.tch-theme-queen .tch-main > .tch-hero { margin-inline: -10px; }
+}
+
+/* 桌面:侧栏收窄到原型档(2560 原图侧栏 ~340px ÷1.78 ≈ 190 CSS)+ 激活丸鲜活橙
+   并带左侧竖条(原型激活态有 orange accent bar);顶栏立绘常驻 */
+@media (min-width: 1024px) {
+  .page.teacher-page { grid-template-columns: clamp(184px, 13.5vw, 224px) minmax(0, 1fr); }
+
+  .page.teacher-page .teacher-area-tabs { padding-inline: 14px; }
+
+  .page.teacher-page .teacher-area-tabs button.active { background: #fff1e6; color: var(--tch-orange); }
+
+  .page.teacher-page .teacher-area-tabs button.active::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .page.teacher-page .tch-topbar-art {
+    display: block;
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+    border-radius: 50%;
+    background: #fff3e2;
+    object-fit: contain;
+    box-sizing: border-box;
+    box-shadow: var(--tch-shadow);
+  }
+
+  .page.teacher-page.tch-theme-queen .tch-topbar-art { background: #f3edfb; }
+}
+
+/* 学员详情内的三视图(角色卡/每日知识卡/卡牌收藏)并入无边框白卡体系;
+   选择器在 teacher-page 作用域内,不动 txshow- 源文件的全局约定 */
+.page.teacher-page .txshow-char-card {
+  border-color: transparent;
+  background: #fff;
+  box-shadow: var(--tch-shadow);
+}
+
+.page.teacher-page .txshow-strip li { border-color: transparent; background: #f6f7fa; }
+
+/* ==========================================================================
+   Wave 10 · 教师端原型缺口补齐(2026-10-01 偏差登记 P1 三项)
+   ① 待办右栏「近期动态」动态流(GET /teacher/activity):整行可点(≥44px),
+     类型图标复用 tch-kind-* 色调,时间为相对口径;
+   ② 任务创建结构化:单人/批量 tab(.tch-assign-mode)+ 任务标题 + 曲目/技巧分组下拉
+     (技巧 62 项目录按技巧树六系 optgroup);管理列表标题优先、技巧 chip、说明降级为副行;
+   ③ 评级面板顶部「待确认技能证据」区:技巧选择 + 当前等级 + 最新演奏视频入口 +
+     最近练习条数/分钟;人工复核提示(练习记录无技巧维度,不伪造归因)。
+   令牌:颜色全部复用 tch 与 p 系列既有令牌,不引入新色值。
+   ========================================================================== */
+
+/* ① 近期动态 */
+.page.teacher-page .tch-activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.page.teacher-page .tch-activity-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--tch-ink);
+  transition: background .18s ease;
+}
+
+.page.teacher-page .tch-activity-item:hover,
+.page.teacher-page .tch-activity-item:focus-visible { background: var(--tch-tint-orange); }
+
+.page.teacher-page .tch-activity-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--tch-tint-blue);
+}
+
+.page.teacher-page .tch-activity-body { font-size: 12.5px; line-height: 1.55; }
+.page.teacher-page .tch-activity-body b { font-weight: 700; }
+.page.teacher-page .tch-activity-body small { display: block; color: var(--tch-faint); font-size: 11px; }
+.page.teacher-page .tch-activity-go { color: var(--tch-faint); flex: 0 0 auto; }
+
+/* ② 任务结构化:单人/批量 tab */
+.page.teacher-page .tch-assign-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.page.teacher-page .tch-assign-mode button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--tch-line);
+  border-radius: 16px;
+  background: var(--p-bg-card, #fff);
+  color: var(--tch-sub);
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+
+.page.teacher-page .tch-assign-mode button b { font-size: 13.5px; font-weight: 800; }
+.page.teacher-page .tch-assign-mode button small { font-size: 11px; color: var(--tch-faint); }
+
+.page.teacher-page .tch-assign-mode button.active {
+  border-color: var(--tch-orange);
+  background: var(--tch-tint-orange);
+  color: var(--tch-orange-deep);
+}
+
+.page.teacher-page .tch-assign-mode button.active small { color: var(--tch-orange-deep); }
+
+/* 任务列表:标题优先,说明降级副行,技巧 chip */
+.page.teacher-page .tch-chip-purple { background: var(--tch-tint-purple); color: var(--tch-purple); }
+.page.teacher-page .tch-task-technique { margin-left: 8px; vertical-align: 2px; }
+.page.teacher-page .tch-task-note { display: block; margin: 2px 0; color: var(--tch-sub); }
+
+/* ③ 评级证据区 */
+.page.teacher-page .tch-evidence {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--tch-tint-blue);
+}
+
+.page.teacher-page .tch-evidence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page.teacher-page .tch-evidence-head h3 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--tch-ink);
+}
+
+.page.teacher-page .tch-evidence-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tch-sub); }
+.page.teacher-page .tch-evidence-pick select { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--tch-line); padding-inline: 10px; background: var(--p-bg-card, #fff); color: var(--tch-ink); }
+
+.page.teacher-page .tch-evidence-current { margin: 10px 0 0; font-size: 12.5px; color: var(--tch-sub); }
+
+.page.teacher-page .tch-evidence-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.page.teacher-page .tch-evidence-list > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--p-bg-card, #fff);
+}
+
+.page.teacher-page .tch-evidence-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tch-tint-orange);
+}
+
+.page.teacher-page .tch-evidence-list b { display: block; font-size: 12.5px; color: var(--tch-ink); }
+.page.teacher-page .tch-evidence-list small { display: block; font-size: 11.5px; color: var(--tch-faint); }
+.page.teacher-page .tch-evidence-open { min-height: 44px; white-space: nowrap; }
+
+.page.teacher-page .tch-evidence-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--tch-sub);
+}
+
+/* Keep the mobile brand on one line while retaining each real header action. */
+@media (max-width: 640px) {
+  .page.teacher-page .teacher-topbar { gap: 4px; }
+  .page.teacher-page .teacher-topbar-title { flex: 0 0 auto; gap: 6px; }
+  .page.teacher-page .tch-topbar-name { white-space: nowrap; }
+  .page.teacher-page .tch-logout {
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .page.teacher-page .tch-logout svg { width: 16px; height: 16px; }
+}
+
+/* The language control stays reachable when translated header labels wrap. */
+.page.teacher-page .tch-main > .teacher-topbar {
+  flex-wrap: wrap;
+  height: auto;
+  overflow: visible;
+  padding-inline-end: clamp(12px, 3.2vw, 56px);
+}
+.page.teacher-page .tch-main { min-width: 0; }
+.page.teacher-page .teacher-topbar .tch-language-entry {
+  position: static;
+  display: flex;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+}
+.page.teacher-page .language-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--tch-line);
+  border-radius: 999px;
+  background: #fff;
+}
+.page.teacher-page .language-control > svg { margin-inline: 5px; }
+.page.teacher-page .language-control button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tch-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.page.teacher-page .language-control button[aria-pressed='true'] {
+  background: var(--tch-tint-orange);
+  color: #a63c14;
+  font-weight: 800;
+}
+.page.teacher-page .language-control button:focus-visible {
+  outline: 3px solid var(--tch-blue);
+  outline-offset: 2px;
+}
+.page.teacher-page .tch-hero-copy { min-width: 0; overflow-wrap: anywhere; }
+.page.teacher-page .tch-nav-label { overflow-wrap: anywhere; }
+@media (max-width: 1279px) {
+  .page.teacher-page .tch-language-entry { flex-basis: 100%; justify-content: flex-end; }
+}
+
+
+/* --------------------------------------------------------------------------
+   UI-Critic 2026-10-19:导航未激活态可读性收口
+   线上体检发现未激活标签在浅色 rail / 暖底上只有 2.5–2.6 对比度(AA 需 4.5)。
+   放在文件末尾以覆盖前面各主题作用域,激活态配色不受影响。
+   -------------------------------------------------------------------------- */
+.page.teacher-page .teacher-area-tabs button:not(.active) { color: #6b6f77; }
+/* 激活态原来是 --tch-orange #FE6B35 落在 #FFF5E8 浅橙底上只有 2.6,11px 标签读不清;
+   改用深橙 #C2461B(≈4.6),图标与字重仍保留激活语义。 */
+.page.teacher-page .teacher-area-tabs button.active { color: #C2461B; }
+.page.teacher-page .teacher-area-tabs button:not(.active) .tch-nav-label { color: inherit; }
+
+
+/* ==========================================================================
+   W2-6 · 教师端 Duolingo 语言收口层(2026-10-21)
+   --------------------------------------------------------------------------
+   目标:把教师端并入全站同一套「Duolingo 语法 + 练吉他配色」(A14 / B1 / B2 / B3)。
+   规格出处:
+   · 几何与组件解剖 → docs/duo-redo/01-duo-tokens.md §5.1(lip 机制) §5.2(三档 lip)
+     §6.5(卡片) §2.4(字阶)
+   · 色值 → docs/duo-redo/07-our-theme.md §8(可粘贴 :root)
+   · 变量命名 → 主代理裁决:`--duo-lip`=长度(4px) / `--duo-lip-color`=底边色 /
+     `--duo-face`=填充色(07 号 §8 里的 --duo-lip-h / --duo-accent-fill 按此改名)
+   · 按压 → translateY(4px) translateZ(0) + lip 归零(01 号 §5.1、04 号 §2.2)
+
+   三条落地纪律(务必读):
+   ① 本块只写在文件末尾,靠**源序**收口。token 重定义刻意用 0,2,0
+      (`.page.teacher-page`),这样:基础块(:18)/原型保真块(:2275)/Wave 桥接块(:2455)
+      都被覆盖,而角色皮肤块 `.page.teacher-page.tch-theme-queen`(0,3,0)仍然赢
+      —— 女王皮肤的身份色不被本层抹平(07 号 §7.6 皮肤兼容规则)。
+   ② 描边用 `box-shadow: inset 0 0 0 2px` 而**不是** `border: 2px`,并把既有
+      border-color 置为 transparent。原因:教师端几何是上一轮刚实测校准过的
+      (320×568 首条待办 top=453 / 高 140;1024×768 topbar 128px;844×390 横屏 top=219),
+      真 border 会给每张卡加 2px×2 的盒尺寸,把这些基线整体推走。inset 阴影
+      视觉等价于内描边且**零布局影响**。
+   ③ 不改任何高度/padding/grid/media,不改任何类名与 TSX 结构。
+      `.tch-cta-*` 与 `.primary` 的 lip 由 `src/styles/duo-cta.css`(0,3,1,后加载)接管,
+      本层刻意不与之抢,只保证填充色走 token。
+   ========================================================================== */
+
+/* ── T0 · token 桥接:旧 --tch-* 一律改指 Duolingo token,带字面兜底 ─────────
+   token 层(W2-1)尚未落地时,兜底值即 07 号 §8 的真值,视觉已完整成立;
+   token 层落地后自动跟随 seed 与语义家族,无需再改本文件。              */
+.page.teacher-page {
+  /* Duolingo 语法三件套(命名按主代理裁决) */
+  --tch-face: var(--duo-face, #D14300);
+  --tch-lip: var(--duo-lip, 4px);
+  --tch-lip-color: var(--duo-lip-color, #A33400);
+  --tch-lip-press: var(--duo-lip-press, 0px);
+  --tch-lip-soft: var(--duo-lip-soft, 2px);
+
+  /* 结构 token */
+  --tch-surface: var(--duo-bg-surface, #FFFFFF);
+  --tch-sunk: var(--duo-bg-sunk, #F8F3EB);
+  --tch-stroke: var(--duo-n-4, #DBD3C8);
+  --tch-stroke-ctl: var(--duo-border-ctl, #969086);
+  --tch-radius-card: var(--duo-radius-card, 16px);
+  --tch-radius-btn: var(--duo-radius-btn, 12px);
+  --tch-radius-chip: var(--duo-radius-chip, 10px);
+  --tch-radius-pill: var(--duo-radius-pill, 999px);
+  --tch-focus: var(--duo-focus, #0051B0);
+  --tch-focus-spacer: var(--duo-focus-spacer, #FFFFFF);
+  --tch-press-dur: var(--duo-d-press, 100ms);
+
+  /* 旧名 → 新值:B2 圆角/B3 立体/B1 描边一次性收口 */
+  --tch-orange: var(--duo-face, #D14300);            /* #FE6B35 白字 2.9 → 4.65 */
+  --tch-orange-deep: var(--duo-lip-color, #A33400);
+  --tch-grad: var(--duo-face, #D14300);              /* 渐变 → 平涂(B3) */
+  --tch-ink: var(--duo-text-title, #3E3427);
+  --tch-sub: var(--duo-text-body, #5C5448);
+  --tch-faint: var(--duo-text-muted, #797268);       /* #75757f 4.1 → 4.60 */
+  --tch-line: var(--duo-n-4, #DBD3C8);               /* 发丝线 → 统一分隔线色 */
+  --tch-blue: var(--duo-sky-700, #0076D5);
+  --tch-green: var(--duo-leaf-700, #008631);
+  --tch-purple: var(--duo-grape-700, #7D5EE0);
+  --tch-yellow: var(--duo-amber-700, #9C6A00);
+  --tch-pink: var(--duo-berry-700, #D3395D);
+  --tch-red: var(--duo-berry-700, #D3395D);
+  --tch-tint-orange: var(--duo-flame-100, #FCF2ED);
+  --tch-tint-yellow: var(--duo-amber-100, #FFF0D5);
+  --tch-tint-purple: var(--duo-grape-100, #F2EFFF);
+  --tch-tint-green: var(--duo-leaf-100, #E2FAE3);
+  --tch-tint-blue: var(--duo-sky-100, #E0F5FF);
+  --tch-tint-pink: var(--duo-berry-100, #FFE8EB);
+  --tch-edge-orange: var(--duo-flame-300, #F1C7B2);
+  --tch-edge-yellow: var(--duo-amber-300, #F2CB92);
+  --tch-edge-purple: var(--duo-grape-300, #D0C9FF);
+  --tch-edge-green: var(--duo-leaf-300, #ADE1B2);
+  --tch-edge-blue: var(--duo-sky-300, #AAD6FF);
+  --tch-edge-pink: var(--duo-berry-300, #FFBBC3);
+  --tch-shadow: none;                                /* 零模糊阴影(B3) */
+  --tch-shadow-lift: none;
+
+  /* 字体继续用 Nunito(duolingo-sans/feather 是专有字体不可分发),
+     中文必须有显式回退栈;字重扩到 700/800/900 */
+  --tch-font: "Nunito", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  font-family: var(--tch-font);
+}
+
+/* 焦点环:双环(白隔离环 + 深 Azure 外环)。旧的 `outline: 3px solid var(--tch-blue)`
+   在浅橙激活底上只有 1.29 对比,等于隐形(07 号 §4.6)。 */
+.page.teacher-page :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--tch-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--tch-focus-spacer);
+}
+
+/* ── T1 · 卡片/面板:白底 + 2px --duo-n-4 描边 + 圆角 16 + 零模糊阴影 ──────
+   用 inset 阴影画描边(见文件头纪律 ②),同时把既有 border-color 抹掉,
+   避免出现「1px 旧线 + 2px 新环」的双描边。                            */
+.page.teacher-page :is(
+  .sd-panel, .tch-hero, .tch-quickpost, .tch-todos-empty, .tch-students-empty,
+  .tch-video-empty, .tch-detail-hero-top, .teacher-task-row, .teacher-rate-row,
+  .teacher-gift-row, .tb-item, .tch-todo-stat, .tch-todo-item
+) {
+  border-color: transparent;
+  border-radius: var(--tch-radius-card);
+  background: var(--tch-surface);
+  box-shadow: inset 0 0 0 2px var(--tch-stroke);
+}
+
+/* 信息条(.tch-evidence / .tch-ai-card)是**带语义的浅底 callout**,不是白卡:
+   保留 100 档底色,描边改走同族 300 档(旧值靠 --tch-shadow-lift 模糊投影分层)。 */
+.page.teacher-page .tch-evidence {
+  border-radius: var(--tch-radius-card);
+  background: var(--tch-tint-blue);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-blue);
+}
+.page.teacher-page .tch-ai-card {
+  border-radius: var(--tch-radius-card);
+  background: var(--tch-tint-blue);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-blue);
+}
+
+/* 列表行:2px 分隔线(01 号 §6.5),用 inset 阴影画,不吃布局高度。
+   `.tch-activity-item` / `.tch-video-row` / 表格行都不是卡片,别给它们套环。 */
+.page.teacher-page :is(.tch-activity-item, .tch-video-row, .tch-evidence-list > *) {
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--tch-line);
+}
+.page.teacher-page :is(.tch-activity-item:last-child, .tch-video-row:last-child,
+  .tch-evidence-list > *:last-child) {
+  box-shadow: none;
+}
+/* 视频行选中态:旧值 `border-color:#ffd9c4; background:#fff7f0`(硬编码暖橙),
+   改走 flame-100 底 + flame-300 环,与 token 同源。 */
+.page.teacher-page .tch-video-row.selected {
+  background: var(--tch-tint-orange);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-orange);
+}
+/* 活动行是可点行,hover 用 n-2 凹陷底(Duolingo 导航项语言),不是橙色浅底 */
+@media (hover: hover) and (pointer: fine) {
+  .page.teacher-page .tch-activity-item:hover,
+  .page.teacher-page .tch-activity-item:focus-visible {
+    background: var(--tch-sunk);
+  }
+}
+
+/* 五联统计卡是「信息密度更高」的刻意差异(06 号 A14 允许),保留粉彩底:
+   底色由 --tch-tint-* 走 100 档,描边走同族 300 档,不再用模糊投影分层。 */
+.page.teacher-page .tch-stat-orange { box-shadow: inset 0 0 0 2px var(--tch-edge-orange); }
+.page.teacher-page .tch-stat-yellow { box-shadow: inset 0 0 0 2px var(--tch-edge-yellow); }
+.page.teacher-page .tch-stat-purple { box-shadow: inset 0 0 0 2px var(--tch-edge-purple); }
+.page.teacher-page .tch-stat-green  { box-shadow: inset 0 0 0 2px var(--tch-edge-green); }
+.page.teacher-page .tch-stat-blue   { box-shadow: inset 0 0 0 2px var(--tch-edge-blue); }
+
+/* 凹陷带(表头 / 输入底 / 进度槽):n-2,不再用第四种灰 */
+.page.teacher-page :is(.tch-todo-head, .tch-evidence-current, .tch-video-placeholder) {
+  background: var(--tch-sunk);
+  border-color: transparent;
+}
+
+/* ── T2 · 按钮:lip 机制三档(01 号 §5.2) ─────────────────────────────────
+   规则:lip = 高度 ≥40px ? 4px : 2px;radius = 高度 ≥44px ? 12px : 8px。
+   中文不 uppercase,字距 .4px(裁决 6)。触控高度一律不动(≥44 已达标),
+   避免推走已校准的几何基线。                                          */
+
+/* 2a · 实心强调按钮:4px 同色相深一档 lip */
+.page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+  .tch-assign-create .primary) {
+  border: 0;
+  border-radius: var(--tch-radius-btn);
+  background: var(--tch-face);
+  color: var(--duo-text-on-solid, #FFFFFF);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: none;
+  box-shadow: 0 var(--tch-lip) 0 var(--tch-lip-color);
+  transition: filter 0.2s linear, transform var(--tch-press-dur) linear,
+    box-shadow var(--tch-press-dur) linear;
+}
+
+/* 待办列表「去点评」与视频行「点评」= 原型实心橙主按钮(旧值带橙色光晕,
+   06 号 B3 读图证据点名 teacher-w390 的 `0 8px 16px rgba(255,90,30,.35)`) */
+.page.teacher-page .tch-todo-list .tch-action-orange,
+.page.teacher-page .tch-video-row .tch-action-orange {
+  background: var(--tch-face);
+  color: var(--duo-text-on-solid, #FFFFFF);
+  box-shadow: 0 var(--tch-lip) 0 var(--tch-lip-color);
+}
+
+/* 2b · 次级/描边按钮:2px 描边 + 2px 中性 lip(Duolingo `._2V6ug`) */
+.page.teacher-page :is(.quiet, .tch-back, .tch-back-learner, .tch-logout,
+  .tch-evidence-open, .tch-gift-actions .quiet, .teacher-task-actions .quiet) {
+  border-color: transparent;
+  border-radius: var(--tch-radius-btn);
+  background: var(--tch-surface);
+  color: var(--tch-sub);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: none;
+  box-shadow: inset 0 0 0 2px var(--tch-stroke), 0 var(--tch-lip-soft) 0 var(--tch-stroke);
+  transition: filter 0.2s linear, transform var(--tch-press-dur) linear,
+    box-shadow var(--tch-press-dur) linear;
+}
+
+/* 2c · 软色行动按钮(.tch-action 家族):100 底 + 300 描边 + 2px 同族 lip。
+   每档只改自己的两个 token,共享上面 2b 的几何,不再各写一套圆角与投影。 */
+.page.teacher-page .tch-action {
+  border: 0;
+  border-radius: var(--tch-radius-btn);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: none;
+  box-shadow: inset 0 0 0 2px var(--tch-edge, var(--tch-stroke)),
+    0 var(--tch-lip-soft) 0 var(--tch-edge, var(--tch-stroke));
+  transition: filter 0.2s linear, transform var(--tch-press-dur) linear,
+    box-shadow var(--tch-press-dur) linear;
+}
+.page.teacher-page .tch-action-blue   { --tch-edge: var(--tch-edge-blue);   color: var(--duo-sky-800, #0068BB); }
+.page.teacher-page .tch-action-orange { --tch-edge: var(--tch-edge-orange); color: var(--duo-flame-800, #B83B00); }
+.page.teacher-page .tch-action-purple { --tch-edge: var(--tch-edge-purple); color: var(--duo-grape-800, #6E53C5); }
+.page.teacher-page .tch-action-yellow { --tch-edge: var(--tch-edge-yellow); color: var(--duo-amber-800, #895D00); }
+.page.teacher-page .tch-action-green  { --tch-edge: var(--tch-edge-green);  color: var(--duo-leaf-800, #00762B); }
+
+/* 2d · 胶囊标签 / chip:药丸圆角 + 2px lip(01 号 §6.7 徽章 26px/16px/2px) */
+.page.teacher-page :is(.tch-chip, .tch-local-chip, .tch-pri, .tch-kind-orange,
+  .tch-kind-yellow, .tch-kind-green, .tch-kind-blue, .tch-kind-purple,
+  .tch-initial-orange, .tch-initial-yellow, .tch-initial-green,
+  .tch-initial-blue, .tch-initial-purple) {
+  border: 0;
+  border-radius: var(--tch-radius-pill);
+  font-weight: 800;
+}
+.page.teacher-page :is(.tch-pri-high, .tch-pri-mid, .tch-pri-low) {
+  border-radius: var(--tch-radius-pill);
+  font-weight: 800;
+}
+
+/* 2e · 分段页签(待办/布置/视频/状态筛选):选中态 = 平涂面色 + 2px 同色相 lip,
+   取代旧的橙渐变 + 橙色光晕(06 号 B3 teacher-w390 读图证据)。
+   未激活态**透明无环**,只靠字重与墨色区分 —— 一页只允许一个实心焦点
+   (06 号 B10);给每个未选中药丸都描一圈会把筛选条读成 5 个按钮。 */
+.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-assign-status-tabs,
+  .tch-video-tabs, .tch-status-filter, .tch-assign-mode) {
+  background: var(--tch-sunk);
+  border-color: transparent;
+}
+.page.teacher-page :is(.tch-todo-tabs button, .tch-assign-tabs button,
+  .tch-assign-status-tabs button, .tch-video-tabs button,
+  .tch-status-filter button, .tch-assign-mode button) {
+  border: 0;
+  border-radius: var(--tch-radius-pill);
+  box-shadow: none;
+  background: transparent;
+  color: var(--tch-faint);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: none;
+  transition: filter 0.2s linear, box-shadow var(--tch-press-dur) linear,
+    transform var(--tch-press-dur) linear;
+}
+.page.teacher-page :is(.tch-todo-tabs button.active, .tch-assign-tabs button.active,
+  .tch-assign-status-tabs button.active, .tch-video-tabs button.active,
+  .tch-status-filter button.active, .tch-assign-mode button.active) {
+  background: var(--tch-face);
+  color: var(--duo-text-on-solid, #FFFFFF);
+  box-shadow: 0 var(--tch-lip-soft) 0 var(--tch-lip-color);
+}
+/* 页签按压:lip 只有 2px,位移也只吃 2px(底边守恒) */
+.page.teacher-page :is(.tch-todo-tabs button, .tch-assign-tabs button,
+  .tch-assign-status-tabs button, .tch-video-tabs button,
+  .tch-status-filter button, .tch-assign-mode button):active:not(:disabled) {
+  transform: translateY(var(--tch-lip-soft)) translateZ(0);
+  box-shadow: 0 0 0 var(--tch-lip-color);
+}
+/* 页签上的计数角标:走 100 底 + 800 字(R3:强调色作文字只准 800 档),
+   不再用纯白小字压在中橙上(旧值 10px/#fff on #FE6B35 = 2.9,不过 AA) */
+.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-video-tabs) button.active :is(.todo-count, .tab-count, .tch-note-count) {
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--duo-text-on-solid, #FFFFFF);
+}
+.page.teacher-page :is(.tch-todo-tabs, .tch-assign-tabs, .tch-video-tabs) button:not(.active) :is(.todo-count, .tab-count, .tch-note-count) {
+  background: var(--duo-n-3, #EEE7DD);
+  color: var(--tch-sub);
+}
+
+/* 2f · 左侧导航 rail:未激活中性 4.75 对比,激活 = 100 底 + 800 字 + 2px 同族描边。
+   原值 #FE6B35 落 #FFF5E8 只有 2.6,11px 标签读不清(文件 :2860 旧收口块已指出),
+   这里换成 token 化的 flame-100 / flame-800(实测 4.94)。 */
+.page.teacher-page .teacher-area-tabs button {
+  border: 0;
+  border-radius: var(--tch-radius-btn);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: none;
+}
+.page.teacher-page .teacher-area-tabs button:not(.active) {
+  color: var(--duo-text-muted, #797268);
+  background: transparent;
+  box-shadow: none;
+}
+.page.teacher-page .teacher-area-tabs button.active {
+  background: var(--tch-tint-orange);
+  color: var(--duo-flame-800, #B83B00);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-orange);
+}
+.page.teacher-page .teacher-area-tabs button.active .tch-nav-label { color: inherit; }
+
+/* 2g · 评级档位保留等级浅底，选中用中性描边与硬底边区分。 */
+.page.teacher-page .teacher-rate-buttons .tier-btn {
+  border-radius: var(--tch-radius-btn);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: inset 0 0 0 2px var(--tch-stroke);
+  transition: filter 0.2s linear, transform var(--tch-press-dur) linear,
+    box-shadow var(--tch-press-dur) linear;
+}
+.page.teacher-page .teacher-rate-buttons .tier-btn.selected,
+.page.teacher-page .teacher-rate-buttons .tier-btn[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--tch-ink), 0 var(--tch-lip) 0 var(--tch-ink);
+}
+
+/* 2h · 顶栏图标钮 / 语言切换 / 搜索:中性描边,不加 lip(它们不是主行动,
+   01 号 §5.2 注:圆形图标工具钮与分段页签不套 CTA 语言)。
+   触控尺寸一律不动:`.language-control button` 与 `.tch-back-learner` 已是 44×44。 */
+.page.teacher-page :is(.tch-topbar-bell, .tch-topbar-search, .tch-search input,
+  .language-control button) {
+  border-color: transparent;
+  border-radius: var(--tch-radius-pill);
+}
+.page.teacher-page .language-control button[aria-pressed='true'] {
+  background: var(--tch-tint-orange);
+  color: var(--duo-flame-800, #B83B00);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-orange);
+}
+.page.teacher-page .language-control button:focus-visible {
+  outline: 3px solid var(--tch-focus);
+  outline-offset: 2px;
+}
+
+/* 顶栏品牌方块:平涂面色 + 2px 同色相 lip(旧值 `0 4px 10px rgba(254,107,53,.35)`
+   是彩色光晕,B3 明令删除)。34px 方块按 §5.2 规则用 2px lip。 */
+.page.teacher-page :is(.tch-topbar-mark, .tch-brand-mark) {
+  border-radius: var(--tch-radius-btn);
+  background: var(--tch-face);
+  box-shadow: 0 var(--tch-lip-soft) 0 var(--tch-lip-color);
+}
+
+/* ── T3 · 三态:hover 只提亮不上浮;active 下沉整整一个 lip 且 lip 归零 ──────
+   底边守恒:静止剪影底边 = 元素底 + 4px;按压后元素底 +4px、lip 0
+   ⇒ 剪影底边纹丝不动,只有顶边下沉(01 号 §5.1 的核心机制)。
+   旧代码 `.quiet:hover { transform: translateY(-1px) }` / `.tch-todo-stat:hover
+   { transform: translateY(-2px) }` 是「整体往上飘」,与 Duolingo 相反,一并改掉。 */
+@media (hover: hover) and (pointer: fine) {
+  .page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+    .tch-evidence-pick, .quiet, .tch-back, .tch-back-learner, .tch-logout,
+    .tch-evidence-open, .tch-action, .tier-btn, .tch-todo-list .tch-action-orange,
+    .tch-video-row .tch-action-orange):hover:not(:disabled) {
+    transform: none;
+    filter: brightness(1.05);
+  }
+}
+
+.page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+  .tch-evidence-pick, .tch-todo-list .tch-action-orange,
+  .tch-video-row .tch-action-orange, .teacher-rate-buttons .tier-btn.selected):active:not(:disabled) {
+  transform: translateY(var(--tch-lip)) translateZ(0);
+  box-shadow: 0 var(--tch-lip-press) 0 var(--tch-lip-color);
+}
+
+/* 次级/软色按钮的 lip 是 2px,按压位移也只吃 2px(底边守恒同理) */
+.page.teacher-page :is(.quiet, .tch-back, .tch-back-learner, .tch-logout,
+  .tch-evidence-open, .tch-action, .teacher-rate-buttons .tier-btn):active:not(:disabled) {
+  transform: translateY(var(--tch-lip-soft)) translateZ(0);
+}
+.page.teacher-page :is(.quiet, .tch-back, .tch-back-learner, .tch-logout,
+  .tch-evidence-open):active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--tch-stroke), 0 0 0 var(--tch-stroke);
+}
+.page.teacher-page .tch-action:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--tch-edge, var(--tch-stroke)),
+    0 0 0 var(--tch-edge, var(--tch-stroke));
+}
+
+/* 禁用态:保留 lip **几何**只换 lip **色对**,高度不变 ⇒ 不跳版(01 号 §5.2 注) */
+.page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+  .tch-evidence-pick, .tch-action, .quiet, .tch-back, .tch-logout,
+  .tch-todo-list .tch-action-orange, .tch-video-row .tch-action-orange):disabled {
+  background: var(--duo-n-4, #DBD3C8);
+  color: var(--duo-n-6, #797268);
+  filter: none;
+  transform: none;
+  box-shadow: 0 var(--tch-lip) 0 var(--duo-n-5, #969086);
+}
+
+/* 统计卡不再「悬停上浮 + 模糊投影」:Duolingo 的可点卡片是描边加深,不是浮起来 */
+@media (hover: hover) and (pointer: fine) {
+  .page.teacher-page button.tch-todo-stat:hover {
+    transform: none;
+    box-shadow: inset 0 0 0 2px var(--tch-stroke-ctl);
+  }
+}
+
+/* ── T4 · 字阶(01 号 §2.4 / 任务书:页标 20-24·800,卡题 16·700,正文 14-15,
+   辅助 12-13,全站最小 ≥11px) ──────────────────────────────────────────── */
+
+/* 卡片标题 16/700 */
+.page.teacher-page :is(.sd-panel-header, .tch-step-title, .tch-evidence-head,
+  .tch-student-name, .tch-activity-body b, .tch-todo-panel-top h2) {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--tch-ink);
+  letter-spacing: 0;
+}
+
+/* 正文 14/600 */
+.page.teacher-page :is(.tch-todo-matter, .tch-activity-body, .tch-evidence-note,
+  .tch-task-technique, .tch-task-note, .tch-detail-sub) {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--tch-sub);
+}
+
+/* 辅助 12/700,色改 n-6(4.60);旧的 10–11.5px 一律抬到 12px。
+   06 号 A13 读图证据:teacher-w390 五联卡底部标签「约 10px,可读性临界」。 */
+.page.teacher-page :is(.tch-sec-note, .tch-side-note, .tch-assign-hint,
+  .tch-hero-note, .tch-todo-time, .tch-stat-sub, .tch-students-total,
+  .tch-note-count, .tch-topbar-name small, .tch-todo-student, .tch-student-id) {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--tch-faint);
+}
+
+/* 五联统计卡:数值 16/800(关键数字走标题墨色),标签 12/700。
+   旧值 b=15px、small=10.5px(≤420px 时 9.5px、≤360px 时 9px)。
+   line-height 收紧到 1.15 以吸收字号抬升,保持统计带总高不变
+   (320×568 首条待办 top=453 的基线由此保住)。 */
+.page.teacher-page .tch-stat-body b {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--tch-ink);
+}
+.page.teacher-page .tch-stat-body small {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--tch-faint);
+}
+@media (max-width: 420px) {
+  .page.teacher-page .tch-todo-stats .tch-stat-body small {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 360px) {
+  .page.teacher-page .tch-todo-stats .tch-stat-body small { font-size: 11px; }
+}
+
+/* ── T5 · 圆角收口:全文 13 种字面圆角(999/24/22/20/18/16/14/13/12/10/50%/0/
+   0 0 26px 26px)收敛到 4 档。药丸只留给 chip / 分段页签 / 头像。 ───────── */
+.page.teacher-page :is(.tch-quickpost, .tch-hero, .tch-ai-card, .tch-side-post,
+  .tch-video-workbench, .tch-editor-grid, .tch-rating-grid) {
+  border-radius: var(--tch-radius-card);
+}
+.page.teacher-page :is(.tch-evidence-icon, .tch-activity-icon, .tch-quickpost-icon,
+  .tch-video-empty-icon, .tch-stat-icon) {
+  border-radius: var(--tch-radius-chip);
+}
+
+/* ── T6 · 女王皮肤:保留其身份渐变(0,3,0 赢过本层 token),但把彩色光晕
+   换成同色相硬底边 —— 皮肤可以有身份色,不能有两套立体语言(B3)。 ─────── */
+.page.teacher-page.tch-theme-queen .tch-hero,
+.page.teacher-page.tch-theme-queen .tch-hero-students,
+.page.teacher-page.tch-theme-queen .tch-hero-tasks,
+.page.teacher-page.tch-theme-queen .tch-hero-videos,
+.page.teacher-page.tch-theme-queen .tch-hero-rating {
+  box-shadow: inset 0 0 0 2px var(--tch-stroke);
+}
+.page.teacher-page.tch-theme-queen .teacher-area-tabs button.active {
+  background: var(--duo-flame-100, #FCF2ED);
+  color: var(--duo-flame-800, #B83B00);
+  box-shadow: inset 0 0 0 2px var(--tch-edge-orange);
+}
+.page.teacher-page.tch-theme-queen .tch-hero-copy > p { color: var(--duo-grape-700, #7D5EE0); }
+.page.teacher-page.tch-theme-queen .tch-hero-accent { color: var(--duo-flame-800, #B83B00); }
+
+/* ── T7 · 动效降级:lip 过渡是 100ms linear(04 号 d1);关闭动效时
+   按压位移与过渡全部归零,但**保留 lip 几何**以免布局跳动。 ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+    .tch-evidence-pick, .quiet, .tch-back, .tch-back-learner, .tch-logout,
+    .tch-evidence-open, .tch-action, .tier-btn, .tch-todo-list .tch-action-orange,
+    .tch-video-row .tch-action-orange, .teacher-area-tabs button, .tch-todo-tabs button,
+    .tch-assign-tabs button, .tch-assign-status-tabs button, .tch-video-tabs button,
+    .tch-status-filter button, .tch-assign-mode button, .tch-todo-stat) {
+    transition: none;
+  }
+  .page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go,
+    .tch-evidence-pick, .quiet, .tch-back, .tch-back-learner, .tch-logout,
+    .tch-evidence-open, .tch-action, .tier-btn, .tch-todo-list .tch-action-orange,
+    .tch-video-row .tch-action-orange, .teacher-area-tabs button, .tch-todo-tabs button,
+    .tch-assign-tabs button, .tch-assign-status-tabs button, .tch-video-tabs button,
+    .tch-status-filter button, .tch-assign-mode button, .tch-todo-stat):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ── T8 · 角标与微字:硬地板 11px(任务书要求全站最小 ≥11px) ────────────────
+   这三处是文件里仅剩的 <11px 字面字号(10px / 10.5px)。
+   它们的 line-height 都是**固定 px**(16px / 18px),所以抬字号不动盒高,
+   不影响任何已校准的纵向基线。                                          */
+.page.teacher-page .teacher-area-tabs .tab-count,
+.page.teacher-page .tch-todo-stats .tch-stat-icon::after {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--duo-text-on-solid, #FFFFFF);
+  background: var(--duo-berry-700, #D3395D);
+}
+.page.teacher-page .tch-brand-name small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tch-faint);
+}
+
+/* ── T9 · 去卡片化上下文还原(重要:别让 T1 把「表格行」重新变成卡片) ──────
+   本文件里有两个地方是**刻意**把卡片打平成行的,它们的特异度只有 0,2,0,
+   会被文件末尾的 T1 反覆盖,所以必须在这里按同样特异度、更晚的源序还原。 */
+
+/* ① 桌面(≥1024px)待办行:原型是表格行(底部分隔线),不是卡片。
+   旧值 `border-bottom: 1px solid #f6f1e9` + `:hover { background:#fffaf4 }`。
+   改为 2px 分隔线(inset,不吃行高)+ n-2 hover 底。
+   ⚠ 1024×768 首条待办 top=391 的基线依赖此处**不加盒尺寸**。 */
+@media (min-width: 1024px) {
+  .page.teacher-page .tch-todo-item {
+    background: none;
+    border-radius: 0;
+    border-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--tch-line);
+  }
+  .page.teacher-page .tch-todo-item:last-child { box-shadow: none; }
+  /* 桌面任务/评级/礼品行同理:它们在原型里也是表格行,分隔线而非独立卡 */
+  .page.teacher-page :is(.teacher-task-row, .teacher-rate-row, .teacher-gift-row) {
+    background: none;
+    border-radius: 0;
+    border-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--tch-line);
+  }
+  .page.teacher-page :is(.teacher-task-row, .teacher-rate-row, .teacher-gift-row):last-child {
+    box-shadow: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .page.teacher-page .tch-todo-item:hover { background: var(--tch-sunk); }
+}
+
+/* ② 女王主题手机(≤640px)hero 全 bleed:顶栏在文档流中换行、hero 通栏,
+   底部圆角 26px 是刻意的水彩场景收口。这里不能出现 2px 描边环
+   (会贴着屏幕左右边缘画出两条竖线),也不能改成 16px 圆角。 */
+@media (max-width: 640px) {
+  .page.teacher-page.tch-theme-queen .tch-main > .tch-hero {
+    border-radius: 0 0 26px 26px;
+    box-shadow: none;
+  }
+  .page.teacher-page.tch-theme-queen .tch-main:has(> .tch-hero) .teacher-topbar {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* ③ 表头带(.tch-todo-head):桌面是列标题行,底部要有 2px 分隔线;
+   T1 的「凹陷带」把它的 border-color 抹掉了,这里用 inset 补回来。 */
+@media (min-width: 1024px) {
+  .page.teacher-page .tch-todo-head {
+    border-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--tch-line);
+  }
+}
+
+/* 新品牌标：与学员端一致，去掉旧渐变底 */
+.page.teacher-page .tch-brand-mark {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.page.teacher-page .tch-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.page.teacher-page .tch-topbar-mark {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.page.teacher-page .tch-topbar-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* 紧桌面保留搜索弹性，语言区与低频操作可以在正常文档流中换行。 */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .page.teacher-page .tch-topbar-search { flex-basis: 180px; max-width: 240px; }
+  .page.teacher-page .tch-topbar-heading { flex: 1 1 160px; min-width: 0; }
+  .page.teacher-page .tch-logout { padding: 8px 12px; font-size: 12.5px; }
+}
+
+/* 单面板工作区保持可收缩的单列，桌面双栏只在两面板同时可见时启用。 */
+.page.teacher-page,
+.page.teacher-page .tch-main,
+.page.teacher-page .tch-main > *,
+.page.teacher-page .tch-content > *,
+.page.teacher-page .tch-hero > *,
+.page.teacher-page .tch-todo-board > *,
+.page.teacher-page .tch-rating-grid > *,
+.page.teacher-page .tch-assign-grid > *,
+.page.teacher-page .tch-video-workbench > *,
+.page.teacher-page .tch-editor-grid > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page.teacher-page .tch-logout {
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 0;
+    justify-content: center;
+  }
+  .page.teacher-page .tch-todo-board,
+  .page.teacher-page .tch-rating-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .page.teacher-page .tch-todo-side,
+  .page.teacher-page .tch-rating-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page.teacher-page .tch-todo-board > *,
+  .page.teacher-page .tch-todo-side > *,
+  .page.teacher-page .tch-rating-grid > *,
+  .page.teacher-page .tch-rating-side > *,
+  .page.teacher-page .teacher-rate-head,
+  .page.teacher-page .teacher-rate-row {
+    min-inline-size: 0;
+  }
+  .page.teacher-page .teacher-rate-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .page.teacher-page .tch-assign-grid,
+  .page.teacher-page .tch-video-workbench,
+  .page.teacher-page .tch-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .page.teacher-page .tch-assign-grid > *,
+  .page.teacher-page .tch-video-workbench > *,
+  .page.teacher-page .tch-editor-grid > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .page.teacher-page.tch-theme-queen .tch-main > .tch-hero {
+    display: flex;
+    align-items: flex-end;
+    grid-template-columns: none;
+  }
+  .page.teacher-page .tch-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .page.teacher-page .tch-hero-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+  }
+  .page.teacher-page .tch-hero-art {
+    position: static;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    width: min(132px, 48vw);
+    height: min(132px, 48vw);
+    transform: none;
+  }
+  .page.teacher-page .tch-hero-stats,
+  .page.teacher-page .tch-hero-note {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+  }
+  .page.teacher-page .tch-hero-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page.teacher-page .tch-todo-stat {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+  .page.teacher-page .td-hero-stats,
+  .page.teacher-page .td-rail,
+  .page.teacher-page .admin-table td[data-label='操作'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page.teacher-page .admin-table td[data-label='操作'] button { width: 100%; }
+}
+
+/* 641–1023px tablet closure: keep the todo and rating workspaces on a
+   readable single track instead of squeezing the main panel and rail. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .page.teacher-page .tch-todo-board,
+  .page.teacher-page .tch-rating-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .page.teacher-page .tch-todo-side,
+  .page.teacher-page .tch-rating-side {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .page.teacher-page .tch-todo-board > *,
+  .page.teacher-page .tch-todo-side > *,
+  .page.teacher-page .tch-rating-grid > *,
+  .page.teacher-page .tch-rating-side > *,
+  .page.teacher-page .teacher-rate-head,
+  .page.teacher-page .teacher-rate-row {
+    min-inline-size: 0;
+  }
+
+  .page.teacher-page .teacher-rate-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1023px) {
+  .page.teacher-page .tch-students .admin-table-wrap { min-width: 0; overflow-x: visible; }
+  .page.teacher-page .tch-students .admin-table,
+  .page.teacher-page .tch-students .admin-table tbody { display: block; width: 100%; }
+  .page.teacher-page .tch-students .admin-table { min-width: 0; }
+  .page.teacher-page .tch-students .admin-table thead { display: none; }
+  .page.teacher-page .tch-students .admin-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px solid var(--tch-line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--tch-shadow);
+  }
+  .page.teacher-page .tch-students .admin-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+  .page.teacher-page .tch-students .admin-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    color: var(--tch-faint);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .page.teacher-page .tch-students .admin-table td:first-child { grid-column: 1 / -1; padding-bottom: 6px; }
+  .page.teacher-page .tch-students .admin-table td:first-child::before,
+  .page.teacher-page .tch-students .admin-table td.admin-actions::before { content: none; }
+  .page.teacher-page .tch-students .admin-table td:nth-child(2) { display: none; }
+  .page.teacher-page .tch-students .admin-table td.admin-actions {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+    white-space: normal;
+  }
+  .page.teacher-page .tch-students .admin-actions button + button { margin: 0; }
+  .page.teacher-page .tch-students .admin-table .admin-actions button { min-height: 44px; width: 100%; }
+  .page.teacher-page .tch-students .admin-table .admin-actions .tch-action { padding: 6px; font-size: 12px; gap: 4px; }
+}

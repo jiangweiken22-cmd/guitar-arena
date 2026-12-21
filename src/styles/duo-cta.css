@@ -1,0 +1,299 @@
+/* ==========================================================================
+   多邻国风格 · 第 1 批：主 CTA 语言收口层（2026-10-19）
+   --------------------------------------------------------------------------
+   背景：用户明确要求「多邻国风格」。既有首页 hero CTA 已经是厚底边 + 按压下沉，
+   但其余页面的主按钮还是「软投影 + hover 上浮」，同一套产品里两种按钮语言并存，
+   这是"越调越乱"的观感来源之一。本层把多邻国的按钮语言统一到学员端全部视图。
+
+   语言要素（对齐 Duolingo 主按钮）：
+   · 圆角 16px、字重 800、字号 15px、字距 .01em；
+   · 4px 硬底边（lip）：用中性深色 rgba(0,0,0,.20)，对任意饱和底色都成立，
+     不需要为每个按钮色单独调暗色（避免又引入一批随手色值）；
+   · 按压：下沉 3px，底边同步收到 1px —— 有"按下去"的物理反馈；
+   · hover 只做轻微提亮，不再上浮（上浮 + 硬底边会互相打架）；
+   · 触控高度 48px（≥44px 门槛，与首页 hero CTA 一致）；
+   · 禁用态：底边变浅、饱和度降低，但保持同样高度，避免布局跳动。
+
+   作用域与优先级（刻意设计，勿随意改）：
+   · 只作用于学员端视图（.view-*），管理端 .admin-v2 与教师端 .teacher-page 不受影响；
+   · 选择器特异度 0,4,0：压过视图层常见的 0,2,0/0,3,0 覆盖，
+     但**低于**各页深选择器精调（如 `.view-home .home-practice-card .hero-actions .primary`），
+     保留既有逐页调参；
+   · 本文件在 App.tsx 中最后导入，保证同特异度下由本层收口。
+   ========================================================================== */
+
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .view-friends, .view-characters, .view-poster, .view-collection,
+  .view-daily-knowledge, .view-onboarding, .view-login
+) :is(.primary, .sd-btn-primary) {
+  min-height: 48px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  /* 硬底边取代软投影：多邻国按钮的"厚度"来自底边，不是模糊阴影 */
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .view-friends, .view-characters, .view-poster, .view-collection,
+  .view-daily-knowledge, .view-onboarding, .view-login
+) :is(.primary, .sd-btn-primary):hover:not(:disabled) {
+  transform: none;
+  filter: brightness(1.05);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+}
+
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .view-friends, .view-characters, .view-poster, .view-collection,
+  .view-daily-knowledge, .view-onboarding, .view-login
+) :is(.primary, .sd-btn-primary):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .20);
+}
+
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .view-friends, .view-characters, .view-poster, .view-collection,
+  .view-daily-knowledge, .view-onboarding, .view-login
+) :is(.primary, .sd-btn-primary):disabled {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .08);
+  filter: saturate(.55);
+}
+
+/* 焦点可见性：硬底边按钮的焦点环要往外让 3px，否则被底边压住看不见 */
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .view-friends, .view-characters, .view-poster, .view-collection,
+  .view-daily-knowledge, .view-onboarding, .view-login
+) :is(.primary, .sd-btn-primary):focus-visible {
+  outline: 3px solid var(--brand-deep, #4a3d8f);
+  outline-offset: 3px;
+}
+
+/* 紧凑横屏（844×390 一类）：48px 会吃掉过多可视高度，收到 44px 门槛 */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .app-shell .page:is(
+    .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+    .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+    .view-friends, .view-characters, .view-poster, .view-collection,
+    .view-daily-knowledge, .view-onboarding, .view-login
+  ) :is(.primary, .sd-btn-primary) {
+    min-height: 44px;
+  }
+}
+
+/* 动效偏好：关闭按压位移，只保留底边变化（不影响可读性） */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .page:is(
+    .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+    .view-shop, .view-skills, .view-video, .view-calendar,
+    .view-friends, .view-characters, .view-poster, .view-collection,
+    .view-daily-knowledge, .view-onboarding, .view-login
+  ) :is(.primary, .sd-btn-primary) {
+    transition: none;
+  }
+  .app-shell .page:is(
+    .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+    .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+    .view-friends, .view-characters, .view-poster, .view-collection,
+    .view-daily-knowledge, .view-onboarding, .view-login
+  ) :is(.primary, .sd-btn-primary):active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .20);
+  }
+}
+
+/* ==========================================================================
+   第 4 批（2026-10-20）：把同一套"交互语言"扩到自有按钮类
+   --------------------------------------------------------------------------
+   第 1 批只覆盖 `.primary / .sd-btn-primary`，线上探针实测商店页命中 0
+   （商店用 `.shp-buy / .shp-equip / .shp-gift-buy`），教师端也命中 0
+   （教师页是 `.page.teacher-page`，不在 `.view-*` 作用域内，主 CTA 走 `.tch-cta-*`）。
+   于是同一产品里又出现两种按钮手感：学员端主按钮"按得下去"，商店/教师端只有软糊阴影。
+
+   刻意保留的差异（守住原型保真，不做一刀切）：
+   · **轮廓不动**：商店按钮维持 999px 药丸、教师端维持各自圆角 —— 这些是与
+     「女王手机版-26商店装扮」「教师系列」高保真原型对齐过的外观，改成 16px 会推翻保真；
+   · **语义色不动**：橙渐变/薄荷渐变/教师三色渐变全部原样保留；
+   · **只统一交互语言**：4px 硬底边（中性 rgba(0,0,0,.20)，对任意饱和底色都成立）
+     取代软糊投影、按压下沉 3px 且底边收到 1px、hover 只提亮不上浮、字重 800、
+     触控高度不低于 44px。
+   特异度：商店用 `.view-shop .xxx`（0,2,0 > shop.css 的 0,1,0）；
+   教师端用 `main.page.teacher-page .xxx`（0,3,1 > 既有 0,3,0），不依赖 `.app-shell` 包裹。
+   ========================================================================== */
+
+.view-shop .shp-buy,
+.view-shop .shp-equip,
+.view-shop .shp-gift-buy,
+main.page.teacher-page .tch-cta-orange,
+main.page.teacher-page .tch-cta-purple,
+main.page.teacher-page .tch-cta-green,
+main.page.teacher-page .primary {
+  min-height: 44px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+.view-shop .shp-buy:hover:not(:disabled),
+.view-shop .shp-equip:hover:not(:disabled),
+.view-shop .shp-gift-buy:hover:not(:disabled),
+main.page.teacher-page .tch-cta-orange:hover:not(:disabled),
+main.page.teacher-page .tch-cta-purple:hover:not(:disabled),
+main.page.teacher-page .tch-cta-green:hover:not(:disabled),
+main.page.teacher-page .primary:hover:not(:disabled) {
+  transform: none;
+  filter: brightness(1.05);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+}
+
+.view-shop .shp-buy:active:not(:disabled),
+.view-shop .shp-equip:active:not(:disabled),
+.view-shop .shp-gift-buy:active:not(:disabled),
+main.page.teacher-page .tch-cta-orange:active:not(:disabled),
+main.page.teacher-page .tch-cta-purple:active:not(:disabled),
+main.page.teacher-page .tch-cta-green:active:not(:disabled),
+main.page.teacher-page .primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .20);
+}
+
+.view-shop .shp-buy:disabled,
+.view-shop .shp-equip:disabled,
+.view-shop .shp-gift-buy:disabled,
+main.page.teacher-page .tch-cta-orange:disabled,
+main.page.teacher-page .tch-cta-purple:disabled,
+main.page.teacher-page .tch-cta-green:disabled,
+main.page.teacher-page .primary:disabled {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .08);
+  filter: saturate(.55);
+}
+
+.view-shop :is(.shp-buy, .shp-equip, .shp-gift-buy):focus-visible,
+main.page.teacher-page :is(.tch-cta-orange, .tch-cta-purple, .tch-cta-green, .primary):focus-visible {
+  outline: 3px solid var(--brand-deep, #4a3d8f);
+  outline-offset: 3px;
+}
+
+/* 圆形图标工具钮与分段页签**不**套 CTA 语言（它们不是主行动，硬底边会显得笨重）：
+   .shp-stage-tool（圆形换装工具）/ .shp-tab（分类页签）/ .shp-points-ledger-toggle（文字开关） */
+
+@media (prefers-reduced-motion: reduce) {
+  .view-shop .shp-buy,
+  .view-shop .shp-equip,
+  .view-shop .shp-gift-buy,
+  main.page.teacher-page .tch-cta-orange,
+  main.page.teacher-page .tch-cta-purple,
+  main.page.teacher-page .tch-cta-green,
+  main.page.teacher-page .primary {
+    transition: none;
+  }
+  .view-shop :is(.shp-buy, .shp-equip, .shp-gift-buy):active:not(:disabled),
+  main.page.teacher-page :is(.tch-cta-orange, .tch-cta-purple, .tch-cta-green, .primary):active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .20);
+  }
+}
+
+/* 「积分不足」态修正（2026-10-20 线上探针发现）：
+   商店用 `.shp-buy.is-short` 类表达买不起（不是 :disabled 属性），
+   所以第 4 批的 :disabled 弱化规则漏掉了它 —— 买不起的按钮仍带满强度硬底边，
+   `.shp-equip.is-on`（已装备）同样是灰底语义态，一并压到弱化档。
+   看起来"能点"，与它灰底语义矛盾。这里把不足态压到与 disabled 同一档。
+   特异度 0,4,0 且置于文件末尾，压过上面的 :hover/:active 规则（悬停也不会变回强底边）。 */
+.view-shop :is(.shp-buy, .shp-equip, .shp-gift-buy).is-short,
+.view-shop :is(.shp-buy, .shp-equip, .shp-gift-buy).is-short:hover,
+.view-shop :is(.shp-buy, .shp-equip, .shp-gift-buy).is-short:active,
+/* 同理：`.shp-equip.is-on`（已装备）也是灰底语义态，不能带"能点"的强底边 */
+.view-shop .shp-equip.is-on,
+.view-shop .shp-equip.is-on:hover,
+.view-shop .shp-equip.is-on:active {
+  transform: none;
+  filter: saturate(.55);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .08);
+}
+
+/* ==========================================================================
+   第 5 批（2026-10-20 Wave 2 收口）：死选择器修复 —— 用真实类名补齐覆盖
+   --------------------------------------------------------------------------
+   第 1 批的 `.view-*` 清单里有 7 条永远命中不了的死选择器（逐页核实 TSX 根类名）：
+   · .view-friends      → 真身 `.friends-page`（无 view-* 前缀）
+   · .view-characters   → 真身是裸 `<main className="page">`（App.tsx:763），
+                          无专属类可锚定，本批**不补**（补了会误伤全部裸 page）
+   · .view-poster       → 真身 `.poster-page`（外加 .pbw 工作区）
+   · .view-collection   → 真身 `.collection-album`（无 page 类）
+   · .view-daily-knowledge → 真身 `.daily-knowledge-history`（section，无 page 类）
+   · .view-onboarding / .view-login → 类名真实存在，但 App.tsx 在 .app-shell **之外**
+                          提前 return（685 行一带），带 .app-shell 前缀的规则永不命中
+   另外 `.view-settings` / `.view-teacher-board` 真实存在却从没进过清单。
+
+   本块只补"能锚定且不误伤"的页面；交互语言与第 1 批完全一致
+   （48px 触控高、16px 圆角、15/800/.01em、4px 硬底边、按压下沉 3px）。
+   特异度说明：`.app-shell .friends-page .primary` = 0,3,0，与第 1 批同档；
+   onboarding/login 在壳外，无前缀即可。                                          */
+.app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary),
+.app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary),
+:is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary) {
+  min-height: 48px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+.app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary):hover:not(:disabled),
+.app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary):hover:not(:disabled),
+:is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary):hover:not(:disabled) {
+  transform: none;
+  filter: brightness(1.05);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .20);
+}
+
+.app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary):active:not(:disabled),
+.app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary):active:not(:disabled),
+:is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .20);
+}
+
+.app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary):disabled,
+.app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary):disabled,
+:is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary):disabled {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .08);
+  filter: saturate(.55);
+}
+
+.app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary):focus-visible,
+.app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary):focus-visible,
+:is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary):focus-visible {
+  outline: 3px solid var(--brand-deep, #4a3d8f);
+  outline-offset: 3px;
+}
+
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary),
+  .app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary),
+  :is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.friends-page, .poster-page, .import-page, .collection-album, .daily-knowledge-history) :is(.primary, .sd-btn-primary),
+  .app-shell .page:is(.view-settings, .view-teacher-board) :is(.primary, .sd-btn-primary),
+  :is(.view-onboarding, .view-login) :is(.primary, .sd-btn-primary) {
+    transition: none;
+  }
+}

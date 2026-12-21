@@ -1,0 +1,2780 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   练习中心 + 曲谱库 · 高保真重制(参考:女王手机版-07练习曲谱库 / 练吉他-练习曲谱库-桌面)
+   作用域:全部规则限定 .view-practice,不改全局 token。
+   设计 token(对齐全局 styles.css,取自参考图近似值):
+   · 标题 var(--ink-strong) / 次级 var(--text-muted) / 卡片描边 var(--border)（第九轮：去掉海军蓝/紫蓝系字面量）
+   · CTA 橙渐变统一走 var(--p-cta-grad)(主按钮/当前徽标/曲谱类型胶囊;不再跟随账号主题 --primary,避免跑出橙色系)
+   · 翠绿渐变 #45d98a→#1fb46a(开始) / 冰蓝渐变 #b3c5ff→#8ea6f8(暂停)
+   · 行动卡图标砖只用品牌三色:绿 --ui-secondary / 橙 --ui-accent / 天蓝 --ph-sky
+   · 卡片圆角 22px、内层 16px、软阴影走 --p-shadow-card 令牌
+   移动端优先:谱卡+计时+节拍器+音量拼成一整张白卡(07 原型单卡形态);
+   ≥1024px 切桌面双列(左:曲谱+入口,右栏:计时+节拍器+音量+曲谱库),
+   英雄区按桌面原型收成纯文字标题(无插画横幅)。
+   ────────────────────────────────────────────────────────────────────────── */
+
+.view-practice {
+  --ph-ink: var(--ui-text, var(--duo-ink-title));
+  --ph-ink-2: var(--ui-muted, var(--duo-n-6));
+  --ph-muted: var(--ui-muted, var(--duo-n-6));
+  --ph-faint: var(--ui-muted, var(--duo-n-6));
+  --ph-line: var(--ui-border, var(--duo-n-3));
+  --ph-card: var(--ui-surface, var(--duo-n-0));
+  --ph-coral-1: var(--ui-accent, var(--duo-flame-500));
+  --ph-coral-2: var(--ui-accent-strong, var(--duo-flame-800));
+  --ph-green-1: var(--ui-secondary, var(--duo-success-bright));
+  --ph-green-2: var(--ui-secondary, var(--duo-success));
+  --ph-blue-1: var(--ui-accent-soft, var(--duo-tint));
+  --ph-blue-2: var(--ui-accent, var(--duo-flame-500));
+  --ph-pink: var(--ui-accent, var(--duo-flame-500));
+  --ph-purple: var(--ui-accent, var(--duo-flame-500));
+  --ph-yellow: var(--ui-accent, var(--duo-warning-bright));
+  --ph-sky: var(--ui-accent, var(--duo-info));
+  --ph-sky-ink: var(--ui-accent-strong, var(--duo-info));
+  --ph-radius: var(--duo-radius-card, 16px);
+  --ph-shadow: var(--p-shadow-card, var(--duo-shadow-float));
+  /* 页面沿用统一浅蓝白底（契约锁字面量）；功能色只用于卡片和操作反馈。 */
+  margin: 0 auto;
+  padding: 20px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+  background: var(--ui-canvas, var(--duo-n-1));
+  min-height: 100dvh;
+}
+
+.view-practice.page > * + * { margin-top: 16px; }
+
+/* ── 英雄区:粉→紫→蓝渐变横幅 + 角色插画 ── */
+.view-practice .practice-hero.page-title {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 18px 18px 0;
+  min-height: 168px;
+  overflow: hidden;
+  border-radius: var(--ph-radius);
+  background: linear-gradient(120deg, #ffe7f1 0%, #efe6ff 48%, #dff0ff 100%);
+  box-shadow: var(--ph-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.view-practice .practice-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+}
+
+.view-practice .practice-hero-copy > p {
+  margin: 0 0 6px;
+  color: var(--ph-coral-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+.view-practice .practice-hero-copy > h1 {
+  margin: 0 0 8px;
+  color: var(--ph-ink);
+  font-family: inherit;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.view-practice .practice-hero-copy > span {
+  color: var(--ph-ink-2);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.view-practice .practice-hero-art {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  top: 0;
+  width: 46%;
+  pointer-events: none;
+}
+
+.view-practice .practice-hero-girl {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  height: 112%;
+  max-height: 190px;
+  filter: drop-shadow(0 8px 14px rgba(106, 86, 168, 0.22));
+}
+
+.view-practice .practice-hero-cat {
+  position: absolute;
+  left: 2%;
+  bottom: 8px;
+  width: 38%;
+  filter: drop-shadow(0 6px 10px rgba(106, 86, 168, 0.2));
+}
+
+.view-practice .practice-hero-bubble {
+  position: absolute;
+  top: 12px;
+  right: 4%;
+  padding: 7px 14px;
+  border-radius: 999px 999px 999px 4px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ph-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(106, 86, 168, 0.16);
+  transform: rotate(-3deg);
+}
+
+/* ── 引导条:白卡圆角,融进绘本底色 ── */
+.view-practice .sd-guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--ph-line);
+  border-radius: 18px;
+  background: var(--ph-card);
+  box-shadow: var(--ph-shadow);
+}
+
+.view-practice .sd-guide-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #f4f1fb;
+  flex: 0 0 auto;
+}
+
+.view-practice .sd-guide-text {
+  color: var(--ph-ink-2);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.view-practice .sd-guide-text b { color: var(--ph-ink); margin-right: 6px; }
+
+/* ── 提示条 ── */
+.view-practice .notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--ui-accent-soft, var(--duo-tint));
+  border-radius: 14px;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ── 布局:移动端单列(当前曲谱卡与计时卡上下无缝拼接) ──
+   显式 minmax(0,1fr):grid 单项默认 min-width:auto,曲谱大图等 min-content
+   会把单轨撑出横向溢出(320px 实测 517px);轨道 min 归零 + 子项 min-width:0 收敛 */
+.view-practice .practice-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.view-practice .practice-primary { display: contents; }
+.view-practice .practice-layout > section { margin-bottom: 16px; min-width: 0; }
+.view-practice .practice-sidebar { display: contents; }
+
+.view-practice .practice-now-card,
+.view-practice .practice-timer-card,
+.view-practice .practice-library {
+  background: var(--ph-card);
+  border: 1px solid var(--ph-line);
+  box-shadow: var(--ph-shadow);
+}
+
+/* 移动端:曲谱卡与计时卡拼成一整张白卡(参考图形态) */
+.view-practice .practice-now-card {
+  border-radius: var(--ph-radius) var(--ph-radius) 0 0;
+  padding: 18px 16px 14px;
+  margin-bottom: 0;
+}
+
+.view-practice .practice-timer-card {
+  position: relative;
+  border-radius: 0;
+  border-top: none;
+  padding: 12px 16px 18px;
+  margin-bottom: 0;
+}
+
+/* 旧版 stardew.css 仍为全局 .practice-timer 提供棕色粗边和羊皮纸底。
+   新练习页由外层白卡负责分组，计时器本体保持干净，避免卡中再套一张旧主题卡。 */
+.view-practice .practice-timer {
+  margin: 10px 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── 当前曲谱卡:头部 ──
+   真实数据曲名可达 12 字、技巧行可达 4 项(探针:盒 161x17 / 内容 374x17)。
+   移动端不再让缩略图 + 工具组把标题列压成 161px:允许整组换行,
+   标题列拿到「卡宽 - 缩略图」的完整宽度,工具组折到下一行右对齐。 */
+.view-practice .practice-now-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.view-practice .practice-now-guitar {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.view-practice .practice-now-heading {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* 曲名行:曲名 + 类型胶囊并排(对照原型标题旁的等级/类型 pill;类型由真实数据决定);
+   窄屏允许胶囊折到曲名下方,避免挤压溢出 */
+.view-practice .practice-piece-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.view-practice .practice-piece-title {
+  color: var(--ph-ink);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  /* 真实曲名(含用户自命名谱)最长约 12 字,单行 nowrap 会在手机/pad 被截成
+     一个词(探针:盒 157x29 / 内容 185x29)。改为按词换行,最多两行;
+     两行装不下的极端长名由 title 提示承载(JSX 已挂 title={piece.title})。
+     flex 子项显式 min-width:0 + max-width:100%,否则标题行会把类型胶囊挤出盒宽。 */
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.view-practice .practice-piece-meta {
+  color: var(--ph-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  /* 「已练习 … · 技巧：…」是最长约 20 字的信息行,必须整行可读:
+     取消 nowrap 截断,允许折行(移动端标题列已获得整卡宽度)。 */
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 工具按钮组:移动端只显示「更换曲谱」文字链;桌面端显示整组。
+   margin-left:auto 让它在与标题同行时贴右,在窄屏折到独立一行时仍右对齐;
+   自身允许内部折行,避免四个桌面键把标题列压窄。 */
+.view-practice .practice-now-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.view-practice .practice-tool-desktop { display: none; }
+
+.view-practice .practice-tool-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.view-practice .practice-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 2px 6px 8px;
+  color: var(--ph-muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.view-practice .practice-change-icon { display: none; }
+
+/* 曲谱类型胶囊(标题旁)+ 放大提示行 */
+.view-practice .practice-now-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+  flex-wrap: wrap;
+}
+
+.view-practice .practice-kind-pill {
+  flex: 0 0 auto;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148, #fe5b22));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 12px rgba(254, 106, 46, 0.32);
+}
+
+.view-practice .practice-zoom-tip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ph-faint);
+  font-size: 12px;
+}
+
+/* 曲谱大图(可点击放大) */
+.view-practice .practice-score-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--ph-line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: none;
+  cursor: zoom-in;
+}
+
+/* 曲谱大图(可点击放大):cover 铺满卡宽、顶部锚定——曲名与首段谱线永远完整露出,
+   竖版原谱只裁底部余白/后段,完整原图仍由沉浸查看器承载(交互不变) */
+.view-practice .practice-score-thumb img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+}
+
+/* 内置示例是带大页边的整页扫描图;预览窗口从页边下方起裁,直接露出首段谱线。
+   用户上传图片/PDF 走上一规则的顶部锚定;点击后都仍查看完整原图。 */
+.view-practice .practice-score-thumb.is-seeded-example img {
+  height: 300px;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.view-practice .practice-score-thumb .practice-score-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  color: var(--ph-faint);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.view-practice .practice-score-example {
+  min-height: 180px;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  color: var(--ph-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.view-practice .practice-score-example svg { margin: 0 auto; color: var(--ph-orange); }
+.view-practice .practice-score-example span { max-width: 32rem; color: var(--ph-muted); font-size: 13px; line-height: 1.55; }
+
+.score-zoom-recovery {
+  display: grid;
+  gap: 14px;
+  width: min(520px, calc(100vw - 32px));
+  padding: 28px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ph-ink);
+  text-align: center;
+}
+
+.score-zoom-recovery b { font-size: 20px; }
+.score-zoom-recovery p { margin: 0; color: var(--ph-muted); line-height: 1.7; }
+.score-zoom-recovery .sd-btn { justify-self: center; min-height: 44px; }
+
+.view-practice .practice-score-zoom-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(35, 32, 82, 0.72);
+  color: #fff;
+  font-size: 11.5px;
+}
+
+.view-practice .practice-score-empty {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 236px;
+  overflow: hidden;
+  border: 1px solid var(--ph-line);
+  border-radius: 18px;
+  background: #f7fbff;
+}
+
+.view-practice .practice-score-empty-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.view-practice .practice-score-empty-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: min(54%, 330px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 24px;
+}
+
+.view-practice .practice-score-empty-copy b {
+  color: var(--ph-ink);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.view-practice .practice-score-empty p {
+  margin: 0;
+  color: var(--ph-ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.view-practice .practice-score-empty .primary {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* 读取失败态:无插画,文案与重试按钮居中,避免沿用空态 54% 左对齐留下大片空白 */
+.view-practice .practice-score-error .practice-score-empty-copy {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  align-items: center;
+  text-align: center;
+}
+
+/* ── 练习计时卡 ── */
+.view-practice .practice-timer-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-practice .practice-timer-card-head h2 {
+  margin: 0;
+  color: var(--ph-ink);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.view-practice .practice-history-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px 2px 4px 8px;
+  border: none;
+  background: none;
+  color: var(--ph-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.view-practice .practice-timer-metronome {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(106, 86, 168, 0.18));
+}
+
+/* stardew.css 同名全局规则带 justify-content:space-between,显式改回左对齐 */
+.view-practice .practice-timer-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 2px 0 6px;
+}
+
+.view-practice .practice-timer-display b {
+  color: var(--ph-ink);
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-practice .practice-timer-display small {
+  color: var(--ph-muted);
+  font-size: 12px;
+}
+
+/* stardew.css 同名全局规则带木质描边,这里显式去掉,保持无边框软影纪律 */
+.view-practice .practice-timer-track {
+  height: 8px;
+  border: none;
+  border-radius: 999px;
+  background: #f0edf8;
+  overflow: hidden;
+}
+
+.view-practice .practice-timer-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ph-green-1), var(--ph-green-2));
+  transition: width 0.4s ease;
+}
+
+.view-practice .practice-timer-today {
+  margin: 8px 0 12px;
+}
+
+.view-practice .practice-timer-today small {
+  color: var(--ph-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 计时冒险：真实计时状态上的纯展示层。文字和操作始终在人物/装饰之上。
+   底色按原型纪律用 --p-tint-* 浅 tint 卡(无边框+软阴影),不再用强渐变背景。 */
+.view-practice .practice-adventure-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  grid-template-areas: "copy scene" "progress progress";
+  min-height: 182px;
+  margin: 12px 0 18px;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: var(--ui-accent-soft, #FFF3E4);
+  box-shadow: var(--ph-shadow);
+  isolation: isolate;
+}
+
+.view-practice .practice-adventure-copy { grid-area: copy; position: relative; z-index: 3; min-width: 0; }
+.view-practice .practice-adventure-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted, #666B73);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.view-practice .practice-adventure-copy > b {
+  display: block;
+  margin-top: 7px;
+  color: var(--ph-ink);
+  font-size: 18px;
+  line-height: 1.25;
+}
+.view-practice .practice-adventure-copy p {
+  max-width: 24em;
+  margin: 6px 0 0;
+  color: var(--ph-ink-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* scene 仍裁切装饰来保护文案，但角色本身与运动包络必须完整落在内部。
+   132 = 104px 角色 + 12px 脚下留白 + 16px 顶部留白；左右各留 12px
+   容纳最宽的 ±5deg 转身与 5px 横移，不再用负 bottom 把脚藏在边界外。 */
+.view-practice .practice-adventure-scene {
+  grid-area: scene;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 132px;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+}
+/* 事件场景插画(2026-10-03):满幅垫底柔和呈现,角色立绘在上方 */
+.view-practice .practice-adventure-scene-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.view-practice .practice-adventure-scene.has-art .practice-adventure-scene-art { opacity: 0.9; }
+/* 有场景插画时,旧的 CSS 圆斑/事件图形退场 */
+.view-practice .practice-adventure-scene.has-art .practice-adventure-orb,
+.view-practice .practice-adventure-scene.has-art .practice-adventure-encounter { display: none; }
+.view-practice .practice-adventure-scene.has-art .practice-adventure-character { z-index: 1; }
+.view-practice .practice-adventure-character {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 12px;
+  width: min(88px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  height: 104px;
+  max-height: calc(100% - 28px);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 4px rgba(58, 50, 107, 0.16));
+  transform-origin: 50% 50%;
+}
+.view-practice .practice-adventure-encounter {
+  position: absolute;
+  z-index: 2;
+  right: 74px;
+  bottom: 10px;
+  width: 34px;
+  height: 34px;
+  border: 4px solid rgba(255,255,255,.9);
+  border-radius: 50% 50% 45% 55%;
+  background: linear-gradient(145deg, #ffd15c, #ff8d71);
+  box-shadow: 0 7px 16px rgba(104, 75, 167, 0.2);
+}
+.view-practice .practice-adventure-monster .practice-adventure-encounter { border-radius: 52% 48% 44% 56%; background: linear-gradient(145deg, #8add9d, #4cafa4); }
+.view-practice .practice-adventure-sprite .practice-adventure-encounter,
+.view-practice .practice-adventure-stars .practice-adventure-encounter,
+.view-practice .practice-adventure-star-note .practice-adventure-encounter { clip-path: polygon(50% 0,61% 35%,98% 36%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 36%,39% 35%); border: 0; background: linear-gradient(145deg, #fff18c, #ffae45); }
+.view-practice .practice-adventure-map .practice-adventure-encounter { border-radius: 5px; background: #f6d990; transform: rotate(-8deg); }
+.view-practice .practice-adventure-orb { position: absolute; z-index: 0; border-radius: 50%; filter: blur(1px); opacity: .7; }
+.view-practice .practice-adventure-orb-one { width: 60px; height: 60px; right: 5px; top: 2px; background: rgba(125, 204, 255, .42); }
+.view-practice .practice-adventure-orb-two { width: 30px; height: 30px; right: 77px; top: 23px; background: rgba(255, 214, 92, .46); }
+
+.view-practice .practice-adventure-progress { grid-area: progress; position: relative; z-index: 4; margin-top: 10px; }
+.view-practice .practice-adventure-progress-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #725cc0; }
+.view-practice .practice-adventure-progress-label b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.view-practice .practice-adventure-progress-label small { color: var(--ph-ink-2); font-size: 10.5px; }
+.view-practice .practice-adventure-rail { display: block; height: 7px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.86); }
+.view-practice .practice-adventure-rail i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #54d692, #55bfea, #9b72ef); transition: width .4s ease; }
+.view-practice .practice-adventure-nodes { display: flex; justify-content: space-between; margin: -9px 1px 0; }
+.view-practice .practice-adventure-nodes i { z-index: 1; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #d8d6e9; box-shadow: 0 1px 4px rgba(50,42,93,.16); }
+.view-practice .practice-adventure-nodes i.is-passed { background: #7c70e1; box-shadow: 0 0 0 3px rgba(124,112,225,.14); }
+.view-practice .practice-adventure-nodes i.is-current { background: #ff9b50; box-shadow: 0 0 0 4px rgba(255,155,80,.18); transform: scale(1.14); animation: practice-adventure-current 1.8s ease-in-out infinite; }
+
+.view-practice .practice-adventure-card.is-running .practice-adventure-character { animation: practice-adventure-bob 2.2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running .practice-adventure-encounter { animation: practice-adventure-spark 1.5s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-complete { background: var(--p-tint-cream, #fef7ea); }
+
+@keyframes practice-adventure-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes practice-adventure-spark { 0%,100% { transform: scale(.92) rotate(-4deg); } 50% { transform: scale(1.08) rotate(4deg); } }
+@keyframes practice-adventure-current { 50% { box-shadow: 0 0 0 7px rgba(255,155,80,.1); transform: scale(1.25); } }
+
+/* 每个节点都有自己的轻量动作；角色仍来自当前账号已批准素材，动画只改变
+   transform/opacity，不会把人物推入文案安全区。没有生成图时这些 CSS 动作
+   仍然提供游戏反馈，生成图就绪后自动复用同一套节点。 */
+.view-practice .practice-adventure-card.is-running.practice-adventure-forest .practice-adventure-character { animation: practice-adventure-wave 2.4s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-map .practice-adventure-character { animation: practice-adventure-look 2.6s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-treasure .practice-adventure-character { animation: practice-adventure-dig 1.7s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-monster .practice-adventure-character { animation: practice-adventure-startle 2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-sprite .practice-adventure-character { animation: practice-adventure-float 2.2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-star-note .practice-adventure-character { animation: practice-adventure-strum 1.8s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-rainbow .practice-adventure-character { animation: practice-adventure-spin 2.8s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-campfire .practice-adventure-character { animation: practice-adventure-rest 3.2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-gate .practice-adventure-character { animation: practice-adventure-step 2.1s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-companion .practice-adventure-character { animation: practice-adventure-high-five 2.3s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-stars .practice-adventure-character { animation: practice-adventure-bounce 2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-finish .practice-adventure-character { animation: practice-adventure-celebrate 1.6s ease-in-out infinite; }
+
+.view-practice .practice-adventure-card.is-running.practice-adventure-map .practice-adventure-encounter,
+.view-practice .practice-adventure-card.is-running.practice-adventure-treasure .practice-adventure-encounter { animation: practice-adventure-pulse 1.2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-monster .practice-adventure-encounter { animation: practice-adventure-monster 1.4s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-rainbow .practice-adventure-encounter { animation: practice-adventure-rainbow 2s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-gate .practice-adventure-encounter { animation: practice-adventure-gate 1.5s ease-in-out infinite; }
+.view-practice .practice-adventure-card.is-running.practice-adventure-finish .practice-adventure-encounter { animation: practice-adventure-finish 1.1s ease-in-out infinite; }
+
+@keyframes practice-adventure-wave { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-4px); } 70% { transform: translateY(0); } }
+@keyframes practice-adventure-look { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+@keyframes practice-adventure-dig { 0%,100% { transform: translateY(0); } 45% { transform: translateY(4px); } 75% { transform: translateY(-6px); } }
+@keyframes practice-adventure-startle { 0%,100% { transform: translateX(0); } 18% { transform: translateX(-4px); } 35% { transform: translateX(4px); } 52% { transform: translateX(0); } }
+@keyframes practice-adventure-float { 0%,100% { transform: translateY(2px); } 50% { transform: translateY(-9px); } }
+@keyframes practice-adventure-strum { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes practice-adventure-spin { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-5px); } 75% { transform: translateY(0); } }
+@keyframes practice-adventure-rest { 0%,100% { transform: translateY(1px) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
+@keyframes practice-adventure-step { 0%,100% { transform: translateX(0); } 45% { transform: translateX(-4px); } 65% { transform: translateX(1px); } }
+@keyframes practice-adventure-high-five { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-7px); } 70% { transform: translateY(0); } }
+@keyframes practice-adventure-bounce { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-8px); } 60% { transform: translateY(0); } }
+@keyframes practice-adventure-celebrate { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-8px); } 70% { transform: translateY(-2px); } }
+@keyframes practice-adventure-pulse { 0%,100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes practice-adventure-monster { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+@keyframes practice-adventure-rainbow { 0%,100% { transform: translateY(1px) scaleX(.94); } 50% { transform: translateY(-4px) scaleX(1.04); } }
+@keyframes practice-adventure-gate { 0%,100% { transform: scaleY(.92); opacity: .75; } 50% { transform: scaleY(1.08); opacity: 1; } }
+@keyframes practice-adventure-finish { 0%,100% { transform: scale(.94) rotate(-4deg); } 50% { transform: scale(1.1) rotate(4deg); } }
+
+/* ── 练习进度反应彩蛋(规格 7.2 新增「练习进度」触发 + 7.3 数据规则):
+      反应卡叠加在冒险区上方(z-index 高于 copy 3 / progress 4),不拦截点击;
+      主角原地换成动作素材并播一次 stage-react-* 位移动画,1800–3000ms 后收起回静态;
+      动作素材未就绪时渲染层只给静态立绘+台词,不伪造动作图;
+      台词卡与展示台 .sd-stage-reaction-line 同源样式,最多两行。 ── */
+.view-practice .practice-adventure-reaction {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.view-practice .practice-adventure-reaction-line {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 2px solid var(--sd-wood-dark);
+  border-radius: 14px;
+  background: #fffbe8;
+  box-shadow: var(--sd-shadow-panel);
+  color: var(--ui-text, var(--duo-text-body));
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: stage-react-pop 0.35s ease-out;
+}
+
+/* 反应位移动画复用展示台 stage-react-* 关键帧(定义见 stardew.css);
+   选择器与节点循环动画同优先级且位置在后:反应期间覆盖循环动作,
+   收起后自动回到当前节点的循环动画。
+   2026-10-03:spin(转圈)按用户反馈移除,彩虹桥事件反应改用 wave。 */
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-jump { animation: stage-react-pop 0.45s ease-out, stage-react-jump 1.1s ease-in-out 0.5s; }
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-wave,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-highfive { animation: stage-react-pop 0.45s ease-out, stage-react-sway 1.3s ease-in-out 0.5s; }
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-hips,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-proud { animation: stage-react-pop 0.45s ease-out, stage-react-nod 1.2s ease-in-out 0.5s; }
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-heart { animation: stage-react-pop 0.45s ease-out, stage-react-pulse 1.2s ease-in-out 0.5s; }
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-surprised,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-shy,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-blink,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-guitar,
+.view-practice .practice-adventure-card.is-running .practice-adventure-character.stage-react-look { animation: stage-react-pop 0.45s ease-out, stage-react-bob 1.4s ease-in-out 0.5s; }
+
+/* 操作钮:移动端 = 参考图「结束(红) / 开始(绿大) / 重新(蓝)」圆形钮 + 下方文字 */
+.view-practice .practice-timer-actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 8px;
+}
+
+.view-practice .practice-timer-actions .sd-btn {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.view-practice .practice-timer-actions .sd-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.view-practice .practice-timer-stop { order: 1; justify-self: center; }
+.view-practice .practice-timer-toggle { order: 2; justify-self: center; }
+.view-practice .practice-timer-reset { order: 3; justify-self: center; }
+
+.view-practice .practice-ctl-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.view-practice .practice-timer-stop .practice-ctl-circle {
+  background: #ff4b4b;
+  box-shadow: 0 4px 0 #ea2b2b;
+}
+
+.view-practice .practice-timer-reset .practice-ctl-circle {
+  background: #1cb0f6;
+  box-shadow: 0 4px 0 #1899d6;
+}
+
+.view-practice .practice-timer-toggle .practice-ctl-circle {
+  width: 78px;
+  height: 78px;
+  transform: translateY(-12px);
+  background: #58cc02;
+  box-shadow: 0 4px 0 #58a700;
+}
+
+.view-practice .practice-timer-toggle.is-running .practice-ctl-circle {
+  background: #1cb0f6;
+  box-shadow: 0 4px 0 #1899d6;
+}
+
+.view-practice .practice-ctl-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ph-ink-2);
+  white-space: nowrap;
+}
+
+.view-practice .practice-timer-stop .practice-ctl-label { color: #f0616e; }
+.view-practice .practice-timer-toggle .practice-ctl-label { color: var(--ph-green-2); font-size: 12.5px; }
+.view-practice .practice-timer-toggle.is-running .practice-ctl-label { color: var(--ph-blue-2); }
+.view-practice .practice-timer-reset .practice-ctl-label { color: var(--ph-blue-2); }
+
+/* 打卡 / 去上传视频:整行宽胶囊 */
+.view-practice .practice-timer-done,
+.view-practice .practice-timer-video {
+  grid-column: 1 / -1;
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 8px !important;
+  min-height: 50px;
+  border-radius: 999px !important;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.view-practice .practice-timer-done {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148, #fe5b22)) !important;
+  box-shadow: 0 8px 18px rgba(255, 111, 97, 0.36) !important;
+}
+
+.view-practice .practice-timer-video {
+  background: linear-gradient(135deg, var(--ui-accent, #FF9F1C), var(--ui-accent-strong, var(--duo-accent-text))) !important;
+  box-shadow: 0 8px 18px rgba(155, 109, 255, 0.34) !important;
+}
+
+.view-practice .practice-done-note {
+  margin: 12px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e6f9f0;
+  color: #12b76a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 每日宝箱入口条:奶黄卡融入计时卡 */
+.view-practice .daily-chest-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #ffe9b8;
+  border-radius: 16px;
+  background: #fff6df;
+}
+
+.view-practice .daily-chest-entry-label {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a6d1f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.view-practice .daily-chest-open {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148, #fe5b22));
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(255, 111, 97, 0.32);
+}
+
+/* ── 节拍器 / 音量控制卡 ── */
+.view-practice .practice-metro-card,
+.view-practice .practice-volume-card {
+  background: var(--ph-card);
+  border: 1px solid var(--ph-line);
+  box-shadow: var(--ph-shadow);
+  border-radius: var(--ph-radius);
+  padding: 14px 16px 16px;
+}
+
+/* 移动端:谱卡+计时+节拍器+音量拼成一整张白卡(07 原型单卡形态),沿用曲谱卡↔计时卡的
+   堆叠模式(各段保阴影、去上边框,接缝 1px 来自上一段的底边框) */
+.view-practice .practice-metro-card {
+  border-radius: 0;
+  border-top: none;
+  margin-bottom: 0;
+}
+
+.view-practice .practice-volume-card {
+  display: block;
+  border-radius: 0 0 var(--ph-radius) var(--ph-radius);
+  border-top: none;
+}
+
+/* 节拍器装饰插画:仅桌面右栏展示(原型节拍器卡左侧小图),移动端隐藏 */
+.view-practice .practice-metro-art {
+  display: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(106, 86, 168, 0.18));
+}
+
+.view-practice .practice-metro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-practice .practice-metro-head > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ph-ink);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.view-practice .practice-metro-head > b svg { color: var(--ph-muted); }
+
+.view-practice .practice-metro-voice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  color: var(--ph-muted);
+  font-size: 12px;
+}
+.view-practice .practice-metro-voice select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ph-line);
+  border-radius: 10px;
+  background: var(--bg, #F7F8FA);
+  color: var(--ph-ink-2);
+  font: inherit;
+}
+.view-practice .practice-metro-voice small {
+  grid-column: 1 / -1;
+  line-height: 1.45;
+}
+
+.view-practice .practice-demo-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef1f8;
+  color: #9aa3bd;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.view-practice .practice-metro-meter {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg, #F7F8FA);
+  color: var(--ph-muted);
+  font-size: 12.5px;
+}
+
+.view-practice .practice-metro-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+/* ±圆钮与下方播放/试听图标键:浅底圆钮 + 软阴影(对照原型节拍器卡) */
+.view-practice .practice-metro-body button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  min-width: 46px;
+  flex: 0 0 46px;
+  height: 46px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f3fa;
+  color: var(--ph-ink-2);
+  box-shadow: 0 3px 10px rgba(106, 86, 168, 0.1);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.view-practice .practice-metro-body button:hover { background: #eef1f8; transform: translateY(-1px); }
+
+/* 播放键在播放中转为橙渐变实心,与整页 CTA 色系一致 */
+.view-practice .practice-metro-ctl-row button[aria-pressed="true"] {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148, #fe5b22));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(254, 106, 46, 0.3);
+}
+
+/* 大 BPM 数字居中:浅圆角盒托底,深海军蓝大数字 + BPM 小标(对照原型) */
+.view-practice .practice-metro-bpm {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 6px 18px 7px;
+  border-radius: 14px;
+  background: var(--bg, #F7F8FA);
+}
+
+.view-practice .practice-metro-bpm b {
+  color: var(--ph-ink);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-practice .practice-metro-bpm input {
+  width: 84px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ph-ink);
+  font: 900 30px/1.1 inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.view-practice .practice-metro-bpm small {
+  color: var(--ph-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.view-practice .practice-metro-beats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 18px;
+  margin: 8px 0 2px;
+}
+
+.view-practice .practice-metro-beat {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #dbe1ef;
+  box-shadow: inset 0 0 0 1px rgba(93, 107, 145, .08);
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.view-practice .practice-metro-beat.is-accent { width: 11px; height: 11px; }
+.view-practice .practice-metro-beat.is-active {
+  background: var(--ph-orange, #ff6b32);
+  box-shadow: 0 0 0 4px rgba(255, 107, 50, .14);
+  transform: scale(1.15);
+}
+
+.view-practice .practice-volume-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.view-practice .practice-volume-icon { color: var(--ph-muted); flex: 0 0 auto; }
+
+/* 音量控制(对照原型):喇叭纯图标 + 橙色滑杆 + 右侧百分比;图标钮保留 44px 触控区 */
+.view-practice .practice-metro-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--ph-ink-2);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.view-practice .practice-metro-mute:hover { background: #f1f3fa; }
+
+.view-practice .practice-volume-body input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  accent-color: #ff7a45;
+  cursor: pointer;
+}
+
+.view-practice .practice-volume-val {
+  color: var(--ph-muted);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 功能入口卡:移动单列 / 768–1023 两列(第三卡整行) / ≥1024 三等宽并排;
+     浅彩底 + 实心图标块 + 右箭头 ── */
+.view-practice .practice-action-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* stardew.css 的同名全局规则会漏入 flex-direction:column 与 align-items:flex-start,
+   这里显式固定为横向行(图标左/文字中/箭头右),网格 stretch 保证等高 */
+.view-practice .practice-action-card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+  box-shadow: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.view-practice .practice-action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(106, 86, 168, 0.14);
+}
+
+.view-practice .practice-action-card:active { transform: translateY(0); }
+
+.view-practice .practice-action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+/* stardew.css 的 .practice-action-card svg 会直改图标颜色,这里锁回继承图标块的白色 */
+.view-practice .practice-action-icon svg { color: inherit; }
+
+.view-practice .practice-action-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.view-practice .practice-action-text b {
+  color: var(--ph-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.view-practice .practice-action-text span {
+  color: var(--ph-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.view-practice .practice-action-chevron { flex: 0 0 auto; }
+
+.view-practice .practice-action-card.tint-green { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-green .practice-action-icon { background: var(--ui-secondary, #247C42); }
+.view-practice .practice-action-card.tint-green .practice-action-chevron { color: var(--ui-secondary, #247C42); }
+
+.view-practice .practice-action-card.tint-purple { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-purple .practice-action-icon { background: var(--ui-accent, #FF9F1C); }
+.view-practice .practice-action-card.tint-purple .practice-action-chevron { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+
+.view-practice .practice-action-card.tint-pink { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-pink .practice-action-icon { background: var(--ph-sky, #59C7F5); }
+.view-practice .practice-action-card.tint-pink .practice-action-chevron { color: var(--ph-sky-ink, #1E7EA8); }
+
+.view-practice .practice-action-card.tint-cream { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-cream .practice-action-icon { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-practice .practice-action-card.tint-cream .practice-action-chevron { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+
+/* ── 加油胖哒立绘:仅桌面左栏空白区装饰(参考桌面练习页左下角),手机端不显示 ── */
+.view-practice .practice-cheer { display: none; }
+
+/* ── 我的曲谱库 ── */
+.view-practice .practice-library {
+  border-radius: var(--ph-radius);
+  padding: 18px 16px;
+  /* 「曲谱库」工具按钮走 scrollIntoView({block:'start'}),
+     ≥1024 顶栏 sticky(--topbar-h),不加滚动外边距会把库标题和首张 chip
+     停在顶栏底下(探针 practice 路由 top-obscured 的同源交互)。 */
+  scroll-margin-top: calc(var(--topbar-h, 78px) + 16px);
+}
+
+.view-practice .practice-library-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-practice .practice-library-head h2 {
+  margin: 0;
+  color: var(--ph-ink);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.view-practice .practice-library-actions {
+  margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-practice .practice-library-actions small {
+  color: var(--ph-faint);
+  font-size: 11.5px;
+}
+
+.view-practice .practice-library-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--ph-line);
+  border-radius: 12px;
+  background: var(--ph-paper, #fff);
+  color: var(--ph-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.view-practice .practice-library-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 4px 2px 4px 8px;
+  border: none;
+  background: none;
+  color: var(--ph-muted);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* 纵向列表(原型为曲目列表)。stardew.css 同名全局规则带 flex-wrap:wrap,
+   列向 + wrap + 桌面 max-height 会把曲目排成横向多列溢出,这里显式 nowrap。
+   stardew 还在 ≤640 漏入 overflow-x:auto(会把 overflow-y 一并算成 auto,
+   形成隐形裁切),这里显式 visible 归零;桌面块再按需恢复纵向滚动。 */
+.view-practice .practice-library-list {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow: visible;
+  max-height: none;
+}
+
+/* stardew.css 旧羊皮纸 chip chrome(边框/底色/硬阴影)一并归零,视觉由主按钮承载。
+   关键修复:stardew 在 chip 上带 overflow:hidden,而本行是桌面右栏
+   `.practice-library-list { max-height }` 列向 flex 的子项 —— overflow 非 visible
+   会让自动最小尺寸归零,4 张 chip 被压到 40px(内容 64px),内部
+   「切换曲谱」主按钮 + 删除按钮两个控件一起被裁(探针 ctl=2)。
+   这里显式 overflow:visible + 不收缩,chip 高度回到按内容撑开。 */
+.view-practice .practice-library-chip,
+.view-practice .practice-library-chip.is-current {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  gap: 8px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  min-width: 0;
+}
+
+/* 曲目主按钮:缩略吉他 + 曲名/时长/技巧 + 右侧箭头;
+   stardew.css 同名全局规则会漏入 flex-direction:column,这里显式固定横向。
+   高度只用 min-height 兜底 44px 触控线,实际卡高由内容(可折行的曲名/技巧)撑开。 */
+.view-practice .practice-library-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  height: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--ph-line);
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.view-practice .practice-library-main:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(106, 86, 168, 0.12);
+}
+
+.view-practice .practice-library-main:disabled { cursor: default; opacity: 1; }
+.view-practice .practice-library-main:disabled .practice-library-thumb { opacity: .48; }
+
+.view-practice .practice-library-chip.is-current .practice-library-main {
+  border-color: #dfe6ff;
+  background: linear-gradient(135deg, #edf3ff, #f5efff);
+}
+
+.view-practice .practice-library-thumb {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+/* 文本块:曲名 / 时长或当前徽标 / 技巧行 —— 纵向单列堆叠。
+   旧版是 `minmax(0,1fr) auto` 两列 + 每行 nowrap:右列 nowrap 的「已练习 0 分钟」
+   把左列压到 50–105px,曲名与技巧双双被裁(探针:曲名 99/178、技巧 99/209)。
+   单列堆叠把整块宽度还给曲名和技巧行,chip 高度按内容撑开。 */
+.view-practice .practice-library-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-content: center;
+  row-gap: 3px;
+}
+
+.view-practice .practice-library-text b {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ph-ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-practice .practice-library-text > small:not(.practice-library-tech) {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ph-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-practice .practice-library-text > small.practice-library-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148, #fe5b22));
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(255, 111, 97, 0.3);
+}
+
+.view-practice .practice-library-tech {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ph-faint);
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-practice .practice-library-chevron {
+  flex: 0 0 auto;
+  color: var(--ph-faint);
+}
+
+.view-practice .practice-library-delete {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  align-self: center;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-soft, #F0F1F3);
+  color: var(--text-muted, #666B73);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.view-practice .practice-library-delete.is-confirm {
+  background: var(--danger, #C73C46);
+  color: #fff;
+}
+
+/* ── 320–380px 窄屏微调:不横向溢出、触控仍 ≥44px ── */
+@media (max-width: 380px) {
+  /* 320px 下给标题多留一格宽度，避免「看着谱，练起 / 来」孤字换行。 */
+  .view-practice .practice-hero-copy { max-width: 63%; }
+  .view-practice .practice-hero-art { width: 35%; }
+  .view-practice .practice-hero-copy > h1 { font-size: 22px; }
+  .view-practice .practice-hero-bubble { font-size: 11.5px; padding: 6px 12px; }
+  .view-practice .practice-timer-display b { font-size: 38px; }
+  .view-practice .practice-ctl-circle { width: 52px; height: 52px; }
+  .view-practice .practice-timer-toggle .practice-ctl-circle { width: 68px; height: 68px; }
+  .view-practice .practice-library-thumb { width: 44px; height: 44px; }
+  .view-practice .practice-action-text b { font-size: 12.5px; }
+  .view-practice .practice-kind-pill { padding: 4px 10px; font-size: 12px; }
+  .view-practice .practice-piece-title { font-size: 19px; }
+  .view-practice .practice-now-head { align-items: flex-start; }
+  .view-practice .practice-now-guitar { width: 46px; height: 46px; }
+  /* Keep the compact icon-only affordance a real 44px touch target.  The
+     previous 2px padding let the flex item shrink to the 26px chevron width. */
+  .view-practice .practice-change-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  .view-practice .practice-change-btn .practice-change-chevron { width: 20px; height: 20px; }
+  /* 曲谱库文本块已是单列堆叠(基础块),320px 只需再收一档内边距,
+     保证曲名/技巧行按宽度自然换行,不再靠 nowrap 截断。 */
+  .view-practice .practice-library-main { gap: 10px; padding: 10px 12px; }
+  .view-practice .practice-adventure-card { grid-template-columns: minmax(0, 1fr) 88px; padding-inline: 13px; }
+  .view-practice .practice-adventure-character { width: 84px; height: 104px; }
+  .view-practice .practice-adventure-encounter { right: 58px; }
+}
+
+/* 手机英雄图只作右下角陪练装饰。原本让立绘占满整张卡，会压住标题和说明；
+   保留角色陪伴感，但把文案区和角色区明确分开。 */
+@media (max-width: 767px) {
+  /* 当前谱卡头部三档重排:陪练吉他 + 标题块占第一行,工具组(更换曲谱)折到
+     第二行右对齐。基础块的 flex-wrap 在 320px 会让「吉他/标题/工具」拆成三行,
+     这里显式两行网格:标题列拿到 卡宽-缩略图 的全部宽度(320px 下 198px,
+     390px 下 256px),曲名/技巧行只折一次就完整可读。 */
+  .view-practice .practice-now-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 4px;
+  }
+  .view-practice .practice-now-guitar { grid-area: 1 / 1; }
+  .view-practice .practice-now-heading { grid-area: 1 / 2; }
+  .view-practice .practice-now-tools { grid-area: 2 / 1 / 3 / 3; }
+
+  /* 长曲名最多显示两行；单行省略会把 390px 下的真实曲名截成一个词。 */
+  .view-practice .practice-piece-title {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .view-practice .practice-hero-copy { max-width: 60%; }
+  .view-practice .practice-hero-art {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 38%;
+    height: 52%;
+  }
+  .view-practice .practice-hero-girl {
+    right: 4px;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  .view-practice .practice-hero-bubble { display: none; }
+}
+
+/* max-width:767px 的通用规则在文件顺序上晚于窄屏微调；再收一次 320px 的安全区，
+   让标题完整显示，同时给角色保留独立区域，避免孤立换行或图片压字。 */
+@media (max-width: 380px) {
+  .view-practice .practice-hero-copy { max-width: 66%; }
+  .view-practice .practice-hero-art { width: 34%; }
+}
+
+/* 平板 Hero 仍是通栏展示，但文案与立绘必须各自占据明确安全区。 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-practice .practice-hero-copy { max-width: 54%; }
+  .view-practice .practice-hero-art { width: 40%; }
+}
+
+/* ── ≥1024px 桌面:左(曲谱+入口) 右栏(计时+曲谱库) ── */
+@media (min-width: 1024px) {
+  .view-practice {
+    margin: 0 auto;
+    padding: 28px 28px 96px;
+  }
+
+  /* 英雄区:对照桌面原型收成纯文字标题(无插画横幅;插画英雄区仅移动/平板) */
+  .view-practice .practice-hero.page-title {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .view-practice .practice-hero-copy { max-width: none; }
+  .view-practice .practice-hero-copy > h1 { font-size: 36px; }
+  .view-practice .practice-hero-copy > span { font-size: 14px; }
+  .view-practice .practice-hero-art { display: none; }
+
+  .view-practice .practice-layout {
+    grid-template-columns: minmax(0, 1fr) 356px;
+    grid-template-areas: "primary sidebar";
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .view-practice .practice-primary {
+    grid-area: primary;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .view-practice .practice-layout > section { margin-bottom: 0; }
+
+  .view-practice .practice-sidebar {
+    grid-area: sidebar;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    /* 右栏与左栏底边对齐:容器拉满栅格行高,末尾曲谱库卡吸收余高(实测右栏曾短 97px) */
+    align-self: stretch;
+  }
+
+  .view-practice .practice-now-card {
+    border-radius: var(--ph-radius);
+    padding: 24px 26px;
+  }
+
+  .view-practice .practice-timer-card {
+    border-radius: var(--ph-radius);
+    border-top: 1px solid var(--ph-line);
+    padding: 16px 20px 18px;
+  }
+
+  /* 2026-10-21 收口(图片8):三卡三等宽并排,网格 stretch 保证等高 */
+  .view-practice .practice-action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-content: start;
+    align-items: stretch;
+  }
+
+  /* 右栏:节拍器/音量恢复独立白卡(移动端为合并段)
+     2026-10-21 第 5 轮：音量卡只有一行滑杆、独立成卡显得空；
+     与节拍器卡合并为一张卡（共用上圆角/接缝），减少一张碎卡。 */
+  .view-practice .practice-metro-card {
+    border-radius: var(--ph-radius) var(--ph-radius) 0 0;
+    border-top: 1px solid var(--ph-line);
+    box-shadow: var(--ph-shadow);
+  }
+
+  .view-practice .practice-metro-card { padding: 14px 20px 12px; }
+  .view-practice .practice-volume-card {
+    display: block;
+    padding: 10px 20px 14px;
+    border-radius: 0 0 var(--ph-radius) var(--ph-radius);
+    border-top: 0;
+    box-shadow: none;
+    margin-top: -1px;
+    background: var(--ph-card);
+    border: 1px solid var(--ph-line);
+    border-top-color: transparent;
+  }
+
+  /* 节拍器卡左侧装饰插画(对照桌面原型);行留左 padding 避免与 − 钮相碰 */
+  .view-practice .practice-metro-bpm-row { position: relative; padding-left: 58px; }
+  .view-practice .practice-metro-art {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    transform: translateY(-50%);
+  }
+
+  .view-practice .practice-library {
+    padding: 16px 20px;
+    /* 右栏末尾卡:吸收侧栏余高,使右栏底边与左栏主卡对齐(列表内容仍顶部对齐) */
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* 曲谱卡头部:隐藏吉他缩略(大图就在下方),曲名放大,右侧整组工具按钮 */
+  .view-practice .practice-now-guitar { display: none; }
+  .view-practice .practice-piece-title { font-size: 27px; }
+  .view-practice .practice-piece-meta { font-size: 13px; }
+
+  .view-practice .practice-now-tools { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .view-practice .practice-tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 78px;
+    min-height: 72px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    /* 与 duo-final 一致：白面 + 2px 描边 + 4px 硬底边（多邻国次按钮配方），
+       不再用淡紫底 —— 练习页曾是全站唯一一处紫色元件，破坏主色一致性。 */
+    border: 2px solid var(--dj-swan, #e5e5e5);
+    background: var(--dj-snow, #fff);
+    box-shadow: 0 4px 0 var(--dj-swan, #e5e5e5);
+    color: var(--dj-text, #3c3c3c);
+    font-size: 12.5px;
+    font-weight: 800;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .view-practice .practice-tool-btn > svg { color: var(--dj-green, #d14300); }
+  .view-practice .practice-tool-btn:hover { background: var(--dj-polar, #f7f7f7); }
+  .view-practice .practice-tool-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--dj-swan, #e5e5e5);
+  }
+
+  .view-practice .practice-tool-desktop { display: flex; }
+
+  .view-practice .practice-change-icon { display: block; }
+  .view-practice .practice-change-chevron { display: none; }
+
+  .view-practice .practice-change-btn {
+    color: var(--ph-ink-2);
+    padding: 10px 12px;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: normal;
+  }
+
+  .view-practice .practice-now-tabs { margin: 18px 0 12px; }
+  .view-practice .practice-score-thumb img { max-height: 520px; }
+  .view-practice .practice-score-thumb.is-seeded-example img { height: 520px; }
+
+  /* 计时卡:大数字 + 宽胶囊按钮(参考桌面右栏) */
+  .view-practice .practice-timer-card-head h2 { font-size: 18px; }
+
+  .view-practice .practice-timer-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 10px 0 10px;
+  }
+
+  .view-practice .practice-timer-display b { font-size: 50px; }
+
+  .view-practice .practice-adventure-card {
+    grid-template-columns: minmax(0, 1fr) 102px;
+    min-height: 176px;
+    margin-bottom: 14px;
+    padding: 14px;
+  }
+
+  .view-practice .practice-adventure-copy > b { font-size: 17px; }
+
+  .view-practice .practice-timer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .view-practice .practice-timer-actions .sd-btn {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .view-practice .practice-timer-reset,
+  .view-practice .practice-timer-done,
+  .view-practice .practice-timer-video {
+    grid-column: 1 / -1;
+  }
+
+  .view-practice .practice-ctl-circle {
+    width: auto;
+    height: auto;
+    background: none !important;
+    box-shadow: none !important;
+    margin-top: 0;
+    color: inherit;
+  }
+
+  .view-practice .practice-timer-toggle .practice-ctl-circle { width: auto; height: auto; transform: none; }
+
+  .view-practice .practice-ctl-label { font-size: 15px; font-weight: 800; color: inherit; }
+
+  .view-practice .practice-timer-toggle {
+    /* 主题化：原先写死多邻国绿 #58cc02，换主题也压不过去 */
+    background: var(--ui-accent, #58CC02) !important;
+    color: var(--ui-on-accent, #FFFFFF);
+    box-shadow: 0 4px 0 var(--ui-accent-border, #58A700) !important;
+  }
+
+  .view-practice .practice-timer-toggle .practice-ctl-label,
+  .view-practice .practice-timer-toggle.is-running .practice-ctl-label { color: var(--ui-on-accent, #FFFFFF); }
+
+  .view-practice .practice-timer-stop,
+  .view-practice .practice-timer-reset {
+    background: #ffffff !important;
+    border: 2px solid #e5e5e5;
+    box-shadow: 0 2px 0 #e5e5e5 !important;
+    color: var(--ui-accent-strong, #1899D6);
+  }
+
+  .view-practice .practice-timer-stop .practice-ctl-label,
+  .view-practice .practice-timer-reset .practice-ctl-label { color: var(--ui-accent-strong, #1899D6); }
+
+  .view-practice .practice-timer-reset {
+    min-height: 44px;
+    background: #ffffff !important;
+    border: 2px solid #e5e5e5;
+    color: #1899d6;
+    font-size: 13px;
+  }
+
+  /* 节拍器装饰插画移至节拍器卡(对照桌面原型),计时卡保持干净大数字 */
+  .view-practice .practice-timer-metronome {
+    display: none;
+  }
+
+  /* 功能入口卡:桌面维持 2×2(与左栏宽度匹配);卡内对照桌面原型改竖向居中——
+     图标块置顶、标题/副标题居中分层,箭头绝对定位贴右缘,卡由网格 stretch 等高 */
+  .view-practice .practice-action-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 158px;
+    padding: 20px 18px;
+    text-align: center;
+  }
+  .view-practice .practice-action-icon { width: 54px; height: 54px; border-radius: 16px; }
+  .view-practice .practice-action-text { flex: 0 0 auto; align-items: center; gap: 4px; }
+  .view-practice .practice-action-text b { font-size: 15px; }
+  .view-practice .practice-action-text span { font-size: 12px; }
+  .view-practice .practice-action-chevron { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+
+  /* 加油胖哒:入口卡带上方的独立装饰条(2026-10-21 收口:从网格首格移出,整体在文档流内)。
+     立绘在左、气泡随行右侧并上抬至立绘头部高度;二者均为普通流内元素,不叠压任何卡片。
+     移动端仍整体隐藏(基础块 display:none)。 */
+  .view-practice .practice-cheer {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+    pointer-events: none;
+  }
+
+  .view-practice .practice-cheer-panda {
+    order: 1;
+    width: 132px;
+    height: auto;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 10px 18px rgba(106, 86, 168, 0.2)) saturate(1.02);
+  }
+
+  /* 鼓励气泡:普通块级元素(文档流内),对照桌面参考图「加油!你可以的!」;
+     margin-bottom 把它抬到立绘头部旁,不再 absolute 叠压谱面卡 */
+  .view-practice .practice-cheer-bubble {
+    order: 2;
+    margin: 0 0 34px;
+    padding: 8px 16px;
+    border-radius: 999px 999px 999px 4px;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ph-ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(106, 86, 168, 0.16);
+    transform: rotate(-3deg);
+  }
+
+  /* 曲谱库:右栏卡。chip 现在按内容撑高(曲名/技巧可折行),
+     旧的 max-height:190px + 列向 flex 会把 chip 压扁并裁掉控件,
+     改成随视口高度给一个更宽的可视区,超出仍可滚动。 */
+  .view-practice .practice-library-thumb { width: 46px; height: 46px; }
+  .view-practice .practice-library-list {
+    max-height: clamp(240px, 42vh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 2px;
+  }
+}
+
+.view-practice .practice-server-stats {
+  display: grid;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 12px;
+}
+.view-practice .practice-server-stats span { color: var(--ink-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .view-practice .practice-adventure-card.is-running .practice-adventure-character,
+  .view-practice .practice-adventure-card.is-running .practice-adventure-encounter,
+  .view-practice .practice-adventure-nodes i.is-current {
+    animation: none !important;
+  }
+  /* 反应彩蛋降级:不播放位移/入场动画,静态表情与台词保留(规格 7.3) */
+  .view-practice .practice-adventure-card .practice-adventure-character[class*="stage-react-"],
+  .view-practice .practice-adventure-reaction-line {
+    animation: none !important;
+  }
+  .view-practice .practice-adventure-rail i { transition: none; }
+}
+
+/* 2026-10-21 收口:超宽桌面同样保持三等宽(原 4 列已随 cheer 移出网格而取消),
+   三卡不再被挤成窄条。 */
+
+/* 中等桌面(1024–1599px):冒险收为 72px 进度摘要，让节拍器和曲谱库紧跟计时器。
+   完整角色动画和 12 节点仍保留在 DOM/移动端，此断点只隐藏装饰 scene 和长提示。 */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .view-practice .practice-timer-card {
+    padding: 12px 16px 12px;
+  }
+
+  .view-practice .practice-timer-display {
+    margin: 4px 0 6px;
+  }
+
+  .view-practice .practice-timer-display b {
+    font-size: 42px;
+  }
+
+  .view-practice .practice-timer-today {
+    margin: 4px 0 6px;
+  }
+
+  .view-practice .practice-adventure-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "progress";
+    height: 72px;
+    min-height: 72px;
+    margin: 6px 0 8px;
+    padding: 7px 10px 6px;
+  }
+
+  .view-practice .practice-adventure-kicker {
+    font-size: 10px;
+  }
+
+  .view-practice .practice-adventure-copy {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .view-practice .practice-adventure-copy > b {
+    margin-top: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .view-practice .practice-adventure-copy p {
+    display: none;
+  }
+
+  .view-practice .practice-adventure-scene {
+    display: none;
+  }
+
+  .view-practice .practice-adventure-progress {
+    margin-top: 2px;
+  }
+
+  .view-practice .practice-adventure-rail {
+    height: 6px;
+    margin-top: 2px;
+  }
+
+  .view-practice .practice-timer-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .view-practice .practice-timer-actions .sd-btn {
+    min-height: 44px;
+  }
+
+  .view-practice .practice-timer-reset {
+    grid-column: auto;
+  }
+}
+
+/* 900px 以下的紧凑横向桌面隐藏重复的今日累计文案，让节拍器标题进入首屏；
+   目标进度仍由轨道和冒险卡显示，用户不会丢失状态。 */
+@media (min-width: 1024px) and (max-width: 1599px) and (max-height: 900px) {
+  .view-practice .practice-timer-today {
+    display: none;
+  }
+
+}
+
+/* 1440×900 等紧桌面：示例谱只需展示首段谱线，给底部四个真实入口
+   完整留出首屏位置；1600px 以上仍保留完整的大谱面。 */
+@media (min-width: 1280px) and (max-width: 1599px) and (max-height: 900px) {
+  .view-practice .practice-score-thumb img { max-height: 320px; }
+  .view-practice .practice-score-thumb.is-seeded-example img {
+    height: 320px;
+    max-height: 320px;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+}
+
+/* 超宽桌面按原型给计时/节拍工具留出约三成，避免退化成 83:17 的窄栏。 */
+@media (min-width: 1920px) {
+  .view-practice .practice-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(520px, 30%, 700px);
+  }
+}
+
+/* 紧凑横屏仍使用移动/平板 Hero；把文案与角色固定在不相交的安全区，
+   避免较长曲名或提示语被右侧立绘覆盖。 */
+@media (min-width: 801px) and (max-width: 1279px) and (max-height: 500px) {
+  .view-practice .practice-hero-copy { max-width: 53%; }
+  .view-practice .practice-hero-art { width: 40%; }
+}
+
+/* Pad portrait/landscape (768–1023px): keep the score and the timer/tools
+   visible together.  The 1024px desktop split is intentionally unchanged;
+   this middle column uses the existing sidebar markup and no new component. */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-practice.page {
+    padding: 24px 24px 56px;
+  }
+
+  .view-practice .practice-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
+    grid-template-areas: "primary sidebar";
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .view-practice .practice-primary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    grid-area: primary;
+  }
+
+  .view-practice .practice-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    grid-area: sidebar;
+    /* 与桌面段一致:右栏拉满行高,底边对齐左栏 */
+    align-self: stretch;
+  }
+
+  .view-practice .practice-library { flex: 1 1 auto; min-height: 0; }
+
+  .view-practice .practice-layout > section { margin-bottom: 0; }
+  .view-practice .practice-hero.page-title { min-height: 196px; }
+  .view-practice .practice-hero-copy { max-width: 58%; }
+  .view-practice .practice-hero-art { width: 38%; }
+  .view-practice .practice-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view-practice .practice-action-card { min-height: 76px; }
+}
+
+/* 桌面原型把提示融入页面标题/计时卡；通用教练条仅在移动和平板保留，
+   避免 ≥1280px 顶部重复占高，把左侧入口推到首屏之外。DOM 仍保留供读屏与测试读取。 */
+@media (min-width: 1280px) {
+  .view-practice.page > .sd-guide { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   UI closeout: align practice surfaces to the shared dashboard rhythm while
+   preserving the existing interaction and responsive contracts.
+   -------------------------------------------------------------------------- */
+.view-practice {
+  --ph-radius: 20px;
+  --ph-shadow: var(--elev-card, 0 8px 30px) rgba(106, 86, 168, 0.07);
+}
+
+/* 练习曲谱库视觉契约：桌面原型把谱面作为首要视觉对象，工具栏收进右栏；
+   移动端保留一张连续的白色练习工作台，底部控制仍是独立可操作区域。 */
+.view-practice.practice-hub-page {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .38), transparent 18rem),
+    var(--bg, #F7F8FA);
+}
+.view-practice .practice-hero-copy > p { color: #fe6a2e; }
+.view-practice .practice-now-card {
+  border-color: #edf0f6;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(31, 42, 80, .07);
+}
+.view-practice .practice-score-thumb {
+  /* 只保留加载骨架高度;卡高由谱面内容驱动,不再撑出巨白卡 */
+  min-height: 200px;
+  padding: clamp(14px, 2.2vw, 30px);
+  border-color: #e8ebf2;
+  background: #fffefc;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .72), 0 10px 24px rgba(31, 42, 80, .05);
+}
+/* 谱面填充规则由基础块统一承载(cover + 顶部锚定 + max-height 预览窗),
+   不再在此覆盖 height/object-fit,避免竖版原谱 letterbox 成居中一小块。 */
+.view-practice .practice-score-zoom-hint {
+  right: clamp(18px, 3vw, 36px);
+  bottom: clamp(18px, 3vw, 36px);
+  background: rgba(31, 39, 73, .8);
+}
+.view-practice .practice-action-grid { margin-top: 2px; }
+.view-practice .practice-library {
+  border-color: #edf0f6;
+  background: #fff;
+}
+
+.view-practice.page > * + * {
+  margin-top: 14px;
+}
+
+.view-practice .practice-layout {
+  gap: 16px;
+}
+
+.view-practice .practice-now-card,
+.view-practice .practice-timer-card,
+.view-practice .practice-library,
+.view-practice .practice-metro-card,
+.view-practice .practice-volume-card {
+  border-radius: var(--ph-radius);
+  box-shadow: var(--ph-shadow);
+}
+
+.view-practice .practice-now-card,
+.view-practice .practice-library {
+  padding-inline: 20px;
+}
+
+.view-practice .practice-now-head,
+.view-practice .practice-timer-card-head,
+.view-practice .practice-library-head {
+  min-height: 32px;
+}
+
+.view-practice .practice-piece-meta,
+.view-practice .practice-library-tech,
+.view-practice .practice-action-text span {
+  line-height: 1.45;
+}
+
+.view-practice .practice-score-thumb {
+  background: #fcfcfe;
+}
+
+.view-practice .practice-action-grid {
+  gap: 12px;
+}
+
+/* tint 入口卡按原型无边框,靠 tint + 软阴影分界(基础块 border:none 保留) */
+.view-practice .practice-action-card {
+  min-height: 72px;
+  border-radius: 16px;
+}
+
+@media (min-width: 1024px) {
+  .view-practice.practice-hub-page {
+    padding-top: clamp(22px, 3vw, 42px);
+  }
+
+  .view-practice .practice-layout {
+    column-gap: clamp(18px, 2vw, 32px);
+  }
+
+  .view-practice .practice-now-card {
+    padding: clamp(22px, 2.8vw, 34px);
+  }
+
+  .view-practice .practice-score-thumb {
+    /* 桌面骨架高度同步收敛;谱面内容决定实际卡高 */
+    min-height: 320px;
+  }
+
+  .view-practice .practice-now-card,
+  .view-practice .practice-timer-card,
+  .view-practice .practice-library,
+  .view-practice .practice-metro-card,
+  .view-practice .practice-volume-card {
+    border-radius: var(--ph-radius);
+  }
+}
+
+@media (max-width: 767px) {
+  .view-practice.practice-hub-page {
+    padding-top: 14px;
+    background: linear-gradient(180deg, var(--canvas, #F7F8FA) 0, var(--bg, #F7F8FA) 22rem);
+  }
+
+  .view-practice .practice-now-card {
+    padding-top: 16px;
+  }
+
+  .view-practice .practice-score-thumb {
+    min-height: 200px;
+  }
+
+  /* 移动端谱面同样由内容撑高:短横版原谱完整露出,竖版由基础块 max-height 窗口裁底 */
+  .view-practice .practice-score-thumb img {
+    height: auto;
+  }
+  .view-practice .practice-score-thumb.is-seeded-example img {
+    height: 300px;
+  }
+
+  .view-practice.page > * + * {
+    margin-top: 12px;
+  }
+
+  .view-practice .practice-now-card,
+  .view-practice .practice-library {
+    padding-inline: 16px;
+  }
+
+  .view-practice .practice-action-card {
+    min-height: 68px;
+    border-radius: 15px;
+  }
+}
+
+/* The bundled Beethoven exercise shows the real generated score-sheet image
+   (score-example-ode-joy-20261002.png); if that asset ever fails to load, the
+   confirmed structured TAB below is the honest fallback, never a broken image. */
+.view-practice .practice-score-tab-preview {
+  min-height: 320px;
+  padding: 28px 34px 22px;
+  background: #fffefb;
+  cursor: zoom-in;
+}
+.view-practice .practice-score-tab-preview > section { display: block; width: 100%; overflow: auto hidden; }
+.view-practice .practice-score-tab-preview header { display: none; }
+.view-practice .practice-score-tab-preview table {
+  min-width: 780px;
+  width: 100%;
+  border-collapse: collapse;
+  color: #1c2341;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 14px;
+}
+.view-practice .practice-score-tab-preview th,
+.view-practice .practice-score-tab-preview td {
+  height: 36px;
+  padding: 0 6px;
+  border-bottom: 1px solid #b8bfd1;
+  text-align: center;
+}
+.view-practice .practice-score-tab-preview th {
+  width: 74px;
+  color: #495170;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+}
+.view-practice .practice-score-tab-preview tr:last-child td {
+  border-bottom: none;
+  color: #ef7a32;
+  font-family: inherit;
+  font-weight: 700;
+}
+.view-practice .practice-score-tab-kicker {
+  display: block;
+  margin: 0 0 16px;
+  color: #69718e;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+/* 内置示例态升级为真实生成的《欢乐颂》谱面图(20261002 素材,发布白名单登记);
+   展示图在时收紧纸张内边距让谱面吃满卡宽,卡高由谱面图驱动(不再撑骨架高度),
+   加载失败回退六线谱时仍走上方纸张排版。 */
+.view-practice .practice-score-tab-preview.has-example-art {
+  min-height: 0;
+  padding: clamp(10px, 1.6vw, 18px);
+  background: #fff;
+}
+.view-practice .practice-score-example-art {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  /* 2026-10-21 第三轮：示例扫描图自带大页边，14% 取景露出约 100px 空白；
+     加深到 30%，页边不再露白（印刷标题与卡片标题重复，允许裁去） */
+  object-position: center 30%;
+  max-height: 300px;
+  border-radius: 8px;
+}
+@media (min-width: 1280px) {
+  /* 2026-10-21 第 4 轮：预览卡按内容取高（示例图 max-height 300 + 上下留白即可），
+     不再钉 440px —— 曾在预览图下方产生约 100px 空白带。 */
+  .view-practice .practice-score-tab-preview { min-height: 0; padding: 24px 32px 24px; }
+  .view-practice .practice-score-tab-preview th,
+  .view-practice .practice-score-tab-preview td { height: 42px; }
+  .view-practice .practice-score-tab-preview.has-example-art { padding: clamp(12px, 1.6vw, 20px); }
+}
+
+/* --------------------------------------------------------------------------
+   Wave 4 收口块(2026-10-01):对齐 练吉他-练习曲谱库-桌面 / 女王手机版-07。
+   · 静态白卡无边框,仅靠 --p-shadow-card 软阴影与浅色 tint 分界(测量 §6);
+     状态描边(is-current 等)特异性更高,不受影响。
+   · 圆角/阴影切 --p-radius-hero / --p-shadow-card 令牌。
+   · ≤1023 谱面优先:谱卡→计时→节拍器→音量合成一张白卡,功能入口与冒险
+     作为次级入口排在合并卡之后,曲谱库收尾(原型 07 顺序)。
+   · 冒险卡移出计时卡(PracticeHub.tsx 同步),自身 margin 归零,间距交给
+     网格/弹性 gap,避免双重间距。
+   -------------------------------------------------------------------------- */
+.view-practice {
+  --ph-radius: var(--p-radius-hero, 20px);
+  --ph-shadow: var(--p-shadow-card, 0 8px 24px rgba(106, 86, 168, 0.07));
+}
+
+.view-practice .practice-now-card,
+.view-practice .practice-timer-card,
+.view-practice .practice-library,
+.view-practice .practice-metro-card,
+.view-practice .practice-volume-card,
+.view-practice .practice-score-thumb,
+.view-practice .practice-score-empty,
+.view-practice .sd-guide {
+  border-color: transparent;
+}
+
+.view-practice .practice-library-main {
+  border-color: transparent;
+  /* 2026-10-20 elevation 归一：这是页面里最后一处硬编码的旧几何(0 4px 14px)，
+     色值本就与房规 token 同一支藏青，直接收敛到 --p-shadow-card(0 8px 30px .05)。 */
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+
+.view-practice .practice-adventure-card {
+  margin: 0;
+}
+
+/* 谱面优先:移动端/平板把计时、节拍器、音量紧接谱卡(合并白卡保持相邻),
+   功能入口与冒险下移为次级入口,曲谱库随后。
+   桌面由既有双列布局接管,不受影响。 */
+@media (max-width: 1023px) {
+  .view-practice .practice-now-card { order: 1; }
+  .view-practice .practice-timer-card { order: 2; }
+  .view-practice .practice-metro-card { order: 3; }
+  .view-practice .practice-volume-card { order: 4; }
+  .view-practice .practice-action-grid { order: 5; margin-top: 2px; }
+  .view-practice .practice-adventure-card { order: 6; }
+  .view-practice .practice-library { order: 7; }
+  /* 三卡带在窄屏 2 列排布,第三张(我的曲子)整行占满,不挤出半宽孤卡 */
+  .view-practice .practice-action-card.tint-cream { grid-column: 1 / -1; }
+}
+
+/* ==========================================================================
+   Wave 5 · 视觉系统收口(2026-10-01)
+   数据源:docs/visual-language-20261001.md + output/account-verify-20261001 截图
+   · 入口四卡修复 flex-direction 泄漏:stardew.css 全局 .practice-action-card 是
+     column 布局,上方 .view-practice 规则只声明 display/align-items 未声明方向,
+     四卡实际竖向堆叠、随文案行数高低不一;恢复本文件设计注释口径的
+     「实心图标块 + 文案 + 右箭头」行布局,并统一 min-height(网格行 stretch 兜底)。
+     该口径限定 <1024:桌面由前文 ≥1024 媒体块切竖向居中卡(对照桌面原型的
+     底部彩卡带),此处不再无条件压过桌面布局。
+   · tint 底改指 --p-* 令牌(薄荷/紫/粉/奶油),与首页功能卡同源;
+     静态卡去 1px 边线,仅软阴影分界(原型口径)。
+   · 手机行布局空间紧张:图标收 36px、箭头绝对定位右上(沿用 growth.css 同族做法),
+     标题不再挤压溢出;触控区仍 ≥44px(min-height 68 + 整卡可点)。
+   ========================================================================== */
+.view-practice .practice-action-card {
+  position: relative;
+  border-color: transparent;
+}
+.view-practice .practice-action-card.tint-green { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-purple { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-pink { background: #FFFFFF; }
+.view-practice .practice-action-card.tint-cream { background: #FFFFFF; }
+
+/* 行布局(图标左/文案中/箭头右)只兜底手机与平板;桌面竖向卡见前文 ≥1024 块 */
+@media (max-width: 1023px) {
+  .view-practice .practice-action-card {
+    flex-direction: row;
+    align-items: center;
+    min-height: 84px;
+  }
+}
+
+@media (max-width: 767px) {
+  .view-practice .practice-action-card {
+    gap: 8px;
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+  .view-practice .practice-action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .view-practice .practice-action-chevron {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* 彩虹旅途明信片：场景与陪练说明分开，不把小人物悬在桥面上。 */
+.view-practice .practice-adventure-card.practice-adventure-rainbow {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "scene" "copy" "progress";
+  height: auto;
+  min-height: 0;
+  padding: 0 16px 16px;
+  background: #f5f4ff;
+}
+.view-practice .practice-adventure-rainbow .practice-adventure-scene {
+  display: block;
+  min-height: 0;
+  height: clamp(148px, 31vw, 220px);
+  margin: 0 -16px 14px;
+  border-radius: 20px 20px 14px 14px;
+  background: #eaf3ff;
+}
+.view-practice .practice-adventure-rainbow .practice-adventure-scene-art {
+  object-position: center 22%;
+}
+.view-practice .practice-adventure-rainbow .practice-adventure-scene.has-art .practice-adventure-scene-art { opacity: 1; }
+.view-practice .practice-adventure-rainbow .practice-adventure-orb,
+.view-practice .practice-adventure-rainbow .practice-adventure-encounter { display: none; }
+.view-practice .practice-adventure-rainbow .practice-adventure-copy {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+.view-practice .practice-adventure-rainbow .practice-adventure-copy > :not(.practice-adventure-character) { grid-column: 2; }
+.view-practice .practice-adventure-rainbow .practice-adventure-character {
+  position: static;
+  grid-column: 1;
+  grid-row: 1 / 4;
+  width: 60px;
+  height: 76px;
+  max-width: 100%;
+  max-height: none;
+  align-self: end;
+  animation: none !important;
+}
+.view-practice .practice-adventure-rainbow .practice-adventure-copy > b { margin-top: 4px; font-size: 18px; white-space: normal; }
+.view-practice .practice-adventure-rainbow .practice-adventure-copy p { display: block; margin-top: 4px; }
+.view-practice .practice-adventure-rainbow .practice-adventure-progress { margin-top: 12px; }
+
+@media (min-width: 1024px) {
+  .view-practice .practice-adventure-card.practice-adventure-rainbow {
+    max-width: 560px;
+  }
+}
+
+/* Practice CTA: one Duolingo lip button at every breakpoint.
+   2026-10-21 UI 巡检：主按钮原本挤在 1fr auto 1fr 的中间 auto 列里被压成多行，
+   改为独占整行（grid-column 1/-1），结束/重新两个次要操作落第二行两侧；
+   颜色回归品牌橙（白字 AA），进行中仍用 Duolingo 蓝。 */
+.view-practice .practice-timer-actions { grid-template-columns: 1fr 1fr; }
+.view-practice .practice-timer-actions .practice-timer-toggle {
+  grid-column: 1 / -1;
+  order: 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--ui-accent) !important;
+  color: var(--ui-on-accent);
+  box-shadow: 0 4px 0 var(--ui-accent-border) !important;
+  transform: none;
+}
+.view-practice .practice-timer-actions .practice-timer-toggle.is-running {
+  background: var(--ui-accent) !important;
+  box-shadow: 0 4px 0 var(--ui-accent-border) !important;
+}
+.view-practice .practice-timer-toggle .practice-ctl-label,
+.view-practice .practice-timer-toggle.is-running .practice-ctl-label {
+  color: #fff;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: normal;
+}
+.view-practice .practice-timer-toggle .practice-ctl-circle {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  transform: none;
+  background: none !important;
+  box-shadow: none !important;
+  color: #fff;
+}
+.view-practice .practice-timer-actions .practice-timer-toggle:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ui-accent-border) !important;
+}
+.view-practice .practice-score-loading {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 24px;
+  color: var(--ph-muted);
+}
+
+/* 2026-10-21 收口(图片7):「结束并保存」「重新计时」均分两列并排(各 50%),
+   「开始计时」保持全宽主按钮;打卡/去上传视频仍整行。
+   选择器多带一层 .practice-timer-actions,特异性压过 ≥1024 与 1024–1599
+   媒体块里 reset 的 grid-column:1/-1(曾让重新计时独占一行、两键不对齐)。 */
+.view-practice .practice-timer-actions { grid-template-columns: 1fr 1fr; }
+.view-practice .practice-timer-actions .practice-timer-toggle { grid-column: 1 / -1; }
+/* 2026-10-22 补：stop/reset 按钮本身也拉满各 50% 列宽（标签长短不一曾造成 62/56 不等宽） */
+.view-practice .practice-timer-actions .practice-timer-stop,
+.view-practice .practice-timer-actions .practice-timer-reset { grid-column: auto; width: 100%; justify-self: stretch; justify-content: center; }
+.view-practice .practice-timer-actions .practice-timer-done,
+.view-practice .practice-timer-actions .practice-timer-video { grid-column: 1 / -1; }
+
+/* Final responsive closeout: phone stays one readable track; Pad uses two
+   equal tracks without letting the primary/sidebar pair create a narrow rail. */
+@media (max-width: 767px) {
+  .view-practice .practice-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-practice .practice-primary,
+  .view-practice .practice-sidebar {
+    display: contents;
+    min-width: 0;
+  }
+
+  .view-practice .practice-action-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-practice .practice-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .view-practice .practice-primary,
+  .view-practice .practice-sidebar {
+    display: flex;
+    min-width: 0;
+  }
+
+  .view-practice .practice-primary {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .view-practice .practice-sidebar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .view-practice .practice-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 主题咖啡色清理：练习控件只读取主题语义 token。 */
+.view-practice {
+  --ph-ink: var(--ui-text, var(--duo-text-title));
+  --ph-ink-2: var(--ui-muted, var(--duo-text-body));
+  --ph-muted: var(--ui-muted, var(--duo-text-muted));
+  --ph-faint: var(--ui-muted, var(--duo-text-muted));
+  --ph-line: var(--ui-border, var(--duo-border));
+  --ph-card: var(--ui-surface, var(--duo-bg-surface));
+  --ph-sky: var(--ui-accent, var(--duo-face));
+  --ph-sky-ink: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-practice .practice-timer-actions .practice-timer-toggle {
+  background: var(--ui-accent, var(--duo-face)) !important;
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--ui-accent-border, var(--duo-lip-color)) !important;
+}
+
+.view-practice .practice-timer-actions .practice-timer-toggle.is-running {
+  background: var(--ui-secondary, var(--duo-success)) !important;
+  /* 底边必须跟绿面同色系压暗；继续用品牌橙的 --ui-accent-border 会在绿钮下露出咖啡色。 */
+  box-shadow: 0 var(--duo-lip, 4px) 0 color-mix(in srgb, var(--ui-secondary, var(--duo-success)) 76%, var(--ui-text)) !important;
+}
+
+.view-practice .practice-timer-stop,
+.view-practice .practice-timer-reset {
+  background: var(--ui-surface, var(--duo-bg-surface)) !important;
+  border-color: var(--ui-border, var(--duo-border));
+  box-shadow: 0 var(--duo-lip-sm, 2px) 0 var(--ui-border, var(--duo-border)) !important;
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-practice .practice-server-stats,
+.view-practice .practice-action-card,
+.view-practice .practice-library-main {
+  border-color: var(--ui-border, var(--duo-border));
+  background: var(--ui-surface, var(--duo-bg-surface));
+}
+
+/* Practice cards share one theme frame and one equal-height grid contract. */
+.view-practice .practice-action-grid {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.view-practice .practice-action-grid > .practice-action-card {
+  min-inline-size: 0;
+  min-block-size: 84px;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+  border: var(--duo-border-w, 2px) solid var(--ui-card-border, var(--ui-border, var(--duo-border)));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  background: var(--ui-card-surface, var(--ui-surface, var(--duo-bg-surface)));
+}
+
+.view-practice .practice-action-grid .practice-action-icon {
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .view-practice .practice-action-grid > .practice-action-card { min-block-size: 68px; }
+}
+
+/* 主题色收口：练习功能色只从账号主题语义 token 读取；插画材质色不在此范围。 */
+.view-practice {
+  --ph-pink: var(--ui-secondary, var(--duo-success));
+  --ph-purple: var(--ui-accent-strong, var(--duo-accent-text));
+  --ph-orange: var(--ui-accent, var(--duo-face));
+  --ph-yellow: var(--reward, var(--duo-warning));
+  --ph-sky: var(--ui-accent, var(--duo-face));
+  --ph-sky-ink: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-practice .practice-hero.page-title {
+  background: linear-gradient(120deg, var(--ui-accent-soft, var(--duo-tint)) 0%, var(--ui-secondary-soft, var(--duo-leaf-100)) 100%);
+}
+.view-practice .practice-hero-copy > p { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-practice .practice-timer-stop .practice-ctl-circle {
+  background: var(--danger, var(--duo-error)) !important;
+  box-shadow: 0 4px 0 var(--danger, var(--duo-error));
+}
+.view-practice .practice-timer-stop .practice-ctl-label { color: var(--danger, var(--duo-error)); }
+.view-practice .practice-timer-reset .practice-ctl-circle {
+  background: var(--ui-accent, var(--duo-face));
+  box-shadow: 0 4px 0 var(--ui-accent-border, var(--duo-accent-text));
+}
+.view-practice .practice-adventure-progress-label { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-practice .practice-adventure-nodes i.is-passed { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-practice .practice-adventure-nodes i.is-current { background: var(--ui-accent, var(--duo-face)); }
+.view-practice .practice-done-note {
+  background: var(--ui-secondary-soft, var(--duo-leaf-100));
+  color: var(--ui-secondary, var(--duo-success));
+}
+.view-practice .daily-chest-entry {
+  border-color: var(--ui-accent-soft, var(--duo-tint));
+  background: var(--ui-accent-soft, var(--duo-tint));
+}
+.view-practice .daily-chest-entry-label { color: var(--reward, var(--duo-warning)); }
+.view-practice .practice-metro-beat.is-active { background: var(--ui-accent, var(--duo-face)); }
+.view-practice .practice-volume-body input[type="range"] { accent-color: var(--ui-accent, var(--duo-face)); }
+.view-practice .practice-adventure-card.practice-adventure-rainbow { background: var(--ui-accent-soft, var(--duo-tint)); }
+.view-practice .practice-adventure-rainbow .practice-adventure-scene { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+
+@media screen and (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .app-shell main.view-practice.page .practice-hero.page-title {
+    min-height: 40px;
+    height: 40px;
+    padding: 4px 10px;
+  }
+
+  .view-practice.page > * + * {
+    margin-top: 6px;
+  }
+
+  .app-shell main.view-practice.page > .sd-guide {
+    gap: 8px;
+    margin-block: 0;
+    padding: 4px 8px;
+  }
+
+  .app-shell main.view-practice.page > .sd-guide > .sd-guide-avatar {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell main.view-practice.page .practice-timer-card {
+    padding: 8px 12px;
+  }
+
+  .app-shell main.view-practice .practice-timer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(128px, 42%);
+    align-items: center;
+    gap: 4px 12px;
+    margin: 4px 0 0;
+  }
+
+  .app-shell main.view-practice .practice-timer-display {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .app-shell main.view-practice .practice-timer-display b {
+    font-size: 32px;
+  }
+
+  .app-shell main.view-practice .practice-timer-track {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .app-shell main.view-practice .practice-timer-today {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    line-height: 16px;
+  }
+
+  .app-shell main.view-practice .practice-timer-actions {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: start;
+    margin: 0;
+  }
+
+  .app-shell main.view-practice .practice-timer-actions .practice-timer-toggle {
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+}

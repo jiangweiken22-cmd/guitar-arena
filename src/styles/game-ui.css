@@ -1,0 +1,348 @@
+/* Shared Duolingo-inspired finish. Keep page-specific colors and artwork; only
+   unify primary actions, card edges, progress weight, and the tablet shell. */
+.app-shell .sd-btn.sd-btn-primary {
+  min-height: 50px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand, #FE6A2E);
+  color: var(--game-label, #17202b);
+  box-shadow: 0 4px 0 var(--brand-deep, #E5541C);
+  font-weight: 800;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary {
+  min-height: 50px;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--brand-deep, #E5541C);
+  font-weight: 800;
+  background: var(--brand, #FE6A2E);
+  color: var(--game-label, #17202b);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.app-shell .sd-btn.sd-btn-primary:hover:not(:disabled) { filter: brightness(1.04); }
+.app-shell .view-home .home-practice-card .hero-actions .primary:hover { filter: brightness(1.04); }
+.app-shell .sd-btn.sd-btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--brand-deep, #E5541C);
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--brand-deep, #E5541C);
+}
+
+.app-shell .sd-panel:not(.sd-hero),
+.app-shell .home-entry,
+.app-shell .home-stat-card,
+.app-shell .today-card,
+.app-shell .streak-card,
+.app-shell .practice-action-card,
+.app-shell .sk-branch-card {
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+}
+.app-shell .practice-action-card:active,
+.app-shell .home-entry:active,
+.app-shell .sk-branch-cta:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #E5E5E5;
+}
+.app-shell .sk-branch-cta {
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--sk-branch-deep, #7f4fe0);
+}
+
+/* One readable, animated progress track across practice, skill, and reward. */
+.app-shell .view-practice .practice-timer-track,
+.app-shell .view-practice .practice-adventure-rail,
+.app-shell .view-growth .sd-power-level-track,
+.app-shell .view-skills .current-skill-nodes .sk-node-track,
+.app-shell .view-skills .class-ratio-track,
+.app-shell .view-home .today-progress span {
+  height: 16px;
+  border: 0;
+  border-radius: 999px;
+}
+.app-shell .view-practice .practice-timer-track span,
+.app-shell .view-practice .practice-adventure-rail i,
+.app-shell .view-growth .sd-power-level-bar,
+.app-shell .view-skills .current-skill-nodes .sk-node-track i,
+.app-shell .view-skills .class-ratio-track i,
+.app-shell .view-home .today-progress .complete {
+  transition: width 320ms ease;
+}
+.app-shell .view-practice .practice-adventure-nodes { margin-top: -13px; }
+
+/* Phones keep their bottom tabs. iPad portrait/landscape gets an icon rail;
+   the existing aria-labels keep every icon-only link accessible. */
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 501px) {
+  .app-shell { display: block; height: auto; min-height: 100dvh; overflow: visible; }
+  .app-shell .nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    display: flex;
+    width: 76px;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 10px 16px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app-shell .brand { width: 48px; justify-content: center; padding: 0; }
+  .app-shell .brand-text,
+  .app-shell .nav-links button span,
+  .app-shell .nav-secondary { display: none; }
+  .app-shell .nav-links { display: grid; gap: 10px; }
+  .app-shell .nav-links button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 15px;
+    color: var(--ink-soft);
+  }
+  .app-shell .nav-links button.active {
+    color: var(--clay);
+    background: var(--clay-soft);
+    box-shadow: inset 0 -3px 0 var(--clay);
+  }
+  .app-shell .nav-settings { display: none; }
+  .app-shell .app-main { min-width: 0; min-height: 100dvh; margin-left: 76px; overflow: visible; }
+  .app-shell .tab-bar { display: none; }
+  .app-shell .page { max-width: 1120px; padding: 28px clamp(24px, 3.5vw, 48px) 56px; }
+}
+
+/* Constrain desktop reading width on ultrawide screens after the sidebar. */
+@media (min-width: 1280px) {
+  .app-shell .page { max-width: min(100%, 1440px); }
+  /* The desktop app topbar is also sticky. Keep the persistent game status
+     immediately below it instead of letting the topbar cover it on scroll. */
+  .app-shell .learning-status-bar { top: var(--topbar-h); }
+}
+
+/* The 3D treatment is scoped to the learner shell. Keep staff/admin surfaces calm. */
+.app-shell {
+  --game-orange: #FE6A2E;
+  --game-orange-deep: #E5541C;
+  --game-green: #58CC02;
+  --game-red: #FF4B4B;
+  --game-blue: #1CB0F6;
+  /* Bright brand/feedback fills need dark labels at ordinary text sizes. */
+  --game-label: #17202b;
+}
+.app-shell .page-title h1,
+.app-shell .view-home h1,
+.app-shell .view-practice h1,
+.app-shell .view-skills h1,
+.app-shell .view-growth h1 {
+  font-family: 'Nunito', var(--font-display), sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.app-shell .sd-btn.sd-btn-primary,
+.app-shell .view-home .home-practice-card .hero-actions .primary,
+.app-shell .view-skill-tree .sk-branch-cta {
+  min-height: 50px;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--game-orange-deep);
+  font-weight: 800;
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary:active,
+.app-shell .view-skill-tree .sk-branch-cta:active,
+.app-shell .sd-btn.sd-btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--game-orange-deep);
+}
+.app-shell .view-skill-tree .sk-branch-card {
+  border: 2px solid color-mix(in srgb, var(--sk-branch) 32%, #fff);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sk-branch) 28%, #d7d9e0);
+}
+.app-shell .view-skill-tree .skill-chart-node {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--sk-branch) 26%, #fff);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sk-branch) 22%, #d7d9e0);
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.app-shell .view-skill-tree .skill-chart-node:hover:not(.is-dim) { transform: translateY(-2px); }
+.app-shell .view-skill-tree .skill-chart-node:active:not(.is-dim) { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 #d7d9e0; }
+.app-shell .view-skill-tree .skill-chart-node.is-lit { border-color: #efb72f; box-shadow: 0 4px 0 #e8c45f; }
+.app-shell .view-skill-tree .skill-chart-node.is-current { border-color: var(--game-blue); box-shadow: 0 4px 0 #80cbed; }
+.app-shell .view-skill-tree .skill-chart-node.is-craftable { border-color: var(--game-orange); box-shadow: 0 4px 0 var(--game-orange-deep); }
+.app-shell .view-skill-tree .skill-chart-node.is-root { box-shadow: 0 4px 0 color-mix(in srgb, var(--sk-branch-deep) 75%, #333); }
+.app-shell .view-skill-tree .skill-chart-node.is-current .skill-chart-node-name::after {
+  content: ' · 正在练';
+  color: #16759e;
+  font-size: .82em;
+}
+.app-shell .view-skill-tree .skill-chart-node.is-craftable { animation: game-node-ready 1.8s ease-in-out infinite; }
+@keyframes game-node-ready {
+  50% { box-shadow: 0 4px 0 var(--game-orange-deep), 0 0 0 5px color-mix(in srgb, var(--game-orange) 16%, transparent); }
+}
+.app-shell .fretboard-choices button,
+.app-shell .fretboard-wheel button,
+.app-shell .fretboard-next {
+  border-width: 2px;
+  border-bottom-width: 4px;
+  transition: transform 120ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.app-shell .fretboard-choices button:active,
+.app-shell .fretboard-wheel button:active,
+.app-shell .fretboard-next:active { transform: translateY(3px); border-bottom-width: 1px; }
+.app-shell .fretboard-choices button:disabled { opacity: 1; }
+.app-shell .fretboard-choices button:disabled:not(.is-correct):not(.is-wrong) { opacity: .58; }
+.app-shell .fretboard-choices button.is-correct,
+.app-shell .fretboard-wheel button.is-correct { border-color: #328d00; background: var(--game-green); color: var(--game-label); animation: game-answer-pop 300ms cubic-bezier(.2,.8,.2,1); }
+.app-shell .fretboard-choices button.is-wrong,
+.app-shell .fretboard-wheel button.is-wrong { border-color: #d93232; background: var(--game-red); color: var(--game-label); animation: game-answer-shake 320ms ease; }
+.app-shell .fretboard-choices button.is-answer,
+.app-shell .fretboard-wheel button.is-answer { border-color: #1689bf; background: var(--game-blue); color: var(--game-label); }
+/* Board answers use the same semantic feedback as choice buttons. The base
+   skill stylesheet colors every target orange, so scope the post-answer
+   states here to keep correct green and the tapped wrong fret visibly red. */
+.app-shell .fretboard-string button.is-target small {
+  background: var(--game-green);
+  color: var(--game-label);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--game-green) 24%, transparent);
+  animation: game-answer-pop 300ms cubic-bezier(.2,.8,.2,1);
+}
+.app-shell .fretboard-string button.is-selected-wrong small {
+  background: var(--game-red);
+  color: var(--game-label);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--game-red) 24%, transparent);
+  animation: game-answer-shake 320ms ease;
+}
+@keyframes game-answer-pop { 50% { transform: translateY(-3px) scale(1.05); } }
+@keyframes game-answer-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.app-shell .fretboard-question[data-result='correct'] { border-color: #58CC02; background: #effbdd; }
+.app-shell .fretboard-question[data-result='wrong'] { border-color: #FF4B4B; background: #fff0ef; }
+.app-shell .fretboard-trainer { --sk-muted: #5d6577; --sk-purple: #5b437f; }
+.app-shell .fretboard-mode-tabs button.is-active,
+.app-shell .fretboard-order button.is-active,
+.app-shell .fretboard-next,
+.app-shell .fretboard-string button.is-question small { color: var(--game-label); }
+.app-shell .fretboard-string button.is-target,
+.app-shell .fretboard-string button.is-selected-wrong,
+.app-shell .fretboard-string button.is-question,
+.app-shell .fretboard-wheel button.is-correct,
+.app-shell .fretboard-wheel button.is-wrong,
+.app-shell .fretboard-wheel button.is-answer { opacity: 1; }
+.app-shell .fretboard-sound-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--sk-line);
+  border-radius: 999px;
+  color: var(--sk-ink);
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.app-shell .fretboard-sound-toggle[aria-pressed='true'] { border-color: #1b769e; background: #e6f5ff; }
+.app-shell .fretboard-trainer button:focus-visible,
+.app-shell .fretboard-trainer select:focus-visible { outline: 3px solid #196090; outline-offset: 3px; }
+.app-shell .learning-status-bar {
+  position: sticky;
+  top: 0;
+  z-index: 29;
+  display: grid;
+  grid-template-columns: auto auto minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px clamp(16px,3vw,36px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  background: color-mix(in srgb, #fff 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.app-shell .learning-status-pill { display:flex; align-items:center; gap:6px; min-height:38px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink-strong); }
+.app-shell .learning-status-pill strong { font-variant-numeric:tabular-nums; font-family:'Nunito',sans-serif; font-weight:900; }
+.app-shell .learning-status-pill small { color:var(--ink-soft); font-size:11px; }
+.app-shell .learning-status-goal { display:grid; grid-template-columns:auto minmax(72px,180px); align-items:center; gap:12px; justify-self:end; min-width:0; }
+.app-shell .learning-status-goal-copy { display:flex; flex-direction:column; gap:2px; color:var(--ink-strong); font-size:12px; }
+.app-shell .learning-status-goal-copy small { color:var(--ink-soft); }
+.app-shell .learning-status-track { display:block; height:16px; overflow:hidden; border-radius:999px; background:var(--paper-sunk); }
+.app-shell .learning-status-track i { display:block; height:100%; border-radius:inherit; background:var(--game-green); transition:width 320ms ease; }
+.app-shell .language-control { display:flex; align-items:center; gap:4px; padding:3px; border:1px solid var(--line); border-radius:999px; background:#fff; }
+.app-shell .language-control button { min-width:44px; min-height:44px; padding:0 10px; border:0; border-radius:999px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+.app-shell .language-control button[aria-pressed='true'] { background:var(--clay-soft); color:var(--clay-ink); font-weight:800; }
+.app-shell .learning-status-bar + .app-offline-banner { margin-top:0; }
+/* 2026-10-20 读图评审（9 页一致复现）：窄屏状态条把「连续打卡」压成竖排并越出胶囊。
+   DOM 实测根因：状态条是 3 列栅格，第一颗胶囊只分到 55px（320 宽下），
+   而 .learning-status-pill 是 white-space:normal → 文字折成 11px 宽 / 64px 高的竖列。 */
+.app-shell .learning-status-pill,
+.app-shell .learning-status-pill span,
+.app-shell .learning-status-pill b {
+  white-space: nowrap;
+}
+
+/* ≤430px（320/390/430 三档实测均有问题）：改成可换行 flex —— 两颗胶囊按内容取宽、
+   语言胶囊右对齐并避开右上角齿轮（nav 浮层占位）、「今日目标」独占一行。 */
+@media (max-width: 430px) {
+  .app-shell .learning-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+  .app-shell .learning-status-pill { flex: 0 0 auto; min-width: 0; }
+  .app-shell .learning-status-goal { flex: 1 1 100%; order: 5; margin-top: 2px; }
+  .app-shell .language-control { flex: 0 0 auto; margin-left: auto; }
+}
+
+@media (max-width: 1279px) {
+  .app-shell .learning-status-bar { top: 0; }
+}
+
+/* 2026-10-20 读图评审：手机端 nav 是 position:absolute;z-index:40;height:56px 的浮层，
+   而 .app-main 从 y=0 起、padding-top:0 → 状态条前 56px 被压在 nav 底下，
+   于是"练吉他"大字、音频波形图标、齿轮盖住了打卡/积分胶囊。
+   给内容区让出 nav 高度（含刘海安全区），让状态条从 nav 下沿开始。 */
+@media (max-width: 767px) {
+  .app-shell .app-main { padding-top: calc(56px + env(safe-area-inset-top, 0px)); }
+}
+
+@media(max-width:767px) {
+  /* 2026-10-20 读图评审发现「齿轮压住 English」：真正原因不是栅格同格 ——
+     手机端 `nav` 是 position:absolute;z-index:40 的浮层（品牌在左、齿轮在右上），
+     而语言胶囊在 z-index:29 的 sticky 状态条里，两者恰好落在同一高度 →
+     齿轮（330..374）压在胶囊（241..372）上 42px。修法：给状态条右侧留出齿轮宽度，
+     让胶囊在齿轮左边界前结束（不靠抬 z-index 硬压，避免遮住可点区域）。 */
+  .app-shell .learning-status-bar { gap:6px; padding:7px 12px; }
+  /* 只加栅格内边距不够：胶囊 justify-self:end 且宽度大于所在列时会向右溢出，
+     实测仍压到齿轮下 44px。这里直接给胶囊右外边距，把它整体推离齿轮（齿轮占 x330..374）。 */
+  .app-shell .language-control { margin-right: 56px; }
+  .app-shell .learning-status-pill { min-height:34px; padding:0 8px; gap:4px; }
+  .app-shell .learning-status-goal { grid-column:1 / -1; grid-row:2; grid-template-columns:auto minmax(0,1fr); gap:8px; justify-self:stretch; }
+  .app-shell .learning-status-goal-copy { flex-direction:row; justify-content:space-between; gap:8px; font-size:10px; white-space:nowrap; }
+  .app-shell .language-control { grid-column:3; grid-row:1; justify-self:end; }
+  .app-shell .language-control button { min-width:44px; min-height:44px; padding:0 7px; font-size:12px; }
+}
+@media (min-width:768px) and (max-width:1279px) {
+  .app-shell .learning-status-bar { grid-template-columns:auto auto minmax(160px,1fr) auto; gap:8px; padding-inline:clamp(16px,2.4vw,32px); }
+  .app-shell .learning-status-goal { grid-template-columns:auto minmax(72px,1fr); gap:8px; }
+}
+@media (max-width:360px) {
+  .app-shell .learning-status-bar { grid-template-columns:auto auto 1fr; gap:4px; padding-inline:8px; }
+  .app-shell .learning-status-pill { padding-inline:6px; font-size:12px; }
+  .app-shell .learning-status-goal { grid-template-columns:auto minmax(0,1fr); gap:6px; }
+  .app-shell .learning-status-goal-copy { font-size:9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .fretboard-choices button,
+  .app-shell .fretboard-wheel button,
+  .app-shell .fretboard-string button small { animation: none; }
+  .app-shell .view-skill-tree .skill-chart-node.is-craftable { animation:none; }
+  .app-shell .view-skill-tree .skill-chart-node,
+  .app-shell .fretboard-choices button,
+  .app-shell .learning-status-track i { transition:none; }
+}

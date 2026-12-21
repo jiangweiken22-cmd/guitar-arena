@@ -1,0 +1,418 @@
+/* P6 技能树 · 三态成长面板(对接 /api/v1/skills) —— 参考图粉彩重制版。
+   四态配色(计划 P6 硬性要求,语义不变,仅更新视觉):
+   - 灰   未涉及       → 浅灰卡
+   - 浅蓝 本曲涉及     → 浅蓝卡
+   - 金   练习中       → 淡金卡(金边无辉光)
+   - 发光 已掌握       → 金色呼吸辉光
+   诚实边界:面板只展示练习次数/分钟数与「建议掌握度」,不出现准确率类断言。 */
+
+.p6-growth-panel {
+  --p6-ink: var(--ink-strong, #1f2749);
+  --p6-muted: #8f8cb0;
+  --p6-faint: #b3b1cc;
+  --p6-line: #efecf8;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* 独立渲染(组件测试)时也保持参考图白卡质感 */
+  border: 1px solid var(--p6-line);
+  border-radius: var(--radius-lg, 22px);
+  background: var(--paper-raised, #fff);
+  box-shadow: 0 6px 16px rgba(104, 88, 168, 0.08);
+  padding: 18px;
+}
+
+.p6-growth-head .sd-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--p6-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.p6-growth-head .sd-section-title > svg {
+  color: #28a563;
+}
+
+.p6-growth-caption {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--p6-muted);
+}
+
+/* 硬性要求 1:顶部「当前曲谱涉及技能」横条(浅蓝,与本曲涉及节点同色) */
+.p6-growth-current {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid #cfe4fb;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #e8f3fe 0%, #f3f9ff 100%);
+}
+
+.p6-growth-current .tiny-tag {
+  display: inline-block;
+  width: fit-content;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b7ddb;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.p6-growth-current b {
+  color: var(--p6-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.p6-growth-current span {
+  font-size: 12px;
+  color: var(--p6-muted);
+}
+
+.p6-growth-offline {
+  margin: 0;
+  font-size: 12px;
+  color: var(--p6-muted);
+}
+
+.p6-growth-group-title {
+  margin: 0 0 8px;
+  color: var(--p6-muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* 网格同时带 sd-skill-tree 类:去掉羊皮纸卷轴底与木轴,改走参考图白卡节点;
+   优先级必须压过 stardew 的 .sd-skill-tree(display:block),否则网格失效 */
+.p6-growth-panel .sd-skill-tree.p6-growth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.p6-growth-panel .sd-skill-tree.p6-growth-grid::before,
+.p6-growth-panel .sd-skill-tree.p6-growth-grid::after {
+  display: none;
+}
+
+/* 节点可点(详情弹层);白卡 + 圆图标(参考图节点卡) */
+.p6-growth-grid .p6-skill-node {
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  border: 1px solid var(--p6-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(104, 88, 168, 0.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.p6-growth-grid .p6-skill-node:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(104, 88, 168, 0.12);
+}
+
+.p6-growth-grid .p6-skill-node:focus-visible {
+  outline: 3px solid #4aa3f0;
+  outline-offset: 2px;
+}
+
+/* 四态 · 灰 = 未涉及 */
+.p6-growth-grid .p6-skill-node.is-locked {
+  border-style: solid;
+  border-color: var(--p6-line);
+  background: #faf9fd;
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(104, 88, 168, 0.04);
+}
+
+.p6-growth-grid .p6-skill-node.is-locked .sd-skill-icon {
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+/* 四态 · 浅蓝 = 本曲涉及 */
+.p6-growth-grid .p6-skill-node.is-current {
+  border-color: #bcd9f8;
+  background: linear-gradient(165deg, #eaf4fe 0%, #f5faff 100%);
+  box-shadow: 0 4px 12px rgba(74, 163, 240, 0.14);
+}
+
+/* 四态 · 金 = 练习中:金边 + 淡金底,无辉光(发光留给已掌握) */
+.p6-growth-grid .p6-skill-node.is-practicing {
+  border-color: #ffd98a;
+  background: linear-gradient(165deg, #fff6e0 0%, #fffaf0 100%);
+  box-shadow: 0 4px 12px rgba(245, 185, 61, 0.18);
+}
+
+/* 四态 · 发光 = 已掌握:金色呼吸辉光 */
+.p6-growth-grid .p6-skill-node.is-mastered {
+  border-color: #ffd267;
+  background: linear-gradient(165deg, #fff8e2 0%, #ffefC6 100%);
+  animation: p6-mastered-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes p6-mastered-glow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(245, 185, 61, 0.22), 0 0 12px rgba(255, 217, 100, 0.55); }
+  50% { box-shadow: 0 4px 12px rgba(245, 185, 61, 0.3), 0 0 24px rgba(255, 217, 100, 0.95); }
+}
+
+/* 状态角标(未涉及/本曲涉及/练习中/已掌握):浅色小 pill */
+.p6-growth-grid .p6-skill-node .sd-skill-level {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  height: auto;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f0fa;
+  box-shadow: 0 1px 8px rgba(104, 88, 168, 0.14);
+  color: #7d7aa3;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.p6-growth-grid .p6-skill-node.p6-state-involved .sd-skill-level { background: #dcebfb; color: #3b7ddb; }
+.p6-growth-grid .p6-skill-node.p6-state-practicing .sd-skill-level { background: #ffe9bd; color: #a86e0b; }
+.p6-growth-grid .p6-skill-node.p6-state-mastered .sd-skill-level { background: linear-gradient(120deg, #ffd964, #f0b73c); color: #6b4d08; }
+
+/* 图标:20261001 在练卡小插画为透明底,直接贴卡(不再垫圆形浅色底) */
+.p6-growth-grid .p6-skill-node .sd-skill-icon {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  filter: none;
+  box-sizing: border-box;
+}
+
+/* 等级徽章从右上角略收,给三态角标让位 */
+.p6-growth-grid .sd-skill-tier.p6-skill-tier {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.p6-skill-subline {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--p6-muted);
+}
+
+/* 名称样式与 .sd-skill-name 一致;单独命名避免与技能卷轴节点的可查询类名冲突 */
+.p6-skill-name {
+  color: var(--p6-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* 诚实边界:和弦/弦号/品位/上下扫在老师确认前恒显「待确认」 */
+.p6-chip {
+  display: inline-block;
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  border: 1px solid #dcd9ea;
+  color: var(--p6-muted);
+  background: #faf9fd;
+}
+
+.p6-chip-pending {
+  border-color: #cfe4fb;
+  color: #3b7ddb;
+  background: #e8f3fe;
+}
+
+/* ── 节点详情弹层(硬性要求 3):白卡粉彩 ── */
+.sk-growth-overlay .p6-skill-detail {
+  max-width: 460px;
+  text-align: left;
+  border: 1px solid var(--p6-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 64px rgba(60, 48, 120, 0.26); /* 模态档：技能详情抽屉 */
+}
+
+.sk-growth-overlay .p6-skill-detail .rm-node-icon.big {
+  width: 76px;
+  height: 76px;
+  /* 20261001 徽章自带细环,去掉白框与浅紫底(双重边框) */
+  border: 0;
+  background: none;
+  box-shadow: 0 6px 16px rgba(104, 88, 168, 0.22);
+}
+
+.sk-growth-overlay .p6-skill-detail .sd-eggpop-name {
+  color: var(--p6-ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.sk-growth-overlay .p6-skill-detail .rm-state {
+  border-radius: 999px;
+  background: #f2f0fa;
+  color: #7d7aa3;
+}
+
+.sk-growth-overlay .p6-skill-detail .p6-tag-involved { background: #dcebfb; color: #3b7ddb; }
+.sk-growth-overlay .p6-skill-detail .p6-tag-practicing { background: #ffe9bd; color: #a86e0b; }
+.sk-growth-overlay .p6-skill-detail .p6-tag-mastered { background: linear-gradient(120deg, #ffd964, #f0b73c); color: #6b4d08; }
+
+.p6-detail-list {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.p6-detail-list div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8f7fc;
+}
+
+.p6-detail-list dt {
+  flex: 0 0 76px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--p6-ink);
+}
+
+.p6-detail-list dd {
+  margin: 0;
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--p6-muted);
+}
+
+.p6-detail-list dd small {
+  display: block;
+  font-size: 12px;
+  color: var(--p6-faint);
+}
+
+.p6-prereq-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.p6-prereq-list li.ok {
+  color: #28a563;
+}
+
+.p6-detail-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.p6-detail-actions .sd-btn-primary {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #ffa63d, #ff7043);
+  box-shadow: 0 6px 12px rgba(255, 122, 61, 0.3);
+  color: #fff;
+  font-weight: 800;
+}
+
+.p6-detail-actions .sd-btn-quiet {
+  border: 1px solid var(--p6-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--p6-ink);
+}
+
+.p6-encourage {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--p6-muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .p6-growth-panel .sd-skill-tree.p6-growth-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .p6-detail-list dt {
+    flex-basis: 68px;
+  }
+}
+
+/* 手机端:节点详情开底部抽屉(硬性要求「点击节点开底部详情抽屉」),
+   与 .sk-detail-overlay 同一套抽屉版式;高于底部标签栏,吃 safe-area。 */
+@media (max-width: 800px) {
+  .app-dialog-overlay.sk-growth-overlay {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sk-growth-overlay .p6-skill-detail {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: p6-sheet-up 0.28s ease-out;
+  }
+
+  /* 抽屉抓握手柄 */
+  .sk-growth-overlay .p6-skill-detail::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 44px;
+    height: 5px;
+    margin: 10px 0 4px;
+    border-radius: 4px;
+    background: #e4e1f1;
+  }
+}
+
+@keyframes p6-sheet-up {
+  from { transform: translateY(28px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}

@@ -1,0 +1,2021 @@
+/* ==========================================================================
+   登录注册 + 数据迁移门 · 高保真重制(参考:练吉他登录页 / 女王手机版-01登录注册)
+   公共场景插画(音乐练习房) + 表面卡片 + 主题强调色主按钮；后段规则统一交互与布局
+   桌面:左 52% 品牌插画宣传语 + 右 48% 登录卡(卡 420–480px,表单 ≤360px,身份卡在卡下)
+   手机:品牌图→宣传语→登录/注册切换→账号→密码→主按钮→注册入口→身份说明,零横向滚动
+   作用域:.view-login / .view-migration,不触碰全局 token。
+   ========================================================================== */
+
+.view-login,
+.view-migration {
+  font-family: 'Nunito', var(--font-display, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif);
+  --lx-navy: var(--ui-text);
+  --lx-ink: var(--ui-text);
+  --lx-muted: var(--ui-muted);
+  --lx-line: var(--ui-border);
+  --lx-fill: var(--ui-accent-soft);
+  --lx-orange: var(--ui-accent);
+  --lx-orange-deep: var(--ui-accent-strong);
+  --lx-grad: var(--ui-accent);
+}
+
+/* ── 页面底色:粉彩天空渐变(覆盖 stardew 深蓝夜空);插画裁剪在卡片内,页面零横向滚动 ── */
+.view-login.login-page,
+.view-migration.login-page {
+  background:
+    radial-gradient(120% 55% at 88% -6%, rgba(197, 220, 255, 0.95), transparent 62%),
+    radial-gradient(85% 45% at 4% 14%, rgba(255, 224, 238, 0.9), transparent 58%),
+    linear-gradient(180deg, #e9f1ff 0%, #fdf2f7 46%, #fff9f2 100%);
+  display: block;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.login-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── 主视觉区:品牌行 + 大标题 + 插画构图(溢出部分一律裁掉,防 390px 横向滚动) ── */
+.login-hero {
+  position: relative;
+  padding: 18px 4px 0;
+  min-height: 336px;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+}
+
+.login-hero-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.login-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #ffc35c 0%, #ff8a3d 100%);
+  box-shadow: 0 8px 16px rgba(255, 150, 60, 0.38);
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.login-brand-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--lx-navy);
+  line-height: 1.2;
+}
+
+.login-brand-name small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8a8fa8;
+  letter-spacing: 0.02em;
+}
+
+.login-hero-slogan {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 2px 0;
+  font-size: 11px;
+  color: #9aa0b5;
+  white-space: nowrap;
+}
+
+.login-hero-slogan svg { color: #ffc95c; }
+
+.login-hero-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+  max-width: 62%;
+}
+
+.login-hero-title {
+  margin: 0;
+  font-size: 33px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  color: var(--lx-navy);
+}
+
+/* 主色强调字(参考桌面图「听见」橙色) */
+.login-hero-accent { color: var(--lx-orange-deep); }
+
+/* 黄色马克笔高光(参考图「一点进步」下的刷痕) */
+.login-hero-mark {
+  background: linear-gradient(transparent 58%, rgba(255, 224, 116, 0.9) 58%, rgba(255, 224, 116, 0.9) 92%, transparent 92%);
+  padding: 0 2px;
+}
+
+.login-hero-sub {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #7d84a0;
+}
+
+/* 插画层:公共场景远景 + 默认伙伴(白底角色素材用 multiply 融入粉彩底) */
+.login-hero-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-hero-art img {
+  position: absolute;
+  max-width: 100%;
+  user-select: none;
+}
+
+.login-art-scene {
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+  -webkit-mask-image: radial-gradient(96% 90% at 68% 26%, #000 30%, transparent 76%);
+  mask-image: radial-gradient(96% 90% at 68% 26%, #000 30%, transparent 76%);
+}
+
+.login-art-hero {
+  right: 2%;
+  bottom: -4px;
+  height: 196px;
+  /* Transparent PNGs stay opaque at the character edge; blend modes make the room bleed through. */
+  filter: drop-shadow(0 8px 12px rgba(31, 42, 90, 0.16));
+}
+
+/* 原型登录主视觉只放默认主角胖哒；教师/管理员角色在身份卡中展示，避免同一页叠出无语义的第二、第三主角。 */
+.login-art-star {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffd166;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8));
+}
+
+.login-art-star.s1 { left: 46%; top: 22%; }
+.login-art-star.s2 { right: 44%; top: 8%; width: 11px; height: 11px; }
+.login-art-star.s3 { right: 26%; top: 20%; width: 17px; height: 17px; }
+
+/* ── 登录卡:白色大圆角,与插画层交叠 ── */
+.view-login .sd-login-card,
+.view-migration .sd-login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: -26px;
+  padding: 10px 20px 22px;
+  border: 0;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(31, 42, 90, 0.12);
+  gap: 14px;
+}
+
+/* 卡内品牌块:移动端隐藏(品牌已在主视觉),桌面端显示(参考桌面图) */
+.login-card-brand { display: none; }
+
+.login-registration-pending {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 8px 12px;
+  text-align: center;
+  color: var(--lx-ink);
+}
+
+.login-registration-pending-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  color: var(--ui-accent-strong);
+  background: var(--ui-accent-soft);
+  box-shadow: none;
+}
+
+.login-registration-pending h2,
+.login-registration-pending p { margin: 0; }
+
+.login-registration-pending h2 { color: var(--lx-navy); font-size: 22px; }
+
+.login-registration-pending p { max-width: 340px; line-height: 1.75; color: var(--ui-muted); }
+
+.login-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 登录/注册页签:纯文本页签,激活橙字 + 渐变下划条(参考桌面/手机原型) ── */
+.login-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 2px;
+}
+
+.login-tab {
+  flex: 1;
+  position: relative;
+  min-height: 48px;
+  padding: 12px 8px 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-muted);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.login-tab.active {
+  background: transparent;
+  color: var(--lx-orange-deep);
+}
+
+.login-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lx-grad);
+  transform: translateX(-50%);
+}
+
+/* ── 表单:图标输入框(浅灰填充、无边框),高度 52px ≥ 48px 规范 ── */
+.view-login .sd-login-form,
+.view-migration .sd-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.view-login .sd-login-field,
+.view-migration .sd-login-field {
+  display: block;
+}
+
+/* 文字标签保留给无障碍,视觉用图标+占位符(参考图无外挂标签) */
+.view-login .sd-login-field > span:first-child:not(.login-input),
+.view-migration .sd-login-field > span:first-child:not(.login-input) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--lx-fill);
+  color: var(--ui-muted);
+  transition: box-shadow 0.15s, background 0.15s;
+}
+
+.login-input:focus-within {
+  background: var(--ui-accent-soft);
+  box-shadow: 0 0 0 2px var(--ui-accent-border);
+}
+
+.view-login .sd-login-field input,
+.view-migration .sd-login-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lx-navy);
+  font-size: 15px;
+  outline: none;
+}
+
+.view-login .sd-login-field input::placeholder,
+.view-migration .sd-login-field input::placeholder {
+  color: var(--ui-muted);
+}
+
+/* 密码可见性切换:输入行内右侧眼睛按钮(只切换 input type,真实交互) */
+.login-pw-toggle {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.login-pw-toggle:hover {
+  color: var(--lx-orange-deep);
+  background: var(--ui-accent-soft);
+}
+
+/* 忘记密码诚实提示:弱化纯文本(暂无自助重置,不做假流程/假链接) */
+.view-login .login-forgot-hint {
+  margin: -6px 2px 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ui-muted);
+}
+
+/* ── 主按钮:主题强调色胶囊(桌面/手机一致),高 52px ≥ 48px ── */
+.view-login .primary.login-submit,
+.view-migration .primary.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lx-grad);
+  box-shadow: 0 12px 24px var(--ui-accent-soft);
+  color: var(--ui-on-accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.view-login .primary.login-submit:hover,
+.view-migration .primary.login-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px var(--ui-accent-soft);
+}
+
+.view-login .primary.login-submit:disabled,
+.view-migration .primary.login-submit:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* ── 分隔行:两侧细线 + 灰字 ── */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--lx-muted);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--lx-line);
+}
+
+/* ── 次按钮:表面底色与中性描边胶囊(注册入口) ── */
+.view-login .text-button.login-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ui-border);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  color: var(--lx-orange-deep);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.view-login .sd-admin-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--ui-surface);
+  color: var(--lx-orange-deep);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.view-login .sd-admin-entry:hover,
+.view-login .sd-admin-entry:focus-visible {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent-border);
+  color: var(--ui-accent-strong);
+}
+
+.view-login .text-button.login-quiet,
+.view-migration .text-button.login-quiet {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+/* ── 错误/强度/条款:页内提示,不用 alert ── */
+.view-login .sd-login-error,
+.view-migration .sd-login-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--w7-berry-tint);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.view-login .sd-login-strength {
+  margin: -4px 0 0;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ui-accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.view-login .sd-login-strength.strength-弱 { background: var(--w7-berry-tint); color: var(--danger); }
+.view-login .sd-login-strength.strength-中 { background: var(--amber-soft); color: var(--reward); }
+.view-login .sd-login-strength.strength-强 { background: var(--ui-secondary-soft); color: var(--ui-secondary); }
+
+/* 圆形勾选框(选中态跟随主题强调色) */
+.view-login .sd-login-terms {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--lx-ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.view-login .sd-login-terms input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.view-login .sd-login-terms span::before {
+  content: '';
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  margin-right: 9px;
+  vertical-align: -5px;
+  border: 1.5px solid var(--ui-border);
+  border-radius: 50%;
+  background: var(--ui-surface) center / 11px no-repeat;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.view-login .sd-login-terms input:checked + span::before {
+  border-color: var(--lx-orange-deep);
+  background-color: var(--lx-orange-deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+.view-login .sd-login-terms input:focus-visible + span::before {
+  outline: 3px solid var(--ui-accent-border);
+  outline-offset: 2px;
+}
+
+/* ── 迁移对话卡 ── */
+.login-shell-compact {
+  padding-top: max(48px, 9vh);
+  max-width: 440px;
+}
+
+.login-dialog { padding: 24px 22px 24px; }
+
+.login-card-brand-visible { display: block; }
+
+.login-dialog .login-brand-name { font-size: 19px; }
+
+.login-dialog-title {
+  margin: 14px 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--lx-navy);
+}
+
+.view-migration .sd-login-sub {
+  margin: 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #6b7290;
+  opacity: 1;
+}
+
+/* ── 身份卡(纯展示,角色由服务端 roles 决定;登录卡下方) ── */
+.login-roles { margin-top: 26px; }
+
+.login-roles-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.login-roles-head b {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--lx-navy);
+}
+
+.login-roles-head small {
+  font-size: 11px;
+  color: var(--lx-muted);
+  white-space: nowrap;
+}
+
+.login-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.login-role {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 14px 8px 12px;
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  min-width: 0;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.login-role:hover { transform: translateY(-2px); }
+.login-role:active { transform: scale(0.98); }
+.login-role:focus-visible { outline: 3px solid var(--ui-accent-border); outline-offset: 2px; }
+
+.login-role.tint-pink { background: linear-gradient(165deg, #ffe3f0 0%, #fff7fb 70%); }
+.login-role.tint-lavender { background: linear-gradient(165deg, #e9e2fb 0%, #f8f5ff 70%); }
+.login-role.tint-mint { background: linear-gradient(165deg, #dcf7e9 0%, #f3fef8 70%); }
+
+.login-role img {
+  height: 64px;
+  width: 64px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.login-role b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lx-navy);
+}
+
+.login-role small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b7488;
+}
+
+.login-role .login-role-character {
+  margin-top: -1px;
+  font-weight: 700;
+  color: #69728f;
+}
+
+.login-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 0;
+  font-size: 11px;
+  color: #b0b6c8;
+}
+
+.login-foot::before,
+.login-foot::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e9ebf3;
+}
+
+/* ── 手机防 iOS 聚焦放大(与全局 P12 触控补丁同口径) ── */
+@media (max-width: 800px) {
+  .view-login .sd-login-field input,
+  .view-migration .sd-login-field input {
+    font-size: 16px;
+  }
+}
+
+/* ── 小屏微调(320px 同样零横向滚动) ── */
+@media (max-width: 380px) {
+  .login-shell { padding: env(safe-area-inset-top, 0px) 12px calc(36px + env(safe-area-inset-bottom, 0px)); }
+  .login-hero { min-height: 310px; }
+  .login-hero-copy { max-width: 78%; }
+  .login-hero-title { font-size: 28px; }
+  .login-hero-sub { font-size: 12.5px; }
+  .login-art-hero { height: 172px; }
+}
+
+/* ── 平板竖屏(768–1023px,3:4):保持单列叙事,但按平板比例放大主视觉与卡片,
+   不把手机 480px 壳层直接拉宽,也不硬套桌面双栏 ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .login-shell {
+    max-width: 640px;
+    padding: env(safe-area-inset-top, 0px) 24px calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+  .login-hero { min-height: 400px; }
+  .login-hero-copy { margin-top: 26px; max-width: 58%; }
+  .login-hero-title { font-size: 40px; }
+  .login-hero-sub { font-size: 15px; }
+  .login-art-hero { height: 236px; }
+  .login-art-star.s1 { width: 18px; height: 18px; }
+  .login-art-star.s3 { width: 22px; height: 22px; }
+  .view-login .sd-login-card,
+  .view-migration .sd-login-card { padding: 18px 28px 26px; }
+  .login-role { padding: 16px 10px 14px; }
+  .login-role img { width: 68px; height: 68px; }
+}
+
+/* ── 桌面端(≥1024px):原型全 bleed 分栏(参考:练吉他-登录注册-桌面)——
+   左侧场景通高满幅(品牌左上 + 大标题叠字 + 胖哒大立绘落地),右侧白色通高登录栏。
+   旧版为居中双浮列,与原型不符,2026-10-01 按原型重写。 ── */
+@media (min-width: 1024px) {
+  .view-login.login-page { background: #ffffff; }
+
+  .view-login .login-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(430px, 42fr);
+    gap: 0;
+    align-items: stretch;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  /* 左栏:场景满幅铺满,不漂成圆角卡 */
+  .login-hero {
+    align-self: stretch;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 28px 48px 0;
+    border-radius: 0;
+  }
+
+  .login-art-scene {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+    object-position: 62% 60%;
+  }
+
+  /* 大标题叠在场景左侧留白区(新场景左半为空地) */
+  .login-hero-copy {
+    margin-top: clamp(56px, 11vh, 132px);
+    /* Keep the prototype's two-line headline. The previous 46% cap made
+       "一点进步" wrap its final character at 1440px. */
+    max-width: 72%;
+  }
+
+  .login-hero-title {
+    font-size: clamp(44px, 4vw, 62px);
+    white-space: nowrap;
+  }
+
+  .login-hero-sub { font-size: 16px; margin-top: 18px; }
+
+  /* 胖哒大立绘:踩地落在场景下缘偏右(原型为主角与场景融合的大立绘) */
+  .login-art-hero {
+    height: clamp(340px, 55vh, 600px);
+    right: 4%;
+    bottom: -8px;
+    filter: drop-shadow(0 18px 28px rgba(31, 42, 90, 0.2));
+  }
+
+  .login-art-star.s1 { width: 22px; height: 22px; }
+  .login-art-star.s2 { width: 16px; height: 16px; }
+  .login-art-star.s3 { width: 26px; height: 26px; }
+
+  /* 右栏:白色通高登录栏,内容垂直居中;与场景间以柔和投影分界 */
+  .login-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(24px, 4vh, 56px) clamp(30px, 3.4vw, 64px);
+    background: #ffffff;
+    box-shadow: -18px 0 48px rgba(31, 42, 90, 0.08);
+    overflow-y: auto;
+  }
+
+  /* 登录卡融进右栏:无边框无阴影,表单栏宽 400px 居中 */
+  .view-login .sd-login-card {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* 迁移对话保持独立居中白卡(不受登录页全 bleed 形态影响) */
+  .view-migration .sd-login-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 24px 22px;
+    border-radius: 28px;
+    background: #ffffff;
+    box-shadow: 0 18px 48px rgba(31, 42, 90, 0.12);
+  }
+
+  .view-login .sd-login-form,
+  .view-migration .sd-login-form,
+  .view-login .login-tabs,
+  .view-migration .login-tabs {
+    width: 100%;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* 卡内品牌(桌面参考:卡片顶部练吉他 logo + 标语,整体居中) */
+  .login-card-brand {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .login-card-brand .login-brand { justify-content: center; }
+
+  .login-card-brand .login-brand-name { font-size: 24px; }
+  .login-card-brand .login-brand-name small { font-size: 12px; }
+  .login-card-brand .login-brand-mark { width: 46px; height: 46px; border-radius: 16px; }
+
+  .login-tabs { margin-bottom: 6px; }
+
+  .login-roles { margin-top: 0; }
+
+  .login-role img { height: 72px; width: 72px; }
+
+  .login-foot { margin-top: 2px; }
+}
+
+/* Tall tablet portrait reference (1077×1162): full-bleed 布局下场景恒通高,
+   不再压低场景;只保留右栏轻微下沉的观感微调。 */
+@media (min-width: 1024px) and (min-height: 1000px) and (max-height: 1400px) {
+  .login-panel { justify-content: center; }
+}
+
+/* Short desktop viewports (laptops/tablets in landscape): full-bleed 下压缩右栏节奏,
+   面板自身滚动兜底,不把网格挤出视口。 */
+@media (min-width: 1024px) and (max-height: 850px) {
+  .login-panel { gap: 12px; padding-top: 20px; padding-bottom: 16px; }
+  .login-roles-head { margin-bottom: 6px; }
+  .login-role { padding: 8px 6px 7px; }
+  .login-role img { width: 56px; height: 56px; }
+  .login-foot { display: none; }
+}
+
+/* ==========================================================================
+   Wave 8 收口块(2026-10-01):手机全宽 CTA + 女王场景变体 + 桌面演示账号条
+   - 主 CTA:桌面与手机共用主题强调色
+   - 女王主题(.login-theme-queen,由本机最近登录账号的世界驱动):薰衣草天空底 +
+     水晶城堡公共场景；控件颜色与默认登录页共用语义 token
+   - 桌面演示账号条:白色胶囊大卡 + 圆形角色头像(对齐「练吉他-登录注册-桌面」卡内演示行)
+   ========================================================================== */
+
+/* 手机端主 CTA 与桌面共用主题强调色；全宽/52px 已在主规则锁定 */
+@media (max-width: 800px) {
+  .view-login .primary.login-submit,
+  .view-migration .primary.login-submit {
+    background: var(--ui-accent);
+  }
+}
+
+/* 新场景主体位置:琴房吉他在画面右侧/下部,城堡居中偏上;cover 裁剪时取主体侧 */
+.login-art-scene { object-position: 62% 60%; }
+.login-theme-queen .login-art-scene { object-position: 50% 32%; }
+
+/* ── 女王主题变体 ── */
+.view-login.login-theme-queen.login-page {
+  background:
+    radial-gradient(110% 52% at 88% -6%, rgba(214, 222, 254, 0.95), transparent 62%),
+    radial-gradient(85% 45% at 4% 12%, rgba(246, 214, 255, 0.85), transparent 58%),
+    linear-gradient(180deg, #e3e8fe 0%, #f3e9fb 46%, #fef3f5 100%);
+}
+
+/* 城堡场景比琴房饱和度低,提高可见度;构图中心偏右上(城堡主体) */
+.login-theme-queen .login-art-scene {
+  opacity: 0.78;
+  -webkit-mask-image: radial-gradient(98% 92% at 64% 24%, #000 34%, transparent 78%);
+  mask-image: radial-gradient(98% 92% at 64% 24%, #000 34%, transparent 78%);
+}
+
+.login-theme-queen .login-hero-accent,
+.login-theme-queen .login-tab.active { color: var(--ui-accent-strong); }
+
+.login-theme-queen .login-tab.active::after {
+  background: var(--ui-accent);
+}
+
+.login-theme-queen .primary.login-submit,
+.login-theme-queen .primary.login-submit:hover {
+  background: var(--ui-accent);
+  box-shadow: 0 12px 24px var(--ui-accent-soft);
+}
+
+.login-theme-queen .login-input:focus-within {
+  background: var(--ui-accent-soft);
+  box-shadow: 0 0 0 2px var(--ui-accent-border);
+}
+
+.login-theme-queen .text-button.login-outline {
+  border-color: var(--ui-border);
+  color: var(--ui-accent-strong);
+}
+
+.login-theme-queen .sd-login-terms input:checked + span::before {
+  border-color: var(--ui-accent-strong);
+  background-color: var(--ui-accent-strong);
+}
+
+.login-theme-queen .login-pw-toggle:hover { color: var(--ui-accent-strong); background: var(--ui-accent-soft); }
+
+/* ── 桌面演示账号条:白底胶囊大卡 + 圆形角色头像(原型为卡内横排演示账号) ── */
+@media (min-width: 1024px) {
+  .login-roles {
+    padding: 16px 20px 14px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, 0.05));
+  }
+
+  .login-roles-head { margin-bottom: 10px; }
+
+  .login-role { background: transparent; padding: 8px 6px; }
+  .login-role:hover { box-shadow: 0 8px 18px rgba(31, 42, 90, 0.1); }
+
+  .login-role img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    mix-blend-mode: normal;
+    box-shadow: 0 4px 10px rgba(31, 42, 90, 0.12);
+  }
+
+  .login-role.tint-pink img { background: #ffe3f0; }
+  .login-role.tint-lavender img { background: #e9e2fb; }
+  .login-role.tint-mint img { background: #dcf7e9; }
+}
+
+/* 桌面矮视口收口块之上仍是紧凑模式:圆形头像随之缩小 */
+@media (min-width: 1024px) and (max-height: 850px) {
+  .login-roles { padding: 10px 16px 8px; }
+  .login-role img { width: 48px; height: 48px; }
+}
+
+/* Public authentication keeps language available before a session exists. */
+.login-language-entry { display: flex; justify-content: flex-end; margin: 0 0 10px; position: relative; z-index: 3; }
+.login-language-entry .language-control { display: flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--lx-line); border-radius: 999px; background: var(--ui-surface); color: var(--lx-navy); }
+.login-language-entry .language-control > svg { margin-inline: 7px 3px; }
+.login-language-entry .language-control button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.login-language-entry .language-control button[aria-pressed='true'] { background: var(--ui-accent-soft); color: var(--ui-accent-strong); font-weight: 800; }
+.login-language-entry .language-control button:focus-visible { outline: 3px solid var(--ui-accent-border); outline-offset: 2px; }
+html[lang='en'] .view-login .login-hero-title { white-space: normal; font-size: clamp(28px, 4vw, 54px); }
+html[lang='en'] .view-login .login-hero-slogan { white-space: normal; }
+html[lang='en'] .view-login .login-brand-name small { max-width: 24ch; }
+html[lang='en'] .view-login .login-role small { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .view-login .login-language-entry { margin-block: -8px 8px; }
+  /* Copy and art share normal flow so neither language can cover a face. */
+  .view-login .login-hero { padding-bottom: 44px; }
+  .view-login .login-hero-art { position: relative; inset: auto; height: 160px; margin-top: 12px; }
+  .view-login .login-art-hero { height: 160px; right: 8%; bottom: 0; }
+  .view-login .login-art-scene { object-position: center 30%; }
+  .view-login .login-hero-top { flex-wrap: wrap; gap: 0; }
+  .view-login .login-hero-copy { max-width: 100%; }
+}
+
+/* ==========================================================================
+   Wave 2 · W2-7 收口层（Duolingo 独立壳）
+   --------------------------------------------------------------------------
+   为什么必须写在本文件末尾：App.tsx:668/685 在 .app-shell **之外**提前 return
+   渲染登录页与迁移门，duo-cta.css 的选择器全部以 `.app-shell .page:is(...)`
+   开头 ⇒ 一条都命中不了。所以 lip 机制、卡片描边、字段描边只能在本文件内
+   自给自足；同特异度靠"后加载"收口（本文件在 App.tsx 第 47 行前被 LoginPage.tsx
+   的副作用 import 触发，早于 styles.css / stardew.css，故一律用 .view-login /
+   .view-migration 前缀把特异度抬到 ≥0,2,0 压过后加载的 `.login-page`(0,1,0) 与
+   `.primary`(0,1,0)）。
+
+   几何/结构依据（01 号为准）：
+   · 独立壳 03 号 §7 第 20 行：`max-width:400px; padding:16px;
+     min-height:var(--grow-height)`，`--grow-height: min(100vh, 850px)`；
+   · 主按钮 01 号 §6.1 默认档：50px 高 / 12px 圆角 / 15px·800 字 / 4px lip，
+     按压 translateY(4px) + lip 归零（04 号 §2：剪影底边不动，只有顶边下沉）；
+   · 次按钮 01 号 §6.2：白底 + 2px 描边 + 2px lip，按压下移 2px；
+   · 卡片 01 号 §6.5：2px 描边 + 16px 圆角 + **零阴影**（分层不靠模糊）；
+   · 输入框 01 号 §6.12：凹陷底 + 2px 描边 + 12px 圆角 + focus 换描边色。
+
+   色值依据（07 号为准）：全部走 var(--duo-*, 兜底)。变量命名按主代理裁决的
+   01 号方案 —— `--duo-lip` = 长度(4px)、`--duo-lip-color` = 底边色、
+   `--duo-face` = 填充色（07 号 §8 里的 --duo-lip-h / --duo-lip /
+   --duo-accent-fill 落地时已按此改名，色值不变）。
+
+   ⚠ 本块**不**声明 `.login-brand-mark`：brand mark 由 W2-4 的 duo-brand.css
+     从外部覆盖，原规则保留在本文件 68-78 行。
+   ========================================================================== */
+
+.view-login,
+.view-migration {
+  /* ── 本层私有别名：只在登录/迁移门内消费，不外泄 ── */
+  /* UI 颜色只消费全站语义 token；品牌标与人物插画仍由素材自身保留颜色。 */
+  --w7-face: var(--ui-accent);
+  --w7-lip-color: var(--ui-accent-strong);
+  --w7-lip: var(--duo-lip, 4px);                       /* 01 号命名：lip = 长度 */
+  --w7-lip-press: var(--duo-lip-press, 1px);
+  --w7-lip-compact: var(--duo-lip-compact, 3px);
+  --w7-lip-off: var(--ui-border);
+  --w7-paper: var(--ui-canvas);
+  --w7-card: var(--ui-surface);
+  --w7-polar: var(--ui-accent-soft);
+  --w7-edge: var(--ui-border);
+  --w7-edge-ctl: var(--ui-border);
+  --w7-edge-field: var(--ui-border);
+  --w7-edge-strong: var(--ui-border);
+  --w7-title: var(--ui-text);
+  --w7-body: var(--ui-text);
+  --w7-muted: var(--ui-muted);
+  --w7-on-solid: var(--ui-on-accent);
+  --w7-accent-text: var(--ui-accent-strong);
+  --w7-tint: var(--ui-accent-soft);
+  --w7-tint-2: var(--ui-accent-soft);
+  --w7-berry: var(--danger);
+  --w7-berry-tint: color-mix(in srgb, var(--danger) 4%, var(--ui-surface));
+  --w7-berry-edge: var(--danger);
+  --w7-berry-ink: var(--danger);
+  --w7-leaf: var(--ui-secondary);
+  --w7-leaf-tint: var(--ui-secondary-soft);
+  --w7-leaf-ink: var(--ui-secondary);
+  --w7-amber-tint: var(--amber-soft);
+  --w7-amber-ink: var(--reward);
+  --w7-focus: var(--ui-accent-border);
+  --w7-focus-spacer: var(--ui-surface);
+  --w7-r-card: var(--duo-radius-card, 16px);
+  --w7-r-field: var(--duo-radius-input, 12px);
+  --w7-r-btn: 12px;                                    /* 01 号 §6.1 默认档（非 07 的 14px）*/
+  --w7-bw: var(--duo-border-w, 2px);
+  --w7-cta-h: 50px;                                    /* 01 号 §6.1；矮视口降 44px */
+  --w7-w: 400px;                                       /* 03 号 §7 独立壳主列宽 */
+  --w7-font: var(--font-ui, 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+}
+
+/* ── 页面底：暖纸实色，取消粉彩天空渐变（07 号 §2.2：废除渐变） ── */
+.view-login.login-page,
+.view-migration.login-page {
+  display: block;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--w7-paper);
+  background-image: none;
+  color: var(--w7-body);
+  font-family: var(--w7-font);
+}
+
+/* ── 独立壳：400px 内容列居中，手机左右 16px 安全边距，min-height 走 --grow-height ── */
+.view-login .login-shell,
+.view-migration .login-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: var(--w7-w);
+  min-height: min(100vh, 850px);
+  min-height: min(100dvh, 850px);
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+/* .login-panel 只在旧桌面双栏里被赋过 grid 子项样式，这里复位成普通列 */
+.view-login .login-panel,
+.view-migration .login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* ── 主视觉：不再是全 bleed 背景层，改成列内的"插画横幅 + 大标题" ── */
+.view-login .login-hero {
+  order: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.view-login .login-hero-top { order: 1; position: relative; z-index: 2; flex-wrap: wrap; gap: 8px; }
+.view-login .login-hero-art { order: 2; }
+.view-login .login-hero-copy { order: 3; }
+
+.view-login .login-hero-art {
+  position: relative;
+  inset: auto;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: 2px 0 0;
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.view-login .login-hero-art picture { display: block; width: 100%; height: 100%; }
+
+.view-login .login-art-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 42%;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.view-login .login-art-hero {
+  position: absolute;
+  right: 5%;
+  bottom: -2px;
+  height: 86%;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(23, 16, 8, 0.18));
+}
+
+/* Duolingo 的星芒只出现在庆祝态（01 号 §6.13），登录页不做装饰星 */
+.view-login .login-art-star { display: none; }
+
+.view-login .login-hero-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+  max-width: 100%;
+  text-align: left;
+}
+
+/* 大标题：Nunito 900 顶替专有 feather（01 号 §2.1 / 03 号 §9-1） */
+.view-login .login-hero-title {
+  margin: 0;
+  font-family: var(--font-display, 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: normal;
+  color: var(--w7-title);
+}
+
+.view-login .login-hero-accent { color: var(--w7-face); }
+
+/* 马克笔高光：从饱和黄渐变换成 amber-100 平涂，避免引入第 12 个橙 */
+.view-login .login-hero-mark {
+  padding: 0 2px;
+  background: linear-gradient(transparent 62%, var(--w7-amber-tint) 62%, var(--w7-amber-tint) 94%, transparent 94%);
+}
+
+.view-login .login-hero-sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--w7-muted);
+}
+
+.view-login .login-hero-slogan {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: normal;
+  color: var(--w7-muted);
+}
+
+.view-login .login-hero-slogan svg { color: var(--duo-warning-bright, #C5913C); }
+
+.view-login .login-brand { gap: 10px; }
+.view-login .login-brand-name { font-size: 20px; font-weight: 900; color: var(--w7-title); letter-spacing: -0.01em; }
+.view-login .login-brand-name small { font-size: 12px; font-weight: 600; color: var(--w7-muted); letter-spacing: 0; }
+
+/* ── 卡片：白底 + 2px 描边 + 16px 圆角 + 零阴影（01 号 §6.5） ── */
+.view-login .sd-login-card,
+.view-migration .sd-login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 0;
+  padding: 20px;
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+  gap: 14px;
+}
+
+/* 品牌块在 400px 单列里已由 hero 承载，卡内不再重复；迁移门没有 hero，仍要显示 */
+.view-login .login-card-brand:not(.login-card-brand-visible) { display: none; }
+.view-migration .login-card-brand-visible { display: block; margin: 0 0 4px; }
+.view-migration .login-card-brand-visible .login-brand { justify-content: center; }
+
+/* ── 登录/注册：分段控件（凹陷底 + 白底激活块 + 2px lip） ── */
+.view-login .login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 4px;
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-polar);
+}
+
+.view-login .login-tab {
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--w7-muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease, box-shadow .12s ease;
+}
+
+.view-login .login-tab:hover { color: var(--w7-title); }
+
+.view-login .login-tab.active {
+  background: var(--w7-card);
+  color: var(--w7-title);
+  box-shadow: 0 2px 0 var(--w7-edge-strong);
+}
+
+.view-login .login-tab.active::after { content: none; }
+
+.view-login .login-tab:focus-visible,
+.view-migration .login-tab:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+/* ── 表单与字段（01 号 §6.12）：凹陷底 + 2px 控件描边 + focus 主色 + error berry ──
+   🔴 font-size 恒为 16px：iOS Safari 在 <16px 的输入框上聚焦会自动放大页面，
+   这是契约钉住的硬门槛，不许为了"更像 Duolingo 的 17px 紧凑感"往下降。 */
+.view-login .sd-login-form,
+.view-migration .sd-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.view-login .login-input,
+.view-migration .login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  height: auto;
+  padding: 0 14px;
+  border: var(--w7-bw) solid var(--w7-edge-field);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-polar);
+  color: var(--w7-muted);
+  box-shadow: none;
+  transition: border-color .12s ease, background-color .12s ease, box-shadow .12s ease;
+}
+
+.view-login .login-input svg,
+.view-migration .login-input svg { flex: 0 0 auto; color: var(--w7-muted); }
+
+.view-login .login-input:focus-within,
+.view-migration .login-input:focus-within {
+  border-color: var(--w7-face);
+  background: var(--w7-card);
+  box-shadow: 0 0 0 3px var(--w7-tint);
+}
+
+.view-login .login-input:focus-within svg,
+.view-migration .login-input:focus-within svg { color: var(--w7-face); }
+
+/* error：整表单一个 message，故同一表单内所有字段一起转 berry（诚实、不假装定位到某一格） */
+.view-login .sd-login-form.has-error .login-input {
+  border-color: var(--w7-berry);
+  background: var(--w7-berry-tint);
+}
+
+.view-login .sd-login-form.has-error .login-input:focus-within {
+  box-shadow: 0 0 0 3px var(--w7-berry-tint);
+}
+
+.view-login .sd-login-form.has-error .login-input svg { color: var(--w7-berry); }
+
+.view-login .sd-login-field input,
+.view-migration .sd-login-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+}
+
+.view-login .sd-login-field input::placeholder,
+.view-migration .sd-login-field input::placeholder {
+  color: var(--w7-muted);
+  font-weight: 500;
+}
+
+/* 眼睛按钮：44×44 触控盒（regression-mobile TOUCH_MIN 同口径） */
+.view-login .login-pw-toggle,
+.view-migration .login-pw-toggle {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--w7-muted);
+  cursor: pointer;
+  transition: color .12s ease, background-color .12s ease;
+}
+
+.view-login .login-pw-toggle:hover,
+.view-migration .login-pw-toggle:hover {
+  color: var(--w7-face);
+  background: var(--w7-tint);
+}
+
+.view-login .login-pw-toggle:focus-visible,
+.view-migration .login-pw-toggle:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 1px;
+}
+
+.view-login .login-forgot-hint,
+.view-migration .login-forgot-hint {
+  margin: -2px 2px 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--w7-muted);
+}
+
+/* ── 主 CTA：50px + 4px 硬底边（01 号 §6.1 默认档，色值走 07 号 flame） ──
+   机制要点（04 号 §2）：静止 = 元素底 + 4px lip；按压 = 元素下移 4px + lip 归零
+   ⇒ 剪影底边纹丝不动，只有顶边下沉，物理隐喻是"被压进台面"而不是"整体下飘"。
+   translateZ(0) 不是性能优化，是功能必需（提前提升合成层，避免首帧掉漆）。 */
+.view-login .primary.login-submit,
+.view-migration .primary.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--w7-cta-h);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-color);
+  color: var(--w7-on-solid);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease, background-color .12s ease;
+}
+
+.view-login .primary.login-submit:hover:not(:disabled),
+.view-migration .primary.login-submit:hover:not(:disabled) {
+  transform: translateZ(0);
+  filter: brightness(1.05);
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-color);
+}
+
+.view-login .primary.login-submit:active:not(:disabled),
+.view-migration .primary.login-submit:active:not(:disabled) {
+  transform: translateY(var(--w7-lip)) translateZ(0);
+  filter: none;
+  box-shadow: none;
+}
+
+/* 禁用/登录中：底边保持 4px 高度不变（避免布局跳动），底与字一起退到中性档。
+   01 号 §9-③：Duolingo 生产在 disabled 时忘了换底边色，我们主动补。
+   使用主题表面底与可读次要文字，不降低整个按钮的透明度。 */
+.view-login .primary.login-submit:disabled,
+.view-migration .primary.login-submit:disabled {
+  opacity: 1;
+  background: var(--ui-surface);
+  background-image: none;
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-off);
+  color: var(--w7-muted);
+  filter: none;
+  cursor: default;
+}
+
+/* 双环焦点：白隔离环 + Azure 外环，且必须保留硬底边那条阴影
+   （07 号 H3：单环落在橙底上对比只有 1.29，键盘用户看不见焦点） */
+.view-login .primary.login-submit:focus-visible,
+.view-migration .primary.login-submit:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--w7-focus-spacer), 0 var(--w7-lip) 0 var(--w7-lip-color);
+}
+
+/* ── 分隔行：2px（Duolingo 全站分隔线只有 2px 一种，1px 在这套语系里等于没有边界） ── */
+.view-login .login-divider,
+.view-migration .login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--w7-muted);
+}
+
+.view-login .login-divider::before,
+.view-login .login-divider::after,
+.view-migration .login-divider::before,
+.view-migration .login-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--w7-edge);
+}
+
+/* ── 次按钮（01 号 §6.2 Standard）：白底 + 2px 描边 + 2px lip，按压下移 2px ── */
+.view-login .text-button.login-outline,
+.view-migration .text-button.login-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--w7-cta-h);
+  padding: 0 16px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, color .12s ease;
+}
+
+.view-login .text-button.login-outline:hover,
+.view-migration .text-button.login-outline:hover {
+  background: var(--w7-polar);
+  color: var(--w7-title);
+  transform: translateZ(0);
+}
+
+.view-login .text-button.login-outline:active,
+.view-migration .text-button.login-outline:active {
+  transform: translateY(2px) translateZ(0);
+  box-shadow: none;
+}
+
+.view-login .text-button.login-outline:focus-visible,
+.view-migration .text-button.login-outline:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+/* 管理登录入口：降级为文字按钮（不是主行动，不给 lip） */
+.view-login .sd-admin-entry,
+.view-migration .sd-admin-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--w7-muted);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.view-login .sd-admin-entry:hover,
+.view-login .sd-admin-entry:focus-visible,
+.view-migration .sd-admin-entry:hover,
+.view-migration .sd-admin-entry:focus-visible {
+  background: var(--w7-polar);
+  color: var(--w7-title);
+}
+
+.view-login .sd-admin-entry:focus-visible,
+.view-migration .sd-admin-entry:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+/* 纯文字按钮（迁移门的「暂不，下次再问」「先进入应用」） */
+.view-login .text-button.login-quiet,
+.view-migration .text-button.login-quiet {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--w7-muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.view-login .text-button.login-quiet:hover,
+.view-migration .text-button.login-quiet:hover { background: var(--w7-polar); color: var(--w7-title); }
+
+/* ── 错误 / 强度 / 条款 ── */
+.view-login .sd-login-error,
+.view-migration .sd-login-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: var(--w7-bw) solid var(--w7-berry-edge);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-berry-tint);
+  color: var(--w7-berry-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.view-login .sd-login-strength {
+  align-self: flex-start;
+  margin: -2px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--w7-polar);
+  color: var(--w7-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-login .sd-login-strength.strength-弱 { background: var(--w7-berry-tint); color: var(--w7-berry-ink); }
+.view-login .sd-login-strength.strength-中 { background: var(--w7-amber-tint); color: var(--w7-amber-ink); }
+.view-login .sd-login-strength.strength-强 { background: var(--w7-leaf-tint); color: var(--w7-leaf-ink); }
+
+/* 勾选框：01 号 §6.12 复选规格（2px 描边 + 圆角方块），选中换主色实底 */
+.view-login .sd-login-terms {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--w7-body);
+  cursor: pointer;
+}
+
+.view-login .sd-login-terms span::before {
+  content: '';
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  vertical-align: -7px;
+  border: var(--w7-bw) solid var(--w7-edge-field);
+  border-radius: 8px;
+  background-color: var(--w7-card);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+  transition: background-color .12s ease, border-color .12s ease;
+}
+
+.view-login .sd-login-terms input:checked + span::before {
+  border-color: var(--w7-face);
+  background-color: var(--w7-face);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+.view-login .sd-login-terms input:focus-visible + span::before {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+/* ── 注册待审态：庆祝徽章换成 token 色，不再用橙渐变 ── */
+.view-login .login-registration-pending { gap: 12px; padding: 20px 4px 8px; color: var(--w7-body); }
+
+.view-login .login-registration-pending-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--w7-r-card);
+  background: var(--w7-tint);
+  color: var(--w7-accent-text);
+  box-shadow: none;
+}
+
+.view-login .login-registration-pending h2 {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--w7-title);
+}
+
+.view-login .login-registration-pending p { max-width: 340px; font-size: 15px; font-weight: 600; line-height: 1.7; color: var(--w7-muted); }
+
+/* ── 迁移门：400px 单列，顶部留出呼吸 ── */
+.view-migration .login-shell-compact {
+  max-width: var(--w7-w);
+  padding-top: max(48px, 9vh);
+}
+
+.view-migration .login-dialog { padding: 24px 20px; }
+.view-migration .login-dialog .login-brand-name { font-size: 19px; }
+.view-migration .login-dialog-title { margin: 10px 0 4px; font-size: 22px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+
+.view-migration .sd-login-sub {
+  margin: 0;
+  text-align: left;
+  opacity: 1;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--w7-muted);
+}
+
+/* ── 身份卡（演示账号，点击填入；角色由服务端 roles 决定） ── */
+.view-login .login-roles {
+  margin-top: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.view-login .login-roles-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.view-login .login-roles-head b { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-login .login-roles-head small { font-size: 13px; font-weight: 600; white-space: normal; color: var(--w7-muted); }
+
+.view-login .login-roles-grid { gap: 8px; }
+
+.view-login .login-role {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 6px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  text-align: center;
+  font-family: inherit;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background-color .12s ease;
+}
+
+.view-login .login-role:hover {
+  transform: translateZ(0);
+  border-color: var(--w7-face);
+  background: var(--w7-tint);
+  box-shadow: 0 2px 0 var(--w7-face);
+}
+
+.view-login .login-role:active { transform: translateY(2px) translateZ(0); box-shadow: none; }
+.view-login .login-role:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+.view-login .login-role img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  mix-blend-mode: normal;
+  background: var(--w7-polar);
+  box-shadow: none;
+}
+
+.view-login .login-role-copy {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--w7-card);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-login .login-role b { font-size: 14px; font-weight: 800; color: var(--w7-title); }
+.view-login .login-role small { font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--w7-muted); overflow-wrap: anywhere; }
+.view-login .login-role .login-role-character { margin-top: 0; font-size: 11px; font-weight: 800; color: var(--w7-accent-text); }
+
+.view-login .login-foot {
+  gap: 10px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--w7-muted);
+}
+
+.view-login .login-foot::before,
+.view-login .login-foot::after { content: ''; flex: 1; height: 2px; border-radius: 1px; background: var(--w7-edge); }
+
+/* ── 语言切换（登录前唯一的全局控件，必须留在首屏） ── */
+.view-login .login-language-entry,
+.view-migration .login-language-entry {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 2px;
+}
+
+.view-login .login-language-entry .language-control,
+.view-migration .login-language-entry .language-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: 999px;
+  background: var(--w7-card);
+  color: var(--w7-title);
+}
+
+.view-login .login-language-entry .language-control > svg,
+.view-migration .login-language-entry .language-control > svg { margin-inline: 7px 3px; color: var(--w7-muted); }
+
+.view-login .login-language-entry .language-control button,
+.view-migration .login-language-entry .language-control button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--w7-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view-login .login-language-entry .language-control button[aria-pressed='true'],
+.view-migration .login-language-entry .language-control button[aria-pressed='true'] {
+  background: var(--w7-tint);
+  color: var(--w7-accent-text);
+}
+
+.view-login .login-language-entry .language-control button:focus-visible,
+.view-migration .login-language-entry .language-control button:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .view-login .login-roles-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .view-login .login-role {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    white-space: normal;
+  }
+  .view-login .login-role b { font-size: 16px; }
+  .view-login .login-role small { font-size: 14px; line-height: 1.6; }
+  .view-login .login-role .login-role-character { font-size: 14px; }
+}
+
+/* ── ≤380px（含 320px）：保持 16px 安全边距与 400px 上限，只压装饰 ── */
+@media (max-width: 380px) {
+  .view-login .login-shell,
+  .view-migration .login-shell { padding-inline: 16px; }
+  .view-login .login-hero { min-height: 0; gap: 10px; }
+  .view-login .login-hero-copy { max-width: 100%; }
+  .view-login .login-hero-title { font-size: 27px; }
+  .view-login .login-hero-sub { font-size: 14px; }
+  .view-login .login-art-hero { height: 80%; }
+  .view-login .sd-login-card,
+  .view-migration .sd-login-card { padding: 16px; }
+  .view-login .login-role { padding: 10px 4px; }
+  .view-login .login-role img { width: 48px; height: 48px; }
+}
+
+/* ── 平板 / 桌面：仍是同一个 400px 独立壳，不再切双栏全 bleed ── */
+@media (min-width: 700px) {
+  .view-login .login-shell,
+  .view-migration .login-shell {
+    max-width: var(--w7-w);
+    padding: max(40px, 6vh) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .view-login .login-hero-title { font-size: 32px; }
+}
+
+/* ── 矮视口（844×390 横屏一类，可视高只有 ~330px）：砍装饰、保表单 ──
+   登录页没有 fixed/sticky 元素，页面整页滚动 ⇒ CTA 不会被遮；
+   这里压的是"首屏能不能看见登录按钮"。 */
+@media (max-height: 500px) {
+  .view-login .login-shell,
+  .view-migration .login-shell {
+    gap: 10px;
+    min-height: 0;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .view-login .login-hero { gap: 8px; }
+  .view-login .login-hero-art { aspect-ratio: 21 / 6; }
+  .view-login .login-hero-slogan,
+  .view-login .login-hero-sub,
+  .view-login .login-foot,
+  .view-login .login-roles-head small { display: none; }
+  .view-login .login-hero-title { font-size: 24px; }
+  .view-login .sd-login-card,
+  .view-migration .sd-login-card { padding: 14px; gap: 10px; }
+  .view-login .sd-login-form { gap: 10px; }
+  .view-login .login-input { min-height: 44px; }
+  .view-login .primary.login-submit,
+  .view-migration .primary.login-submit { min-height: 44px; box-shadow: 0 var(--w7-lip-compact) 0 var(--w7-lip-color); }
+  .view-login .primary.login-submit:active:not(:disabled),
+  .view-migration .primary.login-submit:active:not(:disabled) { transform: translateY(var(--w7-lip-compact)) translateZ(0); }
+  .view-login .text-button.login-outline { min-height: 44px; }
+  .view-login .login-roles { margin-top: 0; }
+  .view-login .login-role { padding: 8px 4px; }
+  .view-login .login-role img { width: 40px; height: 40px; }
+}
+
+/* ── 女王视觉族（.login-theme-queen）：颜色归一到同一套 Duolingo token，
+   族线索只保留在场景素材本身（王子/城堡图仍由 LoginPage.tsx 按 hint 切换）。
+   理由见 07 号 §1.1「一个品牌橙有 11 个色值」——不再养第二套珊瑚色系统。
+   特异度必须 ≥ 上方 876-918 行的 .login-theme-queen 规则，故逐条对齐重写。 ── */
+.view-login.login-theme-queen.login-page { background: var(--w7-paper); background-image: none; }
+.view-login.login-theme-queen .login-art-scene { opacity: 1; -webkit-mask-image: none; mask-image: none; object-position: 50% 32%; }
+.view-login.login-theme-queen .login-hero-accent { color: var(--w7-face); }
+.view-login.login-theme-queen .login-tab.active { color: var(--w7-title); }
+.view-login.login-theme-queen .login-tab.active::after { content: none; }
+.view-login.login-theme-queen .primary.login-submit,
+.view-login.login-theme-queen .primary.login-submit:hover {
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-color);
+}
+.view-login.login-theme-queen .login-input:focus-within {
+  border-color: var(--w7-face);
+  background: var(--w7-card);
+  box-shadow: 0 0 0 3px var(--w7-tint);
+}
+.view-login.login-theme-queen .text-button.login-outline { border-color: var(--w7-edge-ctl); color: var(--w7-title); }
+.view-login.login-theme-queen .sd-login-terms input:checked + span::before { border-color: var(--w7-face); background-color: var(--w7-face); }
+.view-login.login-theme-queen .login-pw-toggle:hover { color: var(--w7-face); background: var(--w7-tint); }
+
+/* ── 动效偏好：关闭按压位移，只保留底边变化（04 号 §7） ── */
+@media (prefers-reduced-motion: reduce) {
+  .view-login .primary.login-submit,
+  .view-migration .primary.login-submit,
+  .view-login .text-button.login-outline,
+  .view-login .login-role { transition: none; }
+  .view-login .primary.login-submit:active:not(:disabled),
+  .view-migration .primary.login-submit:active:not(:disabled) { transform: none; box-shadow: 0 2px 0 var(--w7-lip-color); }
+  .view-login .text-button.login-outline:active,
+  .view-login .login-role:active { transform: none; box-shadow: 0 1px 0 var(--w7-edge-ctl); }
+}
+
+/* ── 英文：Duolingo 的按钮大写 + .8px 字距是拉丁字母专属（01 号 §6.0）；
+   中文一律 letter-spacing:0，否则字距被撑开。必须放在最末压过 962-965 行。 ── */
+html[lang='en'] .view-login .login-hero-title {
+  white-space: normal;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+html[lang='en'] .view-login .login-hero-slogan { white-space: normal; }
+html[lang='en'] .view-login .login-brand-name small { max-width: 24ch; }
+html[lang='en'] .view-login .login-role small { overflow-wrap: anywhere; }
+html[lang='en'] .view-login .primary.login-submit,
+html[lang='en'] .view-migration .primary.login-submit,
+html[lang='en'] .view-login .text-button.login-outline { text-transform: uppercase; letter-spacing: .8px; }
+@media (min-width: 700px) {
+  html[lang='en'] .view-login .login-hero-title { font-size: 32px; }
+}
+@media (max-width: 380px) {
+  html[lang='en'] .view-login .login-hero-title { font-size: 26px; }
+}
+
+/* ==========================================================================
+   W7.2 · 宽屏双栏 + 品牌标防漏出（2026-10-21 UI-Critic 巡检修复）
+   --------------------------------------------------------------------------
+   问题（1280×720 实测）：
+   · .login-brand-mark 内 <img> 512px 原始尺寸漏出 40px 容器，形成巨型橙拨片遮挡;
+   · W7 的 400px 单列在 1280 桌面两侧留下 ~880px 无意义空白（用户点名「狭窄框体/突兀空白」）。
+   方案：≥1024px 恢复「左场景满幅 + 右表单列」双栏；移动端保留 W7 单列。
+   ========================================================================== */
+.login-brand-mark { overflow: hidden; }
+.login-brand-mark > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+@media (min-width: 1024px) {
+  .view-login .login-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(460px, 42%);
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+  }
+  .view-login .login-hero {
+    order: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 32px clamp(32px, 4.5vw, 72px) 56px;
+    border-radius: 0;
+    overflow: hidden;
+    background: var(--w7-paper);
+  }
+  .view-login .login-hero-art {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    z-index: 0;
+  }
+  .view-login .login-hero-art picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .view-login .login-art-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 42%;
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .view-login .login-art-hero {
+    position: absolute;
+    right: 6%;
+    bottom: 0;
+    height: clamp(320px, 52vh, 560px);
+    width: auto;
+    z-index: 1;
+    filter: drop-shadow(0 14px 24px rgba(31, 42, 90, 0.2));
+  }
+  .view-login .login-hero-top,
+  .view-login .login-hero-copy { position: relative; z-index: 2; }
+  .view-login .login-hero-copy { margin-top: auto; max-width: 82%; }
+  .view-login .login-hero-title { font-size: clamp(44px, 4vw, 64px); white-space: nowrap; }
+  .view-login .login-hero-sub { font-size: 16px; margin-top: 14px; }
+  .view-login .login-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px clamp(24px, 3vw, 56px);
+    background: var(--w7-paper);
+    border-left: 2px solid var(--ui-border);
+  }
+  .view-login .login-card { width: 100%; max-width: 440px; }
+}

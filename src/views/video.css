@@ -1,0 +1,1595 @@
+/* ==========================================================================
+   视频上传与点评详情 · 高保真视觉层（view-video 作用域）
+   --------------------------------------------------------------------------
+   参考：练吉他-视频上传与记录-桌面 / 练吉他-视频点评详情-桌面 /
+        女王手机版-10视频上传记录 / 11视频点评详情 / 22老师评价。
+   只负责视觉：全部规则以 .view-video 前缀作用域化，不改全局 token、
+   不影响其他视图；弹窗 portal 到 body，单独用 .vd-review-overlay 作用域。
+   风格：浅色多彩绘本风 —— 白/极浅蓝白底、橙色主按钮、深海军蓝粗圆标题、
+   灰蓝正文；绿=练习、紫=技能、黄=奖励、蓝=系统。
+   ========================================================================== */
+
+.view-video {
+  --vd-ink: var(--text, #3C4149);            /* 标题深海军蓝 */
+  --vd-body: #5a6484;           /* 正文灰蓝 */
+  --vd-muted: #8b93ab;          /* 次要说明 */
+  --vd-orange: #ff7d22;         /* 暖橙主色 */
+  --vd-orange-soft: #fff1e3;
+  --vd-purple: #7c5cf0;         /* 星紫(技能) */
+  --vd-purple-deep: var(--ui-accent-strong, var(--duo-accent-text));
+  --vd-purple-soft: #efeafe;
+  --vd-pink: #e95a9c;           /* 莓粉 */
+  --vd-pink-soft: #fdeef6;
+  --vd-green: #20b26b;          /* 练习绿 */
+  --vd-green-soft: #e3f6ec;
+  --vd-blue: #3f8ef7;           /* 系统蓝 */
+  --vd-blue-deep: #2f7de8;
+  --vd-blue-soft: #e8f1fe;
+  --vd-yellow: #f0a500;         /* 奖励黄 */
+  --vd-yellow-soft: #fdf3d3;
+  --vd-card-border: #e5eaf5;
+  /* Wave 8:半径/阴影桥接全局原型令牌(静态白卡无边框化见文末收口块) */
+  --vd-radius: var(--p-radius-hero, 20px);
+  --vd-shadow: var(--p-shadow-card, 0 8px 24px rgba(51, 76, 133, 0.06));
+  position: relative;
+  color: var(--vd-body);
+}
+
+/* 极浅蓝白绘本底(铺满视口两侧,纵向裁切防横向溢出) */
+.view-video.page {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #f7fafe 0%, #fbf9ff 58%, #f6fafd 100%);
+  box-shadow: 0 0 0 100vmax #f8fafd;
+  clip-path: inset(0 -100vmax 0 -100vmax);
+}
+
+/* stardew 的 .page > * + * 上边距归零,改由 .video-page 自身的 gap 控制 */
+.view-video.page > * + * {
+  margin-top: 0;
+}
+
+/* ── 返回按钮:白底胶囊 ── */
+.view-video .vd-back.back {
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--vd-ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(51, 76, 133, 0.06);
+}
+
+/* ── Hero:正文先读，插画在独立行；桌面端回归素色页标题 ── */
+.view-video .vd-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+  min-height: 168px;
+  padding: 20px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  background:
+    radial-gradient(320px 180px at 84% 10%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(115deg, #e7f0fe 0%, #eef2fd 40%, #fdf0f7 72%, #fff7ea 100%);
+  box-shadow: var(--vd-shadow);
+}
+
+/* 星点装饰(纯 CSS,绘本风金色小星星) */
+.view-video .vd-hero::before {
+  content: '✦';
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  color: #ffd964;
+  font-size: 16px;
+  opacity: 0.9;
+  pointer-events: none;
+  text-shadow:
+    46px 34px 0 rgba(255, 217, 100, 0.65),
+    6px 92px 0 rgba(255, 217, 100, 0.55);
+}
+
+.view-video .vd-hero-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-video .vd-hero .tiny-tag {
+  margin: 0 0 6px;
+  color: var(--vd-blue-deep);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  opacity: 1;
+}
+
+.view-video .vd-hero h1 {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-shadow: none;
+}
+
+/* 标题两段只在逗号处换行,避免「视/频」中间断字 */
+.view-video .vd-hero h1 .vd-h1-line {
+  display: inline-block;
+}
+
+.view-video .vd-hero-sub.sd-video-pick-sub {
+  margin: 10px 0 0;
+  max-width: 480px;
+  color: #66708e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.app-shell main.view-video .vd-hero-art {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: 160px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.view-video .vd-hero-art img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(70, 90, 160, 0.16));
+}
+
+.view-video .vd-hero-queen { right: 0; bottom: 0; height: 136px; }
+.view-video .vd-hero-kitty { left: 0; bottom: 6px; height: 76px; }
+.view-video .vd-hero-cloud { right: 6px; top: -4px; height: 42px; opacity: 0.95; }
+
+/* 报告页 Hero 复用同一横幅,覆盖旧木牌 summary 样式 */
+.view-video .vd-hero.sd-video-summary {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-bottom-width: 1px;
+  background:
+    radial-gradient(320px 180px at 84% 10%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(115deg, #e7f0fe 0%, #eef2fd 40%, #fdf0f7 72%, #fff7ea 100%);
+  box-shadow: var(--vd-shadow);
+  color: var(--vd-body);
+  padding: 20px 22px;
+}
+
+.view-video .sd-video-summary .vd-hero-queen { height: 116px; }
+.view-video .sd-video-summary .vd-hero-kitty { height: 66px; }
+
+/* AI 评分与技能提示:白底小胶囊(诚实展示,无数据时不渲染) */
+.view-video .vd-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--vd-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.view-video .vd-score b {
+  color: var(--vd-yellow);
+  font-size: 16px;
+}
+
+.view-video .vd-skill-progress {
+  display: inline-flex;
+  margin: 8px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--vd-purple-soft);
+  color: var(--vd-purple-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── 上传区三卡(手机单列,桌面三列) ── */
+.view-video .vd-pick-grid {
+  display: grid;
+  gap: 16px;
+}
+
+/* 上传卡:白卡 + 浅蓝虚线投放区 + 橙色主按钮 */
+.view-video .vd-upload.sd-video-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+  color: var(--vd-body);
+}
+
+.view-video .vd-card-title {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-drop.sd-video-drop {
+  margin-top: 0;
+  gap: 8px;
+  padding: 28px 18px;
+  border: 2px dashed #bcd3f5;
+  border-radius: 18px;
+  background: #f5f9ff;
+}
+
+.view-video .vd-drop.sd-video-drop:hover {
+  border-color: var(--vd-blue);
+  background: #eff6ff;
+  transform: none;
+}
+
+/* 蓝色云上传图标(对齐桌面参考图) */
+.view-video .vd-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #7fb0f7 0%, #3f8ef7 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 16px rgba(63, 142, 247, 0.3);
+}
+
+.view-video .vd-drop .vd-drop-label {
+  color: var(--vd-ink);
+  font-size: 14px;
+  font-weight: 800;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view-video .vd-drop small {
+  color: var(--vd-muted);
+  font-size: 12px;
+}
+
+/* 投放区里的「选择视频」橙色主按钮(视觉按钮,整卡可点) */
+.view-video .vd-drop-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffa63d 0%, #ff7a1f 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 8px 16px rgba(255, 125, 34, 0.3);
+  pointer-events: none;
+}
+
+.view-video .inline-error {
+  border: none;
+  border-radius: 12px;
+  background: #fdeef2;
+  color: #c94f6d;
+  font-weight: 600;
+}
+
+/* 拍摄小提示:白卡 + 彩色图标圆 + 本曲信息 */
+.view-video .vd-tips {
+  /* 与「选择视频」卡同行时被 stretch 到 323px、内容仅约 256px，底部裸空白 66px
+     （scripts/ui-layout-qa.mjs 实测，桌面 + 手机横屏）。拉高时内容垂直居中，
+     自然高度（手机竖屏单列）下不产生位移。 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-tips-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-tips-title svg { color: var(--vd-orange); }
+
+.view-video .vd-tips ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.view-video .vd-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--vd-body);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.view-video .vd-tip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.view-video .vd-tip-icon-green { background: var(--vd-green-soft); color: var(--vd-green); }
+.view-video .vd-tip-icon-blue { background: var(--vd-blue-soft); color: var(--vd-blue); }
+.view-video .vd-tip-icon-yellow { background: var(--vd-yellow-soft); color: var(--vd-yellow); }
+
+.view-video .vd-tips li b {
+  color: var(--vd-ink);
+  font-weight: 800;
+}
+
+/* 本次练习曲目:卡片底部的浅蓝信息条(只读展示) */
+.view-video .vd-tips-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(63, 142, 247, 0.18);
+  border-radius: 14px;
+  background: var(--vd-blue-soft);
+  color: var(--vd-body);
+  font-size: 13px;
+}
+
+.view-video .vd-tips-score svg { flex: none; color: var(--vd-purple); }
+.view-video .vd-tips-score b { color: var(--vd-ink); font-weight: 800; }
+
+/* 白卡通用(示范 / 记录 / 老师示范) */
+.view-video .vd-demo.sd-panel,
+.view-video .vd-history.sd-panel,
+.view-video .vd-references.sd-panel {
+  padding: 18px 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+/* 卡片标题行:覆盖旧的分节 pill */
+.view-video .vd-card-head.sd-panel-header,
+.view-video .vd-demo-head.sd-panel-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.view-video .vd-card-head svg,
+.view-video .vd-demo-head svg { color: var(--vd-blue); }
+
+.view-video .vd-demo-badge {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--vd-orange-soft);
+  color: #d9711a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-video .vd-demo .teacher-video-player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 16px;
+  background: #1b2340;
+}
+
+.view-video .vd-demo .onboarding-hint,
+.view-video .vd-history .onboarding-hint {
+  margin: 0;
+  color: var(--vd-muted);
+}
+
+.view-video .vd-references .teacher-video-player,
+.view-video .vd-hrow .teacher-video-player {
+  flex: 1 1 100%;
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+}
+
+/* ── 上传流程:彩色图标圆 + 编号 + 副标题,桌面五列 ── */
+.view-video .vd-flow {
+  padding: 18px 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+}
+
+.view-video .vd-flow-head h2 {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-flow-head p {
+  margin: 0;
+  color: var(--vd-muted);
+  font-size: 12px;
+}
+
+.view-video .vd-flow-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.view-video .vd-flow-steps li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.view-video .vd-flow-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  color: #ffffff;
+  box-shadow: 0 6px 12px rgba(84, 110, 200, 0.22);
+}
+
+/* 步骤配色对齐桌面参考图:紫 → 蓝 → 绿 → 深紫 → 黄 */
+.view-video .vd-flow-icon-parse { background: linear-gradient(135deg, #a58cf7, #7c5cf0); }
+.view-video .vd-flow-icon-upload { background: linear-gradient(135deg, #7fb0f7, #3f8ef7); }
+.view-video .vd-flow-icon-listen { background: linear-gradient(135deg, #5cd69a, #20b26b); }
+.view-video .vd-flow-icon-write { background: linear-gradient(135deg, #9a7bf2, #6d4de8); }
+.view-video .vd-flow-icon-k3 { background: linear-gradient(135deg, #ffd873, #f5b301); }
+
+.view-video .vd-flow-steps b {
+  color: var(--vd-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-video .vd-flow-steps small {
+  color: var(--vd-muted);
+  font-size: 11px;
+}
+
+/* ── 练习点评记录:缩略图 + 标题/日期 + 状态徽章 + 操作 ── */
+.view-video .vd-hrow {
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 18px;
+  background: #fbfcff;
+}
+
+.view-video .vd-hthumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 64px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e7f0fe, #fdf0f7);
+  overflow: hidden;
+}
+
+.view-video .vd-hthumb img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.view-video .vd-hrow .teacher-video-meta {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.view-video .vd-hrow .sd-review-card-title {
+  color: var(--vd-ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.view-video .vd-hrow .sd-review-card-title small {
+  display: block;
+  margin-top: 2px;
+  color: var(--vd-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 状态徽章:参考图的柔和胶囊配色 */
+.view-video .sd-review-tag {
+  padding: 2px 10px;
+  font-weight: 700;
+}
+
+.view-video .sd-review-tag-ok {
+  border-color: transparent;
+  background: var(--vd-green-soft);
+  color: var(--vd-green);
+}
+
+.view-video .sd-review-tag-warn {
+  border-color: transparent;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-video .sd-review-tag-muted {
+  border-color: transparent;
+  background: #f1f3f9;
+  color: var(--vd-muted);
+}
+
+.view-video .sd-review-tag-new {
+  border-color: transparent;
+  background: linear-gradient(135deg, #f77fb0, #ec5f9d);
+  color: #ffffff;
+}
+
+/* ── 点评摘要:折叠 3 行 + 明确「展开全文」入口 ──
+   基线(stardew.css .sd-review-summary)是 line-clamp:2 + overflow:hidden 的硬裁:线上实测
+   盒 288×37 / 内容 288×112(隐 75px),老师评语正文被吞掉且没有任何可达入口。
+   这里改成「视觉折叠 + 可访问开关」:全文留在 DOM,折叠态有 ellipsis 语义,
+   展开态交回自然流。行数与 VideoReview.tsx 的 REVIEW_SUMMARY_CLAMP_LINES 成对,改一处要同步另一处。 */
+.view-video .vd-hrow .vd-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.view-video .vd-hrow .sd-review-summary,
+.view-video .vd-hrow .vd-summary-text {
+  color: var(--vd-body);
+}
+
+.view-video .vd-hrow .vd-summary .vd-summary-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* 展开全文态:取消 clamp 与 hidden,正文完整可读,不做任何裁切 */
+.view-video .vd-hrow .vd-summary .vd-summary-text[data-expanded="true"] {
+  display: block;
+  -webkit-line-clamp: none;
+  overflow: visible;
+}
+
+.view-video .vd-hrow .vd-summary-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--vd-blue-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-video .vd-hrow .vd-summary-toggle:hover {
+  background: var(--vd-blue-soft);
+}
+
+.view-video .vd-hrow .vd-summary-toggle svg {
+  flex: none;
+}
+
+.view-video .vd-hrow .vd-summary-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view-video .vd-hrow .vd-summary-toggle svg {
+    transition: transform 0.16s ease;
+  }
+}
+
+/* 摘要折叠区的分档复核:列越宽每行容得下的字越多,同步放宽字号/行距,
+   窄屏(320 档)保持 13px 正文不缩字号,只收内边距,44px 触控不动 */
+@media (min-width: 430px) {
+  .view-video .vd-hrow .vd-summary {
+    gap: 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .view-video .vd-hrow .vd-summary {
+    gap: 6px;
+  }
+
+  .view-video .vd-hrow .vd-summary .vd-summary-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .view-video .vd-hrow .vd-summary-toggle {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .view-video .vd-hrow .vd-summary {
+    gap: 6px;
+  }
+
+  .view-video .vd-hrow .vd-summary .vd-summary-text {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 380px) {
+  .view-video .vd-hrow .vd-summary {
+    gap: 2px;
+  }
+
+  .view-video .vd-hrow .vd-summary-toggle {
+    padding: 0 12px;
+  }
+}
+
+.view-video .vd-hrow .teacher-video-comment.mine {
+  border-radius: 10px;
+  background: var(--vd-blue-soft);
+  color: #3560c4;
+}
+
+.view-video .sd-review-card-actions { margin-top: 8px; }
+
+/* 查看点评:浅蓝胶囊(蓝=系统) */
+.view-video .sd-review-open.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--vd-blue-soft);
+  color: var(--vd-blue-deep);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.view-video .sd-review-open.primary:hover {
+  background: #dbe9fd;
+  transform: none;
+  box-shadow: none;
+}
+
+.view-video .sd-review-card-actions .quiet,
+.view-video .sd-review-more.quiet {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--vd-ink);
+  font-weight: 700;
+}
+
+.view-video .sd-video-stale {
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+.view-video .sd-video-stale .text-button {
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+  font-weight: 700;
+}
+
+/* ── 分析中:单张白卡 + 蓝紫律动球 + 步骤胶囊 ── */
+.view-video .vd-progress.sd-video-progress {
+  padding: 34px 22px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-progress h2 {
+  color: var(--vd-ink);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.view-video .vd-progress-orb-icon {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7fb0f7 0%, #7c5cf0 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(96, 122, 240, 0.3);
+}
+
+.view-video .vd-progress .sd-video-progress-file { color: var(--vd-muted); }
+
+.view-video .vd-steps.sd-video-steps { gap: 10px; }
+
+.view-video .vd-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 16px;
+  background: #f3f6fc;
+  color: var(--vd-muted);
+  font-size: 13px;
+}
+
+.view-video .vd-steps li.active {
+  border: none;
+  background: var(--vd-blue-soft);
+  color: var(--vd-blue-deep);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px var(--vd-blue);
+}
+
+.view-video .vd-steps li.done {
+  border: none;
+  background: var(--vd-green-soft);
+  color: var(--vd-green);
+}
+
+.view-video .vd-step-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(51, 76, 133, 0.1);
+}
+
+.view-video .vd-step-text {
+  display: grid;
+  text-align: left;
+}
+
+.view-video .vd-step-text small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.view-video .vd-stop-btn.quiet {
+  min-height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: #fdeef2;
+  color: #d94f70;
+  font-weight: 800;
+}
+
+/* ── 报告页:左右双列(桌面),手机单列 ── */
+.view-video .vd-report-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.view-video .vd-report-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+/* 练习视频预览卡:白卡 + 深色圆角播放器 */
+.view-video .vd-video-card {
+  padding: 16px 18px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-video-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--vd-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.view-video .vd-video-card-head svg { color: var(--vd-blue); }
+
+.view-video .vd-report-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 16px;
+  background: #1b2340;
+}
+
+/* 练习数据概览:白卡 + 标题/免责说明 + 图标格 */
+.view-video .vd-stats-card {
+  padding: 18px 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+}
+
+.view-video .vd-stats-head h2 {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-stats-head p {
+  margin: 0;
+  color: var(--vd-muted);
+  font-size: 12px;
+}
+
+.view-video .vd-stats.sd-video-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.view-video .vd-stat.sd-video-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: 16px;
+  background: #fbfcff;
+  box-shadow: none;
+}
+
+/* 柔色圆角方块图标(对齐参考图数据格) */
+.view-video .vd-stat-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+}
+
+.view-video .vd-stat-green .vd-stat-icon { background: var(--vd-green-soft); color: var(--vd-green); }
+.view-video .vd-stat-purple .vd-stat-icon { background: var(--vd-purple-soft); color: var(--vd-purple); }
+.view-video .vd-stat-pink .vd-stat-icon { background: var(--vd-pink-soft); color: var(--vd-pink); }
+.view-video .vd-stat-orange .vd-stat-icon { background: var(--vd-orange-soft); color: var(--vd-orange); }
+.view-video .vd-stat-blue .vd-stat-icon { background: var(--vd-blue-soft); color: var(--vd-blue); }
+.view-video .vd-stat-yellow .vd-stat-icon { background: var(--vd-yellow-soft); color: var(--vd-yellow); }
+
+.view-video .vd-stat-text {
+  display: grid;
+  min-width: 0;
+}
+
+.view-video .vd-stat-text small {
+  color: var(--vd-muted);
+  font-size: 11px;
+}
+
+.view-video .vd-stat-text b {
+  margin-top: 2px;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* K3 云端细评:白卡 + 蓝云图标头 + 分组(对齐「云端细评」卡) */
+.view-video .vd-k3.sd-video-k3 {
+  padding: 18px 20px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  background: #ffffff;
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-k3-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.view-video .vd-k3-head-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--vd-blue-soft);
+  color: var(--vd-blue);
+}
+
+.view-video .vd-k3-head-text { min-width: 0; }
+
+.view-video .vd-k3-head-text h2 {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-k3-head-text p {
+  margin: 2px 0 0;
+  color: var(--vd-muted);
+  font-size: 12px;
+}
+
+.view-video .vd-k3 .sd-video-k3-summary { color: var(--vd-ink); }
+
+.view-video .vd-k3 .sd-video-k3-group {
+  border: 1px solid var(--vd-card-border);
+  border-radius: 16px;
+  background: #fbfcff;
+}
+
+.view-video .vd-k3 .sd-video-k3-strengths h3 { color: var(--vd-green); }
+.view-video .vd-k3 .sd-video-k3-improvements h3 { color: var(--vd-purple-deep); }
+
+/* K3 离线/停止等待的诚实提示:虚线胶囊 */
+.view-video .vd-k3-offline.sd-video-k3-offline {
+  padding: 8px 16px;
+  border: 1.5px dashed rgba(63, 142, 247, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--vd-blue-deep);
+  font-weight: 600;
+}
+
+/* 表扬/改进分区:浅绿卡与浅紫卡(对齐「做得不错」「下一步练习」) */
+.view-video .vd-verdicts-grid {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.view-video .vd-verdicts.sd-video-list {
+  padding: 16px 18px;
+  border: 1px solid var(--vd-card-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow);
+}
+
+.view-video .vd-verdicts-good.sd-video-strengths {
+  background: linear-gradient(180deg, #edfaf3 0%, #e6f7ee 100%);
+}
+
+.view-video .vd-verdicts-next.sd-video-improvements {
+  background: linear-gradient(180deg, #f1edfd 0%, #ece7fc 100%);
+}
+
+.view-video .vd-verdicts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.view-video .vd-verdicts-head h2 {
+  margin: 0;
+  color: var(--vd-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.view-video .vd-verdicts-art {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.view-video .vd-verdicts li {
+  gap: 6px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(51, 76, 133, 0.06);
+}
+
+.view-video .vd-vtag {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.view-video .vd-verdicts-good .vd-vtag { background: var(--vd-green-soft); color: #189a5d; }
+.view-video .vd-verdicts-next .vd-vtag { background: #e3ddfb; color: var(--vd-purple-deep); }
+
+.view-video .vd-verdicts .sd-video-verdict-head b {
+  color: var(--vd-ink);
+  font-size: 14px;
+}
+
+.view-video .vd-verdicts li p {
+  color: var(--vd-body);
+  font-size: 13px;
+}
+
+.view-video .vd-verdicts .sd-video-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--vd-blue-soft);
+  color: var(--vd-blue-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 底部操作条:回到练习(灰)/生成双卡纪念(橙)/查看技能(紫)/再评一个(白) */
+.view-video .vd-actions.sd-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.view-video .vd-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.view-video .vd-actions .quiet {
+  border: 1px solid var(--vd-card-border);
+  background: #eef2f9;
+  color: var(--vd-ink);
+  box-shadow: none;
+}
+
+.view-video .vd-actions .primary.vd-cta-orange {
+  border: none;
+  background: linear-gradient(135deg, #ffa63d 0%, #ff7a1f 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 16px rgba(255, 125, 34, 0.3);
+}
+
+.view-video .vd-actions .quiet.vd-cta-lavender {
+  border: none;
+  background: var(--vd-purple-soft);
+  color: var(--vd-purple-deep);
+  box-shadow: none;
+}
+
+.view-video .vd-actions .quiet.vd-cta-lavender:hover { background: #e4dafd; }
+
+/* ── 桌面端(≥1024px):页标题素色 + 三列/五列/双列 ── */
+@media (min-width: 1024px) {
+  /* 桌面参考图为素色页标题:撤掉手机横幅的渐变/插画/卡片感 */
+  .view-video .vd-hero {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .view-video .vd-hero::before { content: none; }
+
+  .app-shell main.view-video .vd-hero-art { display: none; }
+
+  .view-video .vd-hero h1 { font-size: 32px; }
+
+  .view-video .vd-hero-sub.sd-video-pick-sub { font-size: 14px; }
+
+  /* 报告页 Hero 保留浅渐变横幅(桌面参考图标题区为 summary 卡片) */
+  .view-video .vd-hero.sd-video-summary {
+    padding: 22px 26px;
+    border: 1px solid var(--vd-card-border);
+    border-bottom-width: 1px;
+    background: linear-gradient(115deg, #eef4fe 0%, #f6f3fd 55%, #fdf1f7 100%);
+    box-shadow: var(--vd-shadow);
+    overflow: hidden;
+  }
+
+  .view-video .vd-hero.sd-video-summary h1 { font-size: 24px; }
+
+  .view-video .vd-pick-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: stretch;
+  }
+
+  .view-video .vd-flow-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* 步骤间 › 连接符 */
+  .view-video .vd-flow-steps li {
+    position: relative;
+  }
+
+  .view-video .vd-flow-steps li + li::before {
+    content: '›';
+    position: absolute;
+    left: -8px;
+    top: 18px;
+    color: #c4cee6;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .view-video .vd-report-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* 数据格六列(对齐桌面参考图) */
+  .view-video .vd-stats.sd-video-chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 表扬/改进双卡并排(对齐桌面参考图) */
+  .view-video .vd-verdicts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 老师示范视频不拉满整行,保持卡片感 */
+  .view-video .vd-references .teacher-video-player {
+    max-width: 640px;
+  }
+
+  /* 报告页底部操作居中(对齐桌面参考图按钮排布) */
+  .view-video .vd-actions.sd-video-actions {
+    justify-content: center;
+  }
+}
+
+/* ── 手机端(≤1023px):底部安全区 + 内容不被底栏遮挡 ── */
+@media (max-width: 1023px) {
+  .view-video.page {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── 平板竖屏(768–1023px,3:4):上传与小提示双列、流程五步单行,
+   不把手机单列直接拉宽,也不硬套桌面三列 ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-video .vd-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .view-video .vd-flow-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px 6px;
+  }
+  .view-video .vd-flow-icon { width: 46px; height: 46px; }
+  .view-video .vd-flow-steps b { font-size: 12px; }
+  .view-video .vd-flow-steps small { font-size: 10.5px; }
+  .view-video .vd-report-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* ── 窄屏收紧(≤380px):投放区内边距收紧,杜绝横向溢出 ── */
+@media (max-width: 380px) {
+  .view-video .vd-hero h1 { font-size: 20px; }
+
+  .view-video .vd-drop.sd-video-drop { padding: 22px 12px; }
+  .view-video .vd-stat.sd-video-chip { gap: 8px; padding: 10px; }
+  .view-video .vd-stat-icon { width: 32px; height: 32px; }
+  .view-video .vd-actions button { flex: 1 1 100%; }
+}
+
+/* ==========================================================================
+   「本次练习点评」弹窗(portal 到 body,用 .vd-review-overlay 作用域)
+   ========================================================================== */
+.app-dialog-overlay.vd-review-overlay {
+  background: rgba(35, 45, 90, 0.45);
+}
+
+.vd-review-overlay .sd-review-modal {
+  border: 1px solid var(--vd-card-border, #e5eaf5);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(40, 55, 110, 0.22);
+}
+
+.vd-review-overlay .sd-review-modal-head {
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5eaf5;
+  background: linear-gradient(115deg, #eef4fe 0%, #fdf1f7 100%);
+}
+
+.vd-review-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vd-review-guitar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border: 1px solid #e5eaf5;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  object-fit: contain;
+}
+
+.vd-review-overlay .sd-review-modal-title {
+  color: var(--text, #3C4149);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.vd-review-overlay .sd-review-modal-meta { color: #8b93ab; }
+
+.vd-review-overlay .sd-review-modal-close {
+  border: 1px solid #dbe3f2;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--text, #3C4149);
+}
+
+.vd-review-overlay .sd-video-k3-summary { color: var(--text, #3C4149); }
+
+.vd-review-overlay .vd-k3-modal.sd-video-k3 {
+  border: 1px solid #e5eaf5;
+  border-radius: 16px;
+}
+
+.vd-review-overlay .sd-video-k3-group {
+  border: 1px solid #e5eaf5;
+  border-radius: 16px;
+  background: #fbfcff;
+}
+
+.vd-review-overlay .sd-video-k3-strengths h3 { color: #20b26b; }
+.vd-review-overlay .sd-video-k3-improvements h3 { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+
+/* 老师评语:浅蓝卡(对齐桌面参考图「老师评语」) */
+.vd-review-overlay .sd-review-modal-teacher {
+  padding: 14px 16px;
+  border: none;
+  border-radius: 16px;
+  background: #e8f1fe;
+}
+
+.vd-review-overlay .sd-review-modal-teacher h3 {
+  color: #3560c4;
+  font-weight: 800;
+}
+
+.vd-review-overlay .sd-review-modal-teacher p { color: #46508a; }
+
+/* ==========================================================================
+   Wave 8 收口块(2026-10-01):静态白卡无边框化(仅软阴影分界,对齐原型与
+   wave2 测量 §6),状态描边(投放区虚线/离线提示/选中态)保留;橙色主 CTA
+   统一接 --p-cta-grad(原型对角橙 #FF8148→#FE5B22)。
+   ========================================================================== */
+
+.view-video .vd-hero,
+.view-video .vd-upload.sd-video-pick,
+.view-video .vd-tips,
+.view-video .vd-flow,
+.view-video .vd-demo.sd-panel,
+.view-video .vd-history.sd-panel,
+.view-video .vd-references.sd-panel,
+.view-video .vd-hrow,
+.view-video .vd-video-card,
+.view-video .vd-stats-card,
+.view-video .vd-k3.sd-video-k3,
+.view-video .vd-verdicts.sd-video-list,
+.view-video .vd-score {
+  border-color: transparent;
+}
+
+/* 点评弹层:外卡与分组无边框,仅软阴影 */
+.vd-review-overlay .sd-review-modal,
+.vd-review-overlay .vd-k3-modal.sd-video-k3,
+.vd-review-overlay .sd-video-k3-group,
+.vd-review-overlay .sd-review-modal-close {
+  border-color: transparent;
+}
+
+.vd-review-overlay .sd-review-modal {
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, 0.04)), 0 24px 64px rgba(20, 30, 60, 0.12);
+}
+
+/* 主 CTA:选择视频 / 生成双卡纪念 → 原型橙渐变令牌 */
+.view-video .vd-drop-cta,
+.view-video .vd-actions .primary.vd-cta-orange {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148 0%, #fe5b22 100%));
+}
+
+@media (max-width: 800px) {
+  .view-video .vd-drop-cta,
+  .view-video .vd-actions .primary.vd-cta-orange {
+    background: var(--p-cta-grad-mobile, linear-gradient(180deg, #fe8b46 0%, #fc6c2a 100%));
+  }
+}
+
+/* ── 20261019 原型点评卡猫咪 motif(表扬=白天使猫/加油=黑猫,水彩位图纯装饰) ── */
+.sd-video-k3-group { position: relative; }
+.sd-video-k3-group .vd-k3-cat {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.sd-video-k3-group h3 { padding-right: 74px; }
+@media (max-width: 720px) {
+  .sd-video-k3-group .vd-k3-cat { width: 56px; height: 56px; top: -8px; right: 6px; }
+  .sd-video-k3-group h3 { padding-right: 60px; }
+}
+
+/* 视频双列卡片共享高度契约：媒体固定比例，文字列可收缩，底部操作对齐。 */
+.view-video .vd-pick-grid,
+.view-video .vd-report-grid,
+.view-video .vd-verdicts-grid { align-items: stretch; min-width: 0; }
+.view-video .vd-pick-grid > *,
+.view-video .vd-report-grid > *,
+.view-video .vd-verdicts-grid > * { min-width: 0; min-height: 0; }
+.view-video .vd-upload,
+.view-video .vd-tips,
+.view-video .vd-video-card,
+.view-video .vd-stats-card,
+.view-video .vd-verdicts { height: 100%; box-sizing: border-box; }
+.view-video .vd-demo .teacher-video-player,
+.view-video .vd-video-card .vd-report-video,
+.view-video .vd-references .teacher-video-player { aspect-ratio: 16 / 9; height: auto; max-height: none; }
+.view-video .vd-actions { margin-top: auto; }
+.view-video .vd-hero-art,
+.view-video .vd-verdicts-art { max-width: 100%; }
+
+@media (max-width: 767px) {
+  .view-video .vd-pick-grid,
+  .view-video .vd-report-grid,
+  .view-video .vd-verdicts-grid { grid-template-columns: minmax(0, 1fr); }
+  .view-video .vd-upload,
+  .view-video .vd-tips,
+  .view-video .vd-video-card,
+  .view-video .vd-stats-card,
+  .view-video .vd-verdicts { height: auto; }
+}
+
+/* 视频上传/点评并排区域：媒体高度固定、卡片同轨，窄屏回到单列。 */
+.view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-video :is(.vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-verdicts) {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  border-radius: var(--duo-radius-card, var(--vd-radius, 16px));
+  border-color: var(--ui-border, var(--vd-card-border));
+}
+
+.view-video :is(.vd-pick-grid, .vd-verdicts-grid) > * {
+  min-block-size: 100%;
+}
+
+.view-video :is(.teacher-video-player, .vd-report-video) {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  max-inline-size: 100%;
+  border-radius: var(--duo-radius-md, 12px);
+}
+
+.view-video :is(.vd-hero-art, .vd-verdicts-art) {
+  max-block-size: 180px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.view-video :is(.vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-k3, .vd-verdicts) {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.view-video .vd-stats.sd-video-chips,
+.view-video .vd-verdicts ul {
+  min-inline-size: 0;
+}
+
+.view-video .vd-verdicts .vd-verdicts-head,
+.view-video .vd-video-card-head,
+.view-video .vd-stats-head {
+  flex: 0 0 auto;
+}
+
+/* Video paired cards share equal tracks, frame geometry, and fixed media ratio. */
+.view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.view-video :is(.vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) > * {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-video :is(.vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-verdicts) {
+  min-block-size: 100%;
+  box-sizing: border-box;
+  border: var(--duo-border-w, 2px) solid var(--ui-card-border, var(--ui-border, var(--vd-card-border)));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  background: var(--ui-card-surface, var(--ui-surface, #fff));
+}
+
+.view-video :is(.teacher-video-player, .vd-report-video) {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  block-size: auto;
+  object-fit: cover;
+  border-radius: var(--duo-radius-md, 12px);
+}
+
+@media (max-width: 767px) {
+  .view-video :is(.vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-verdicts) { min-block-size: 0; }
+}
+
+/* 主题色收口：上传/点评状态使用账号主题与独立语义色，保留插画材质色不动。 */
+.view-video {
+  --vd-ink: var(--ui-text, var(--duo-text-title));
+  --vd-body: var(--ui-text, var(--duo-text-body));
+  --vd-muted: var(--ui-muted, var(--duo-text-muted));
+  --vd-orange: var(--reward, var(--duo-warning));
+  --vd-orange-soft: var(--ui-accent-soft, var(--duo-tint));
+  --vd-purple: var(--ui-accent-strong, var(--duo-accent-text));
+  --vd-purple-deep: var(--ui-accent-strong, var(--duo-accent-text));
+  --vd-purple-soft: var(--ui-accent-soft, var(--duo-tint));
+  --vd-pink: var(--ui-secondary, var(--duo-success));
+  --vd-pink-soft: var(--ui-secondary-soft, var(--duo-leaf-100));
+  --vd-green: var(--ui-secondary, var(--duo-success));
+  --vd-green-soft: var(--ui-secondary-soft, var(--duo-leaf-100));
+  --vd-blue: var(--ui-accent-strong, var(--duo-accent-text));
+  --vd-blue-deep: var(--ui-accent-strong, var(--duo-accent-text));
+  --vd-blue-soft: var(--ui-accent-soft, var(--duo-tint));
+  --vd-yellow: var(--reward, var(--duo-warning));
+  --vd-yellow-soft: var(--ui-accent-soft, var(--duo-tint));
+  --vd-card-border: var(--ui-border, var(--duo-border));
+}
+.view-video .vd-drop-icon,
+.view-video .vd-progress-orb-icon { background: var(--ui-accent, var(--duo-face)); }
+.view-video .vd-drop-cta,
+.view-video .vd-actions .primary.vd-cta-orange { background: var(--ui-accent, var(--duo-face)); }
+.view-video .vd-flow-icon-parse,
+.view-video .vd-flow-icon-write { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-video .vd-flow-icon-upload { background: var(--ui-accent, var(--duo-face)); }
+.view-video .vd-flow-icon-listen { background: var(--ui-secondary, var(--duo-success)); }
+.view-video .vd-flow-icon-k3 { background: var(--reward, var(--duo-warning)); }
+.view-video .inline-error,
+.view-video .vd-stop-btn.quiet { background: var(--danger, var(--duo-error)); color: var(--ui-on-accent, var(--duo-text-on-solid)); }
+.view-video .vd-steps li.active { background: var(--ui-accent-soft, var(--duo-tint)); color: var(--ui-accent-strong, var(--duo-accent-text)); box-shadow: inset 0 0 0 1.5px var(--ui-accent, var(--duo-face)); }
+.view-video .vd-steps li.done { background: var(--ui-secondary-soft, var(--duo-leaf-100)); color: var(--ui-secondary, var(--duo-success)); }
+.view-video .vd-verdicts-good.sd-video-strengths { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+.view-video .vd-verdicts-next.sd-video-improvements { background: var(--ui-accent-soft, var(--duo-tint)); }
+.view-video .vd-verdicts-good .vd-vtag { background: var(--ui-secondary-soft, var(--duo-leaf-100)); color: var(--ui-secondary, var(--duo-success)); }
+.view-video .vd-verdicts-next .vd-vtag { background: var(--ui-accent-soft, var(--duo-tint)); color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-video .vd-actions .quiet.vd-cta-lavender { background: var(--ui-accent-soft, var(--duo-tint)); color: var(--ui-accent-strong, var(--duo-accent-text)); }

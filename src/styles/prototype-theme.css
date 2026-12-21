@@ -1,0 +1,189 @@
+/* ==========================================================================
+   练吉他 · 原型视觉语言基础层(prototype-theme.css)
+   数据源:docs/visual-language-20261001.md + output/wave2-shell-measurements-20261001.md
+   口径:
+   · 只新增 --pt-* 令牌与 .pt-* 可选基础类;不改 stardew.css,不覆盖既有视图默认样式
+     (视图消费方式见 home.css / practice.css 文末 Wave 5 追加块)。
+   · 色值一律引用 styles.css :root 的 --p-*(页面基底/Hero/CTA 渐变/卡片 tint/圆角/阴影);
+     本文件只登记规格里确无对应的新令牌(悬浮阴影/弱化文字/危险色/内层圆角等)。
+   · 原型静态卡片一律无边框,仅软阴影 + tint 底分界;触控区统一 ≥44px。
+   ========================================================================== */
+
+:root {
+  /* ── 几何:圆角(引 --p-*,附内层与 pill) ── */
+  --pt-radius-hero: var(--p-radius-hero, 22px);
+  --pt-radius-card: var(--p-radius-card, 17px);
+  --pt-radius-inner: 14px;                        /* 卡内图标块/封面/内嵌行 */
+  --pt-radius-pill: 999px;                        /* CTA/搜索/胶囊/tab 栏 */
+
+  /* ── 间隔(对齐既有 --ui-*,测量 §1 卡间隙 ~12 / 区块 ~15) ── */
+  --pt-gap-section: 16px;
+  --pt-gap-card: 12px;
+  --pt-card-padding: 18px 20px;
+
+  /* ── 阴影与边框(原型卡片无边框,仅软阴影) ── */
+  --pt-shadow-card: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+  --pt-shadow-card-mobile: var(--p-shadow-card-mobile, 0 6px 24px rgba(20, 30, 60, .04));
+  --pt-shadow-lift: 0 12px 30px rgba(20, 30, 60, .08);
+  --pt-shadow-cta: 0 8px 20px rgba(254, 106, 46, .3);
+  --pt-card-border-width: 0;
+
+  /* ── 文字与表面 ── */
+  --pt-surface: var(--paper-raised, #FFFFFF);
+  --pt-text-primary: var(--p-text-primary, #0A1430);
+  --pt-text-secondary: var(--p-text-secondary, #858BA8);
+  --pt-text-faint: #A0A2B1;                       /* 未激活 tab / 占位文字(测量 §3/§4) */
+  --pt-danger: #FF5A4D;
+  --pt-danger-soft: #FFF3F1;
+
+  /* ── 控件尺寸(触控区 ≥44px) ── */
+  --pt-control-h: 44px;
+  --pt-cta-h: 52px;                               /* 主 CTA(原型桌面 ~80/手机 ~50,实现契约 48–64) */
+  --pt-input-h: 46px;                             /* 搜索框测量 h 46 */
+  --pt-table-row-h: 56px;
+  --pt-badge-padding: 4px 10px;
+
+  /* ── 输入底 ── */
+  --pt-input-bg: var(--p-search-bg, #F2F4F8);
+}
+
+/* --------------------------------------------------------------------------
+   基础组件规则(可选类,挂到元素上才生效;不改任何既有类)
+   -------------------------------------------------------------------------- */
+
+/* 卡片:白 / tint 底 + 无边框 + 软阴影;--pt-card-tint 由修饰类或行内变量下发 */
+.pt-card {
+  padding: var(--pt-card-padding);
+  border: var(--pt-card-border-width) solid transparent;
+  border-radius: var(--pt-radius-card);
+  background: var(--pt-card-tint, var(--pt-surface));
+  box-shadow: var(--pt-shadow-card);
+}
+.pt-card--tint-blue   { --pt-card-tint: var(--p-tint-blue, #EDF7FE); }
+.pt-card--tint-blue-2 { --pt-card-tint: var(--p-tint-blue-2, #EFF8FD); }
+.pt-card--tint-pink   { --pt-card-tint: var(--p-tint-pink, #FEEEF6); }
+.pt-card--tint-cream  { --pt-card-tint: var(--p-tint-cream, #FEF7EA); }
+.pt-card--tint-purple { --pt-card-tint: var(--p-tint-purple, #EEE6FC); }
+.pt-card--tint-mint   { --pt-card-tint: var(--p-tint-mint, #EDFBF2); }
+
+/* 卡片网格等高契约(规格 §4):行 stretch + 行内统一 min-height + 卡内 flex 分布;
+   包装层必须 flex 列 + 子卡 flex:1,拉伸才不会断在包装层 */
+.pt-card-grid {
+  display: grid;
+  gap: var(--pt-gap-card);
+  align-items: stretch;
+}
+.pt-card-grid > * { min-width: 0; min-height: var(--pt-card-min-h, 0); }
+.pt-card-fill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+}
+.pt-card-fill--spread { justify-content: space-between; }
+
+/* 按钮:基底 ≥44 触控;主 CTA 走 --p-cta-grad 对角橙渐变 + 橙光阴影 */
+.pt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--pt-control-h);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pt-btn-primary {
+  min-height: var(--pt-cta-h);
+  padding-inline: 28px;
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+  box-shadow: var(--pt-shadow-cta);
+  color: #fff;
+  font-size: 16px;
+}
+.pt-btn-quiet {
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow-card);
+  color: var(--pt-text-primary);
+}
+.pt-btn-text {
+  min-height: var(--pt-control-h);
+  padding-inline: 4px;
+  background: none;
+  color: var(--clay-ink, #D64E15);
+  font-size: 13px;
+}
+.pt-btn-icon {
+  width: var(--pt-control-h);
+  height: var(--pt-control-h);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--pt-input-bg);
+  color: var(--p-icon-gray, #8A8FA6);
+}
+
+/* 徽章 / 状态标签:pill + 11–12px 800;色调修饰类全部引 --p-* / 语义令牌 */
+.pt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--pt-badge-padding);
+  border: 0;
+  border-radius: var(--pt-radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  background: var(--pt-badge-bg, var(--p-tint-blue, #EDF7FE));
+  color: var(--pt-badge-fg, var(--pt-text-secondary));
+}
+.pt-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pt-badge--no-dot::before { content: none; }
+.pt-badge--success { --pt-badge-bg: var(--moss-soft, #E9F6EE); --pt-badge-fg: #1FB46A; }
+.pt-badge--info    { --pt-badge-bg: var(--p-tint-blue, #EDF7FE); --pt-badge-fg: var(--section-system, #3B82F6); }
+.pt-badge--warn    { --pt-badge-bg: var(--p-tint-cream, #FEF7EA); --pt-badge-fg: var(--clay-ink, #D64E15); }
+.pt-badge--danger  { --pt-badge-bg: var(--pt-danger-soft); --pt-badge-fg: var(--pt-danger); }
+.pt-badge--skill   { --pt-badge-bg: var(--p-tint-purple, #EEE6FC); --pt-badge-fg: var(--p-skill-purple, #9A72F2); }
+
+/* 输入:46 高,搜索全 pill / 表单 12 圆角;聚焦交给全局 3px amber outline */
+.pt-input {
+  min-height: var(--pt-input-h);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--pt-radius-inner);
+  background: var(--pt-input-bg);
+  color: var(--pt-text-primary);
+  font-size: 14px;
+}
+.pt-input::placeholder { color: var(--pt-text-faint); }
+.pt-search { border-radius: var(--pt-radius-pill); }
+
+/* 表格:发丝行线无外框;表头 12px 700 灰蓝;行高 56;行 hover 浅底 */
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--pt-text-primary);
+}
+.pt-table th {
+  padding: 10px 12px;
+  color: var(--pt-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.pt-table td {
+  height: var(--pt-table-row-h);
+  padding: 8px 12px;
+  border-top: 1px solid var(--line, #EDF0F6);
+}
+.pt-table tbody tr:hover { background: var(--paper, #F7F8FC); }

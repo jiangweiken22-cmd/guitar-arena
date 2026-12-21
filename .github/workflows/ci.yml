@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test, Build & Security Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.14.0 (with built-in node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run frontend unit & contract tests
+        run: npm test
+
+      - name: Run backend API & SQLite integration tests
+        run: npm run test:api
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Zero-secret & zero-private-leak security gate
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+
+          FORBIDDEN_FILENAMES = re.compile(
+              r"(?:^\.env(?:\..+)?$|^\.tingxian-config-secret$|\.(?:db|sqlite3?)(?:-(?:wal|shm|journal))?$|\.(?:pem|key|p12|pfx)$)",
+              re.I,
+          )
+          ALLOWED_ENV_FILES = {".env.example"}
+          BINARY_EXTS = {
+              ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".avif",
+              ".woff", ".woff2", ".ttf", ".otf", ".mp4", ".webm", ".mp3", ".wav",
+          }
+
+          SECRET_PATTERNS = [
+              ("Private Key Block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----")),
+              ("Real API Key (sk-*)", re.compile(r"\bsk-(?:cp-)?[A-Za-z0-9_-]{32,}\b")),
+              ("JWT Token", re.compile(r"\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\b")),
+              ("Cloud Access Key", re.compile(r"\b(?:AKIA[0-9A-Z]{16}|LTAI[A-Za-z0-9]{16,})\b")),
+              ("Local Home Path or Internal App URL", re.compile(r"(?:/Users/[A-Za-z0-9._-]+|\.feishuapp\.com\b)")),
+          ]
+          FAKE_MARKER = re.compile(r"(?:test|fake|dummy|mock|example|fixture|placeholder|not-real|aaaa)", re.I)
+
+          raw_list = subprocess.check_output(
+              ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+          ).decode("utf-8", errors="replace")
+          candidate_files = [p for p in raw_list.split("\x00") if p and os.path.lexists(p)]
+
+          violations = []
+          for rel in sorted(candidate_files):
+              fn = os.path.basename(rel)
+              if fn not in ALLOWED_ENV_FILES and FORBIDDEN_FILENAMES.search(fn):
+                  violations.append(f"Forbidden file tracked in repository: {rel}")
+                  continue
+              if os.path.splitext(fn)[1].lower() in BINARY_EXTS or fn == "package-lock.json":
+                  continue
+              try:
+                  with open(rel, "rb") as fh:
+                      raw = fh.read()
+                  if b"\x00" in raw:
+                      continue
+                  text = raw.decode("utf-8", errors="replace")
+              except Exception as exc:
+                  violations.append(f"Unreadable file {rel}: {exc}")
+                  continue
+              is_test = ".test." in fn or ".node-test." in fn or fn == "make-release.node.mjs"
+              for label, pat in SECRET_PATTERNS:
+                  for m in pat.finditer(text):
+                      val = m.group(0)
+                      if is_test and label == "Real API Key (sk-*)" and (FAKE_MARKER.search(val) or set(val[3:]) == {"a"}):
+                          continue
+                      lineno = text.count("\n", 0, m.start()) + 1
+                      violations.append(f"[{label}] {rel}:{lineno} -> {val[:40]}")
+
+          if violations:
+              print("Security gate failed with violations:", file=sys.stderr)
+              for v in violations:
+                  print("  -", v, file=sys.stderr)
+              sys.exit(1)
+          print(f"Zero-secret & zero-private-leak gate passed across {len(candidate_files)} repository files (0 violations).")
+          PY

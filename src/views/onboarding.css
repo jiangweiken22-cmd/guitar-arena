@@ -1,0 +1,2685 @@
+/* ==========================================================================
+   新手四步引导 · 高保真重制(参考:女王手机版-02~05 / 练吉他-引导*-桌面)
+   粉彩底 + 顶部步骤指示器 + 白卡表单行(彩底图标)+ 橙色渐变 CTA
+   作用域:.view-onboarding,不触碰全局 token。
+   ========================================================================== */
+
+.view-onboarding {
+  --ob-navy: #1f2a5a;
+  --ob-ink: #454c66;
+  --ob-muted: #9aa0b5;
+  --ob-line: #e8eaf2;
+  --ob-fill: #f6f7fb;
+  --ob-orange: #fd8a5c;
+  --ob-orange-deep: var(--primary, #fd6b34);
+  --ob-grad: linear-gradient(90deg, var(--ob-orange) 0%, var(--ob-orange-deep) 100%);
+}
+
+/* ── 页面:粉彩渐变底,撑满视高(覆盖 stardew 木纹绘本风) ── */
+.view-onboarding.page,
+.view-onboarding.onboarding-page {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(110% 50% at 90% -4%, rgba(197, 220, 255, 0.9), transparent 60%),
+    radial-gradient(80% 42% at 2% 10%, rgba(255, 224, 238, 0.85), transparent 55%),
+    linear-gradient(180deg, #edf3ff 0%, #fdf3f8 44%, #fffaf3 100%);
+}
+
+.ob-shell {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 16px 48px;
+}
+
+/* ── 顶部条:品牌 + 返回 + 步骤指示器 + 进度计数 ── */
+.ob-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 14px;
+}
+
+/* 品牌块(参考原型顶栏左侧「练吉他」logo;纯装饰) */
+.ob-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.ob-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #ffc35c 0%, #ff8a3d 100%);
+  box-shadow: 0 6px 12px rgba(255, 150, 60, 0.35);
+  color: #fff;
+}
+
+.ob-brand-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ob-navy);
+  line-height: 1.15;
+}
+
+.ob-brand-name small {
+  font-size: 10px;
+  font-weight: 500;
+  color: #8a8fa8;
+  letter-spacing: 0.02em;
+}
+
+/* 第一步:顶部不放返回(卡内底部有「换个账号登录」,与原型一致顶栏更干净) */
+.ob-step-1 .ob-back { display: none; }
+
+/* 手机/平板第二步起:品牌让位给返回键,顶栏保持单行不挤(桌面空间充足始终保留品牌) */
+@media (max-width: 1023px) {
+  .ob-shell:not(.ob-step-1) .ob-brand { display: none; }
+}
+
+.ob-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ob-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ob-steps {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ob-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.ob-step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e9ebf3;
+  color: #a2a8bd;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.2s, color 0.2s;
+}
+
+.ob-step.active .ob-step-dot,
+.ob-step.done .ob-step-dot {
+  background: var(--ob-grad);
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(253, 107, 52, 0.35);
+}
+
+.ob-step-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #a2a8bd;
+  white-space: nowrap;
+}
+
+.ob-step.active .ob-step-name { color: var(--ob-orange-deep); }
+.ob-step.done .ob-step-name { color: #8a93a8; }
+
+.ob-step-line {
+  flex: 1 1 8px;
+  min-width: 6px;
+  height: 2px;
+  margin-top: 14px;
+  border-radius: 1px;
+  background: #e3e6ef;
+}
+
+.ob-step-line.done { background: linear-gradient(90deg, #fd8a5c, #fd6b34); }
+
+.ob-count {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ob-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 顶部右侧:步骤计数 + 跳过(参考手机版 2/4 顶栏「跳过」) */
+.ob-top-side {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ob-skip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #8a93a8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ob-skip:hover { color: var(--ob-orange-deep); background: rgba(255, 255, 255, 0.85); }
+
+.ob-skip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ob-skip-later { color: var(--ob-orange-deep); }
+
+/* ── 主区:插画侧栏 + 白卡 ── */
+.ob-main { display: block; }
+
+.ob-art {
+  position: relative;
+  height: 176px;
+  margin: 2px 0 -14px;
+  overflow: visible;
+}
+
+.ob-art-frame {
+  position: relative;
+  height: 100%;
+}
+
+.ob-art img { position: absolute; user-select: none; }
+
+.ob-art-scene {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 24px;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+}
+
+.ob-art-avatar {
+  right: 10px;
+  bottom: -6px;
+  height: 168px;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 6px 10px rgba(31, 42, 90, 0.18));
+  z-index: 1;
+}
+
+.ob-art-star {
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  background: #ffd166;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8));
+}
+
+.ob-art-star.s1 { left: 12%; top: 18%; }
+.ob-art-star.s2 { right: 34%; top: 8%; width: 11px; height: 11px; }
+
+/* 步骤 2(选择世界):双端去壳整页世界卡,顶部不再放插画带
+   (参考女王手机版-03 与「练吉他-引导选择世界-桌面」,均无顶部场景横幅) */
+.ob-step-2 .ob-art { display: none; }
+
+/* 桌面左插画上的迎接语(参考「练吉他-引导*-桌面」左侧大字,手机端插画带太矮不显示) */
+.ob-art-caption { display: none; }
+
+/* ── 白卡(覆盖 stardew 羊皮纸面板) ── */
+.view-onboarding .sd-panel.ob-card,
+.view-onboarding .onboarding-card.ob-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 18px 24px;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 16px 44px rgba(31, 42, 90, 0.1);
+  gap: 16px;
+}
+
+.view-onboarding .onboarding-card h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--ob-navy);
+  letter-spacing: 0.01em;
+}
+
+/* h1 下一句副标题(参考桌面卡「先和我聊聊你吧 + 让我们更了解你……」) */
+.view-onboarding .ob-sub {
+  margin: -9px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: #7d84a0;
+}
+
+/* 昵称输入框右下角字数(参考「认识你」0/12) */
+.ob-field-count {
+  position: absolute;
+  right: 13px;
+  bottom: 13px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b4bac9;
+  pointer-events: none;
+}
+
+/* 带字数统计的输入框:右侧预留计数位,计数不再压住已输入文字(P2) */
+.view-onboarding .onboarding-field.has-count input {
+  padding-right: 54px;
+}
+
+/* ── 角色引导语:柔紫气泡(参考图对话框) ── */
+.view-onboarding .sd-guide.ob-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f3edff 0%, #fdeef5 100%);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: #5b637a;
+}
+
+.view-onboarding .sd-guide.ob-guide .sd-guide-avatar {
+  width: 46px;
+  height: 46px;
+  margin: -4px 0 -4px -4px;
+  filter: drop-shadow(0 2px 3px rgba(31, 42, 90, 0.2));
+}
+
+.view-onboarding .sd-guide.ob-guide .sd-guide-text b {
+  color: var(--ob-navy);
+  margin-right: 4px;
+}
+
+/* ── 表单行:彩底图标 + 标签 + 控件(参考「认识你」行式布局) ── */
+.ob-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ob-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ob-row-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+
+.ob-row-icon.tint-peach { background: #fdeedd; color: #f08c3c; }
+.ob-row-icon.tint-pink { background: #ffeef3; color: #f06a8a; }
+.ob-row-icon.tint-lavender { background: #f0eafe; color: #8a6fe8; }
+.ob-row-icon.tint-blue { background: #e8f4fd; color: #4a9fe8; }
+.ob-row-icon.tint-mint { background: #e9f8ef; color: #3fae6a; }
+
+.ob-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ob-row-hint {
+  font-size: 12px;
+  color: var(--ob-muted);
+  line-height: 1.6;
+}
+
+/* ── 字段:白底浅边输入框(覆盖 stardew 木边) ── */
+.view-onboarding .onboarding-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ob-navy);
+}
+
+.view-onboarding .onboarding-field input,
+.view-onboarding .onboarding-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ob-navy);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.view-onboarding .onboarding-field textarea {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.view-onboarding .onboarding-field input::placeholder,
+.view-onboarding .onboarding-field textarea::placeholder {
+  color: #b4bac9;
+}
+
+.view-onboarding .onboarding-field input:focus,
+.view-onboarding .onboarding-field textarea:focus {
+  outline: none;
+  border-color: var(--ob-orange);
+  box-shadow: 0 0 0 3px rgba(253, 138, 92, 0.18);
+}
+
+.view-onboarding .onboarding-label {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ob-navy);
+}
+
+/* ── 选项胶囊:未选白底灰边,选中橙色渐变 ── */
+.view-onboarding .onboarding-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.view-onboarding .onboarding-choice-row button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ob-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.view-onboarding .onboarding-choice-row button.selected {
+  border-color: transparent;
+  background: var(--ob-grad);
+  box-shadow: 0 6px 14px rgba(253, 107, 52, 0.3);
+  color: #fff;
+}
+
+/* ── 色板:圆形,选中橙色环(压过 stardew 的 !important 方角) ── */
+.view-onboarding .onboarding-color {
+  width: 40px;
+  height: 40px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 3px solid #ffffff !important;
+  box-shadow: 0 0 0 2px #dfe3ee;
+}
+
+.view-onboarding .onboarding-color.selected {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 3px var(--ob-orange) !important;
+}
+
+/* ── 世界卡:2 列网格,选中橙边 + 渐变角标 ── */
+.view-onboarding .onboarding-packs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.view-onboarding .onboarding-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(31, 42, 90, 0.07);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.view-onboarding .onboarding-pack:hover { transform: translateY(-2px); }
+
+.view-onboarding .onboarding-pack img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  image-rendering: auto;
+}
+
+.view-onboarding .onboarding-pack .ob-pack-name {
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+/* 世界卡一句描述 + 主题色(参考「选择世界」场景卡:名称/描述/选中边框/主题色) */
+.view-onboarding .onboarding-pack .ob-pack-desc {
+  padding: 0 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #8a93a8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.view-onboarding .onboarding-pack .ob-pack-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 2px;
+  font-size: 10.5px;
+  color: var(--ob-muted);
+}
+
+.ob-pack-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #dfe3ee;
+}
+
+.view-onboarding .onboarding-pack.selected {
+  border-color: var(--ob-orange);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(253, 138, 92, 0.22), 0 10px 24px rgba(253, 107, 52, 0.16);
+}
+
+/* 选中角标:右上实心橙勾圆(参考「选择世界」选中态;未选卡面保持干净) */
+.ob-pack-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--ob-grad);
+  box-shadow: 0 3px 8px rgba(253, 107, 52, 0.45);
+  color: #fff;
+}
+
+/* 自定义世界:全宽行卡(+ 图标 / 名称+描述 / 右侧箭头或选中勾) */
+.view-onboarding .onboarding-pack.ob-pack-custom {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.ob-pack-custom-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f0eafe;
+  color: #8a6fe8;
+}
+
+.ob-pack-custom-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.ob-pack-custom-text b {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-pack-custom-text small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #8a93a8;
+}
+
+.ob-pack-custom-arrow { flex: 0 0 auto; color: #c3c9da; }
+
+.ob-pack-custom .ob-pack-check { position: static; flex: 0 0 auto; }
+
+/* ── 主角卡:形象 + 名字/性格 ── */
+.ob-prot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #f5f0ff 0%, #fdf0f6 100%);
+}
+
+/* 主角徽章(参考手机版「主角」橙色角标) */
+.ob-prot-badge {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ob-grad);
+  box-shadow: 0 4px 10px rgba(253, 107, 52, 0.35);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.view-onboarding .onboarding-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.view-onboarding .onboarding-avatar-row img {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  image-rendering: auto;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.75);
+  filter: none;
+}
+
+.view-onboarding .onboarding-avatar-row .onboarding-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.view-onboarding .onboarding-avatar-row b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.view-onboarding .onboarding-avatar-row small {
+  color: #7d84a0;
+  font-size: 12.5px;
+}
+
+/* ── 伙伴行:头像 + 名字/性格双列 ── */
+.view-onboarding .onboarding-companions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.view-onboarding .onboarding-companion-fields {
+  display: grid;
+  grid-template-columns: 48px 1fr 1fr;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--ob-fill);
+}
+
+/* 伙伴行淡彩轮换(参考女王版-04:每位伙伴一条彩色行) */
+.view-onboarding .onboarding-companion-fields:nth-child(6n+1) { background: #fdeef3; }
+.view-onboarding .onboarding-companion-fields:nth-child(6n+2) { background: #f0eafe; }
+.view-onboarding .onboarding-companion-fields:nth-child(6n+3) { background: #e8f4fd; }
+.view-onboarding .onboarding-companion-fields:nth-child(6n+4) { background: #e9f8ef; }
+.view-onboarding .onboarding-companion-fields:nth-child(6n+5) { background: #fff5da; }
+.view-onboarding .onboarding-companion-fields:nth-child(6n+6) { background: #fdeede; }
+
+.ob-companion-avatar {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #ffffff;
+  mix-blend-mode: multiply;
+}
+
+.view-onboarding .onboarding-companion-fields .onboarding-field {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ob-muted);
+}
+
+.view-onboarding .onboarding-companion-fields .onboarding-field input {
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+
+.ob-character-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 18px;
+  background: #fffaf2;
+}
+
+.ob-character-prompts textarea { min-height: 132px; }
+
+/* ── 确认页:场景图 + 世界卡 + 数据行 ── */
+.view-onboarding .onboarding-story {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ob-scene-wrap {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(31, 42, 90, 0.12);
+}
+
+/* 文字可读性:顶部奶油色渐隐纱幕(同首页 hero 的 ::before 做法),插画从下方透出 */
+.ob-scene-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(255, 250, 238, 0.96) 0%,
+    rgba(255, 250, 238, 0.86) 28%,
+    rgba(255, 250, 238, 0.42) 52%,
+    rgba(255, 250, 238, 0) 72%);
+}
+
+/* 场景图左上叠字(参考「确认世界」:在{世界} 和伙伴们一起 用琴声点亮每一天);
+   文字压在奶油纱幕上,用深海军蓝(原白字在亮底下读不清) */
+.ob-scene-caption {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.ob-scene-caption b {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-scene-caption span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #5b637a;
+}
+
+.view-onboarding .onboarding-scene {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+  image-rendering: auto;
+}
+
+.ob-world-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(31, 42, 90, 0.07);
+}
+
+.ob-character-generation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 18px;
+  background: #fffaf2;
+}
+
+.ob-character-generation-head,
+.ob-character-generation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ob-character-generation-head > div,
+.ob-character-generation-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ob-character-generation-head small,
+.ob-character-generation-copy span {
+  color: var(--ob-muted);
+  font-size: 12px;
+}
+
+.ob-character-generation-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.ob-character-generation-card > img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: var(--ob-fill);
+}
+
+.ob-character-generation-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.ob-character-generation-actions button,
+.ob-character-generation-head button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.ob-character-generation-copy .is-error,
+.ob-character-error { color: #b74747; }
+
+.ob-character-generation-copy .is-success { color: #448453; }
+
+.ob-character-error {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ob-world-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ob-world-head > b {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-world-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #b07d1e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ob-world-badge svg { color: #f5b82e; }
+
+.view-onboarding .ob-world-card .onboarding-avatar-row img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+/* 主角头像 + 皇冠角标(参考「确认世界」主角皇冠) */
+.ob-avatar-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.ob-prot-crown {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffd166 0%, #f5a623 100%);
+  box-shadow: 0 3px 6px rgba(245, 166, 35, 0.45);
+  color: #fff;
+  font-style: normal;
+}
+
+/* 小队计数行(参考「确认世界」:你的练琴世界准备好啦 + 伙伴已就位) */
+.ob-squad-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 -4px;
+}
+
+.ob-squad-head b {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-squad-head span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ob-muted);
+  white-space: nowrap;
+}
+
+/* 确认页伙伴头像列 */
+.view-onboarding .onboarding-story .onboarding-companions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+  gap: 10px;
+}
+
+.view-onboarding .onboarding-companion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  border-radius: 16px;
+  background: var(--ob-fill);
+  text-align: center;
+}
+
+.view-onboarding .onboarding-companion img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: multiply;
+}
+
+.view-onboarding .onboarding-companion span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ob-navy);
+}
+
+.view-onboarding .onboarding-companion span small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ob-muted);
+  opacity: 1;
+}
+
+/* 确认页:故事简介 + 主题色块(参考「确认世界」故事主线行) */
+.ob-story-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #f5f0ff 0%, #fdf0f6 100%);
+}
+
+.ob-story-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-story-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #5b637a;
+}
+
+.ob-theme-colors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ob-muted);
+}
+
+.ob-theme-colors i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px #dfe3ee;
+}
+
+/* 汇总数据行 → 三枚数据卡 */
+.view-onboarding .onboarding-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
+.view-onboarding .onboarding-summary li {
+  padding: 12px 12px;
+  border-radius: 16px;
+  background: var(--ob-fill);
+  font-size: 11.5px;
+  color: var(--ob-muted);
+}
+
+.view-onboarding .onboarding-summary li b {
+  display: block;
+  margin-top: 3px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+/* ── 底部操作:幽灵上一步 + 橙色渐变主按钮 ── */
+.view-onboarding .onboarding-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.view-onboarding .onboarding-actions .primary {
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ob-grad);
+  box-shadow: 0 12px 24px rgba(253, 107, 52, 0.35);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.view-onboarding .onboarding-actions .primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(253, 107, 52, 0.42);
+}
+
+.view-onboarding .onboarding-actions .primary:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  transform: none;
+}
+
+.view-onboarding .onboarding-actions .quiet {
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ob-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.view-onboarding .onboarding-hint {
+  margin: -6px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #c08a3e;
+}
+
+/* 两阶段流程说明(确认描述→预览生效),中性灰色 */
+.view-onboarding .onboarding-hint.ob-hint-stage {
+  color: #8a93a8;
+}
+
+.view-onboarding .text-button.ob-switch-account {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #8a93b8;
+  font-size: 13px;
+}
+
+/* ── 手机防 iOS 聚焦放大 ── */
+@media (max-width: 800px) {
+  .view-onboarding .onboarding-field input,
+  .view-onboarding .onboarding-field textarea {
+    font-size: 16px;
+  }
+}
+
+/* ── 手机端:世界小卡为图 + 名称/单选圈 + 一句描述(参考女王手机版-03);品牌 tagline 让位 ── */
+@media (max-width: 700px) {
+  .view-onboarding .onboarding-pack { gap: 6px; padding: 8px; }
+  .view-onboarding .onboarding-pack img { aspect-ratio: 16 / 9; }
+  .view-onboarding .onboarding-pack .ob-pack-meta { display: none; }
+  .view-onboarding .onboarding-pack .ob-pack-name { font-size: 13.5px; }
+  .ob-pack-check { top: 10px; right: 10px; width: 22px; height: 22px; }
+  .ob-brand-name small { display: none; }
+}
+
+/* ── ≤480px:顶栏折成两行(参考手机版原型:第一行品牌/返回+计数/跳过,第二行完整步骤条,步骤名保留) ── */
+@media (max-width: 480px) {
+  .ob-top { flex-wrap: wrap; row-gap: 6px; }
+  .ob-steps { flex: 1 1 100%; order: 5; }
+  .ob-step-name { font-size: 10px; }
+  .ob-step-dot { width: 26px; height: 26px; font-size: 12px; }
+  .ob-step-line { margin-top: 13px; }
+}
+
+/* ── 320px 微调:顶栏(品牌+计数+跳过)收紧,步骤条独占第二行保留步骤名,零横向滚动 ── */
+@media (max-width: 360px) {
+  .ob-shell { padding: 10px 12px 44px; }
+  .ob-top { gap: 6px; }
+  .ob-brand-mark { width: 30px; height: 30px; border-radius: 10px; }
+  .ob-brand-name { display: none; }
+  .ob-back { padding: 8px 10px 8px 8px; font-size: 12px; }
+  .ob-step-name { font-size: 9.5px; }
+  .ob-step-dot { width: 25px; height: 25px; font-size: 12px; }
+  .ob-step-line { margin-top: 12px; }
+  .ob-skip { padding: 8px 10px; font-size: 12px; }
+  .view-onboarding .onboarding-summary { grid-template-columns: 1fr; }
+}
+
+/* ── 平板竖屏(768–1023px,3:4):壳层放宽、插画带加高、世界卡三列、卡片留白加大,
+   不把手机 560px 壳层直接拉宽,也不硬套桌面「左插画右表单」双栏 ── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ob-shell { max-width: 720px; padding: 18px 24px 56px; }
+  .ob-art { height: 200px; }
+  .ob-art-avatar { height: 188px; }
+  .view-onboarding .sd-panel.ob-card,
+  .view-onboarding .onboarding-card.ob-card { padding: 24px 26px 28px; }
+  .ob-step-2 .onboarding-packs { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── 桌面端(≥1024px,按「练吉他-引导*-桌面」):左插画右表单双列 ── */
+@media (min-width: 1024px) {
+  .ob-shell {
+    max-width: 1120px;
+    padding: 20px 40px 64px;
+  }
+
+  .ob-top { padding-bottom: 22px; }
+
+  .ob-step-dot { width: 34px; height: 34px; font-size: 14px; }
+  .ob-step-name { font-size: 12px; }
+  /* 圆点 34px、线高 2px → 居中偏移 (34-2)/2 = 16px（原 17px 偏下 1px） */
+  .ob-step-line { margin-top: 16px; min-width: 28px; }
+  .ob-steps { flex: 0 1 460px; margin: 0 auto; }
+  .ob-count { font-size: 14px; }
+
+  .ob-main {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .ob-art {
+    position: sticky;
+    top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: min(66vh, 560px);
+    margin: 0;
+  }
+
+  .ob-art-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 28px;
+  }
+
+  .ob-art-scene {
+    border-radius: 28px;
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 99%);
+    mask-image: linear-gradient(180deg, #000 62%, transparent 99%);
+  }
+
+  .ob-art-avatar {
+    right: 50%;
+    bottom: 6px;
+    height: 340px;
+    transform: translateX(50%);
+  }
+
+  .ob-art-star.s1 { width: 20px; height: 20px; left: 16%; top: 14%; }
+  .ob-art-star.s2 { width: 15px; height: 15px; }
+
+  /* 桌面左栏迎接语:文字在粉彩底上、插画在下(参考「练吉他-引导认识你-桌面」左栏) */
+  .ob-art-caption {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .ob-art-caption b {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--ob-orange-deep);
+    letter-spacing: 0.01em;
+  }
+
+  .ob-art-caption span {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #5b637a;
+  }
+
+  /* 步骤 2:桌面为去壳整页世界卡,无左侧插画(插画带已在基础层统一隐藏) */
+  .ob-step-2 .ob-main { grid-template-columns: 1fr; }
+
+  .ob-scene-caption b { font-size: 22px; }
+  .ob-scene-caption span { font-size: 13px; }
+
+  .view-onboarding .sd-panel.ob-card,
+  .view-onboarding .onboarding-card.ob-card {
+    padding: 28px 30px 30px;
+    border-radius: 26px;
+  }
+
+  .view-onboarding .onboarding-card h1 { font-size: 26px; }
+
+  .ob-step-2 .onboarding-packs { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ==========================================================================
+   Wave 8 收口块(2026-10-01):主 CTA/激活态统一到原型品牌橙令牌 --p-cta-grad,
+   不再随账号主题 --primary 漂移(顶部 --ob-orange-deep 令牌定义为契约锚点,不动);
+   手机端主 CTA 换纵向橙渐变 --p-cta-grad-mobile(与登录/首页手机端同口径);
+   女王主题(.ob-theme-queen,一一女王世界账号)换珊瑚渐变 --p-cta-grad-queen;
+   主白卡阴影桥接 --p-shadow-card。表单输入框/未选胶囊保留浅描边(原型为描边输入)。
+   ========================================================================== */
+
+.view-onboarding .onboarding-actions .primary,
+.view-onboarding .onboarding-choice-row button.selected,
+.view-onboarding .onboarding-pack.selected .ob-pack-check,
+.view-onboarding .ob-prot-badge {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148 0%, #fe5b22 100%));
+}
+
+.ob-step.active .ob-step-dot,
+.ob-step.done .ob-step-dot {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148 0%, #fe5b22 100%));
+}
+
+.ob-step-line.done {
+  background: var(--p-cta-grad, linear-gradient(135deg, #ff8148 0%, #fe5b22 100%));
+}
+
+.view-onboarding .sd-panel.ob-card,
+.view-onboarding .onboarding-card.ob-card,
+.view-onboarding .ob-world-card {
+  box-shadow: var(--p-shadow-card, 0 16px 44px rgba(31, 42, 90, 0.1));
+}
+
+@media (max-width: 800px) {
+  .view-onboarding .onboarding-actions .primary {
+    background: var(--p-cta-grad-mobile, linear-gradient(180deg, #fe8b46 0%, #fc6c2a 100%));
+  }
+}
+
+/* ── 女王主题:薰衣草天空底 + 珊瑚 CTA/激活态(参考女王手机版 02–05) ── */
+.view-onboarding.ob-theme-queen.page,
+.view-onboarding.ob-theme-queen.onboarding-page {
+  background:
+    radial-gradient(110% 50% at 90% -4%, rgba(214, 222, 254, 0.92), transparent 60%),
+    radial-gradient(80% 42% at 2% 10%, rgba(246, 214, 255, 0.82), transparent 55%),
+    linear-gradient(180deg, #e5eafe 0%, #f4ebfc 44%, #fef4f6 100%);
+}
+
+.view-onboarding.ob-theme-queen .onboarding-actions .primary,
+.view-onboarding.ob-theme-queen .onboarding-choice-row button.selected,
+.view-onboarding.ob-theme-queen .onboarding-pack.selected .ob-pack-check,
+.view-onboarding.ob-theme-queen .ob-prot-badge,
+.view-onboarding.ob-theme-queen .ob-step.active .ob-step-dot,
+.view-onboarding.ob-theme-queen .ob-step.done .ob-step-dot {
+  background: var(--p-cta-grad-queen, linear-gradient(135deg, #fe8f74 0%, #fd6640 100%));
+  box-shadow: 0 10px 22px rgba(253, 102, 64, 0.32);
+}
+
+.view-onboarding.ob-theme-queen .ob-step-line.done {
+  background: var(--p-cta-grad-queen, linear-gradient(135deg, #fe8f74 0%, #fd6640 100%));
+}
+
+.view-onboarding.ob-theme-queen .ob-step.active .ob-step-name { color: #fd6640; }
+.view-onboarding.ob-theme-queen .ob-skip:hover,
+.view-onboarding.ob-theme-queen .ob-skip-later { color: #fd6640; }
+
+/* ==========================================================================
+   步骤 2「选择世界」按原型重建(2026-10-01;参照 tmp-visual-check/prototype-reference-20260929/
+   练吉他-引导选择世界-桌面.png 与女王手机版-03选择世界.png,审计 output/visual-check-round5-20261001 D1/D2):
+   去壳全宽页面 = 三主世界大卡 + 「更多世界」次级区 + 故事主线/主题色双面板;
+   手机端当前选中世界为整宽大卡(已选择徽章 + 文字压图),其余双列小卡带单选圈。
+   色值只消费既有 --ob-、--p- 令牌与本文件已登记的色值。
+   ========================================================================== */
+
+/* 去壳:第二步不再套白卡容器,世界卡与面板各自承载白底(双端一致) */
+.view-onboarding .ob-step-2 .sd-panel.ob-card,
+.view-onboarding .ob-step-2 .onboarding-card.ob-card {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ob-worlds {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── 选中世界整宽大卡(仅手机端;桌面/平板隐藏,选中态由卡面橙边 + 角标表达) ── */
+.ob-world-hero { display: none; }
+
+@media (max-width: 767px) {
+  .ob-world-hero {
+    position: relative;
+    display: block;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--p-shadow-card-mobile, 0 6px 24px rgba(20, 30, 60, .04));
+  }
+
+  .ob-world-hero picture { display: block; }
+
+  .ob-world-hero-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  /* 文字可读性:顶部奶油色渐隐纱幕(与确认页 .ob-scene-wrap::before 同配方) */
+  .ob-world-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+      rgba(255, 250, 238, 0.96) 0%,
+      rgba(255, 250, 238, 0.86) 30%,
+      rgba(255, 250, 238, 0.4) 55%,
+      rgba(255, 250, 238, 0) 75%);
+  }
+
+  /* 「已选择」徽章(原型左上橙色胶囊) */
+  .ob-world-hero-badge {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--p-cta-grad-mobile, var(--ob-grad));
+    box-shadow: 0 6px 14px rgba(253, 107, 52, 0.35);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .ob-world-hero-text {
+    position: absolute;
+    z-index: 2;
+    top: 54px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .ob-world-hero-text b {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ob-navy);
+  }
+
+  .ob-world-hero-text span {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ob-ink);
+  }
+
+  /* 选中的小卡让位给上方大卡(原型:选中世界不重复出现在网格);
+     自定义世界行卡不在网格内,保持可见以展开命名输入 */
+  .view-onboarding .ob-worlds .onboarding-packs .onboarding-pack.selected { display: none; }
+
+  /* 小卡名称行右侧单选圈(未选空心;选中卡已隐藏,不需要选中态圈) */
+  .view-onboarding .onboarding-pack .ob-pack-radio {
+    display: block;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ob-line);
+    border-radius: 50%;
+    background: #ffffff;
+  }
+}
+
+/* 名称行:名称靠左,单选圈靠右(圈仅手机端显示) */
+.ob-pack-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.view-onboarding .onboarding-pack .ob-pack-line .ob-pack-name { padding: 0; }
+
+.ob-pack-radio { display: none; }
+
+/* ── 「更多世界」次级区:标题 + 分隔线 + 小卡网格 ── */
+.ob-worlds-more {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.ob-worlds-more-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+.ob-worlds-more-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ob-line);
+}
+
+/* ── 大卡下方双面板:我的世界故事主线 + 主题颜色自定义(原型底栏) ── */
+.ob-world-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ob-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 18px 20px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+
+.ob-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ob-navy);
+}
+
+/* 面板图标沿用表单行的 tint-lavender 配色,形状对齐原型圆角方块(≥44px 触控区) */
+.ob-panel-title .ob-row-icon {
+  width: 44px;
+  height: 44px;
+  margin-top: 0;
+  border-radius: 14px;
+}
+
+.ob-panel-hint {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 50%;
+  color: var(--ob-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: help;
+}
+
+.ob-panel-sub {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ob-muted);
+}
+
+/* 故事主线输入:浅灰底圆角框 + 右下字数(原型 0/50) */
+.ob-storyline-box { position: relative; }
+
+.ob-storyline-box textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 13px 14px 30px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ob-fill);
+  color: var(--ob-navy);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+  resize: vertical;
+  transition: box-shadow 0.15s;
+}
+
+.ob-storyline-box textarea::placeholder { color: #b4bac9; }
+
+.ob-storyline-box textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(253, 138, 92, 0.18);
+}
+
+.ob-storyline-count {
+  position: absolute;
+  right: 13px;
+  bottom: 11px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b4bac9;
+  pointer-events: none;
+}
+
+/* ── 次级定制折叠区:次色 / 喜欢的元素 / 自定义关键词 ── */
+.ob-extra {
+  margin-top: 14px;
+  border: 1.5px solid var(--ob-line);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.ob-extra summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ob-ink);
+  list-style: none;
+}
+
+.ob-extra summary::-webkit-details-marker { display: none; }
+
+.ob-extra summary .ob-extra-arrow {
+  margin-left: auto;
+  color: var(--ob-muted);
+  transition: transform 0.15s;
+}
+
+.ob-extra[open] summary .ob-extra-arrow { transform: rotate(90deg); }
+
+.ob-extra-rows { padding: 2px 16px 18px; }
+
+/* 手机防 iOS 聚焦放大(与 .onboarding-field 同口径) */
+@media (max-width: 800px) {
+  .ob-storyline-box textarea { font-size: 16px; }
+}
+
+/* 平板起双面板并排(故事主线更宽,对齐原型底栏比例) */
+@media (min-width: 768px) {
+  .ob-world-panels { grid-template-columns: 1.5fr 1fr; gap: 18px; }
+}
+
+/* ── 桌面端(≥1024px):去壳全宽,三张大卡横排,标题居中 ── */
+@media (min-width: 1024px) {
+  /* 原型内容约占视宽九成(2560 下大卡约 770px/张) */
+  .ob-shell.ob-step-2 {
+    max-width: min(2400px, 94%);
+    padding-inline: 24px;
+  }
+
+  .view-onboarding .ob-step-2 .onboarding-card h1 {
+    text-align: center;
+    font-size: 32px;
+  }
+
+  .view-onboarding .ob-step-2 .ob-sub { text-align: center; }
+
+  .view-onboarding .ob-step-2 .ob-guide {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  /* 三主世界大卡:大图 + 名称 + 两行描述,不显示主题色小点 */
+  .view-onboarding .ob-packs-main { gap: 28px; }
+
+  .view-onboarding .ob-packs-main .onboarding-pack {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 24px;
+  }
+
+  .view-onboarding .ob-packs-main .onboarding-pack img { border-radius: 16px; }
+
+  .view-onboarding .ob-packs-main .onboarding-pack .ob-pack-line { padding: 0 4px; }
+
+  .view-onboarding .ob-packs-main .onboarding-pack .ob-pack-name { font-size: 20px; }
+
+  .view-onboarding .ob-packs-main .onboarding-pack .ob-pack-desc {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+
+  .view-onboarding .ob-packs-main .onboarding-pack .ob-pack-meta { display: none; }
+
+  .ob-packs-main .ob-pack-check {
+    top: 24px;
+    right: 24px;
+    width: 34px;
+    height: 34px;
+  }
+
+  /* 「更多世界」次级区小卡:比大卡明显更密,读作次级 */
+  .view-onboarding .ob-step-2 .ob-packs-more { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+  .ob-worlds { gap: 18px; }
+  .ob-world-panels { margin-top: 20px; }
+  .ob-storyline-box textarea { min-height: 120px; }
+}
+
+/* 女王主题:选中大卡徽章换珊瑚渐变(与女王 CTA 同口径) */
+.view-onboarding.ob-theme-queen .ob-world-hero-badge {
+  background: var(--p-cta-grad-queen, linear-gradient(135deg, #fe8f74 0%, #fd6640 100%));
+}
+
+/* ==========================================================================
+   Wave 2 · W2-7 收口层（Duolingo 引导节奏）
+   --------------------------------------------------------------------------
+   为什么必须写在本文件末尾：App.tsx:668/685 在 .app-shell **之外**提前 return
+   渲染引导页，duo-cta.css 的选择器全部以 `.app-shell .page:is(...)` 开头 ⇒
+   一条都命中不了（`.view-onboarding` 虽在它的 :is() 清单里，但祖先 .app-shell
+   不存在）。所以 lip 机制 / 进度条 / 卡片描边只能在本文件内自给自足。
+
+   特异度策略：本块统一用 `.view-onboarding.onboarding-page`（0,2,0）作前缀，
+   正好比上方女王主题块 `.view-onboarding.ob-theme-queen …`（0,3,0~0,5,0）
+   多一个同量级 class 且**位置更靠后** ⇒ 同特异度由后加载收口，不需要为
+   .ob-theme-queen 再写一遍镜像规则。
+
+   几何/结构依据（01 号为准）：
+   · 引导壳 03 号 §7 第 20 行：引导主列 **1100px**，无导航无底栏；
+   · 顶部进度条 01 号 §6.6 + 04 号 §3.3：高 16px、radius pill、**400ms**；
+   · 主 CTA 01 号 §6.1 默认档：50px 高 / 12px 圆角 / 15px·800 字 / 4px lip，
+     按压 translateY(4px) + lip 归零（04 号 §2：剪影底边不动）；
+   · 底部动作条 03 号 §1.3：手机 **82px** 常驻底条 + 2px 顶边；
+   · 卡片 01 号 §6.5：2px 描边 + 16px 圆角 + **零阴影**；
+   · 答案卡/选项 01 号 §6.5：2px 描边 + 2px lip，选中换主色描边 + tint 底；
+   · 输入框 01 号 §6.12：凹陷底 + 2px 描边 + 12px 圆角 + focus 换描边色。
+
+   色值依据（07 号为准）：全部 var(--duo-*, 兜底)。变量命名按主代理裁决的
+   01 号方案 —— `--duo-lip` = 长度(4px)、`--duo-lip-color` = 底边色、
+   `--duo-face` = 填充色。
+
+   🔴 本块**不**声明 `.ob-brand-mark`：brand mark 由 W2-4 的 duo-brand.css 从
+     外部覆盖，原规则保留在本文件 55-64 行与 1159 行（≤360px 档）。
+   🔴 顶部第 14 行 `--ob-orange-deep: var(--primary, #fd6b34)` 是
+     App.frontend-layout-contract.test.ts:21 的字面锚点，未改动。
+   ========================================================================== */
+
+.view-onboarding.onboarding-page {
+  /* ── 本层私有别名：只在引导页内消费，不外泄 ── */
+  --w7-face: var(--duo-face, #D14300);                 /* flame-700，白字 4.65 ✓ */
+  --w7-lip-color: var(--duo-lip-color, #A33400);       /* flame-900，白字 6.89 ✓ */
+  --w7-lip: var(--duo-lip, 4px);                       /* 01 号命名：lip = 长度 */
+  --w7-lip-press: var(--duo-lip-press, 1px);
+  --w7-lip-compact: var(--duo-lip-compact, 3px);
+  --w7-lip-off: var(--duo-lip-disabled, #DBD3C8);
+  --w7-paper: var(--duo-bg-page, #FEFBF5);
+  --w7-card: var(--duo-bg-surface, #FFFFFF);
+  --w7-polar: var(--duo-bg-sunk, #F8F3EB);
+  --w7-edge: var(--duo-border, #EEE7DD);               /* 静态容器描边（装饰，豁免 3.0）*/
+  --w7-edge-ctl: var(--duo-border-ctl, #969086);       /* 交互控件描边，vs 白 3.17 ✓ */
+  --w7-edge-field: var(--duo-border-field, #847F76);   /* 凹陷底上的控件描边，vs polar 3.60 ✓ */
+  --w7-edge-strong: var(--duo-n-4, #DBD3C8);
+  --w7-title: var(--duo-text-title, #3E3427);          /* vs 白 12.17 ✓ */
+  --w7-body: var(--duo-text-body, #5C5448);            /* vs paper 7.22 ✓ */
+  --w7-muted: var(--duo-text-muted, #797268);          /* vs paper 4.60 ✓ / vs 白 4.75 ✓ */
+  --w7-on-solid: var(--duo-text-on-solid, #FFFFFF);
+  --w7-accent-text: var(--duo-accent-text, #B83B00);   /* flame-800，vs 白 5.73 ✓ */
+  --w7-tint: var(--duo-tint, #FFEADF);                 /* flame-100 */
+  --w7-tint-2: var(--duo-flame-200, #F7DDD1);
+  --w7-tint-3: var(--duo-flame-300, #F1C7B2);
+  --w7-berry: var(--duo-error, #D3395D);
+  --w7-berry-tint: var(--duo-berry-100, #FFE8EB);
+  --w7-berry-edge: var(--duo-berry-200, #FFD3D8);
+  --w7-berry-ink: var(--duo-berry-900, #A52C49);       /* vs berry-100 5.89 ✓ */
+  --w7-leaf: var(--duo-success, #008631);              /* leaf-700，白字 4.71 ✓ */
+  --w7-leaf-tint: var(--duo-leaf-100, #E2FAE3);
+  --w7-leaf-edge: var(--duo-leaf-200, #C8EFCC);
+  --w7-leaf-ink: var(--duo-leaf-800, #00762B);         /* vs leaf-100 5.24 ✓ */
+  --w7-amber: var(--duo-warning, #9C6A00);
+  --w7-amber-tint: var(--duo-amber-100, #FFF0D5);
+  --w7-amber-ink: var(--duo-amber-800, #895D00);       /* vs amber-100 5.15 ✓ */
+  --w7-grape-tint: var(--duo-grape-100, #F2EFFF);
+  --w7-grape-ink: var(--duo-grape-800, #6E53C5);       /* vs grape-100 5.01 ✓ */
+  --w7-sky-tint: var(--duo-sky-100, #E0F5FF);
+  --w7-sky-ink: var(--duo-sky-800, #0068BB);           /* vs sky-100 5.05 ✓ */
+  --w7-focus: var(--duo-focus, #0051B0);               /* vs 白 7.49 ✓ */
+  --w7-focus-spacer: var(--duo-focus-spacer, #FFFFFF);
+  --w7-r-card: var(--duo-radius-card, 16px);
+  --w7-r-field: var(--duo-radius-input, 12px);
+  --w7-r-btn: 12px;                                    /* 01 号 §6.1 默认档 */
+  --w7-bw: var(--duo-border-w, 2px);
+  --w7-cta-h: 50px;
+  --w7-bar-h: 82px;                                    /* 03 号 §1.3 手机常驻底条 */
+  --w7-progress-h: 16px;                               /* 01 号 §6.6 */
+  --w7-card-pad: 18px;
+  --w7-shell-w: 592px;                                 /* 01 号 §6.5 标准卡宽 */
+  --w7-font: var(--font-ui, 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+  --w7-display: var(--font-display, 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif);
+}
+
+/* ── 页面底：暖纸实色，取消粉彩渐变（07 号 §2.2：废除渐变） ── */
+.view-onboarding.page.onboarding-page {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--w7-paper);
+  background-image: none;
+  color: var(--w7-body);
+  font-family: var(--w7-font);
+}
+
+/* ── 壳：步骤 1/3/4 = 592px 标准卡宽；步骤 2（选世界）= 1100px 引导壳 ── */
+.view-onboarding.onboarding-page .ob-shell {
+  box-sizing: border-box;
+  max-width: var(--w7-shell-w);
+  margin: 0 auto;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.view-onboarding.onboarding-page .ob-shell.ob-step-2 { max-width: min(1100px, 100%); }
+
+/* ── 顶栏（03 号 §1.3 手机 58px）+ 顶部细进度条（01 号 §6.6 / 04 号 §3.3） ──
+   进度条走 width + 400ms：填充是实色（不是渐变），width 缩放不会拉伸任何图案，
+   所以不需要 01 号 §6.6 的 clip-path 版本；若将来改成渐变填充，必须换 clip-path。 */
+.view-onboarding.onboarding-page .ob-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 58px;
+  padding: calc(var(--w7-progress-h) + 12px) 0 12px;
+}
+
+.view-onboarding.onboarding-page .ob-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--w7-progress-h);
+  border-radius: 999px;
+  background: var(--w7-edge-strong);
+}
+
+.view-onboarding.onboarding-page .ob-top::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--w7-progress-h);
+  border-radius: 999px;
+  background: var(--w7-face);
+  transition: width 400ms var(--duo-e-progress, ease-in-out);
+}
+
+.view-onboarding.onboarding-page .ob-step-1 .ob-top::after { width: 25%; }
+.view-onboarding.onboarding-page .ob-step-2 .ob-top::after { width: 50%; }
+.view-onboarding.onboarding-page .ob-step-3 .ob-top::after { width: 75%; }
+.view-onboarding.onboarding-page .ob-step-4 .ob-top::after { width: 100%; }
+
+/* 品牌行：只调字色/字号，brand mark 的几何交给 W2-4 */
+.view-onboarding.onboarding-page .ob-brand-name { font-size: 17px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-brand-name small { font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--w7-muted); }
+
+/* 返回：01 号 §6.2 Standard 按钮语言（白底 + 2px 描边 + 2px lip） */
+.view-onboarding.onboarding-page .ob-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+
+.view-onboarding.onboarding-page .ob-back:hover { background: var(--w7-polar); }
+.view-onboarding.onboarding-page .ob-back:active { transform: translateY(2px) translateZ(0); box-shadow: none; }
+.view-onboarding.onboarding-page .ob-back:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+/* ── 步骤点：完成 = leaf-700（Duolingo path 的"已过关"语义），当前 = 主色 ── */
+.view-onboarding.onboarding-page .ob-steps { flex: 1 1 auto; min-width: 0; gap: 0; }
+
+.view-onboarding.onboarding-page .ob-step { gap: 4px; }
+
+.view-onboarding.onboarding-page .ob-step-dot {
+  width: 26px;
+  height: 26px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: 50%;
+  background: var(--w7-card);
+  box-shadow: none;
+  color: var(--w7-muted);
+  font-size: 12px;
+  font-weight: 800;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.view-onboarding.onboarding-page .ob-step.active .ob-step-dot {
+  border-color: var(--w7-face);
+  background: var(--w7-face);
+  color: var(--w7-on-solid);
+}
+
+.view-onboarding.onboarding-page .ob-step.done .ob-step-dot {
+  border-color: var(--w7-leaf);
+  background: var(--w7-leaf);
+  color: var(--w7-on-solid);
+}
+
+.view-onboarding.onboarding-page .ob-step-name { font-size: 11px; font-weight: 800; color: var(--w7-muted); }
+.view-onboarding.onboarding-page .ob-step.active .ob-step-name { color: var(--w7-accent-text); }
+.view-onboarding.onboarding-page .ob-step.done .ob-step-name { color: var(--w7-leaf-ink); }
+
+.view-onboarding.onboarding-page .ob-step-line {
+  flex: 1 1 8px;
+  min-width: 6px;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 1px;
+  background: var(--w7-edge-strong);
+}
+
+.view-onboarding.onboarding-page .ob-step-line.done { background: var(--w7-leaf); background-image: none; }
+
+.view-onboarding.onboarding-page .ob-count { font-size: 13px; font-weight: 800; color: var(--w7-muted); font-variant-numeric: tabular-nums; }
+
+/* 跳过 / 稍后设置：文字按钮（次要操作降级，不给 lip） */
+.view-onboarding.onboarding-page .ob-top-side { gap: 4px; }
+
+.view-onboarding.onboarding-page .ob-skip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--w7-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.view-onboarding.onboarding-page .ob-skip:hover:not(:disabled) { background: var(--w7-polar); color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-skip:disabled { opacity: .45; cursor: not-allowed; }
+.view-onboarding.onboarding-page .ob-skip:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+.view-onboarding.onboarding-page .ob-skip-later { color: var(--w7-accent-text); }
+.view-onboarding.onboarding-page .ob-skip-later:hover:not(:disabled) { background: var(--w7-tint); color: var(--w7-accent-text); }
+
+/* ── 插画带：装进 2px 描边 + 16px 圆角的框，去掉底部渐隐遮罩 ── */
+.view-onboarding.onboarding-page .ob-art { height: 168px; margin: 0 0 -10px; }
+.view-onboarding.onboarding-page .ob-art-frame { border-radius: var(--w7-r-card); }
+
+.view-onboarding.onboarding-page .ob-art-scene {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.view-onboarding.onboarding-page .ob-art-avatar {
+  right: 12px;
+  bottom: -8px;
+  height: 158px;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 6px 10px rgba(23, 16, 8, .18));
+}
+
+.view-onboarding.onboarding-page .ob-art-star { background: var(--duo-warning-bright, #C5913C); }
+
+/* 桌面左栏迎接语：主色文字改 800 档（07 号 R3：强调色作文字只准用 800 档） */
+.view-onboarding.onboarding-page .ob-art-caption b { color: var(--w7-accent-text); }
+.view-onboarding.onboarding-page .ob-art-caption span { color: var(--w7-body); }
+
+/* ── 白卡：2px 描边 + 16px 圆角 + 零阴影（01 号 §6.5） ── */
+.view-onboarding.onboarding-page .sd-panel.ob-card,
+.view-onboarding.onboarding-page .onboarding-card.ob-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--w7-card-pad);
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+  gap: 16px;
+  color: var(--w7-body);
+  font-family: var(--w7-font);
+}
+
+/* 大标题：28px/900（任务书要求 28-32px/900；≥700px 抬到 32px） */
+.view-onboarding.onboarding-page .onboarding-card h1 {
+  margin: 0;
+  font-family: var(--w7-display);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--w7-title);
+}
+
+.view-onboarding.onboarding-page .ob-sub {
+  margin: -8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--w7-muted);
+}
+
+/* 角色引导语：从紫粉渐变换成 flame tint 气泡（一个强调色家族，不养第二套） */
+.view-onboarding.onboarding-page .sd-guide.ob-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: var(--w7-bw) solid var(--w7-tint-2);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-tint);
+  background-image: none;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--w7-body);
+}
+
+.view-onboarding.onboarding-page .sd-guide.ob-guide .sd-guide-text b { color: var(--w7-title); }
+
+/* ── 表单行图标：Duolingo 用圆角方块（不是圆），尺寸走 44px 触控盒 ── */
+.view-onboarding.onboarding-page .ob-rows { gap: 18px; }
+.view-onboarding.onboarding-page .ob-row { gap: 12px; }
+
+.view-onboarding.onboarding-page .ob-row-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  margin-top: 0;
+}
+
+.view-onboarding.onboarding-page .ob-row-icon.tint-peach { background: var(--w7-tint); color: var(--w7-accent-text); }
+.view-onboarding.onboarding-page .ob-row-icon.tint-pink { background: var(--w7-berry-tint); color: var(--duo-berry-800, #BA3252); }
+.view-onboarding.onboarding-page .ob-row-icon.tint-lavender { background: var(--w7-grape-tint); color: var(--w7-grape-ink); }
+.view-onboarding.onboarding-page .ob-row-icon.tint-blue { background: var(--w7-sky-tint); color: var(--w7-sky-ink); }
+.view-onboarding.onboarding-page .ob-row-icon.tint-mint { background: var(--w7-leaf-tint); color: var(--w7-leaf-ink); }
+
+.view-onboarding.onboarding-page .ob-row-hint { font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--w7-muted); }
+
+/* ── 字段（01 号 §6.12）：凹陷底 + 2px 控件描边 + focus 主色 ──
+   🔴 font-size 恒为 16px：iOS Safari 在 <16px 的输入框聚焦时会自动放大页面。 */
+.view-onboarding.onboarding-page .onboarding-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--w7-title);
+}
+
+.view-onboarding.onboarding-page .onboarding-field > span:first-child { letter-spacing: 0; }
+
+.view-onboarding.onboarding-page .onboarding-field input,
+.view-onboarding.onboarding-page .onboarding-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: var(--w7-bw) solid var(--w7-edge-field);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-polar);
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  transition: border-color .12s ease, background-color .12s ease, box-shadow .12s ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-field textarea { min-height: 72px; resize: vertical; line-height: 1.6; }
+
+.view-onboarding.onboarding-page .onboarding-field input::placeholder,
+.view-onboarding.onboarding-page .onboarding-field textarea::placeholder { color: var(--w7-muted); font-weight: 500; }
+
+.view-onboarding.onboarding-page .onboarding-field input:focus,
+.view-onboarding.onboarding-page .onboarding-field textarea:focus {
+  outline: none;
+  border-color: var(--w7-face);
+  background: var(--w7-card);
+  box-shadow: 0 0 0 3px var(--w7-tint);
+}
+
+.view-onboarding.onboarding-page .onboarding-field input:focus-visible,
+.view-onboarding.onboarding-page .onboarding-field textarea:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 2px;
+}
+
+.view-onboarding.onboarding-page .onboarding-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--w7-title);
+}
+
+.view-onboarding.onboarding-page .ob-field-count,
+.view-onboarding.onboarding-page .ob-storyline-count { font-size: 12px; font-weight: 700; color: var(--w7-muted); }
+
+/* ── 选项（01 号 §6.5 答案卡语言）：白底 + 2px 描边 + 2px lip；选中换主色 tint ── */
+.view-onboarding.onboarding-page .onboarding-choice-row { gap: 8px; }
+
+.view-onboarding.onboarding-page .onboarding-choice-row button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background-color .12s ease, color .12s ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-choice-row button:hover { background: var(--w7-polar); }
+
+.view-onboarding.onboarding-page .onboarding-choice-row button:active { transform: translateY(2px) translateZ(0); box-shadow: none; }
+
+.view-onboarding.onboarding-page .onboarding-choice-row button.selected {
+  border-color: var(--w7-face);
+  background: var(--w7-tint);
+  background-image: none;
+  box-shadow: 0 2px 0 var(--w7-tint-3);
+  color: var(--w7-accent-text);
+}
+
+.view-onboarding.onboarding-page .onboarding-choice-row button.selected:active { transform: translateY(2px) translateZ(0); box-shadow: none; }
+
+.view-onboarding.onboarding-page .onboarding-choice-row button:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+/* 色板：圆形色卡，选中给主色外环（触控盒仍 ≥44px） */
+.view-onboarding.onboarding-page .onboarding-color {
+  border: var(--w7-bw) solid var(--w7-card);
+  box-shadow: 0 0 0 2px var(--w7-edge-ctl);
+}
+
+.view-onboarding.onboarding-page .onboarding-color.selected {
+  border-color: var(--w7-card);
+  box-shadow: 0 0 0 3px var(--w7-face);
+}
+
+.view-onboarding.onboarding-page .onboarding-color:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 3px; }
+
+/* ── 世界卡（步骤 2）：可交互 ⇒ 2px 控件描边（1.4.11 要 3.0），选中换主色 ── */
+.view-onboarding.onboarding-page .onboarding-pack {
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background-color .12s ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-pack:hover { transform: translateZ(0); border-color: var(--w7-face); box-shadow: 0 2px 0 var(--w7-face); }
+.view-onboarding.onboarding-page .onboarding-pack:active { transform: translateY(2px) translateZ(0); box-shadow: none; }
+.view-onboarding.onboarding-page .onboarding-pack:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+.view-onboarding.onboarding-page .onboarding-pack.selected {
+  border-color: var(--w7-face);
+  background: var(--w7-tint);
+  box-shadow: 0 2px 0 var(--w7-tint-3);
+}
+
+.view-onboarding.onboarding-page .onboarding-pack img { border-radius: var(--w7-r-field); }
+.view-onboarding.onboarding-page .onboarding-pack .ob-pack-name { font-size: 15px; font-weight: 800; color: var(--w7-title); }
+.view-onboarding.onboarding-page .onboarding-pack .ob-pack-desc { font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--w7-muted); }
+.view-onboarding.onboarding-page .onboarding-pack .ob-pack-meta { font-size: 11px; font-weight: 700; color: var(--w7-muted); }
+.view-onboarding.onboarding-page .ob-pack-color { border: var(--w7-bw) solid var(--w7-card); box-shadow: 0 0 0 1px var(--w7-edge-strong); }
+
+.view-onboarding.onboarding-page .ob-pack-check {
+  border: 0;
+  background: var(--w7-face);
+  background-image: none;
+  color: var(--w7-on-solid);
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .onboarding-pack .ob-pack-radio { border: var(--w7-bw) solid var(--w7-edge-ctl); background: var(--w7-card); }
+
+/* 自定义世界行卡 */
+.view-onboarding.onboarding-page .ob-pack-custom-icon { background: var(--w7-tint); color: var(--w7-accent-text); border-radius: 14px; }
+.view-onboarding.onboarding-page .ob-pack-custom-text b { color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-pack-custom-text small { color: var(--w7-muted); }
+.view-onboarding.onboarding-page .ob-pack-custom-arrow { color: var(--w7-muted); }
+
+/* 手机端选中大卡（.ob-world-hero 是 App.onboarding.test.tsx:302 的定位锚点，DOM 不动） */
+.view-onboarding.onboarding-page .ob-world-hero { border: var(--w7-bw) solid var(--w7-edge); box-shadow: none; border-radius: var(--w7-r-card); }
+
+.view-onboarding.onboarding-page .ob-world-hero-badge {
+  border: 0;
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: none;
+  color: var(--w7-on-solid);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-onboarding.onboarding-page .ob-world-hero-text b { font-size: 20px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-world-hero-text span { font-size: 13px; font-weight: 600; color: var(--w7-body); }
+
+.view-onboarding.onboarding-page .ob-worlds-more-title { font-size: 15px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-worlds-more-title::after { height: 2px; background: var(--w7-edge); }
+
+/* ── 步骤 2 双面板 / 折叠区：静态容器 ⇒ 2px 装饰描边 + 零阴影 ── */
+.view-onboarding.onboarding-page .ob-panel {
+  padding: 18px;
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .ob-panel-title { font-size: 15px; font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-panel-title .ob-row-icon { width: 44px; height: 44px; border-radius: 14px; }
+.view-onboarding.onboarding-page .ob-panel-hint { border-color: var(--w7-edge-ctl); color: var(--w7-muted); font-weight: 800; }
+.view-onboarding.onboarding-page .ob-panel-sub { font-size: 13px; font-weight: 600; color: var(--w7-muted); }
+
+.view-onboarding.onboarding-page .ob-storyline-box textarea {
+  min-height: 96px;
+  padding: 13px 14px 30px;
+  border: var(--w7-bw) solid var(--w7-edge-field);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-polar);
+  color: var(--w7-title);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .ob-storyline-box textarea::placeholder { color: var(--w7-muted); font-weight: 500; }
+
+.view-onboarding.onboarding-page .ob-storyline-box textarea:focus {
+  outline: none;
+  border-color: var(--w7-face);
+  background: var(--w7-card);
+  box-shadow: 0 0 0 3px var(--w7-tint);
+}
+
+.view-onboarding.onboarding-page .ob-extra {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+}
+
+.view-onboarding.onboarding-page .ob-extra summary { font-size: 14px; font-weight: 800; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-extra summary:hover { background: var(--w7-polar); }
+.view-onboarding.onboarding-page .ob-extra summary .ob-extra-arrow { color: var(--w7-muted); }
+
+/* ── 步骤 3：主角卡 / 伙伴 / 提示词 ── */
+.view-onboarding.onboarding-page .ob-prot-card {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .ob-prot-badge {
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: none;
+  color: var(--w7-on-solid);
+  font-weight: 800;
+}
+
+.view-onboarding.onboarding-page .onboarding-avatar-row b { color: var(--w7-title); font-weight: 800; }
+.view-onboarding.onboarding-page .onboarding-avatar-row small { color: var(--w7-muted); font-weight: 600; }
+
+.view-onboarding.onboarding-page .onboarding-companion-fields {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-card);
+}
+
+/* 六个伙伴格原本用六套粉彩底轮换，改成统一暖纸凹陷底：一个中性，不养第七套色 */
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+1),
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+2),
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+3),
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+4),
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+5),
+.view-onboarding.onboarding-page .onboarding-companion-fields:nth-child(6n+6) { background: var(--w7-polar); }
+
+.view-onboarding.onboarding-page .ob-companion-avatar { border: var(--w7-bw) solid var(--w7-card); border-radius: 50%; box-shadow: 0 0 0 2px var(--w7-edge); }
+
+.view-onboarding.onboarding-page .onboarding-companion-fields .onboarding-field input {
+  background: var(--w7-card);
+  border-color: var(--w7-edge-ctl);
+}
+
+.view-onboarding.onboarding-page .ob-character-prompts textarea { min-height: 132px; }
+
+.view-onboarding.onboarding-page .ob-character-error { color: var(--w7-berry-ink); font-weight: 700; }
+.view-onboarding.onboarding-page .ob-character-generation-copy .is-success { color: var(--w7-leaf-ink); }
+.view-onboarding.onboarding-page .ob-character-generation-copy .is-error { color: var(--w7-berry-ink); }
+
+.view-onboarding.onboarding-page .ob-character-generation,
+.view-onboarding.onboarding-page .ob-character-generation-card {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+}
+
+/* 角色生成的小按钮：32px 小档（01 号 §6.1 small），lip 收到 2px */
+.view-onboarding.onboarding-page .ob-character-generation-actions .primary {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: 0 2px 0 var(--w7-lip-color);
+  color: var(--w7-on-solid);
+  font-size: 14px;
+  font-weight: 800;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+.view-onboarding.onboarding-page .ob-character-generation-actions .primary:hover:not(:disabled) { filter: brightness(1.05); }
+.view-onboarding.onboarding-page .ob-character-generation-actions .primary:active:not(:disabled) { transform: translateY(2px) translateZ(0); box-shadow: none; }
+
+.view-onboarding.onboarding-page .ob-character-generation-actions .quiet {
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--w7-bw) solid var(--w7-edge-ctl);
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-card);
+  box-shadow: 0 2px 0 var(--w7-edge-ctl);
+  color: var(--w7-title);
+  font-size: 14px;
+  font-weight: 800;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+
+.view-onboarding.onboarding-page .ob-character-generation-actions .quiet:hover:not(:disabled) { background: var(--w7-polar); }
+.view-onboarding.onboarding-page .ob-character-generation-actions .quiet:active:not(:disabled) { transform: translateY(2px) translateZ(0); box-shadow: none; }
+
+.view-onboarding.onboarding-page .ob-character-generation-head button:focus-visible,
+.view-onboarding.onboarding-page .ob-character-generation-actions button:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+.view-onboarding.onboarding-page .ob-character-generation-actions .primary:disabled,
+.view-onboarding.onboarding-page .ob-character-generation-actions .quiet:disabled {
+  background: var(--duo-n-3, #EEE7DD);
+  background-image: none;
+  box-shadow: 0 2px 0 var(--w7-lip-off);
+  color: var(--w7-muted);
+  filter: none;
+  opacity: 1;
+}
+
+/* ── 步骤 4：确认世界 ── */
+.view-onboarding.onboarding-page .ob-scene-wrap { border-radius: var(--w7-r-card); }
+.view-onboarding.onboarding-page .onboarding-scene { border-radius: var(--w7-r-card); }
+
+.view-onboarding.onboarding-page .ob-scene-caption b { font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-scene-caption span { font-weight: 600; color: var(--w7-body); }
+
+.view-onboarding.onboarding-page .ob-world-card {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-card);
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .ob-world-head > b { font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-world-badge { background: var(--w7-amber-tint); color: var(--w7-amber-ink); font-weight: 800; }
+.view-onboarding.onboarding-page .ob-world-badge svg { color: var(--w7-amber-ink); }
+.view-onboarding.onboarding-page .ob-prot-crown { color: var(--w7-amber-ink); }
+
+.view-onboarding.onboarding-page .ob-squad-head b { font-weight: 900; letter-spacing: -0.01em; color: var(--w7-title); }
+.view-onboarding.onboarding-page .ob-squad-head span { font-weight: 700; color: var(--w7-muted); }
+
+.view-onboarding.onboarding-page .onboarding-companion {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-field);
+  background: var(--w7-card);
+}
+
+.view-onboarding.onboarding-page .onboarding-companion span { color: var(--w7-title); font-weight: 800; }
+.view-onboarding.onboarding-page .onboarding-companion span small { color: var(--w7-muted); font-weight: 600; }
+.view-onboarding.onboarding-page .onboarding-companion img { border-radius: 50%; }
+
+.view-onboarding.onboarding-page .ob-story-block {
+  border: var(--w7-bw) solid var(--w7-edge);
+  border-radius: var(--w7-r-card);
+  background: var(--w7-polar);
+}
+
+.view-onboarding.onboarding-page .ob-story-title { color: var(--w7-title); font-weight: 900; }
+.view-onboarding.onboarding-page .ob-story-text { color: var(--w7-body); font-weight: 600; }
+.view-onboarding.onboarding-page .ob-theme-colors { color: var(--w7-muted); font-weight: 700; }
+.view-onboarding.onboarding-page .ob-theme-colors i { border: var(--w7-bw) solid var(--w7-card); box-shadow: 0 0 0 1px var(--w7-edge-strong); }
+
+/* 摘要清单：2px 分隔线（Duolingo 全站分隔线只有 2px 一种） */
+.view-onboarding.onboarding-page .onboarding-summary li {
+  border-color: var(--w7-edge);
+  color: var(--w7-muted);
+  font-weight: 600;
+}
+
+.view-onboarding.onboarding-page .onboarding-summary li b { color: var(--w7-title); font-weight: 800; }
+
+/* ── 底部动作条：sticky 常驻，手机 82px（03 号 §1.3），2px 顶边 ──
+   次要操作（上一步 / 返回修改）降级为文字按钮，主 CTA 独占视觉重量。
+   sticky 而非 fixed：引导页在 .app-shell 之外整页滚动，sticky 不需要给
+   body 加 padding-bottom，也不会像 fixed 那样在矮视口永久吃掉 82px。 */
+.view-onboarding.onboarding-page .onboarding-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: var(--w7-bar-h);
+  margin-top: 16px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: var(--w7-bw) solid var(--w7-edge);
+  background: var(--w7-card);
+}
+
+/* 卡内动作条左右出血到卡片内缘，让它读作"卡片底栏"而不是"卡里的一条" */
+.view-onboarding.onboarding-page .ob-shell:not(.ob-step-2) .onboarding-actions {
+  margin-inline: calc(-1 * var(--w7-card-pad));
+  margin-bottom: calc(-1 * var(--w7-card-pad));
+  padding-inline: var(--w7-card-pad);
+  padding-bottom: calc(var(--w7-card-pad) * 0.66 + env(safe-area-inset-bottom, 0px));
+  border-radius: 0 0 14px 14px;
+}
+
+/* 步骤 2 是去壳页（卡片透明），动作条走纸底而不是白底，避免浮出一条白带 */
+.view-onboarding.onboarding-page .ob-step-2 .onboarding-actions { background: var(--w7-paper); border-radius: 0; }
+
+.view-onboarding.onboarding-page .onboarding-actions .primary {
+  flex: 1 1 auto;
+  min-height: var(--w7-cta-h);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--w7-r-btn);
+  background: var(--w7-face);
+  background-image: none;
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-color);
+  color: var(--w7-on-solid);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease, background-color .12s ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions .primary:hover:not(:disabled) {
+  transform: translateZ(0);
+  filter: brightness(1.05);
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-color);
+}
+
+/* 按压：下移一个 lip + lip 归零 ⇒ 剪影底边不动（04 号 §2） */
+.view-onboarding.onboarding-page .onboarding-actions .primary:active:not(:disabled) {
+  transform: translateY(var(--w7-lip)) translateZ(0);
+  filter: none;
+  box-shadow: none;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions .primary:disabled {
+  opacity: 1;
+  background: var(--duo-n-3, #EEE7DD);
+  background-image: none;
+  box-shadow: 0 var(--w7-lip) 0 var(--w7-lip-off);
+  color: var(--w7-muted);
+  filter: none;
+  transform: translateZ(0);
+  cursor: default;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions .primary:focus-visible {
+  outline: 3px solid var(--w7-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--w7-focus-spacer), 0 var(--w7-lip) 0 var(--w7-lip-color);
+}
+
+/* 上一步 / 返回修改：降级为文字按钮（次要操作不配 lip） */
+.view-onboarding.onboarding-page .onboarding-actions .quiet {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--w7-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transform: none;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions .quiet:hover { background: var(--w7-polar); color: var(--w7-title); transform: none; box-shadow: none; }
+.view-onboarding.onboarding-page .onboarding-actions .quiet:active { transform: none; box-shadow: none; }
+.view-onboarding.onboarding-page .onboarding-actions .quiet:focus-visible { outline: 3px solid var(--w7-focus); outline-offset: 2px; }
+
+/* 提示行：amber-800 文字（vs 白卡 5.6 ✓），阶段说明走中性 */
+.view-onboarding.onboarding-page .onboarding-hint {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--w7-amber-ink);
+}
+
+.view-onboarding.onboarding-page .onboarding-hint.ob-hint-stage { color: var(--w7-muted); }
+.view-onboarding.onboarding-page .ob-default-team-note { color: var(--w7-leaf-ink); }
+
+.view-onboarding.onboarding-page .text-button.ob-switch-account {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  color: var(--w7-muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.view-onboarding.onboarding-page .text-button.ob-switch-account:hover { background: var(--w7-polar); color: var(--w7-title); }
+
+/* ── ≤700px：步骤点收成 dots-only（步骤名让位给 82px 底条与内容），顶栏保持单行 ── */
+@media (max-width: 700px) {
+  .view-onboarding.onboarding-page .ob-step-name { display: none; }
+  .view-onboarding.onboarding-page .ob-steps { flex: 0 1 auto; }
+  .view-onboarding.onboarding-page .ob-top { gap: 8px; }
+  .view-onboarding.onboarding-page .ob-shell:not(.ob-step-1) .ob-brand { display: none; }
+}
+
+/* ── ≤360px（含 320px）：保持 16px 安全边距，只压卡片内边距与插画带 ── */
+@media (max-width: 360px) {
+  .view-onboarding.onboarding-page { --w7-card-pad: 14px; }
+  .view-onboarding.onboarding-page .ob-shell { padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .view-onboarding.onboarding-page .onboarding-card h1 { font-size: 26px; }
+  .view-onboarding.onboarding-page .ob-art { height: 140px; }
+  .view-onboarding.onboarding-page .ob-art-avatar { height: 132px; }
+  .view-onboarding.onboarding-page .onboarding-summary { grid-template-columns: 1fr; }
+  .view-onboarding.onboarding-page .ob-step-dot { width: 24px; height: 24px; font-size: 11px; }
+  .view-onboarding.onboarding-page .ob-step-line { margin-top: 11px; }
+}
+
+/* ── ≥700px：壳放宽，标题抬到 32px，步骤名回归 ── */
+@media (min-width: 700px) {
+  .view-onboarding.onboarding-page { --w7-card-pad: 24px; }
+  .view-onboarding.onboarding-page .ob-shell { max-width: 720px; padding: 16px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .view-onboarding.onboarding-page .ob-shell.ob-step-2 { max-width: min(1100px, 100%); }
+  .view-onboarding.onboarding-page .onboarding-card h1 { font-size: 32px; }
+  .view-onboarding.onboarding-page .ob-step-dot { width: 30px; height: 30px; font-size: 13px; }
+  .view-onboarding.onboarding-page .ob-step-line { margin-top: 14px; min-width: 24px; }
+  .view-onboarding.onboarding-page .ob-art { height: 200px; }
+  .view-onboarding.onboarding-page .ob-art-avatar { height: 190px; }
+}
+
+/* ── ≥1024px：左插画 + 右表单双列，壳宽 1100px（03 号 §7 第 20 行） ── */
+@media (min-width: 1024px) {
+  .view-onboarding.onboarding-page { --w7-card-pad: 28px; }
+
+  .view-onboarding.onboarding-page .ob-shell { max-width: 1100px; padding: 20px 40px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .view-onboarding.onboarding-page .ob-shell.ob-step-2 { max-width: 1100px; padding-inline: 40px; }
+
+  .view-onboarding.onboarding-page .ob-top { padding-bottom: 16px; }
+  .view-onboarding.onboarding-page .ob-steps { flex: 0 1 460px; margin: 0 auto; }
+  .view-onboarding.onboarding-page .ob-step-dot { width: 34px; height: 34px; font-size: 14px; }
+  .view-onboarding.onboarding-page .ob-step-name { font-size: 12px; }
+  .view-onboarding.onboarding-page .ob-step-line { margin-top: 16px; min-width: 28px; }
+
+  .view-onboarding.onboarding-page .ob-main {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .view-onboarding.onboarding-page .ob-art {
+    position: sticky;
+    top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: min(66vh, 560px);
+    margin: 0;
+  }
+
+  .view-onboarding.onboarding-page .ob-art-frame { flex: 1 1 auto; min-height: 0; border-radius: var(--w7-r-card); }
+  .view-onboarding.onboarding-page .ob-art-scene { border-radius: var(--w7-r-card); }
+  .view-onboarding.onboarding-page .ob-art-avatar { right: 50%; bottom: 6px; height: 340px; transform: translateX(50%); }
+  .view-onboarding.onboarding-page .ob-art-caption { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .view-onboarding.onboarding-page .ob-art-caption b { font-family: var(--w7-display); font-size: 34px; font-weight: 900; line-height: 1.25; letter-spacing: -0.02em; }
+  .view-onboarding.onboarding-page .ob-art-caption span { font-size: 15px; line-height: 1.8; }
+
+  .view-onboarding.onboarding-page .ob-step-2 .ob-main { grid-template-columns: 1fr; }
+  .view-onboarding.onboarding-page .ob-step-2 .onboarding-card h1 { text-align: center; font-size: 32px; }
+  .view-onboarding.onboarding-page .ob-step-2 .ob-sub { text-align: center; }
+  .view-onboarding.onboarding-page .ob-step-2 .ob-guide { max-width: 760px; margin-inline: auto; }
+
+  .view-onboarding.onboarding-page .ob-packs-main { gap: 24px; }
+  .view-onboarding.onboarding-page .ob-packs-main .onboarding-pack { gap: 12px; padding: 14px; border-radius: var(--w7-r-card); }
+  .view-onboarding.onboarding-page .ob-packs-main .onboarding-pack img { border-radius: var(--w7-r-field); }
+  .view-onboarding.onboarding-page .ob-packs-main .onboarding-pack .ob-pack-line { padding: 0 4px; }
+  .view-onboarding.onboarding-page .ob-packs-main .onboarding-pack .ob-pack-name { font-size: 20px; }
+  .view-onboarding.onboarding-page .ob-packs-main .onboarding-pack .ob-pack-desc { padding: 0 4px; font-size: 14px; }
+  .view-onboarding.onboarding-page .ob-step-2 .onboarding-packs { grid-template-columns: repeat(3, 1fr); }
+  .view-onboarding.onboarding-page .ob-step-2 .ob-packs-more { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .view-onboarding.onboarding-page .ob-worlds { gap: 18px; }
+  .view-onboarding.onboarding-page .ob-world-panels { margin-top: 20px; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+  .view-onboarding.onboarding-page .ob-storyline-box textarea { min-height: 120px; }
+  .view-onboarding.onboarding-page .ob-scene-caption b { font-size: 22px; }
+  .view-onboarding.onboarding-page .ob-scene-caption span { font-size: 13px; }
+}
+
+/* ── 矮视口（844×390 横屏，可视高只有 ~330px）：砍装饰，保 CTA 与当前焦点 ──
+   sticky 底条会永久吃掉 66px，故收到 66px；插画带与引导气泡直接隐藏。
+   🔴 CTA 不能被遮：sticky 保证它恒在视口内，不随内容滚走。 */
+@media (max-width: 1279px) and (max-height: 500px) {
+  .view-onboarding.onboarding-page { --w7-bar-h: 66px; --w7-cta-h: 44px; --w7-progress-h: 10px; --w7-card-pad: 14px; }
+
+  .view-onboarding.onboarding-page .ob-shell { padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .view-onboarding.onboarding-page .ob-top { min-height: 44px; padding: calc(var(--w7-progress-h) + 8px) 0 8px; gap: 8px; }
+  .view-onboarding.onboarding-page .ob-steps,
+  .view-onboarding.onboarding-page .ob-art,
+  .view-onboarding.onboarding-page .sd-guide.ob-guide,
+  .view-onboarding.onboarding-page .ob-sub,
+  .view-onboarding.onboarding-page .ob-brand { display: none; }
+  .view-onboarding.onboarding-page .onboarding-card h1 { font-size: 22px; }
+  .view-onboarding.onboarding-page .sd-panel.ob-card,
+  .view-onboarding.onboarding-page .onboarding-card.ob-card { gap: 10px; }
+  .view-onboarding.onboarding-page .ob-main { display: block; }
+  .view-onboarding.onboarding-page .onboarding-actions { min-height: var(--w7-bar-h); padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .view-onboarding.onboarding-page .onboarding-actions .primary { min-height: var(--w7-cta-h); box-shadow: 0 var(--w7-lip-compact) 0 var(--w7-lip-color); }
+  .view-onboarding.onboarding-page .onboarding-actions .primary:active:not(:disabled) { transform: translateY(var(--w7-lip-compact)) translateZ(0); }
+  .view-onboarding.onboarding-page .onboarding-choice-row button { min-height: 40px; padding: 8px 12px; }
+  .view-onboarding.onboarding-page .onboarding-field input { min-height: 44px; }
+}
+
+/* ── 动效偏好：关闭按压位移与进度条补间（04 号 §7） ── */
+@media (prefers-reduced-motion: reduce) {
+  .view-onboarding.onboarding-page .ob-top::after { transition: none; }
+  .view-onboarding.onboarding-page .onboarding-actions .primary,
+  .view-onboarding.onboarding-page .onboarding-choice-row button,
+  .view-onboarding.onboarding-page .onboarding-pack,
+  .view-onboarding.onboarding-page .ob-back,
+  .view-onboarding.onboarding-page .ob-character-generation-actions button { transition: none; }
+  .view-onboarding.onboarding-page .onboarding-actions .primary:active:not(:disabled) { transform: none; box-shadow: 0 2px 0 var(--w7-lip-color); }
+  .view-onboarding.onboarding-page .onboarding-choice-row button:active,
+  .view-onboarding.onboarding-page .onboarding-choice-row button.selected:active,
+  .view-onboarding.onboarding-page .onboarding-pack:active,
+  .view-onboarding.onboarding-page .ob-back:active { transform: none; box-shadow: 0 1px 0 var(--w7-edge-ctl); }
+}
+
+/* 1/4「认识你」：昵称为空时「下一步」是灰的，但原提示在按钮下方被卡片裁掉 ——
+   改成按钮上方的显式提示条，带 aria-live，用户一眼能看到为什么点不动。 */
+.view-onboarding .onboarding-hint.is-required {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid #ffd9a8;
+  border-radius: 12px;
+  background: #fff7ea;
+  color: #8a5a12;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}

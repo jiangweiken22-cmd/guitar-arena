@@ -1,0 +1,1088 @@
+/* ==========================================================================
+   卡牌收藏册样式（计划 §6 统一前端视觉 + §11 卡牌收集系统）
+   --------------------------------------------------------------------------
+   视觉 1:1 对齐高保真参考图「商店装扮」:
+   - 女王手机版-26商店装扮.png(移动端)/ 练吉他-商店装扮-桌面.png(桌面端);
+   - 色值直接从参考图像素取样:深海军蓝文字 #101F4B、珊瑚橙 CTA #FA8062→#F97557、
+     品牌紫 #8A7BF7/#705FFA、薄荷绿 #31D191、金币金 #FDB022、浅薰衣草页面底 #F5F4F9;
+   - 形态:白卡 18px 圆角 + 柔和投影、插画框 12px 圆角稀有度浅彩底、
+     pill 全圆角按钮、徽章一律「浅底深字」pill(WCAG AA 目标 ≥4.5:1);
+   - 色板变量在本组件作用域内定义(--cl-*),不改全局 stardew.css;
+   - 移动端优先:320px 起 2 列网格、无横向溢出;主按钮(标星/重试)≥44px;
+     ≥1024px 按桌面参考图放宽至多列网格(内容上限 1120px);
+   - 小动效:卡片悬停浮起、标星弹跳、抽屉上滑;prefers-reduced-motion 全量关闭。
+   ========================================================================== */
+
+/* 色板变量同时挂在相册与抽屉背板上:抽屉是 fixed 弹层,即使将来被 portal
+   移出 .collection-album,稀有度/CTA 等颜色也不会失效。 */
+.collection-album,
+.app-dialog-overlay.collection-drawer-backdrop {
+  /* 页面与文字(取样:卡名 #10204d / 未选中标签 #a0a4bc / 页面底 #f5f4f8) */
+  --cl-bg: #F5F4F9;
+  --cl-surface: #FFFFFF;
+  --cl-ink: #101F4B;
+  --cl-ink-soft: #4A5578;
+  --cl-muted: #8B93AD;
+  --cl-faint: #A0A4BC;
+  --cl-line: #E9EBF3;
+
+  /* 珊瑚橙 CTA(取样:购买 #fa8062 / 立即兑换 #fe7730 / 全部 pill #ff712d) */
+  --cl-cta-from: #FF9061;
+  --cl-cta-to: #F96F4E;
+  --cl-cta-shadow: rgba(249, 111, 78, 0.3);
+
+  /* 品牌紫(取样:换上 #927ffd / tab 下划线 #705ffa / 浅紫底 #eeebfe) */
+  --cl-purple: #8A7BF7;
+  --cl-purple-deep: #6F5DF0;
+  --cl-purple-soft: #EFECFE;
+  --cl-purple-chip: #E3DEFB;
+
+  /* 薄荷绿(取样:已拥有 #31db90 / 浅薄荷底 #c4eedb) */
+  --cl-mint: #31D191;
+  --cl-mint-soft: #D9F5E7;
+  --cl-mint-text: #1F8F63;
+
+  /* 金币金(取样:积分数字 #feb41b / 硬币 #fde274) */
+  --cl-gold: #FDB022;
+  --cl-gold-deep: #A8720C;
+  --cl-gold-soft: #FDF3D8;
+
+  /* 稀有度(浅底深字 + 多邻国柔和马卡龙画窗底色) */
+  --cl-common-bg: #EEF1F7;
+  --cl-common-text: #5D6880;
+  --cl-common-border: #DCE3EE;
+  --cl-common-frame: #F4FAFF;
+  --cl-rare-bg: #E3EFFD;
+  --cl-rare-text: #2374B8;
+  --cl-rare-border: #C2DEF8;
+  --cl-rare-frame: #EEF8FF;
+  --cl-special-bg: #EFEBFE;
+  --cl-special-text: #7358E8;
+  --cl-special-border: #DCD2FB;
+  --cl-special-frame: #F6EEFF;
+  --cl-legendary-bg: #FDF3D8;
+  --cl-legendary-text: #A8720C;
+  --cl-legendary-border: #F3DC9C;
+  --cl-legendary-frame: #FFF9E6;
+
+  --cl-danger: #E15B64;
+  --cl-shadow-card: 0 4px 12px rgba(21, 31, 79, 0.06);
+  --cl-shadow-lift: 0 12px 30px rgba(21, 31, 79, 0.1);
+}
+
+.collection-album {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  margin: 0 auto;
+  /* 全宽浅薰衣草底,内容随屏宽居中(上限见 ≥1024px);
+     底部让出固定标签栏 + 安全区,最后一张卡不被遮挡 */
+  padding: 16px max(16px, calc((100% - 720px) / 2)) calc(76px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: var(--cl-bg);
+  color: var(--cl-ink);
+  overflow-x: hidden; /* 320px 起无横向溢出 */
+}
+
+.collection-album *,
+.collection-album *::before,
+.collection-album *::after,
+.collection-drawer *,
+.collection-drawer *::before,
+.collection-drawer *::after {
+  box-sizing: border-box;
+}
+
+/* ── 头部:标题 + 统计条(对齐参考图页头层级) ── */
+
+.collection-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collection-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--cl-ink);
+}
+
+.collection-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cl-muted);
+}
+
+.collection-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 统计 pill:参考图「积分明细 / 去挑选」同款白 pill + 柔和投影 */
+.collection-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: var(--cl-surface);
+  font-size: 12px;
+  color: var(--cl-muted);
+  box-shadow: var(--cl-shadow-card);
+}
+
+.collection-stat b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cl-ink);
+}
+
+/* 传说:金币浅金底(参考图金币/积分配色) */
+.collection-stat-legendary {
+  background: var(--cl-gold-soft);
+  color: var(--cl-gold-deep);
+}
+
+.collection-stat-legendary b {
+  color: var(--cl-gold-deep);
+}
+
+/* 最爱:品牌紫浅底(参考图紫色 pill 配色) */
+.collection-stat-favorites {
+  background: var(--cl-purple-soft);
+  color: var(--cl-purple-deep);
+}
+
+.collection-stat-favorites b {
+  color: var(--cl-purple-deep);
+}
+
+/* ── 全册空状态(浅薰衣草虚线卡,诚实引导) ── */
+
+.collection-hero-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px;
+  border: 1.5px dashed #D9D4F2;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #F4F2FD 0%, #F9F8FE 100%);
+  text-align: center;
+}
+
+.collection-hero-icon {
+  font-size: 30px;
+}
+
+.collection-hero-empty h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cl-ink);
+}
+
+.collection-hero-empty p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--cl-muted);
+}
+
+/* ── 分组 ── */
+
+.collection-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.collection-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.collection-group-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cl-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 分组图标:浅紫圆角方块托底(参考图 tab 图标容器感) */
+.collection-group-title > span[aria-hidden="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--cl-purple-soft);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* 组计数:浅紫 pill(参考图「去挑选」pill 配色) */
+.collection-group-count {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cl-purple-soft);
+  color: var(--cl-purple-deep);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collection-empty-hint {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cl-muted);
+}
+
+/* ── 卡牌网格:320px 2 列 / ≥390px 3 列(对齐手机参考图三列商品卡) ── */
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+
+/* 卡片:多邻国统一规范 纯白圆角卡体(16px 圆角 + #E5E5E5 立体边框底唇) */
+.collection-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 44px; /* 触达目标下限 */
+  padding: 8px 8px 10px;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #E5E5E5;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.collection-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #E5E5E5;
+}
+
+.collection-card:focus-visible {
+  outline: 3px solid var(--cl-purple);
+  outline-offset: 2px;
+}
+
+.collection-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+/* 传说卡同样保持纯白圆角卡体，由画窗底色 #FFF9E6 体现稀有度 */
+.collection-card-legendary {
+  background: #FFFFFF;
+  border-color: #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+}
+
+/* 插画框:12px 圆角 + 按稀有度配柔和马卡龙画窗底色 */
+.collection-card-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #F4FAFF;
+}
+
+.collection-card-rare .collection-card-image { background: #EEF8FF; }
+.collection-card-special .collection-card-image { background: #F6EEFF; }
+.collection-card-legendary .collection-card-image { background: #FFF9E6; }
+
+.collection-card-img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+/* 素材未 ready 的诚实占位(不伪造图片;透出稀有度浅彩底) */
+.collection-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.collection-placeholder-icon {
+  font-size: 24px;
+}
+
+.collection-placeholder-text {
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--cl-muted);
+  text-align: center;
+}
+
+/* 卡名:深海军蓝粗体(取样 #101F4B,参考图商品名层级) */
+.collection-card-name {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--cl-ink);
+  /* 名称最长 60 字(服务端截断),两行打住防撑高 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── 徽章:稀有度 / 重复角标 / 标星 ── */
+
+.collection-rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.collection-card-image > .collection-rarity-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  box-shadow: 0 1px 8px rgba(21, 31, 79, 0.12);
+}
+
+.collection-rarity-common {
+  background: var(--cl-common-bg);
+  color: var(--cl-common-text);
+  border-color: var(--cl-common-border);
+}
+
+.collection-rarity-rare {
+  background: var(--cl-rare-bg);
+  color: var(--cl-rare-text);
+  border-color: var(--cl-rare-border);
+}
+
+.collection-rarity-special {
+  background: var(--cl-special-bg);
+  color: var(--cl-special-text);
+  border-color: var(--cl-special-border);
+}
+
+.collection-rarity-legendary {
+  background: var(--cl-legendary-bg);
+  color: var(--cl-legendary-text);
+  border-color: var(--cl-legendary-border);
+}
+
+/* 重复角标:珊瑚橙 pill(参考图 CTA 橙,白字) */
+.collection-dup-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  min-width: 22px;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cl-cta-from) 0%, var(--cl-cta-to) 100%);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px var(--cl-cta-shadow);
+}
+
+/* 标星:白圆底 + 金星(参考图金币金) */
+.collection-card-star {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--cl-gold);
+  box-shadow: 0 1px 8px rgba(21, 31, 79, 0.14);
+  animation: collection-star-pop 0.28s ease;
+}
+
+/* ── 详情抽屉:移动端底部上滑,桌面端居中 ── */
+
+.app-dialog-overlay.collection-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* Modal backdrop covers and isolates navigation with AppDialog. */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgba(16, 23, 60, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.collection-drawer {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  border: none;
+  background: var(--cl-surface);
+  box-shadow: 0 -12px 40px rgba(16, 23, 60, 0.22);
+  animation: collection-drawer-up 0.4s ease;
+}
+
+.collection-drawer-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; /* 明确关闭按钮 ≥44px */
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--cl-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(21, 31, 79, 0.14);
+}
+
+.collection-drawer-close:hover {
+  color: var(--cl-ink);
+}
+
+/* 抽屉大图区:按稀有度配柔和马卡龙画窗底色(同网格卡插画框) */
+.collection-drawer-image {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: 44vh;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: #F4FAFF;
+}
+
+.collection-drawer-rare .collection-drawer-image { background: #EEF8FF; }
+.collection-drawer-special .collection-drawer-image { background: #F6EEFF; }
+.collection-drawer-legendary .collection-drawer-image { background: #FFF9E6; }
+
+.collection-drawer-img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+.collection-placeholder-large .collection-placeholder-icon {
+  font-size: 44px;
+}
+
+.collection-placeholder-large .collection-placeholder-text {
+  font-size: 13px;
+}
+
+.collection-dup-badge-drawer {
+  top: 12px;
+  right: 66px; /* 避开关闭按钮 */
+  font-size: 13px;
+}
+
+.collection-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 26px;
+}
+
+.collection-drawer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 类型 chip:浅紫底深紫字(参考图紫色标签 pill) */
+.collection-type-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cl-purple-soft);
+  color: var(--cl-purple-deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.collection-drawer-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--cl-ink);
+}
+
+.collection-drawer-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--cl-ink-soft);
+}
+
+.collection-drawer-desc-muted {
+  color: var(--cl-muted);
+}
+
+/* 获得信息面板:浅薰衣草底(参考图浅紫信息区) */
+.collection-drawer-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F6F5FB;
+}
+
+.collection-drawer-fact {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.collection-drawer-fact dt {
+  flex: none;
+  color: var(--cl-muted);
+}
+
+.collection-drawer-fact dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--cl-ink);
+}
+
+/* 标星主按钮:全宽 pill ≥44px;默认珊瑚橙 CTA(参考图「购买」),
+   已标星态浅薄荷底深绿字(参考图「已拥有」);金星图标不变。 */
+.collection-fav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cl-cta-from) 0%, var(--cl-cta-to) 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 16px var(--cl-cta-shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.collection-fav-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--cl-cta-shadow);
+}
+
+.collection-fav-toggle:active {
+  transform: translateY(1px);
+}
+
+.collection-fav-toggle:focus-visible {
+  outline: 3px solid var(--cl-purple);
+  outline-offset: 2px;
+}
+
+.collection-fav-toggle.is-favorite {
+  background: var(--cl-mint-soft);
+  color: var(--cl-mint-text);
+  box-shadow: 0 4px 12px rgba(49, 209, 145, 0.26);
+}
+
+.collection-fav-toggle.is-favorite svg {
+  color: var(--cl-gold);
+}
+
+.collection-fav-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.collection-fav-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cl-danger);
+}
+
+/* ── 加载 / 失败 / 开关关闭 ── */
+
+.collection-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.collection-skeleton-bar,
+.collection-skeleton-grid {
+  border-radius: 16px;
+  background: linear-gradient(90deg, #EFEDF7 25%, #F8F7FC 50%, #EFEDF7 75%);
+  background-size: 200% 100%;
+  animation: collection-shimmer 1.4s ease infinite;
+}
+
+.collection-skeleton-bar {
+  height: 44px;
+}
+
+.collection-skeleton-grid {
+  height: 150px;
+}
+
+.collection-loading {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cl-muted);
+  text-align: center;
+}
+
+.collection-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 20px;
+  border: none;
+  border-radius: 20px;
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow-card);
+  text-align: center;
+}
+
+.collection-load-error-icon {
+  font-size: 36px;
+}
+
+.collection-load-error p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cl-muted);
+}
+
+/* 重试:珊瑚橙 CTA pill ≥44px */
+.collection-retry-btn {
+  min-height: 44px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cl-cta-from) 0%, var(--cl-cta-to) 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 16px var(--cl-cta-shadow);
+}
+
+.collection-flag-off {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1.5px dashed #D8DCEB;
+  border-radius: 16px;
+  background: var(--cl-surface);
+  font-size: 14px;
+  color: var(--cl-muted);
+  text-align: center;
+}
+
+/* ── 小动效 ── */
+
+@keyframes collection-star-pop {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes collection-drawer-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes collection-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* ── 平板:抽屉居中,网格加宽 ── */
+
+@media (min-width: 640px) {
+  .collection-album {
+    padding-top: 24px;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 14px;
+  }
+
+  .app-dialog-overlay.collection-drawer-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .collection-drawer {
+    width: min(460px, 100%);
+    max-height: 90vh;
+    border-radius: 24px;
+    animation-name: collection-drawer-fade;
+  }
+
+  .collection-drawer-image {
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+/* ── 桌面 ≥1024px:按桌面参考图,内容上限 1120px、网格多列、页头横向排布 ── */
+
+@media (min-width: 1024px) {
+  .collection-album {
+    gap: 26px;
+    padding: 30px max(30px, calc((100% - 1120px) / 2)) 120px;
+  }
+
+  .collection-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    column-gap: 24px;
+    row-gap: 8px;
+  }
+
+  .collection-title {
+    font-size: 32px;
+  }
+
+  .collection-stats {
+    order: 2;
+    margin: 0;
+  }
+
+  .collection-subtitle {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 18px;
+  }
+
+  .collection-card {
+    border-radius: 16px;
+    padding: 10px 10px 12px;
+  }
+
+  .collection-card-name {
+    font-size: 14px;
+  }
+}
+
+@keyframes collection-drawer-fade {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ── reduced-motion:全部动效关闭,流程不受影响(计划 §19) ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-card,
+  .collection-fav-toggle {
+    transition: none;
+  }
+
+  .collection-card:hover,
+  .collection-fav-toggle:hover {
+    transform: none;
+  }
+
+  .collection-card-star,
+  .collection-drawer,
+  .collection-skeleton-bar,
+  .collection-skeleton-grid {
+    animation: none;
+  }
+}
+
+/* Shared knowledge/egg details retain the same sheet geometry and safe-area reach. */
+.collection-drawer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.collection-drawer-close:focus-visible { outline: 3px solid var(--cl-purple); outline-offset: 2px; }
+.collection-knowledge-detail { padding-top: 66px; }
+.collection-card > time { color: var(--cl-muted); font-size: 11px; }
+.collection-album .daily-knowledge-history-filters select,
+.collection-album .daily-knowledge-history-head button,
+.collection-album .daily-knowledge-card-error button { min-height: 44px; }
+
+/* 底部紧凑展示尚未获得的纪念分类，首屏聚焦已有卡牌、知识卡与彩蛋 */
+.collection-more-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1.5px dashed var(--cl-line);
+}
+
+.collection-more-groups-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cl-muted);
+}
+
+.collection-more-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.collection-group-compact-empty {
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-line);
+  opacity: 0.88;
+}
+
+.collection-group-compact-empty .collection-group-title {
+  font-size: 13.5px;
+}
+
+.collection-group-compact-empty .collection-group-title > span[aria-hidden="true"] {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+
+.collection-group-compact-empty .collection-empty-hint {
+  padding: 2px 0 0;
+  font-size: 12px;
+}
+
+.collection-knowledge-cover {
+  background: linear-gradient(155deg, var(--ui-accent-soft, #EDF5EE) 0%, var(--cl-purple-soft, #EFECFE) 100%);
+  color: var(--ui-accent-strong, var(--cl-purple-deep));
+  padding: 10px;
+}
+
+.collection-knowledge-cover .collection-placeholder-text {
+  color: var(--cl-ink-soft);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   P1-2 · 我的收藏响应式双/三/四列多邻国规范卡牌网格 + 差异化融底与防裁切画窗（压过 secondary-layout.css）
+   -------------------------------------------------------------------------- */
+
+.app-shell main.collection-album .collection-grid,
+.collection-album .collection-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+.app-shell main.collection-album .collection-grid > :last-child:nth-child(odd),
+.app-shell main.collection-album .collection-grid > .collection-card,
+.collection-album .collection-grid > .collection-card {
+  grid-column: auto !important;
+}
+
+.app-shell main.collection-album .collection-card,
+.collection-album .collection-card {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 8px 8px 10px !important;
+  gap: 6px !important;
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+}
+
+.app-shell main.collection-album .collection-card:hover,
+.collection-album .collection-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #E5E5E5 !important;
+}
+
+.app-shell main.collection-album .collection-card:active,
+.collection-album .collection-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5 !important;
+}
+
+.app-shell main.collection-album .collection-card-image,
+.collection-album .collection-card-image {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  aspect-ratio: 4 / 4.6 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #F4FAFF !important;
+}
+
+.app-shell main.collection-album .collection-card-rare .collection-card-image,
+.collection-album .collection-card-rare .collection-card-image {
+  background: #EEF8FF !important;
+}
+
+.app-shell main.collection-album .collection-card-special .collection-card-image,
+.collection-album .collection-card-special .collection-card-image {
+  background: #F6EEFF !important;
+}
+
+.app-shell main.collection-album .collection-card-legendary .collection-card-image,
+.collection-album .collection-card-legendary .collection-card-image {
+  background: #FFF9E6 !important;
+}
+
+/* 默认插图保持完整全身不裁切 */
+.app-shell main.collection-album .collection-card-img,
+.collection-album .collection-card-img {
+  position: absolute !important;
+  inset: 0 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 8px !important;
+}
+
+/* spirit 卡（纯白底绘本立绘）：马卡龙浅彩画窗 + multiply 融底，彻底消除死白补丁与裁切 */
+.app-shell main.collection-album .collection-card-image img[data-card-media-kind='spirit'],
+.collection-album .collection-card-image img[data-card-media-kind='spirit'],
+.app-shell main.collection-album .collection-card-image[data-card-media-kind='spirit'] .collection-card-img,
+.collection-album .collection-card-image[data-card-media-kind='spirit'] .collection-card-img,
+.collection-drawer-image img[data-card-media-kind='spirit'],
+.collection-drawer-image[data-card-media-kind='spirit'] .collection-drawer-img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 12px !important;
+  mix-blend-mode: multiply;
+}
+
+/* egg 卡（透明底彩铅水彩）：完整呈现全身不裁切 */
+.app-shell main.collection-album .collection-card-image img[data-card-media-kind='egg'],
+.collection-album .collection-card-image img[data-card-media-kind='egg'],
+.app-shell main.collection-album .collection-card-image[data-card-media-kind='egg'] .collection-card-img,
+.collection-album .collection-card-image[data-card-media-kind='egg'] .collection-card-img,
+.collection-drawer-image img[data-card-media-kind='egg'],
+.collection-drawer-image[data-card-media-kind='egg'] .collection-drawer-img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 14px !important;
+  mix-blend-mode: normal;
+}
+
+/* 仅对 9:16 竖幅 knowledge 每日知识卡缩略图保留 cover + center top */
+.app-shell main.collection-album .collection-card-image img[data-card-media-kind='knowledge'],
+.collection-album .collection-card-image img[data-card-media-kind='knowledge'],
+.app-shell main.collection-album [data-card-media-kind='knowledge'] .collection-card-image .collection-card-img,
+.collection-album [data-card-media-kind='knowledge'] .collection-card-image .collection-card-img,
+.app-shell main.collection-album .daily-knowledge-history .collection-card-image .collection-card-img,
+.collection-album .daily-knowledge-history .collection-card-image .collection-card-img {
+  object-fit: cover !important;
+  object-position: center top !important;
+  padding: 0 !important;
+  mix-blend-mode: normal;
+}
+
+.app-shell main.collection-album .collection-card-name,
+.collection-album .collection-card-name {
+  padding: 0 2px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+@media (min-width: 768px) {
+  .app-shell main.collection-album .collection-grid,
+  .collection-album .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .app-shell main.collection-album .collection-card,
+  .collection-album .collection-card {
+    padding: 10px 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 16px !important;
+  }
+
+  .app-shell main.collection-album .collection-card-name,
+  .collection-album .collection-card-name {
+    font-size: 14px !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  .app-shell main.collection-album .collection-grid,
+  .collection-album .collection-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}

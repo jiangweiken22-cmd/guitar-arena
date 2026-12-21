@@ -1,0 +1,608 @@
+.app-shell main.view-practice .practice-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: var(--duo-space-4, 16px);
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.app-shell main.view-practice .practice-layout > *,
+.app-shell main.view-practice .practice-tools-group > *,
+.app-shell main.view-practice .practice-audio-tools > *,
+.app-shell main.view-practice .practice-action-grid > * {
+  box-sizing: border-box;
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+}
+
+.app-shell main.view-practice .practice-now-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  block-size: auto;
+  padding: 16px;
+  border-radius: var(--dj-radius, 20px);
+}
+
+.app-shell main.view-practice .practice-now-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-shell main.view-practice .practice-now-heading {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+
+.app-shell main.view-practice .practice-now-guitar {
+  display: none;
+}
+
+.app-shell main.view-practice .practice-now-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.app-shell main.view-practice .practice-now-tools .practice-tool-btn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-practice .practice-change-chevron {
+  display: none;
+}
+
+.app-shell main.view-practice .practice-change-icon {
+  display: block;
+}
+
+.app-shell main.view-practice .practice-now-tabs {
+  margin: 0;
+}
+
+.app-shell main.view-practice .practice-score-thumb {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: 38rem;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.app-shell main.view-practice .practice-score-thumb img {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 32rem;
+  object-fit: contain;
+  object-position: center;
+}
+
+.app-shell main.view-practice .practice-score-zoom-hint {
+  position: static;
+  align-self: center;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.app-shell main.view-practice .practice-score-empty,
+.app-shell main.view-practice .practice-score-loading {
+  flex: 1 1 auto;
+  min-block-size: 240px;
+}
+
+.app-shell main.view-practice .practice-score-empty-copy {
+  box-sizing: border-box;
+  inline-size: min(68%, 330px);
+  padding: 16px;
+}
+
+.app-shell main.view-practice .practice-tools-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* 两条 auto 轨 + align-content: stretch：被行高拉伸时多余高度平分给计时卡与音频卡，
+     余量分散在两张卡里而不是堆在组底部形成空洞。 */
+  grid-template-rows: auto auto;
+  align-items: stretch;
+  align-content: stretch;
+  gap: 16px;
+  block-size: auto;
+  min-block-size: 0;
+}
+
+.app-shell main.view-practice .practice-timer-card {
+  padding: 16px;
+  border-radius: var(--dj-radius, 20px);
+}
+
+.app-shell main.view-practice .practice-timer-card-head,
+.app-shell main.view-practice .practice-library-head {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.app-shell main.view-practice .practice-timer-display {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+
+.app-shell main.view-practice .practice-timer-today {
+  display: block;
+  margin: 8px 0 12px;
+}
+
+.app-shell main.view-practice .practice-timer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  align-items: stretch;
+  gap: 12px 8px;
+  margin-block-start: 12px;
+}
+
+.app-shell main.view-practice .practice-timer-actions > .sd-btn {
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+}
+
+.app-shell main.view-practice .practice-timer-actions > :is(.practice-timer-toggle, .practice-timer-done, .practice-timer-video) {
+  grid-column: 1 / -1;
+}
+
+.app-shell main.view-practice .practice-ctl-label {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-practice .daily-chest-entry {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell main.view-practice .daily-chest-entry-label {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+
+.app-shell main.view-practice .daily-chest-entry > .notice {
+  flex: 1 1 100%;
+}
+
+.app-shell main.view-practice .practice-audio-tools {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ui-border);
+  border-radius: var(--dj-radius, 20px);
+  background: var(--ui-surface);
+}
+
+.app-shell main.view-practice .practice-audio-tools > :is(.practice-metro-card, .practice-volume-card) {
+  display: block;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* 音频组被拉高时由节拍器卡吃掉余量，音量卡保持自身高度，组内不留空洞。 */
+.app-shell main.view-practice .practice-audio-tools > .practice-metro-card {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.app-shell main.view-practice .practice-audio-tools > .practice-volume-card {
+  border-block-start: 1px solid var(--ui-border);
+}
+
+.app-shell main.view-practice .practice-metro-voice {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell main.view-practice .practice-metro-voice select,
+.app-shell main.view-practice .practice-metro-meter {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.app-shell main.view-practice .practice-metro-bpm-row {
+  padding: 0;
+  gap: 12px;
+}
+
+.app-shell main.view-practice .practice-metro-art {
+  display: none;
+}
+
+.app-shell main.view-practice .practice-volume-body {
+  min-inline-size: 0;
+}
+
+/* 加油插画是一张「有背景场景的画框卡」，不是漂浮立绘：
+   外壳负责卡片质感（duo 圆角令牌 + 描边 + 软阴影 + 不透明底色），
+   内框负责裁切，场景图 cover 填满，立绘与气泡都锁在内框里。 */
+.app-shell main.view-practice .practice-cheer {
+  display: none;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ui-border);
+  border-radius: var(--duo-radius-card, var(--dj-radius, 16px));
+  background: var(--ui-surface);
+  box-shadow: var(--p-shadow-card);
+  /* aria-hidden 纯装饰：各视口统一不可交互（practice.css 原先只在 ≥1024 关掉）。 */
+  pointer-events: none;
+}
+
+.app-shell main.view-practice .practice-cheer-frame {
+  position: relative;
+  align-self: stretch;
+  inline-size: 100%;
+  min-block-size: 0;
+  /* 单列时按 4:3 定高；≥768px 被拉伸到行高后 aspect-ratio 自动让位。 */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  /* 内圆角 = 外圆角 − 描边宽度，避免图片方角从卡片圆角里露出来。 */
+  border-radius: calc(var(--duo-radius-card, var(--dj-radius, 16px)) - 2px);
+  /* 兜底底色：场景图若带透明通道也不会透出页面背景。 */
+  background: var(--ui-surface);
+  isolation: isolate;
+}
+
+.app-shell main.view-practice .practice-cheer-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* 立绘锁在画框左下（花园素材左侧刻意留白给它），气泡锁在右上，两者水平不叠压：
+   立绘右缘 5% + 40% = 45%，气泡左缘 100% − 5% − ≤46% ≥ 49%，任何视口都留 ≥4% 间隙。 */
+.app-shell main.view-practice .practice-cheer-panda {
+  position: absolute;
+  inset: auto auto 5% 5%;
+  order: 0;
+  inline-size: 40%;
+  block-size: 72%;
+  max-inline-size: 40%;
+  max-block-size: 72%;
+  margin: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: none;
+}
+
+.app-shell main.view-practice .practice-cheer-bubble {
+  position: absolute;
+  inset: 7% 5% auto auto;
+  order: 0;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: 46%;
+  margin: 0;
+  padding: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transform: none;
+  color: var(--ui-text);
+  /* 不透明底 + 中性软阴影：气泡压在场景图上也要清晰，且不带原型遗留的紫色投影。 */
+  background: var(--ui-surface);
+  box-shadow: var(--duo-shadow-press);
+}
+
+.app-shell main.view-practice .practice-adventure-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(auto, 1fr) auto;
+  grid-template-areas: "scene" "copy" "progress";
+  align-content: stretch;
+  gap: 12px;
+  block-size: auto;
+  max-inline-size: 100%;
+  padding: 16px;
+  overflow: visible;
+  background: var(--ui-surface);
+}
+
+.app-shell main.view-practice .practice-adventure-scene {
+  display: block;
+  grid-area: scene;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.app-shell main.view-practice .practice-adventure-scene-art {
+  object-position: center;
+}
+
+.app-shell main.view-practice .practice-adventure-copy {
+  display: block;
+  grid-area: copy;
+  min-inline-size: 0;
+}
+
+.app-shell main.view-practice .practice-adventure-copy > b {
+  margin-block-start: 6px;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.app-shell main.view-practice .practice-adventure-copy p {
+  display: block;
+  max-inline-size: none;
+  margin-block-start: 6px;
+}
+
+.app-shell main.view-practice .practice-adventure-progress {
+  grid-area: progress;
+  align-self: end;
+  margin: 0;
+}
+
+.app-shell main.view-practice .practice-adventure-rainbow .practice-adventure-copy {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 0 12px;
+}
+
+.app-shell main.view-practice .practice-action-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.app-shell main.view-practice .practice-action-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-block-size: 84px;
+  padding: 16px;
+  text-align: start;
+}
+
+.app-shell main.view-practice .practice-action-text {
+  flex: 1 1 auto;
+  align-items: flex-start;
+}
+
+.app-shell main.view-practice .practice-action-text b,
+.app-shell main.view-practice .practice-action-text span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-practice .practice-action-chevron {
+  position: static;
+  flex: 0 0 auto;
+  transform: none;
+}
+
+/* 色彩纪律：practice.css 给「去看视频」胶囊钉了紫色渐变（带 !important），
+   该文件不在本轮改动范围；这里用更高特异度 + !important 收口成主题强调色渐变，
+   阴影同步换成中性令牌，页面主色只剩 品牌绿 / 主题强调 / 琥珀。不新增任何字面色值。 */
+.app-shell main.view-practice .practice-timer-video {
+  background: linear-gradient(135deg, var(--ui-accent), var(--ui-accent-strong)) !important;
+  box-shadow: var(--duo-shadow-press) !important;
+}
+
+.app-shell main.view-practice .practice-library {
+  flex: none;
+  padding: 16px;
+}
+
+.app-shell main.view-practice .practice-library-actions {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.app-shell main.view-practice .practice-library-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-block-size: none;
+  padding: 0;
+  overflow: visible;
+}
+
+/* 窄屏工具组：practice.css 在 ≤380px 把「更换曲谱」压成 font-size:0 的纯图标（44×44），
+   结果是 2×2 网格里第二行左格只剩一个孤立图标、右侧「上传新曲谱」撑满，看起来像空了一块。
+   第九轮统一：四个工具按钮一律「图标 + 文字」，等宽等高居中，文字不小于 12.5px。 */
+@media screen and (max-width: 380px) {
+  .app-shell main.view-practice .practice-now-tools .practice-tool-btn {
+    padding: 8px 6px;
+    font-size: 12.5px;
+    line-height: 1.25;
+    justify-content: center;
+  }
+
+  .app-shell main.view-practice .practice-now-tools .practice-change-btn {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: 44px;
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
+  .app-shell main.view-practice .practice-change-btn .practice-change-icon {
+    display: block;
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  .app-shell main.view-practice .practice-change-btn .practice-change-chevron {
+    display: none;
+  }
+}
+
+.app-shell main.view-practice .practice-library-chip {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* ── ≥768px：平板两列。两列必须等宽（minmax(0,1fr)），同一行必须等高
+   （容器 align-items: stretch + 子项 block-size: 100%），并且整行铺满不留白洞。
+   手机（<768px）走基础块：单列、满宽、无固定高度。 ── */
+@media screen and (min-width: 768px) {
+  .app-shell main.view-practice .practice-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "score tools"
+      "cheer adventure"
+      "actions actions";
+    align-items: stretch;
+    align-content: stretch;
+  }
+
+  /* block-size: 100% 让每个格子长满所在行 => 同行等高；
+     选择器特异度 (0,4,1) 稳过基础块里同名元素的 block-size: auto。 */
+  .app-shell main.view-practice .practice-layout > .practice-now-card { grid-area: score; block-size: 100%; min-block-size: 0; }
+  .app-shell main.view-practice .practice-layout > .practice-tools-group { grid-area: tools; block-size: 100%; min-block-size: 0; }
+  .app-shell main.view-practice .practice-layout > .practice-cheer { grid-area: cheer; block-size: 100%; min-block-size: 0; }
+  /* Tablet already reserves this companion scene beside the adventure card.
+     Keep it decorative, while phones retain the timer-first layout. */
+  .app-shell main.view-practice .practice-layout > .practice-cheer { display: grid; }
+  .app-shell main.view-practice .practice-layout > .practice-adventure-card { grid-area: adventure; block-size: 100%; min-block-size: 0; }
+  .app-shell main.view-practice .practice-layout > .practice-action-grid { grid-area: actions; block-size: 100%; min-block-size: 0; }
+  .app-shell main.view-practice .practice-layout > .practice-library { grid-area: auto; grid-column: 1 / -1; }
+
+  /* 卡片内部的弹性主体吃掉多余高度，短卡自动长到与邻卡齐平。 */
+  .app-shell main.view-practice .practice-now-card > .practice-score-thumb,
+  .app-shell main.view-practice .practice-now-card > .practice-score-empty,
+  .app-shell main.view-practice .practice-now-card > .practice-score-loading {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  /* 第二行：加油画框被拉伸到行高，场景图 cover 填满 => 与冒险卡等高且无空白。 */
+  .app-shell main.view-practice .practice-cheer-frame {
+    align-self: stretch;
+    block-size: 100%;
+  }
+
+  /* actions 行横跨两列；两列等宽，第三张卡补满整行不留洞。 */
+  .app-shell main.view-practice .practice-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .app-shell main.view-practice .practice-action-grid > .practice-action-card {
+    block-size: 100%;
+    min-block-size: 84px;
+  }
+
+  .app-shell main.view-practice .practice-action-grid > .practice-action-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .app-shell main.view-practice .practice-layout {
+    gap: var(--duo-space-5, 20px);
+  }
+
+  .app-shell main.view-practice .practice-now-card,
+  .app-shell main.view-practice .practice-timer-card,
+  .app-shell main.view-practice .practice-library {
+    padding: 20px;
+  }
+
+  /* 桌面三张入口卡严格等宽等高（对齐既有契约：移动 1 列 / 平板 2 列 / ≥1024 3 等宽）。 */
+  .app-shell main.view-practice .practice-action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .app-shell main.view-practice .practice-action-grid > .practice-action-card:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Phone: expose the existing timer before the full score preview. */
+@media (max-width: 640px) {
+  .app-shell main.view-practice .practice-tools-group { display: contents; }
+  .app-shell main.view-practice .practice-tools-group > .practice-timer-card { order: -1; }
+  .app-shell main.view-practice .practice-hero { padding-block: 12px; }
+  .app-shell main.view-practice .practice-hero-copy > span { display: none; }
+}
+.app-shell main.view-practice .practice-step-guide {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  background: #f4efdf;
+  color: #63523d;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.app-shell main.view-practice .practice-link-pill { border-radius: 99px; font-size: 13px; }
+.app-shell main.view-practice .practice-link-note { flex-basis: 100%; line-height: 1.6; color: var(--ui-text); }

@@ -1,0 +1,1309 @@
+/* ==========================================================================
+   练习日历 · 高保真重制(作用域:.view-calendar,不改动全局 token)
+   参考:女王手机版-12练习日历.png / 练吉他-练习日历-桌面.png
+   设计 token(取自参考图近似值):
+   - 墨色 var(--text, #3C4149) / 次墨 #565b7f / 弱字 #8d92ae / 细线 #eef0f8
+   - 星星金 #ffc531 · 上课紫 var(--ui-accent-strong, var(--duo-accent-text)) · 表演粉 #ff7ba9 · 备忘蓝 #41b8f0
+   - 今天浅蓝圆 #dcebff · 导航圆 #f1f3fa · 桌面日格 #f5f8fc
+   - 统计卡:薄荷 #e7f8ee / 薰衣 #f0ebfd / 晴蓝 #eaf3fe / 樱粉 #fdedf3
+   - 主按钮:移动端 紫→蓝渐变;≥1024px 桌面 橙渐变(对齐两张参考图各自口径)
+   ========================================================================== */
+
+.view-calendar {
+  --cal-ink: var(--text, #3C4149);
+  --cal-ink-soft: #565b7f;
+  --cal-muted: #8d92ae;
+  --cal-line: #eef0f8;
+  --cal-gold: #ffc531;
+  --cal-purple: var(--ui-accent-strong, var(--duo-accent-text));
+  --cal-pink: #ff7ba9;
+  --cal-blue: #41b8f0;
+  --cal-today-bg: #dcebff;
+  --cal-nav-bg: #f1f3fa;
+  --cal-tile-bg: #f5f8fc;
+  /* Wave 8:卡影桥接全局原型令牌(静态白卡无边框化见文末收口块) */
+  --cal-card-shadow: var(--p-shadow-card, 0 14px 34px rgba(103, 112, 183, 0.12));
+  --cal-btn-grad: linear-gradient(135deg, #a17bf3 0%, #5ea9f5 100%);
+  --cal-btn-shadow: 0 8px 18px rgba(124, 132, 240, 0.35);
+  --cal-focus: rgba(157, 123, 239, 0.2);
+  --cal-focus-line: var(--ui-accent-strong, var(--duo-accent-text));
+}
+
+/* 页面级纵向节奏(覆盖 .page > * + *) */
+.view-calendar.page > * + * { margin-top: 14px; }
+.view-calendar.page > .page-title + * { margin-top: 14px; }
+
+/* --------------------------------------------------------------------------
+   Hero:梦幻渐变带 + 小云云插画 + 星光点缀(对齐手机版头图构图)
+   -------------------------------------------------------------------------- */
+.view-calendar .cal-hero {
+  position: relative;
+  max-width: none;
+  margin: 2px 0 0;
+  padding: 24px 22px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  background: linear-gradient(120deg, #dde7fd 0%, #e9e2fb 46%, #fbe7f1 100%);
+  box-shadow: 0 12px 30px rgba(122, 115, 196, 0.14);
+  overflow: hidden;
+}
+
+.view-calendar .cal-hero::before,
+.view-calendar .cal-hero::after {
+  position: absolute;
+  color: rgba(255, 197, 49, 0.95);
+  text-shadow: 0 2px 8px rgba(255, 197, 49, 0.5);
+  pointer-events: none;
+}
+
+.view-calendar .cal-hero::before {
+  content: "✦";
+  top: 16px;
+  right: 128px;
+  font-size: 18px;
+}
+
+.view-calendar .cal-hero::after {
+  content: "✧";
+  top: 52px;
+  right: 34px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.view-calendar .cal-hero-cloud {
+  position: absolute;
+  right: 16px;
+  bottom: -4px;
+  width: 104px;
+  filter: drop-shadow(0 8px 14px rgba(103, 112, 183, 0.25));
+  animation: cal-cloud-float 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cal-cloud-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.view-calendar .cal-hero p {
+  margin: 0 0 8px;
+  color: #7d83aa;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.view-calendar .cal-hero h1 {
+  margin: 0 0 10px;
+  max-width: calc(100% - 112px);
+  color: var(--cal-ink);
+  font-family: inherit;
+  font-size: clamp(24px, 6.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.28;
+}
+
+.view-calendar .cal-hero-glow {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: #ff8a3d;
+  font-style: normal;
+  background: linear-gradient(transparent 62%, rgba(255, 197, 49, 0.55) 62%);
+}
+
+.view-calendar .cal-hero .cal-hero-sub {
+  display: block;
+  max-width: calc(100% - 112px);
+  color: var(--cal-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* 副标题双版本:手机版口号 / 桌面版口号(对齐两张参考图) */
+.view-calendar .cal-hero .cal-hero-sub-desktop { display: none; }
+
+/* 引导条:云朵白气泡(覆盖 stardew 木质 pill) */
+.view-calendar .cal-guide {
+  padding: 12px 16px;
+  border: 1px solid var(--cal-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(103, 112, 183, 0.08);
+  color: var(--cal-ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.view-calendar .cal-guide .sd-guide-avatar {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  filter: drop-shadow(0 3px 5px rgba(103, 112, 183, 0.3));
+}
+
+.view-calendar .cal-guide .sd-guide-text b { color: var(--cal-ink); }
+
+/* 提示条(成功/失败同款的柔和通告) */
+.view-calendar .cal-notice {
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid #e3ddf9;
+  border-radius: 14px;
+  background: #f2edfd;
+  color: #6a55b8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   布局:移动端单列;≥1024px 双列(左月历+鼓励横幅 / 右统计+日程)
+   -------------------------------------------------------------------------- */
+.view-calendar .cal-layout { display: grid; gap: 16px; }
+/* 显式单列轨(minmax(0,…)):否则隐式 auto 轨按内容 max-content 放大,桌面侧栏会顶破视口 */
+.view-calendar .cal-main-col,
+.view-calendar .cal-side-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+
+/* 侧栏网格项 min-width:auto 会把 min-content(统计 2×2 / 表单一行)顶出轨道,一律允许收缩 */
+.view-calendar .cal-card,
+.view-calendar .cal-duo,
+.view-calendar .cal-banner,
+.view-calendar .cal-stats,
+.view-calendar .cal-stat,
+.view-calendar .cal-memo,
+.view-calendar .cal-list-card { min-width: 0; }
+
+/* --------------------------------------------------------------------------
+   月历卡片
+   -------------------------------------------------------------------------- */
+.view-calendar .cal-card {
+  padding: 16px 14px 18px;
+  border: 1px solid var(--cal-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--cal-card-shadow);
+}
+
+.view-calendar .calendar-month-block { margin-bottom: 0; }
+
+.view-calendar .calendar-month-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.view-calendar .calendar-month-nav h2 {
+  margin: 0 2px;
+  color: var(--cal-ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.view-calendar .cal-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--cal-nav-bg);
+  color: #5a5f83;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.view-calendar .cal-nav-btn:hover { background: #e7ebf8; transform: translateY(-1px); }
+.view-calendar .cal-nav-btn:active { transform: scale(0.94); }
+
+/* 「今天」快捷 pill:桌面参考图独有,移动端隐藏避免拥挤 */
+.view-calendar .cal-today-btn { display: none; }
+
+/* 图例:手机版 ⭐已练习 🎵上课 👑表演 蓝点有备忘;桌面版 ⭐有练习 🎵有课程/表演 */
+.view-calendar .cal-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-left: auto;
+  color: var(--cal-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.view-calendar .cal-legend-desktop { display: none; }
+
+.view-calendar .cal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 格子标记(星/音符/皇冠 emoji + 备忘蓝点);.cal-mark-note-d 是桌面版「表演也用🎵」的替代标记 */
+.view-calendar .cal-mark { font-style: normal; display: inline-flex; line-height: 1; }
+.view-calendar .cal-mark-star { font-size: 13px; }
+.view-calendar .cal-mark-lesson { font-size: 13px; }
+.view-calendar .cal-mark-performance { font-size: 13px; }
+.view-calendar .cal-mark-note-d { display: none; font-size: 13px; }
+.view-calendar .cal-mark-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cal-blue);
+}
+
+.view-calendar .cal-legend .cal-mark-star { font-size: 12px; }
+.view-calendar .cal-legend .cal-mark-lesson,
+.view-calendar .cal-legend .cal-mark-performance { font-size: 12px; }
+
+/* 月历网格:剥离 stardew 羊皮纸底盘,留白给格子呼吸 */
+.view-calendar .sd-calendar {
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.view-calendar .sd-calendar .sd-calendar-week {
+  padding: 0 0 6px;
+  color: #9aa0b8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* 日期格:竖排 数字 + 标记;圆角 12;今天浅蓝圆;里程碑金圈 */
+.view-calendar .sd-calendar-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  box-sizing: border-box;
+  aspect-ratio: auto;
+  min-height: 54px;
+  padding: 7px 0 6px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cal-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.view-calendar .sd-calendar-day .cal-day-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.view-calendar .sd-calendar-day .cal-day-marks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 15px;
+}
+
+/* 今天:浅蓝圆形圈选(覆盖 stardew 金框) */
+.view-calendar .sd-calendar-day.is-today {
+  border: none;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.view-calendar .sd-calendar-day.is-today .cal-day-num {
+  background: var(--cal-today-bg);
+  color: var(--cal-ink);
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(65, 144, 240, 0.28);
+}
+
+/* 已打卡:不改底色,只靠下方金星(覆盖 stardew 绿底+🎸角标) */
+.view-calendar .sd-calendar-day.is-practiced {
+  border: none;
+  background: transparent;
+  color: var(--cal-ink);
+  text-shadow: none;
+}
+
+.view-calendar .sd-calendar-day.is-practiced::after { content: none; }
+
+/* 里程碑:柔金底 + 金圈高亮(覆盖 stardew 金底+★角标) */
+.view-calendar .sd-calendar-day.is-milestone {
+  border: none;
+  background: #fff7e0;
+  box-shadow: inset 0 0 0 2px var(--cal-gold);
+  color: var(--cal-ink);
+  text-shadow: none;
+}
+
+.view-calendar .sd-calendar-day.is-milestone::before { content: none; }
+
+/* 日程标记由真实元素渲染,关闭 stardew 伪元素小圆点 */
+.view-calendar .sd-calendar-day.has-note::after { content: none; }
+
+/* 非本月:淡灰(覆盖 stardew 虚线框) */
+.view-calendar .sd-calendar-day.is-other-month {
+  border: none;
+  background: transparent;
+  opacity: 1;
+}
+
+.view-calendar .sd-calendar-day.is-other-month .cal-day-num { color: #c6cbdd; }
+
+/* 鼓励横幅:移动端不显示(参考图仅桌面有),桌面展开 */
+.view-calendar .cal-banner { display: none; }
+
+/* --------------------------------------------------------------------------
+   手机版双卡(本月已练习 + 即将到来的课程);桌面由四卡摘要承担,故默认隐藏摘要
+   -------------------------------------------------------------------------- */
+.view-calendar.calendar-page .calendar-summary { margin-bottom: 0; }
+
+.view-calendar .cal-stats { display: none; }
+
+.view-calendar .cal-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.view-calendar .cal-duo-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 12px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(103, 112, 183, 0.07);
+  overflow: hidden;
+}
+
+.view-calendar .cal-duo-month { background: linear-gradient(135deg, #e7f8ee 0%, #f2fbf4 100%); }
+.view-calendar .cal-duo-lesson { background: linear-gradient(135deg, var(--ui-accent-soft, #FFF3E4) 0%, #FFF9F3 100%); }
+
+.view-calendar .cal-duo-guitar {
+  flex: 0 0 auto;
+  width: 52px;
+  filter: drop-shadow(0 6px 10px rgba(103, 112, 183, 0.22));
+}
+
+.view-calendar .cal-duo-ico {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 3px 8px rgba(103, 112, 183, 0.1);
+  font-size: 22px;
+}
+
+.view-calendar .cal-duo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-calendar .cal-duo-label { font-size: 12px; font-weight: 700; }
+.view-calendar .cal-duo-month .cal-duo-label { color: #2f9e5b; }
+.view-calendar .cal-duo-lesson .cal-duo-label { color: #7a5af5; }
+
+.view-calendar .cal-duo-value {
+  color: var(--cal-ink);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.view-calendar .cal-duo-value small {
+  margin-left: 4px;
+  color: var(--cal-ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.view-calendar .cal-duo-date {
+  color: var(--cal-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.view-calendar .cal-duo-sub {
+  color: var(--cal-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.view-calendar .cal-duo-chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b9bed6;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   统计卡 2×2(累计/连续/下次上课/下次表演):仅桌面显示
+   -------------------------------------------------------------------------- */
+
+.view-calendar .cal-stat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(103, 112, 183, 0.07);
+  overflow: hidden;
+}
+
+.view-calendar .cal-stat-total { background: linear-gradient(135deg, #e7f8ee 0%, #f2fbf4 100%); }
+.view-calendar .cal-stat-streak { background: linear-gradient(135deg, var(--ui-accent-soft, #FFF3E4) 0%, #FFF9F3 100%); }
+.view-calendar .cal-stat-lesson { background: linear-gradient(135deg, #eaf3fe 0%, #f2f8ff 100%); }
+.view-calendar .cal-stat-perf { background: linear-gradient(135deg, #fdedf3 0%, #fef3f6 100%); }
+
+.view-calendar .cal-stat-ico {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 3px 8px rgba(103, 112, 183, 0.1);
+  font-size: 23px;
+}
+
+.view-calendar .cal-stat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.view-calendar .cal-stat-label { font-size: 13px; font-weight: 700; }
+.view-calendar .cal-stat-total .cal-stat-label { color: #2f9e5b; }
+.view-calendar .cal-stat-streak .cal-stat-label { color: #7a5af5; }
+.view-calendar .cal-stat-lesson .cal-stat-label { color: #3b82c4; }
+.view-calendar .cal-stat-perf .cal-stat-label { color: #e85d8a; }
+
+.view-calendar .cal-stat-value {
+  color: var(--cal-ink);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.view-calendar .cal-stat-value small {
+  margin-left: 5px;
+  color: var(--cal-ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.view-calendar .cal-stat-date {
+  color: var(--cal-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.view-calendar .cal-stat-sub {
+  color: var(--cal-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 上课/表演卡右侧引导箭头(参考图构图) */
+.view-calendar .cal-stat-lesson::after,
+.view-calendar .cal-stat-perf::after {
+  content: "›";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b9bed6;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   日程备忘卡片
+   -------------------------------------------------------------------------- */
+.view-calendar .cal-memo {
+  padding: 18px 16px 20px;
+  border: 1px solid var(--cal-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--cal-card-shadow);
+}
+
+.view-calendar .cal-memo-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+}
+
+.view-calendar .cal-memo-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eef1fd;
+  font-size: 20px;
+}
+
+.view-calendar .cal-memo-head h2 {
+  margin: 0;
+  color: var(--cal-ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.view-calendar .cal-memo-hint {
+  flex: 1 1 auto;
+  min-width: 180px;
+  color: var(--cal-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+/* 备忘提示双版本:桌面「把重要的日子，记下来吧！」/ 手机版长句 */
+.view-calendar .cal-hint-desktop { display: none; }
+
+/* --------------------------------------------------------------------------
+   我的日程卡(列表独立成卡):手机版头隐藏,列表直接接在备忘卡下
+   -------------------------------------------------------------------------- */
+.view-calendar .cal-list-head { display: none; }
+
+.view-calendar .cal-list-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e5f0fd;
+  font-size: 20px;
+}
+
+.view-calendar .cal-filter {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e6eaf4;
+  border-radius: 14px;
+  background: #f7f8fc;
+  color: var(--cal-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-calendar .cal-filter:focus {
+  outline: none;
+  border-color: var(--cal-focus-line);
+  box-shadow: 0 0 0 3px var(--cal-focus);
+}
+
+/* 表单:日期+类型 / 内容+添加 两行;桌面并为一行(列表已独立成卡,表单不再留底距) */
+.view-calendar .cal-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "date kind"
+    "text add";
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.view-calendar .cal-field-date { grid-area: date; }
+.view-calendar .cal-field-kind { grid-area: kind; }
+.view-calendar .cal-field-text { grid-area: text; }
+.view-calendar .cal-add { grid-area: add; }
+
+.view-calendar .schedule-form label.cal-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--cal-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 标签文字移动端隐藏(参考手机版无文字标签,控件自解释;aria-label 仍在) */
+.view-calendar .cal-field > span { display: none; }
+
+.view-calendar .schedule-form input,
+.view-calendar .schedule-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #e6eaf4;
+  border-radius: 14px;
+  background: #f7f8fc;
+  color: var(--cal-ink);
+  font: inherit;
+  font-size: 16px; /* iOS 防自动放大 */
+}
+
+.view-calendar .schedule-form input::placeholder { color: #a6abc4; }
+
+.view-calendar .schedule-form input:focus,
+.view-calendar .schedule-form select:focus {
+  outline: none;
+  border-color: var(--cal-focus-line);
+  box-shadow: 0 0 0 3px var(--cal-focus);
+}
+
+/* 添加按钮:渐变主按钮(＋为 aria-hidden 装饰,不影响可访问名) */
+.view-calendar .cal-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--cal-btn-grad);
+  box-shadow: var(--cal-btn-shadow);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.view-calendar .cal-add:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.view-calendar .cal-add:active { transform: scale(0.98); }
+.view-calendar .cal-add-plus { font-size: 17px; font-weight: 600; }
+
+/* 日程列表 */
+.view-calendar .cal-list { gap: 10px; }
+
+.view-calendar .sd-schedule-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--cal-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(103, 112, 183, 0.06);
+  color: var(--cal-ink-soft);
+  font-size: 13px;
+}
+
+/* 左侧类型色条:重着色为参考图 palette(移动端可见,桌面换成图标块) */
+.view-calendar .sd-schedule-item::before {
+  content: none;
+}
+
+.view-calendar .sd-schedule-item.is-lesson { border-color: var(--cal-line); }
+.view-calendar .sd-schedule-item.is-lesson::before { background: linear-gradient(180deg, var(--ui-accent, #FF9F1C) 0%, var(--cal-purple) 100%); }
+.view-calendar .sd-schedule-item.is-performance { border-color: var(--cal-line); }
+.view-calendar .sd-schedule-item.is-performance::before { background: linear-gradient(180deg, #ffa9c6 0%, var(--cal-pink) 100%); }
+.view-calendar .sd-schedule-item.is-memo { border-color: var(--cal-line); }
+.view-calendar .sd-schedule-item.is-memo::before { background: linear-gradient(180deg, #8fd8f8 0%, var(--cal-blue) 100%); }
+
+/* 类型图标块:仅桌面显示(参考桌面版构图) */
+.view-calendar .cal-item-ico { display: none; }
+
+.view-calendar .sd-schedule-item .sd-schedule-date {
+  flex: 0 0 auto;
+  order: 1;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--cal-ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 类型标识:手机版为「小图标 + 彩色文字」(对齐手机参考图);桌面换成 pill chip */
+.view-calendar .sd-schedule-item .sd-schedule-kind {
+  flex: 0 0 auto;
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-calendar .cal-kind-ico { font-style: normal; font-size: 13px; line-height: 1; }
+
+.view-calendar .sd-schedule-item.is-lesson .sd-schedule-kind { color: #7a5af5; }
+.view-calendar .sd-schedule-item.is-performance .sd-schedule-kind { color: #e85d8a; }
+.view-calendar .sd-schedule-item.is-memo .sd-schedule-kind { color: #2f9fd8; }
+
+.view-calendar .sd-schedule-item .sd-schedule-text {
+  flex: 1 1 100%;
+  order: 4;
+  min-width: 0;
+  color: var(--cal-ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.view-calendar .schedule-remove {
+  order: 3;
+  margin-left: auto;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #b0b5cf;
+}
+
+.view-calendar .schedule-remove:hover { background: #fdeef3; color: #e85d8a; box-shadow: none; }
+
+.view-calendar .schedule-empty {
+  margin: 2px 0 0;
+  color: var(--cal-muted);
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   ≥1024px 桌面版(对齐 练吉他-练习日历-桌面.png)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .view-calendar {
+    --cal-btn-grad: linear-gradient(135deg, #ff9a3d 0%, #fb7a1e 100%);
+    --cal-btn-shadow: 0 8px 18px rgba(250, 138, 40, 0.32);
+    --cal-focus: rgba(251, 138, 46, 0.18);
+    --cal-focus-line: #fb8a2e;
+  }
+
+  .view-calendar .cal-hero { padding: 30px 34px 32px; }
+  .view-calendar .cal-hero h1 { font-size: 40px; max-width: calc(100% - 150px); }
+  .view-calendar .cal-hero > span { font-size: 14px; }
+  .view-calendar .cal-hero-cloud { width: 132px; right: 26px; }
+  .view-calendar .cal-hero::before { right: 168px; top: 22px; font-size: 22px; }
+  .view-calendar .cal-hero::after { right: 48px; top: 66px; font-size: 15px; }
+
+  .view-calendar .cal-hero .cal-hero-sub-desktop { display: block; }
+  .view-calendar .cal-hero .cal-hero-sub-mobile { display: none; }
+
+  .view-calendar .cal-layout {
+    /* 侧栏略宽于月历列(对齐桌面参考图右栏分量),同时给表单一行留够宽度 */
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .view-calendar .cal-main-col,
+  .view-calendar .cal-side-col { gap: 20px; }
+
+  .view-calendar .cal-card { padding: 24px 24px 26px; }
+  .view-calendar .calendar-month-nav h2 { font-size: 23px; }
+
+  /* 「今天」pill(桌面参考图) */
+  .view-calendar .cal-today-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 999px;
+    background: #eaf3fe;
+    color: #3b82c4;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .view-calendar .cal-today-btn:hover { background: #dcebfb; }
+
+  .view-calendar .cal-legend { font-size: 12px; gap: 6px 14px; }
+  .view-calendar .cal-legend-mobile { display: none; }
+  .view-calendar .cal-legend-desktop { display: flex; }
+
+  .view-calendar .sd-calendar { gap: 8px; }
+
+  .view-calendar .sd-calendar .sd-calendar-week { font-size: 13px; padding-bottom: 8px; }
+  .view-calendar .sd-calendar .sd-calendar-week.cal-week-sun { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+  .view-calendar .sd-calendar .sd-calendar-week.cal-week-sat { color: #3b9df0; }
+
+  /* 桌面日格:浅蓝灰圆角瓷砖 */
+  .view-calendar .sd-calendar-day {
+    min-height: 66px;
+    padding: 9px 0 8px;
+    border-radius: 14px;
+    background: var(--cal-tile-bg);
+    font-size: 15px;
+    gap: 3px;
+    transition: background 0.15s ease;
+  }
+
+  .view-calendar .sd-calendar-day:hover { background: #eef4fc; }
+  .view-calendar .sd-calendar-day .cal-day-num { width: 32px; height: 32px; }
+  .view-calendar .sd-calendar-day.is-practiced { background: var(--cal-tile-bg); }
+  .view-calendar .sd-calendar-day.is-practiced:hover { background: #eef4fc; }
+  .view-calendar .sd-calendar-day.is-milestone { background: #fff7e0; }
+  .view-calendar .sd-calendar-day.is-other-month { background: #f8fafd; }
+
+  /* 周末着色(桌面参考图:周日红/周六蓝;非本月仍灰) */
+  .view-calendar .sd-calendar-day.is-sunday .cal-day-num { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+  .view-calendar .sd-calendar-day.is-saturday .cal-day-num { color: #3b9df0; }
+  .view-calendar .sd-calendar-day.is-other-month .cal-day-num { color: #c6cbdd; }
+
+  .view-calendar .cal-mark-star,
+  .view-calendar .cal-mark-lesson,
+  .view-calendar .cal-mark-performance { font-size: 14px; }
+
+  /* 桌面格子标记:课程/表演统一 🎵,备忘不亮蓝点(对齐桌面参考图图例) */
+  .view-calendar .cal-day-marks .cal-mark-performance,
+  .view-calendar .cal-day-marks .cal-mark-dot { display: none; }
+  .view-calendar .cal-day-marks .cal-mark-note-d { display: inline-flex; font-size: 14px; }
+
+  /* 鼓励横幅(奶油底 + 小云云,对齐桌面熊猫横幅构图) */
+  .view-calendar .cal-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 24px;
+    background: linear-gradient(120deg, #fdf3d8 0%, #fdeecb 100%);
+    box-shadow: 0 12px 28px rgba(196, 164, 84, 0.14);
+  }
+
+  .view-calendar .cal-banner img { width: 88px; flex: 0 0 auto; }
+
+  .view-calendar .cal-banner p {
+    margin: 0;
+    color: var(--ui-text, var(--duo-text-body));
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  .view-calendar .cal-banner b {
+    padding: 0 2px;
+    color: var(--ui-accent-strong, var(--duo-accent-text));
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--ui-accent) 36%, transparent) 62%);
+  }
+
+  .view-calendar .cal-duo { display: none; }
+  .view-calendar .cal-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .view-calendar .cal-stat { padding: 16px 18px; }
+  .view-calendar .cal-stat-ico { width: 48px; height: 48px; font-size: 25px; }
+  .view-calendar .cal-stat-value { font-size: 40px; }
+  .view-calendar .cal-stat-date { font-size: 17px; }
+
+  .view-calendar .cal-memo { padding: 22px 22px 24px; }
+
+  /* 备忘头:桌面橙色日历图标 + 短提示 */
+  .view-calendar .cal-memo-ico { background: #fff1e2; }
+  .view-calendar .cal-hint-mobile { display: none; }
+  .view-calendar .cal-hint-desktop { display: block; }
+
+  /* 我的日程卡头:时钟图标 + 标题 + 类型筛选(桌面参考图构图) */
+  .view-calendar .cal-list-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .view-calendar .cal-list-head h2 {
+    margin: 0;
+    color: var(--cal-ink);
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .view-calendar .cal-field > span { display: block; }
+
+  /* 1024–1279 侧栏 400px 上下,表单保持 2×2;一行排最小需 ~546px,放到 ≥1280 */
+  .view-calendar .cal-form { align-items: end; }
+
+  .view-calendar .schedule-form input,
+  .view-calendar .schedule-form select { font-size: 14px; min-height: 46px; }
+
+  .view-calendar .cal-add { min-height: 46px; padding: 0 22px; }
+
+  /* 列表:图标块替换左侧色条;内容同行排列 */
+  .view-calendar .sd-schedule-item { padding: 12px 16px; flex-wrap: nowrap; gap: 12px; }
+  .view-calendar .sd-schedule-item::before { content: none; }
+
+  .view-calendar .cal-item-ico {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  /* 桌面类型 pill:上课蓝 / 备忘绿 / 表演粉(对齐桌面参考图);小图标收进独立色块 */
+  .view-calendar .cal-kind-ico { display: none; }
+
+  .view-calendar .sd-schedule-item .sd-schedule-kind {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  .view-calendar .sd-schedule-item.is-lesson .sd-schedule-kind { background: var(--ui-accent-soft, #FFF3E4); color: var(--ui-accent-strong, var(--duo-accent-text)); }
+  .view-calendar .sd-schedule-item.is-performance .sd-schedule-kind { background: #fde7ec; color: #e04a6e; }
+  .view-calendar .sd-schedule-item.is-memo .sd-schedule-kind { background: #e6f6ec; color: #2f9e5b; }
+
+  .view-calendar .sd-schedule-item.is-lesson .cal-item-ico { background: var(--ui-accent-soft, #FFF3E4); }
+  .view-calendar .sd-schedule-item.is-performance .cal-item-ico { background: #fde7ec; }
+  .view-calendar .sd-schedule-item.is-memo .cal-item-ico { background: #e6f6ec; }
+
+  .view-calendar .sd-schedule-item .sd-schedule-text {
+    flex: 1 1 auto;
+    order: 3;
+  }
+
+  .view-calendar .schedule-remove { order: 4; }
+}
+
+/* --------------------------------------------------------------------------
+   ≥1280px 宽桌面:侧栏 ≥550px,备忘表单并为一行(对齐桌面参考图单行表单)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1280px) {
+  .view-calendar .cal-form {
+    grid-template-columns: minmax(120px, 0.9fr) minmax(96px, 0.7fr) minmax(140px, 1.5fr) auto;
+    grid-template-areas: "date kind text add";
+    gap: 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   平板竖屏(768–1023px,3:4):保持手机版单列叙事与双卡,但按平板宽度放大
+   日格、卡片留白与统计字号,不把手机 54px 日格直接拉成扁长条
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-calendar .cal-hero { padding: 28px 30px 30px; }
+  .view-calendar .cal-hero h1 { font-size: 34px; }
+  .view-calendar .cal-card { padding: 22px 20px 24px; }
+  .view-calendar .sd-calendar { gap: 8px; }
+  .view-calendar .sd-calendar .sd-calendar-week { font-size: 13px; padding-bottom: 8px; }
+  .view-calendar .sd-calendar-day { min-height: 74px; font-size: 15px; border-radius: 14px; }
+  .view-calendar .sd-calendar-day .cal-day-num { width: 34px; height: 34px; }
+  .view-calendar .cal-mark-star,
+  .view-calendar .cal-mark-lesson,
+  .view-calendar .cal-mark-performance { font-size: 15px; }
+  .view-calendar .cal-duo-card { padding: 18px 16px; }
+  .view-calendar .cal-duo-value { font-size: 34px; }
+  .view-calendar .cal-duo-date { font-size: 17px; }
+  .view-calendar .cal-memo { padding: 20px 20px 22px; }
+}
+
+/* 窄屏(≤360px)微调:卡片内边距与字号收缩,保证 320px 无横向溢出 */
+@media (max-width: 360px) {
+  .view-calendar .cal-card { padding: 14px 10px 14px; }
+  .view-calendar .calendar-month-nav h2 { font-size: 18px; }
+  .view-calendar .cal-legend { gap: 4px 8px; font-size: 10px; }
+  .view-calendar .sd-calendar { gap: 2px; }
+  .view-calendar .sd-calendar-day { min-height: 48px; font-size: 13px; border-radius: 10px; }
+  .view-calendar .sd-calendar-day .cal-day-num { width: 26px; height: 26px; }
+  .view-calendar .cal-stat { padding: 12px; gap: 8px; }
+  .view-calendar .cal-stat-ico { width: 38px; height: 38px; font-size: 20px; border-radius: 12px; }
+  .view-calendar .cal-stat-value { font-size: 26px; }
+  .view-calendar .cal-stat-date { font-size: 14px; }
+  .view-calendar .cal-duo { gap: 8px; }
+  .view-calendar .cal-duo-card { padding: 12px 10px; gap: 8px; }
+  .view-calendar .cal-duo-guitar { width: 40px; }
+  .view-calendar .cal-duo-ico { width: 36px; height: 36px; font-size: 18px; border-radius: 12px; }
+  .view-calendar .cal-duo-value { font-size: 24px; }
+  .view-calendar .cal-duo-date { font-size: 14px; }
+  .view-calendar .cal-memo { padding: 16px 12px 16px; }
+  .view-calendar .cal-memo-hint { text-align: left; }
+}
+
+/* 动效降级 */
+@media (prefers-reduced-motion: reduce) {
+  .view-calendar .cal-hero-cloud { animation: none; }
+  .view-calendar .cal-nav-btn,
+  .view-calendar .cal-add,
+  .view-calendar .sd-calendar-day { transition: none; }
+}
+
+/* ==========================================================================
+   Wave 8 收口块(2026-10-01):静态白卡/横幅无边框化(仅软阴影分界,对齐
+   wave2 测量 §6 与桌面原型);桌面「添加日程」主按钮接 --p-cta-grad(原型橙),
+   手机端保留紫蓝渐变(对齐女王手机版-12 的添加按钮)。表单控件浅描边保留。
+   ========================================================================== */
+
+.view-calendar .cal-hero,
+.view-calendar .cal-card,
+.view-calendar .cal-memo,
+.view-calendar .cal-guide {
+  border-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  .view-calendar .cal-add {
+    background: var(--p-cta-grad, linear-gradient(135deg, #ff9a3d 0%, #fb7a1e 100%));
+  }
+}
+
+/* 2026-10-23 responsive closure: use the shared brand axis and keep every
+   calendar child inside the same shrinkable track. */
+.view-calendar img {
+  display: block;
+  max-width: 100%;
+}
+
+.view-calendar {
+  --cal-ink: var(--dj-text, #3C3C3C);
+  --cal-ink-soft: var(--dj-eel, #4B4B4B);
+  --cal-muted: var(--dj-wolf, #777777);
+  --cal-gold: var(--dj-gold, #FFC800);
+  --cal-purple: var(--dj-purple, #9069CD);
+  --cal-pink: var(--dj-red, #FF4B4B);
+  --cal-blue: var(--dj-blue, #1CB0F6);
+  --cal-btn-grad: var(--ui-accent);
+  --cal-btn-shadow: 0 var(--duo-lip, 4px) 0 var(--ui-accent-border);
+  --cal-focus-line: var(--ui-accent-border);
+}
+
+.view-calendar .cal-layout,
+.view-calendar .cal-layout > *,
+.view-calendar .cal-main-col,
+.view-calendar .cal-side-col,
+.view-calendar .cal-main-col > *,
+.view-calendar .cal-side-col > * {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .view-calendar .cal-layout { grid-template-columns: minmax(0, 1fr); }
+  .view-calendar .cal-duo,
+  .view-calendar .cal-form { grid-template-columns: minmax(0, 1fr); }
+  .view-calendar .cal-form {
+    grid-template-areas:
+      "date"
+      "kind"
+      "text"
+      "add";
+  }
+  .view-calendar .cal-add { width: 100%; }
+  .view-calendar .cal-legend { font-size: 12px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-calendar .cal-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-4, 16px);
+    align-items: start;
+  }
+  .view-calendar .cal-main-col,
+  .view-calendar .cal-side-col { gap: var(--duo-space-4, 16px); }
+  .view-calendar .cal-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view-calendar .cal-duo-card { min-height: 116px; align-items: flex-start; }
+}
+
+@media (max-width: 360px) {
+  .view-calendar .cal-legend { font-size: 12px; }
+}
+
+/* 日历并排摘要：卡片共享轨道高度，图像区不随文字长度抖动。 */
+.view-calendar :is(.cal-duo-card, .cal-stat) {
+  display: flex;
+  min-block-size: 100%;
+  align-items: center;
+}
+
+.view-calendar :is(.cal-duo-card, .cal-stat) .cal-duo-body,
+.view-calendar :is(.cal-duo-card, .cal-stat) .cal-stat-body {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.view-calendar .cal-duo-guitar {
+  inline-size: 52px;
+  block-size: 72px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .view-calendar .cal-duo-guitar {
+    inline-size: 48px;
+    block-size: 64px;
+  }
+}
+
+/* 双卡与日程摘要保持可收缩的等宽轨道，内容长短不改变列宽。 */
+.view-calendar .cal-duo,
+.view-calendar .cal-stats {
+  align-items: stretch;
+  min-width: 0;
+}
+.view-calendar .cal-duo > *,
+.view-calendar .cal-stats > * {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+.view-calendar .cal-duo-card,
+.view-calendar .cal-stat {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+.view-calendar .cal-duo-body,
+.view-calendar .cal-stat-body { min-width: 0; }
+.view-calendar .cal-duo-sub,
+.view-calendar .cal-stat-sub { overflow-wrap: anywhere; }
+
+/* 日历并排卡片统一同轨、等高和主题描边。 */
+.view-calendar .cal-duo,
+.view-calendar .cal-stats {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.view-calendar .cal-duo > *,
+.view-calendar .cal-stats > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-calendar :is(.cal-duo-card, .cal-stat) {
+  min-block-size: 100%;
+  border: 2px solid var(--ui-border, var(--cal-line));
+  border-radius: var(--duo-radius-card, 16px);
+  overflow: hidden;
+}
+
+.view-calendar :is(.cal-hero-cloud, .cal-duo-guitar, .cal-banner img) {
+  max-block-size: 180px;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .view-calendar :is(.cal-duo-card, .cal-stat) { min-block-size: 0; }
+}
+
+/* Calendar summary cards share a stable frame and media height. */
+.view-calendar :is(.cal-duo, .cal-stats) {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.view-calendar :is(.cal-duo, .cal-stats) > * {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.view-calendar :is(.cal-duo-card, .cal-stat) {
+  min-block-size: 128px;
+  border: var(--duo-border-w, 2px) solid var(--ui-card-border, var(--ui-border, var(--cal-line)));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  background: var(--ui-card-surface, var(--ui-surface, #fff));
+}
+
+.view-calendar :is(.cal-duo-guitar, .cal-duo-ico, .cal-stat-ico) {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .view-calendar :is(.cal-duo-card, .cal-stat) { min-block-size: 116px; }
+}
+
+/* 主题色收口：日历的课程/表演/备忘色保持语义区分，避免旧紫粉冷蓝 fallback。 */
+.view-calendar {
+  --cal-ink: var(--ui-text, var(--duo-text-title));
+  --cal-ink-soft: var(--ui-muted, var(--duo-text-body));
+  --cal-muted: var(--ui-muted, var(--duo-text-muted));
+  --cal-line: var(--ui-border, var(--duo-border));
+  --cal-gold: var(--reward, var(--duo-warning));
+  --cal-purple: var(--ui-accent-strong, var(--duo-accent-text));
+  --cal-pink: var(--ui-secondary, var(--duo-success));
+  --cal-blue: var(--ui-muted, var(--duo-text-muted));
+  --cal-today-bg: var(--ui-accent-soft, var(--duo-tint));
+  --cal-nav-bg: var(--ui-surface, var(--duo-bg-surface));
+  --cal-tile-bg: var(--ui-canvas, var(--duo-bg-page));
+  --cal-btn-grad: var(--ui-accent, var(--duo-face));
+  --cal-focus: color-mix(in srgb, var(--ui-accent) 20%, transparent);
+  --cal-focus-line: var(--ui-accent-strong, var(--duo-accent-text));
+}
+.view-calendar .cal-hero {
+  background: linear-gradient(120deg, var(--ui-accent-soft, var(--duo-tint)) 0%, var(--ui-secondary-soft, var(--duo-leaf-100)) 100%);
+}
+.view-calendar .cal-hero-glow { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-calendar .cal-notice {
+  border-color: var(--ui-accent-soft, var(--duo-tint));
+  background: var(--ui-accent-soft, var(--duo-tint));
+  color: var(--ui-accent-strong, var(--duo-accent-text));
+}
+.view-calendar .cal-duo-month,
+.view-calendar .cal-stat-total { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+.view-calendar .cal-duo-lesson,
+.view-calendar .cal-stat-streak { background: var(--ui-accent-soft, var(--duo-tint)); }
+.view-calendar .cal-stat-lesson { background: var(--ui-accent-soft, var(--duo-tint)); }
+.view-calendar .cal-stat-perf { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+.view-calendar .cal-duo-month .cal-duo-label,
+.view-calendar .cal-stat-total .cal-stat-label,
+.view-calendar .sd-schedule-item.is-performance .sd-schedule-kind { color: var(--ui-secondary, var(--duo-success)); }
+.view-calendar .cal-duo-lesson .cal-duo-label,
+.view-calendar .cal-stat-streak .cal-stat-label,
+.view-calendar .sd-schedule-item.is-lesson .sd-schedule-kind { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-calendar .cal-stat-lesson .cal-stat-label { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-calendar .cal-stat-perf .cal-stat-label { color: var(--ui-secondary, var(--duo-success)); }
+.view-calendar .sd-schedule-item.is-performance .cal-item-ico { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+.view-calendar .sd-schedule-item.is-memo .cal-item-ico { background: var(--ui-surface, var(--duo-bg-surface)); }
+.view-calendar .schedule-remove:hover { background: var(--ui-secondary-soft, var(--duo-leaf-100)); color: var(--ui-secondary, var(--duo-success)); }

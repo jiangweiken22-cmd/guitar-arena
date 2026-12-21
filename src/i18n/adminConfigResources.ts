@@ -1,0 +1,41 @@
+import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
+
+export const adminConfigEnglish: Record<string, string> = {
+  '操作失败，请稍后再试。': 'The operation failed. Please try again later.',
+  '应用配置': 'Application configuration', '配置版本 {{revision}}': 'Configuration version {{revision}}', '配置系统参数，保障服务稳定运行；密钥只存加密值，永不回显明文。': 'Configure system parameters for reliable operation. Secrets are stored encrypted and never shown in plaintext.',
+  '优先级:环境变量强制 → 后台已发布 → 代码默认。保存只影响新任务,进行中的任务不中途切换参数。': 'Priority: environment override → published admin value → code default. Changes affect new tasks; running tasks keep their current parameters.',
+  '配置项': 'Setting', '有效值': 'Effective value', '来源': 'Source', '最近修改': 'Last updated', '环境强制': 'Environment override', '后台已发布': 'Published by admin', '后台配置不可用': 'Published value unavailable', '未配置': 'Not configured', '代码默认': 'Code default',
+  '由环境变量 {{env}} 强制,后台不可修改': 'Forced by environment variable {{env}}; cannot be edited here', '开': 'On', '关': 'Off', '更新密钥': 'Update secret', '清除后台密钥': 'Clear admin secret',
+  '已配置({{masked}}),输入以更新': 'Configured ({{masked}}); enter to update', '不可用{{masked}},输入以更新': 'Unavailable {{masked}}; enter to update', '未配置,输入以设置': 'Not configured; enter to set', '清除后台配置': 'Clear admin value', '撤销': 'Undo',
+  'JSON 格式不正确': 'Invalid JSON format', '校验通过,可以查看摘要并发布。': 'Validation passed. Review the summary and publish.', '校验未通过,请按字段提示修改;表单内容已保留。': 'Validation failed. Fix the field errors; your draft is preserved.', '配置刚被其他人修改,请刷新后再改(你的草稿已保留在页面未保存区域,刷新会丢失)。': 'Someone else changed the configuration. Refresh before editing again (your unsaved draft is preserved until refresh).',
+  '校验': 'Validate', '项待发布': ' pending', '查看摘要并发布': 'Review summary and publish', '测试中…': 'Testing…', '测试 Kimi 连接': 'Test Kimi connection', '刷新': 'Refresh', '项修改待发布': ' changes pending publication', '配置与已发布版本一致': 'Configuration matches the published version',
+  '连接测试会发起一次真实 Kimi 请求，上游可能产生费用；不会改动业务数据。': 'The connection test makes a real Kimi request and may incur upstream charges. It does not change business data.', '连接成功:模型 {{model}},{{latency}}ms': 'Connection succeeded: model {{model}}, {{latency}} ms', '连接失败({{code}}):{{error}}': 'Connection failed ({{code}}): {{error}}',
+  '变更历史(不含密钥)': 'Change history (secrets excluded)', '还没有发布过配置变更。': 'No configuration changes have been published yet.', '版本': 'Version', '发布后值': 'Published value', '操作人': 'Changed by', '回滚到 v{{revision}}': 'Roll back to v{{revision}}', '(恢复默认)': '(restore default)', '系统迁移': 'System migration',
+  '发布前确认变更摘要': 'Review changes before publishing', '发布后新任务立即使用新配置;进行中的任务不中途切换。密钥只保存加密值。': 'New tasks use the configuration immediately after publishing; running tasks keep their current parameters. Secrets are stored encrypted only.', '确认发布({{count}} 项)': 'Confirm publish ({{count}})',
+  '回滚到版本 {{revision}}': 'Roll back to version {{revision}}', '将把非密钥配置恢复到版本 {{revision}} 的状态,并作为一个新版本发布(当前版本 {{current}})。密钥不受影响;此操作会写入审计。': 'Non-secret settings will be restored to version {{revision}} and published as a new version (current version {{current}}). Secrets are unaffected; this is recorded in the audit log.', '确认回滚': 'Confirm rollback',
+  '配置历史': 'Configuration history', '操作': 'Actions', '时间': 'Time',
+  '正在读取配置…': 'Loading configuration…', '已发布,配置版本 {{revision}}。新任务立即使用新配置;进行中的任务不受影响。': 'Published configuration version {{revision}}. New tasks use it immediately; running tasks are unaffected.', '已回滚到版本 {{revision}} 的非密钥配置,并发布为版本 {{newRevision}}。': 'Restored non-secret settings from version {{revision}} and published version {{newRevision}}.',
+  '基础应用': 'Basic application', 'AI 额度': 'AI quota', '媒体': 'Media', '奖励': 'Rewards', '每日知识卡': 'Daily knowledge cards',
+  '开放知识卡生成': 'Enable daily card generation', '开放注册': 'Enable registration', '注册需管理员审核': 'Require admin approval for registration', '默认每日练习目标(分钟)': 'Default daily practice goal (minutes)', '维护模式': 'Maintenance mode',
+  '文本模型': 'Text model', '视觉模型': 'Vision model', '调用超时(毫秒)': 'Request timeout (ms)', '图片模型': 'Image model', '语音模型': 'Speech model', '接口地址': 'Endpoint URL',
+  '单用户每日任务数': 'Daily tasks per learner', '单用户每月 token 预算': 'Monthly token budget per learner', '单任务输出 token 上限': 'Max output tokens per task', '单用户并发任务数': 'Concurrent tasks per learner', '暂停 AI 消费': 'Pause AI processing', '失败重试上限': 'Max retries', '云端点评视频上限': 'Cloud review video limit', '视频上传(存档)上限': 'Video upload (archive) limit', '练习视频保留天数': 'Practice video retention (days)', '每日宝箱奖池': 'Daily chest prize pool',
+  '默认关闭。只控制每日知识卡图片与未缓存翻译的 AI 调用，不影响练习、打卡、积分、资格快照及已生成卡片。开放前需完成真实画质验收；发布开关不会主动批量生成历史卡片。': 'Off by default. Controls daily card images and uncached translations only. Practice, check-ins, points, frozen eligibility and existing cards stay available. Validate real artwork before enabling. Publishing does not start a paid backlog.',
+  '关闭后新账号无法注册,已有账号不受影响。': 'When off, new accounts cannot register; existing accounts are unaffected.',
+  '开启后新注册账号先进入待审核状态,管理员批准后才能登录；已有账号不受影响。': 'New registrations enter pending review and can sign in after admin approval; existing accounts are unaffected.',
+  '新注册账号的默认每日目标(现行默认 30 分钟),学员之后可自行调整。': 'Default daily goal for new accounts (currently 30 minutes); learners can adjust it later.',
+  '开启后学员与老师的业务请求一律 503「系统维护中」;健康检查/登录保持可用,管理员不受限(以便恢复)。': 'When enabled, learner and teacher requests return 503 “System maintenance”; health checks and sign-in remain available, and admins are unrestricted for recovery.',
+  '只保存加密值;用于识谱、视频点评、知识卡翻译与质检等文字与视觉理解业务，不用于图片生成。': 'Stored encrypted only; used for score recognition, video review, knowledge card translation and QA, not image generation.',
+  '识谱、海报文案等文本业务的模型。新任务立即使用,进行中的任务不中途切换。': 'Model for score recognition and poster copy. New tasks use it immediately; running tasks keep their current model.',
+  '视频点评、曲谱识别等视觉业务的模型。': 'Model for video review and score recognition.',
+  '单次 Kimi 调用的最长等待时间;视频理解调用建议保持 2 分钟以上。': 'Maximum wait for one Kimi call; video understanding calls should stay above two minutes.',
+  '运行时图片生成主供应商 Key，只保存加密值；角色、场景、知识卡插画与海报视觉图统一使用 MiniMax。': 'Primary runtime image provider key, stored encrypted only. MiniMax serves character, scene, knowledge card and poster imagery.',
+  'MiniMax 图片生成模型(当前官方仅 image-01 / image-01-live 可用)。': 'MiniMax image model (the official image-01 / image-01-live models are currently supported).',
+  '预生成角色数拍音色包使用的同步 TTS 模型；生成后仍需人工审核发布。': 'Synchronous TTS model for pre-generated character counting voice packs; generated audio still requires human review before release.',
+  'MiniMax 开放平台接口域名；图片与可选数拍语音均由服务端调用。': 'MiniMax Open Platform endpoint; images and optional counting voice are called by the server.',
+  '每个学员每天最多创建的 AI 生成任务数。': 'Maximum AI generation tasks each learner can create per day.', '每个学员每月可用的 Kimi tokens 上限。': 'Maximum Kimi tokens available to each learner per month.', '单次生成任务允许的最大输出长度。': 'Maximum output length for one generation task.', '同一学员同时运行的生成任务上限。': 'Maximum generation tasks running for one learner at once.', '开启后所有 Kimi 调用被拦截:点评/素材任务保持排队不执行,同步识谱等请求直接提示已暂停。用于控制用量。': 'When enabled, Kimi calls are blocked: review and asset tasks stay queued, while synchronous score recognition reports that processing is paused.', '生成任务失败后的自动重试次数。': 'Automatic retries after a generation task fails.',
+  '超过该大小的视频可存档提交老师,但云端点评会提示先压缩。': 'Videos above this size can still be archived for a teacher, but cloud review asks for compression first.', '超过上限的文件选择后立即提示,不启动读取与分析。': 'Files above this limit are rejected immediately without reading or analysis.', '从媒体上传完成时间计算;评语不随视频删除;缩短只影响之后到期的文件,保存时不会立刻批量删除。': 'Calculated from media upload completion. Comments survive video deletion; shortening affects future expiry only and does not trigger an immediate batch delete.', '服务端加权随机出奖的奖池;道具已拥有时折 30 积分补偿的规则不变。': 'Weighted random reward pool used by the server; the 30-point compensation rule for owned items remains unchanged.',
+}
+export const adminConfigChinese = Object.fromEntries(Object.keys(adminConfigEnglish).map((key) => [key, key]))
+export function adminConfigText(key: string, values?: Record<string, string | number>): string { return String(i18n.t(key, { ...values, ns: 'adminConfig', keySeparator: false, nsSeparator: false, defaultValue: key })) }
+export function useAdminConfigText() { useTranslation('adminConfig'); return adminConfigText }

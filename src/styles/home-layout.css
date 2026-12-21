@@ -1,0 +1,838 @@
+.app-shell main.view-home.home-page {
+  --home-gap: 12px;
+  --home-card-padding: 16px;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-top: 16px;
+}
+
+/* 页首问候条：<1280px 桌面顶栏（.app-topbar）被 styles.css 隐藏，同一句问候由这里承担；
+   ≥1280px 交给顶栏，本条 display:none，避免同屏出现两份一样的可见文案。
+   左右不再补内边距——.app-shell .page 已按断点收了 16/24/32px 的页面留白，
+   这里再加一层会把问候语推离下方卡片的左基准线。 */
+.app-shell main.view-home.home-page > .home-page-greeting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.app-shell main.view-home.home-page > .home-page-greeting b {
+  min-width: 0;
+  color: var(--dj-text);
+  font-size: clamp(20px, 5.2vw, 24px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page > .home-page-greeting span {
+  min-width: 0;
+  color: var(--dj-wolf);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-layout,
+.app-shell main.view-home.home-page .home-layout > .home-card-pair,
+.app-shell main.view-home.home-page .home-layout > .home-entries,
+.app-shell main.view-home.home-page .home-layout > .home-extensions {
+  display: grid;
+  grid-template: none / minmax(0, 1fr);
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  grid-auto-columns: auto;
+  align-items: stretch;
+  align-content: start;
+  gap: var(--home-gap);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.app-shell main.view-home.home-page .home-layout > *,
+.app-shell main.view-home.home-page .home-layout > .home-card-pair > *,
+.app-shell main.view-home.home-page .home-layout > .home-entries > *,
+.app-shell main.view-home.home-page .home-layout > .home-extensions > * {
+  box-sizing: border-box;
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  container-type: normal;
+}
+
+.app-shell main.view-home.home-page .home-layout > .home-practice-summary {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.app-shell main.view-home.home-page .home-card-pair > :is(.home-area-streak, .home-area-steps, .home-area-chest) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.app-shell main.view-home.home-page .home-card-pair > .home-area-chest:not(:has(> .chest-entry)) {
+  display: none;
+}
+
+.app-shell main.view-home.home-page .home-card-pair > .home-area-steps:only-child,
+.app-shell main.view-home.home-page .home-actions-pair:not(:has(> .home-area-chest > .chest-entry)) > .home-area-steps {
+  grid-column: 1 / -1;
+}
+
+.app-shell main.view-home.home-page .home-card-pair > .sd-panel,
+.app-shell main.view-home.home-page .home-card-pair > div > :is(.p13-streak-panel, .p13-steps-card, .chest-entry),
+.app-shell main.view-home.home-page .home-layout > :is(.sd-panel, .home-squad),
+.app-shell main.view-home.home-page .home-area-welcome > .p13-welcome-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--home-card-padding);
+}
+
+.app-shell main.view-home.home-page .home-card-pair > div > :is(.p13-streak-panel, .p13-steps-card, .chest-entry) {
+  flex: 1 1 auto;
+  height: auto;
+  align-self: stretch;
+}
+
+.app-shell main.view-home.home-page .home-card-pair > :is(.home-piece, .home-goal),
+.app-shell main.view-home.home-page .home-consistency-pair > .home-week {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.app-shell main.view-home.home-page .home-layout > .sd-hero.home-practice-card.home-area-hero {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(112px, 1fr) / minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  height: clamp(360px, 92vw, 400px);
+  min-height: 320px;
+  max-height: 400px;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.app-shell main.view-home.home-page .home-practice-card::before,
+.app-shell main.view-home.home-page .home-hero-art .sd-stage-canvas::before {
+  display: none;
+}
+
+.app-shell main.view-home.home-page .home-layout .home-practice-card > .sd-hero-copy {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  flex: none;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  padding: 16px;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .sd-hero-date {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .sd-hero-motto {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .home-hero-sub {
+  display: none;
+  max-width: none;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .hero-actions {
+  position: static;
+  inset: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  max-width: 100%;
+  margin: 4px 0 0;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .hero-actions > :is(.primary, .home-poster-shortcut) {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .hero-actions > .primary {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+.app-shell main.view-home.home-page .home-practice-card .hero-actions > .primary svg {
+  display: block;
+  flex: none;
+}
+
+/* OhMyGame-inspired quest HUD: expose the existing three real daily states
+   beside the primary action without adding a second task system. */
+.app-shell main.view-home.home-page .home-quest-rail {
+  display: grid;
+  grid-template-columns: auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 300px);
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--brand, #fe6a2e) 22%, #fff);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-surface, #fff) 86%, var(--brand, #fe6a2e));
+  color: var(--ui-text, #17202b);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app-shell main.view-home.home-page .home-quest-label { white-space: nowrap; }
+.app-shell main.view-home.home-page .home-quest-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+.app-shell main.view-home.home-page .home-quest-track i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ui-border, #e5e5e5);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+.app-shell main.view-home.home-page .home-quest-track i.is-done {
+  background: var(--ui-secondary, #58cc02);
+}
+.app-shell main.view-home.home-page .home-quest-track i.is-current {
+  background: var(--brand, #fe6a2e);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, #fe6a2e) 18%, transparent);
+  transform: scaleY(1.25);
+}
+.app-shell main.view-home.home-page .home-quest-complete .home-quest-rail {
+  border-color: color-mix(in srgb, var(--ui-secondary, #58cc02) 38%, #fff);
+  background: color-mix(in srgb, var(--ui-secondary-soft, #e9f6ee) 80%, #fff);
+}
+
+/* 插画必须"装在框里"：自带圆角容器 + 2px 描边 + 柔和底色，
+   场景图缺失（home-hero-flat）时框内也是一块干净的底色，不会露出页面背景。 */
+.app-shell main.view-home.home-page .home-hero-art {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  /* 与 Hero 卡自己的 2px 描边错开，避免底边出现"双线" */
+  margin: 0 12px 12px;
+  overflow: hidden;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-polar);
+}
+
+.app-shell main.view-home.home-page .home-hero-art > .sd-avatar-stage.sd-hero-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+.app-shell main.view-home.home-page .home-hero-art .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .5);
+}
+
+.app-shell main.view-home.home-page .home-practice-summary .section-kicker,
+.app-shell main.view-home.home-page .home-week .section-kicker {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.app-shell main.view-home.home-page .home-practice-summary .home-piece-change {
+  position: static;
+  inset: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  white-space: normal;
+}
+
+.app-shell main.view-home.home-page .home-piece-title {
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.app-shell main.view-home.home-page .home-piece-title b {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-piece-title .home-piece-icon {
+  flex: none;
+  width: 52px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.app-shell main.view-home.home-page .home-goal-ring {
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-shell main.view-home.home-page .home-goal-ring > svg {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+
+.app-shell main.view-home.home-page .home-goal-ring-caption {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-week .checkin-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  margin-block: 4px;
+}
+
+.app-shell main.view-home.home-page .home-week .checkin-days > div {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 0;
+}
+
+.app-shell main.view-home.home-page .home-week .checkin-dot {
+  width: min(100%, 32px);
+  max-width: 32px;
+}
+
+.app-shell main.view-home.home-page .home-week-calendar {
+  min-width: 0;
+  margin-left: auto;
+  white-space: normal;
+}
+
+.app-shell main.view-home.home-page .home-week-note {
+  margin-block: 12px 0;
+}
+
+.app-shell main.view-home.home-page .home-week-continue {
+  box-sizing: border-box;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.app-shell main.view-home.home-page .home-week-note + .home-week-continue {
+  margin-top: 12px;
+}
+
+.app-shell main.view-home.home-page .home-area-streak > .p13-streak-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+  gap: 12px;
+}
+
+.app-shell main.view-home.home-page .home-area-streak .p13-streak-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.app-shell main.view-home.home-page .home-area-streak .p13-streak-grid p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.app-shell main.view-home.home-page .home-area-streak .p13-streak-grid p small:last-child:not(:first-child) {
+  margin-left: 0;
+}
+
+.app-shell main.view-home.home-page .home-area-streak .p13-shield-note {
+  display: flex;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-server-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app-shell main.view-home.home-page .home-server-stats-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell main.view-home.home-page .home-server-stats-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--ui-canvas);
+}
+
+.app-shell main.view-home.home-page .home-server-stats-list :is(span, b) {
+  min-width: 0;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-server-stats-list b {
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell main.view-home.home-page .home-area-steps > .p13-steps-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+}
+
+.app-shell main.view-home.home-page .home-area-steps .p13-steps-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.app-shell main.view-home.home-page .home-area-steps .p13-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+}
+
+.app-shell main.view-home.home-page .home-area-steps .p13-step-text {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.app-shell main.view-home.home-page .home-area-steps .p13-step-text small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-area-steps .p13-step-action {
+  grid-area: auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding-inline: 12px;
+}
+
+.app-shell main.view-home.home-page .home-area-chest > .chest-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.app-shell main.view-home.home-page .home-area-chest .chest-figure-wrap {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+  min-height: 112px;
+}
+
+.app-shell main.view-home.home-page .home-area-chest .chest-figure-asset {
+  width: 144px;
+  max-width: 100%;
+  height: 144px;
+  object-fit: contain;
+}
+
+.app-shell main.view-home.home-page .home-area-chest .chest-entry__text {
+  flex: 0 0 auto;
+  width: 100%;
+  align-items: center;
+}
+
+.app-shell main.view-home.home-page .home-area-chest .chest-entry__title {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair > .home-illustrated-card {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  text-align: left;
+}
+
+.app-shell main.view-home.home-page .home-discovery-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.app-shell main.view-home.home-page .home-discovery-art > .home-chapter-banner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: cover;
+}
+
+.app-shell main.view-home.home-page .home-rewards-art > img {
+  display: block;
+  width: min(72%, 192px);
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair :is(.home-chapter-row, .home-discovery-caption) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+}
+
+.app-shell main.view-home.home-page .home-discovery-pair :is(.p13-story-meta, .home-entry-text) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-discovery-caption > svg {
+  flex: none;
+  margin-left: auto;
+}
+
+.app-shell main.view-home.home-page .home-layout > .home-entries > .home-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px;
+}
+
+.app-shell main.view-home.home-page .home-entries > .home-entry .home-entry-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-squad-head,
+.app-shell main.view-home.home-page .home-squad-actions {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.app-shell main.view-home.home-page .home-squad-list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  overflow-x: auto;
+}
+
+.app-shell main.view-home.home-page .home-squad-char {
+  flex: 1 0 72px;
+  min-width: 0;
+}
+
+.app-shell main.view-home.home-page .home-squad-char img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.app-shell main.view-home.home-page .home-squad-char > span {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-dialogue {
+  align-content: start;
+  gap: 12px;
+}
+
+.app-shell main.view-home.home-page .home-dialogue :is(.sd-guide, .home-dialogue-companion),
+.app-shell main.view-home.home-page .p13-welcome-card > .sd-guide {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-shell main.view-home.home-page :is(.home-dialogue, .p13-welcome-card) .sd-guide-text,
+.app-shell main.view-home.home-page .home-dialogue-companion > span {
+  min-width: 0;
+  color: var(--ui-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell main.view-home.home-page .home-dialogue .sd-guide-text b,
+.app-shell main.view-home.home-page .p13-welcome-card .sd-guide-text b,
+.app-shell main.view-home.home-page .home-dialogue-companion b {
+  color: var(--ui-accent-strong);
+}
+
+.app-shell main.view-home.home-page .p13-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.app-shell main.view-home.home-page .p13-welcome-actions > * {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .app-shell main.view-home.home-page {
+    --home-gap: 16px;
+    --home-card-padding: 20px;
+  }
+
+  /* 平板/桌面一律两列等宽（手机保持单列），行内两张卡等高、铺满整行。 */
+  .app-shell main.view-home.home-page .home-layout > .home-card-pair,
+  .app-shell main.view-home.home-page .home-layout > .home-entries,
+  .app-shell main.view-home.home-page .home-layout > .home-extensions,
+  .app-shell main.view-home.home-page .home-server-stats-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  /* 等高：格子项撑满行高，短卡不留半截空白 */
+  .app-shell main.view-home.home-page .home-layout > .home-card-pair > *,
+  .app-shell main.view-home.home-page .home-layout > .home-entries > *,
+  .app-shell main.view-home.home-page .home-layout > .home-extensions > * {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  /* 面板卡内部纵向 flex：标题行固定，正文主体吃掉剩余高度，两卡内容不等长也齐底边 */
+  .app-shell main.view-home.home-page .home-layout > .home-card-pair > .sd-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  /* 只渲染出一张卡（或最后一行只剩一张）时整行铺开，不留比一张卡更宽的空洞 */
+  .app-shell main.view-home.home-page .home-layout > .home-card-pair > :only-child,
+  .app-shell main.view-home.home-page .home-layout > .home-entries > :only-child,
+  .app-shell main.view-home.home-page .home-layout > .home-extensions > :only-child,
+  .app-shell main.view-home.home-page .home-layout > .home-card-pair > :last-child:nth-child(odd),
+  .app-shell main.view-home.home-page .home-layout > .home-entries > :last-child:nth-child(odd),
+  .app-shell main.view-home.home-page .home-layout > .home-extensions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Hero 插画框在双列里内缩，读起来是"装在卡里的画框"而不是贴边出血 */
+  .app-shell main.view-home.home-page .home-hero-art {
+    margin: 12px 12px 12px 0;
+  }
+
+  .app-shell main.view-home.home-page .home-layout > .sd-hero.home-practice-card.home-area-hero {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    height: clamp(320px, 28vw, 400px);
+    min-height: 320px;
+    max-height: 400px;
+  }
+
+  .app-shell main.view-home.home-page .home-layout .home-practice-card > .sd-hero-copy {
+    padding: 24px;
+  }
+
+  .app-shell main.view-home.home-page .home-practice-card .home-hero-sub {
+    display: block;
+  }
+
+  .app-shell main.view-home.home-page .home-squad-char {
+    flex-basis: 88px;
+  }
+
+  .app-shell main.view-home.home-page .home-squad-char img {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell main.view-home.home-page .home-quest-track i { transition: none; }
+}
+
+@media (max-width: 640px) {
+  /* Let the task HUD add height instead of shrinking the character's frame. */
+  .app-shell main.view-home.home-page .home-layout > .sd-hero.home-practice-card.home-area-hero {
+    grid-template-rows: auto minmax(176px, 1fr);
+    height: auto;
+    max-height: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell main.view-home.home-page {
+    --home-gap: 20px;
+    --home-card-padding: 24px;
+    padding-top: 24px;
+  }
+
+  .app-shell main.view-home.home-page .home-layout .home-practice-card > .sd-hero-copy {
+    padding: 28px;
+  }
+}
+
+/* ≥1280px 桌面顶栏恢复可见，问候语只在顶栏出现一次（页首这条隐藏，避免重复文案）。
+   断点与 styles.css 里 .app-topbar 的显隐口径一致：801–1279 与 ≤800 都隐藏顶栏。 */
+@media (min-width: 1280px) {
+  .app-shell main.view-home.home-page > .home-page-greeting {
+    display: none;
+  }
+}
+.app-shell main.view-home.home-page .home-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid #e7dece;
+  border-radius: 99px;
+  background: #fffaf0;
+  color: #57463d;
+  font-weight: 700;
+}
+.app-shell main.view-home.home-page :is(.adventure-status, .home-stage-dock, .home-tour-welcome) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.app-shell main.view-home.home-page .home-stage-dock { justify-content: center; }
+.app-shell main.view-home.home-page .home-status-track { display: inline-block; width: 72px; height: 8px; border-radius: 99px; background: #e9e1d4; overflow: hidden; }
+.app-shell main.view-home.home-page .home-status-track i { display: block; height: 100%; background: #9982af; border-radius: inherit; }
+.app-shell main.view-home.home-page .adventure-bubble { position: absolute; top: 12px; left: 12px; right: auto; bottom: auto; max-width: 55%; margin: 0; padding: 10px 14px; border-radius: 22px 22px 6px 22px; background: #fffdf2; z-index: 2; font-size: 13px; }
+.app-shell main.view-home.home-page .adventure-path { padding: 20px; border-radius: 24px; background: #fffaf0; }
+.app-shell main.view-home.home-page .adventure-nodes { display: grid; gap: 14px; list-style: none; margin: 16px 0; padding: 0; }
+.app-shell main.view-home.home-page .adventure-nodes > li { display: grid; gap: 8px; width: 100%; box-sizing: border-box; padding: 12px; border-radius: 18px; background: #f2ebdf; }
+.app-shell main.view-home.home-page .adventure-nodes::before { display: none; }
+.app-shell main.view-home.home-page .home-current-strip { padding: 16px 20px; border-radius: 22px; }
+.app-shell main.view-home.home-page .home-layout .home-hero-art { min-height: 0; }
+.app-shell main.view-home.home-page .adventure-nodes > .is-done { background: #e6f1df; }
+.app-shell main.view-home.home-page .adventure-nodes .home-chip-btn { justify-content: flex-start; white-space: normal; text-align: left; }

@@ -1,0 +1,3040 @@
+/* ==========================================================================
+   duo-final.css · 多邻国高保真收口层（v2，2026-10-21）
+   --------------------------------------------------------------------------
+   直接采用多邻国线上生产 CSS 的真实组件配方（docs/duo-redo/02 实测）：
+     · 色板：snow/polar/swan/hare/wolf/eel + owl#58CC02/tree-frog#58A700
+             macaw#1CB0F6/whale#1899D6、bee/camel/cowbird、fox/guinea-pig、
+             iguana#DDF4FF / blue-jay#84D8FF（Duolingo 选中态三件套）
+     · 按钮：16px 圆角、15px/800、4px lip（底边）、按下下沉 4px、hover 提亮
+     · 卡片：白面 + 2px #E5E5E5 边框 + 16px 圆角 + 2px 底部 lip、无模糊阴影
+     · 进度条：H/2 圆角 + 30% 白色高光条
+     · 排版：正文 15–17px/1.5、标题 700–800、按钮 15/800；中文不做大写
+   设计原则（Taste-Skill redesign-preserve + impeccable 审查意见）：
+     · 一屏只用一种强调色系；彩色只出现在图标块/徽章/按钮，卡片一律白底
+     · 禁止狭长条框：所有卡片贴合内容高度，不再被栅格行高拉伸
+     · 禁止无理由空白：首页曲目/目标卡紧凑化，桌面右栏 align-self:start
+     · 选中态一律 iguana 底 + blue-jay 边 + whale 字（Duolingo 配方）
+   ⚠ 加载顺序：main.tsx 最后一个 import；同特异度靠后加载获胜。
+   ========================================================================== */
+
+:root {
+  /* ── Duolingo 中性色（裸 RGB，便于叠加透明度） ── */
+  --c-snow: 255, 255, 255;
+  --c-polar: 247, 247, 247;
+  --c-swan: 229, 229, 229;
+  --c-hare: 175, 175, 175;
+  --c-wolf: 119, 119, 119;
+  --c-eel: 75, 75, 75;
+  --c-text: 60, 60, 60;
+  /* ── Duolingo 品牌色 + lip ── */
+  --c-owl: 88, 204, 2;      --c-tree-frog: 88, 167, 0;
+  --c-macaw: 28, 176, 246;  --c-whale: 24, 153, 214;
+  --c-cardinal: 255, 75, 75;--c-fire-ant: 234, 43, 43;
+  --c-bee: 255, 200, 0;     --c-camel: 231, 166, 1;  --c-cowbird: 174, 104, 2;
+  --c-fox: 255, 150, 0;     --c-guinea-pig: 205, 121, 0;
+  --c-iguana: 221, 244, 255;--c-blue-jay: 132, 216, 255;
+  --c-sea-sponge: 215, 255, 184; --c-turtle: 165, 237, 110;
+  --c-walking-fish: 255, 223, 224; --c-pig: 245, 164, 164;
+  --c-canary: 255, 245, 211;
+  /* 2026-10-23 第九轮调色板纪律：品牌三色（天蓝 / 橙 / 绿）之外不允许出现紫色，
+     betta / sabrewing 这两个「紫」常量改指 macaw / whale 天蓝（--dj-purple* 另由
+     theme-library 桥到账号主题强调色，此处只保证裸 RGB 常量本身不越界）。 */
+  --c-betta: 28, 176, 246;  --c-sabrewing: 24, 153, 214;
+
+  /* ── 语义别名 ── */
+  --dj-snow: rgb(var(--c-snow));
+  --dj-polar: rgb(var(--c-polar));
+  --dj-swan: rgb(var(--c-swan));
+  --dj-hare: rgb(var(--c-hare));
+  --dj-wolf: rgb(var(--c-wolf));
+  --dj-eel: rgb(var(--c-eel));
+  --dj-text: rgb(var(--c-text));
+  /* 2026-10-21：主强调色回归我们自己的品牌橙（duo-redo 07 号裁决「不抄 Duolingo 绿」）；
+     Duolingo 的语法（2px 描边/厚圆角/4px 硬底边/按压下沉）保留，绿只作为 c-owl 语义常量备用。
+     2026-10-21 第二轮：接进账号主题系统——字面量只作兜底，实际取 --brand/--brand-deep，
+     使 ken（天蓝定制）与默认账号（品牌橙）的 CTA 随账号主题切换。
+     2026-10-23 第九轮：兜底字面量由 #D14300/#A23000（偏暗红）改钉 theme-library 的
+     --ui-accent-strong #A05E00 / --primary-hover #905500，与实际生效值一致；
+     白字对比度 #A05E00 = 5.13:1（AA 通过），暗红不再以任何形式残留在色板里。 */
+  --dj-green: var(--ui-accent);
+  --dj-green-lip: var(--ui-accent-border);
+  --dj-blue: rgb(var(--c-macaw));
+  --dj-blue-lip: rgb(var(--c-whale));
+  --dj-red: rgb(var(--c-cardinal));
+  --dj-gold: rgb(var(--c-bee));
+  --dj-gold-text: rgb(var(--c-cowbird));
+  --dj-orange: rgb(var(--c-fox));
+  --dj-purple: rgb(var(--c-betta));
+  --dj-purple-light: rgb(var(--c-sabrewing));
+  --dj-selected-bg: rgb(var(--c-iguana));
+  --dj-selected-border: rgb(var(--c-blue-jay));
+  --dj-selected-text: rgb(var(--c-whale));
+
+  --dj-radius: 16px;
+  --dj-radius-sm: 12px;
+  --dj-radius-list: 14px;
+  --dj-lip: 4px;
+  --dj-lip-sm: 2px;
+  --dj-font: 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', system-ui, -apple-system, sans-serif;
+
+  /* ── 旧 token 收口（duo-shell / duo-cta / duo-brand / game-ui 消费） ── */
+  --duo-n-0: var(--dj-snow);
+  --duo-n-1: var(--dj-polar);
+  --duo-n-2: var(--dj-polar);
+  --duo-n-3: var(--dj-swan);
+  --duo-n-4: var(--dj-swan);
+  --duo-n-5: var(--dj-hare);
+  --duo-n-6: var(--dj-wolf);
+  --duo-n-7: var(--dj-eel);
+  --duo-n-8: var(--dj-text);
+  --duo-flame-100: var(--dj-selected-bg);
+  --duo-flame-200: var(--dj-selected-border);
+  --duo-flame-500: var(--dj-green);
+  --duo-flame-700: var(--dj-green-lip);
+  --duo-flame-800: var(--dj-selected-text);
+  --duo-flame-900: var(--dj-eel);
+  --duo-radius-card: var(--dj-radius);
+  --duo-font-ui: var(--dj-font);
+  --duo-font-display: var(--dj-font);
+  --duo-shell-rule: 2px;
+
+  --paper: var(--dj-snow);
+  --paper-raised: var(--dj-snow);
+  --paper-sunk: var(--dj-polar);
+  --ink: var(--dj-text);
+  --ink-strong: var(--dj-text);
+  --ink-soft: var(--dj-wolf);
+  --ink-faint: var(--dj-wolf);
+  --line: var(--dj-swan);
+  --line-strong: var(--dj-swan);
+  /* 主色只从账号主题令牌读取，避免组件层另起咖啡色 fallback，也避免 --brand 自引用循环。 */
+  --brand: var(--ui-accent);
+  --brand-deep: var(--ui-accent-border);
+  --clay: var(--dj-green);
+  --clay-ink: var(--dj-green-lip);
+  --clay-soft: var(--dj-selected-bg);
+  --amber: var(--dj-gold);
+  --amber-soft: rgb(var(--c-canary));
+  --amber-deep: var(--dj-gold-text);
+  --moss: var(--dj-green);
+  --primary: var(--dj-green);
+  --surface: var(--dj-snow);
+  --text: var(--dj-text);
+}
+
+/* --------------------------------------------------------------------------
+   1 · 基底
+   -------------------------------------------------------------------------- */
+html, body { background: var(--dj-snow); }
+body {
+  color: var(--dj-text);
+  font-family: var(--dj-font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell {
+  background: var(--dj-snow);
+  color: var(--dj-text);
+  font-family: var(--dj-font);
+}
+.app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4 {
+  color: var(--dj-text);
+  font-family: var(--dj-font);
+  letter-spacing: 0;
+}
+.app-shell :is(button, a, [role='button'], input, select, textarea):focus-visible {
+  outline: 3px solid var(--dj-blue);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2 · 壳：顶栏 / 状态条 / 侧栏 / 底栏
+   -------------------------------------------------------------------------- */
+.app-shell > .nav,
+.app-shell .app-topbar,
+.app-shell .learning-status-bar,
+.app-shell .tab-bar {
+  background: var(--dj-snow);
+  border-color: var(--dj-swan);
+  box-shadow: none;
+  font-family: var(--dj-font);
+}
+
+/* 品牌标：mascot 自带外轮廓 */
+.app-shell .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.app-shell .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.brand-mark.brand-mark.brand-mark.brand-mark.brand-mark,
+.login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark,
+.ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+/* 顶栏（Pad/桌面） */
+.app-shell .app-topbar { border-bottom: 2px solid var(--dj-swan); }
+.app-shell .app-topbar-greeting b { color: var(--dj-text); font-weight: 800; }
+.app-shell .app-topbar-greeting span { color: var(--dj-wolf); font-weight: 600; }
+.app-shell .app-topbar :is(.app-topbar-search, .app-topbar-notifications, .app-topbar-avatar) {
+  min-height: 44px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-snow);
+  color: var(--dj-eel);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+.app-shell .app-topbar-avatar { border-radius: 999px; overflow: hidden; }
+
+/* 状态条：Duolingo 顶栏数据条（无胶囊框，图标彩色） */
+.app-shell .learning-status-bar {
+  border-bottom: 2px solid var(--dj-swan);
+  background: var(--dj-snow);
+  gap: 16px;
+}
+.app-shell .learning-status-pill {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--dj-text);
+}
+.app-shell .learning-status-pill b { font-size: 18px; line-height: 1; }
+.app-shell .learning-status-streak b { color: var(--dj-orange); }
+.app-shell .learning-status-xp b { color: var(--dj-gold); }
+.app-shell .learning-status-pill strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dj-text);
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .learning-status-pill small { color: var(--dj-wolf); font-size: 12px; font-weight: 700; }
+.app-shell .learning-status-goal-copy b { color: var(--dj-text); font-weight: 800; }
+.app-shell .learning-status-goal-copy small { color: var(--dj-wolf); font-weight: 700; }
+/* 进度条：Duolingo 配方（全圆头 + 顶部 30% 白高光） */
+.app-shell .learning-status-track {
+  height: 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dj-swan);
+  position: relative;
+  overflow: hidden;
+}
+.app-shell .learning-status-track i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--dj-green);
+  position: relative;
+  box-shadow: none;
+  transition: width 400ms ease;
+}
+.app-shell .learning-status-track i::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 25%;
+  height: 30%;
+  width: calc(100% - 8px);
+  border-radius: 9999px;
+  background: #fff;
+  opacity: .2;
+}
+.app-shell .language-control { border: 0; background: transparent; padding: 0; gap: 2px; }
+.app-shell .language-control > svg { display: none; }
+.app-shell .language-control button {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--dj-wolf);
+  font-weight: 800;
+  font-size: 13px;
+}
+.app-shell .language-control button[aria-pressed='true'] {
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+}
+
+/* 手机底栏：Duolingo 移动 App 配方
+   2026-10-23 第九轮：未选中一律中性墨（--dj-wolf），选中项只有「一个强调色」——
+   强调色浅底 pill + 强调色深字/图标 + 2px 底部 lip（取代四周硬描边，
+   同时消除选中/未选中的盒尺寸跳变）。图标色全部走 currentColor，
+   图标盒统一 24px、描边 2.25，触控高度 52px（≥44px）。 */
+.app-shell .tab-bar {
+  border-top: 2px solid var(--dj-swan);
+  background: var(--dj-snow);
+  height: auto;
+  min-height: 64px;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.app-shell .tab-bar button {
+  position: relative;
+  min-height: 52px;
+  gap: 3px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--dj-wolf);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: .01em;
+  box-shadow: none;
+}
+.app-shell .tab-bar button:hover { color: var(--dj-eel); }
+.app-shell .tab-bar button.active {
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+  box-shadow: 0 2px 0 var(--dj-selected-border);
+}
+.app-shell .tab-bar button.active svg { color: inherit; }
+
+/* 桌面左轨（≥1280px 文字侧栏 / 768–1279px 图标 rail 共用同一套配色口径）
+   2026-10-23 第九轮：中性墨图标 + 单一强调色选中 pill；
+   去掉 game-ui 的 inset 3px 指示条与本层原有的四周 2px 硬描边。 */
+.app-shell > .nav {
+  border-right: 2px solid var(--dj-swan);
+  background: var(--dj-snow);
+}
+.app-shell .nav-links button {
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--dj-wolf);
+  font-weight: 800;
+  box-shadow: none;
+}
+.app-shell .nav-links button:hover { background: var(--dj-polar); color: var(--dj-eel); }
+.app-shell .nav-links button.active {
+  border: 0;
+  border-radius: 14px;
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+  box-shadow: 0 2px 0 var(--dj-selected-border);
+}
+.app-shell .nav-links button.active svg { color: inherit; }
+/* 次级入口（海报历史）与顶栏齿轮：同为中性墨，不与选中项抢强调色 */
+.app-shell .nav-secondary {
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--dj-wolf);
+  font-weight: 800;
+  box-shadow: none;
+}
+.app-shell .nav-secondary:hover { background: var(--dj-polar); color: var(--dj-eel); }
+.app-shell .text-button { color: var(--dj-blue-lip); font-weight: 800; }
+.app-shell .nav-settings { color: var(--dj-wolf); }
+.app-shell .nav-settings:hover { background: var(--dj-polar); color: var(--dj-eel); }
+
+/* 主内容 */
+.app-shell .page {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 20px 16px 96px;
+}
+@media (min-width: 768px) { .app-shell .page { padding: 24px 24px 96px; } }
+@media (min-width: 1280px) { .app-shell .page { padding: 28px 32px 96px; } }
+
+/* --------------------------------------------------------------------------
+   3 · 页头（Duolingo pageTitle-small：25–32px/700）
+   -------------------------------------------------------------------------- */
+.app-shell .page-title,
+.app-shell .sk-current-hero,
+.app-shell .practice-hero.page-title,
+.app-shell .cal-hero.page-title,
+.app-shell .vd-hero,
+.app-shell .shp-head,
+.app-shell .friends-page-head {
+  max-width: none;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+}
+.app-shell .page-title { display: flex; flex-direction: column; gap: 2px; }
+.app-shell .page-title > p {
+  margin: 0;
+  color: var(--dj-green-lip);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: none;
+}
+.app-shell .page-title h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--dj-text);
+}
+.app-shell .page-title > span,
+.app-shell .page-title .cal-hero-sub,
+.app-shell .practice-hero .practice-hero-sub,
+.app-shell .sk-current-copy small,
+.app-shell .shp-head p {
+  color: var(--dj-wolf);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.app-shell .back,
+.app-shell .vd-back {
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 0 10px 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dj-blue-lip);
+  font-weight: 800;
+  border-radius: 10px;
+}
+.app-shell .back:hover { background: var(--dj-polar); }
+
+/* 页头装饰插画：只保留信息（避免条框+空白） */
+.app-shell .practice-hero-art,
+.app-shell .sk-current-hero .sk-hero-companion,
+.app-shell .sk-current-hero .sk-hero-art,
+.app-shell .sk-current-hero .sk-hero-bubble,
+.app-shell .cal-hero-cloud,
+.app-shell .vd-hero-art { display: none; }
+
+/* 练习页头：白卡 + 2px 边 */
+.app-shell .view-practice .practice-hero.page-title {
+  padding: 16px 18px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  margin-bottom: 16px;
+}
+.app-shell .practice-hero h1 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 2.2vw, 26px);
+  font-weight: 800;
+  color: var(--dj-text);
+}
+/* 日历页头 */
+.app-shell .view-calendar .cal-hero.page-title {
+  padding: 16px 18px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  margin-bottom: 16px;
+}
+.app-shell .cal-hero h1 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 2.2vw, 26px);
+  font-weight: 800;
+  color: var(--dj-text);
+}
+.app-shell .cal-hero .cal-hero-glow { color: var(--dj-green); }
+
+/* --------------------------------------------------------------------------
+   4 · 卡片 / 按钮 / 输入（Duolingo Card & Button 配方）
+   -------------------------------------------------------------------------- */
+.app-shell .page :is(.sd-panel, .home-entry, .home-squad, .p13-story-entry, .chest-entry,
+  .expedition-card, .medal-wall, .friends-list, .friends-together, .vd-video-card,
+  .vd-stats-card, .teacher-video-card, .shp-equipped-card, .shp-points-card,
+  .shp-gift-card, .practice-action-card, .reward-entry-card) {
+  background: var(--dj-snow);
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+}
+.app-shell .page :is(.sd-panel, .home-squad, .friends-list, .friends-together) { padding: 18px; }
+@media (max-width: 767px) { .app-shell .page :is(.sd-panel, .home-squad) { padding: 16px; } }
+
+/* 小节标题（kicker）· 全站唯一契约
+   2026-10-23 第九轮：小标题此前有四种形态并存——styles.css 的 per-page 彩色胶囊、
+   home.css 的橙/紫/绿逐项图标、growth.css 的金色胶囊（#b8860b）、本层的 15px/800。
+   现统一为「中性墨 + 单一档位」：13px / 700 / .02em / 图标 16px / gap 6px / 下距 10px，
+   不做大写转换、不做胶囊、不做分页配色。higher-specificity 的越界规则由
+   secondary-layout.css §小标题契约 收口（该层最后加载）。 */
+.app-shell .section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dj-wolf);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.35;
+  text-transform: none;
+}
+/* 图标继承 kicker 文字色（currentColor），不再逐项换色 */
+.app-shell .section-kicker svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: inherit;
+  stroke-width: 2;
+}
+.app-shell .section-kicker .text-button { margin-left: auto; }
+.app-shell .text-button { color: var(--dj-blue-lip); font-weight: 800; min-height: 40px; padding-inline: 4px; }
+.app-shell .quiet-link, .app-shell .ghost-link { color: var(--dj-blue-lip); }
+
+/* 主按钮：绿面 + tree-frog lip + 白字 15/800（Duolingo 配方） */
+.app-shell :is(.primary, .sd-btn-primary, .shp-buy, .shp-equip, .shp-gift-buy, .practice-start) {
+  border: 0;
+  border-radius: var(--dj-radius);
+  background: var(--dj-green);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .4px;
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+  transition: transform 0ms, box-shadow 0ms, filter .2s;
+}
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .friends-page, .view-characters, .view-poster, .view-collection, .view-daily-knowledge
+) :is(.primary, .sd-btn-primary) {
+  border: 0;
+  border-radius: var(--dj-radius);
+  background: var(--dj-green);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+}
+.app-shell :is(.primary, .sd-btn-primary, .shp-buy, .shp-equip, .shp-gift-buy, .practice-start):hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: none;
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+}
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .friends-page, .view-characters, .view-poster, .view-collection, .view-daily-knowledge
+) :is(.primary, .sd-btn-primary):hover:not(:disabled) {
+  background: var(--dj-green);
+  filter: brightness(1.1);
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+}
+.app-shell :is(.primary, .sd-btn-primary, .shp-buy, .shp-equip, .shp-gift-buy, .practice-start):active:not(:disabled) {
+  transform: translateY(var(--dj-lip));
+  box-shadow: 0 0 0 var(--dj-green-lip);
+  filter: none;
+}
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .friends-page, .view-characters, .view-poster, .view-collection, .view-daily-knowledge
+) :is(.primary, .sd-btn-primary):active:not(:disabled) {
+  transform: translateY(var(--dj-lip));
+  box-shadow: 0 0 0 var(--dj-green-lip);
+}
+.app-shell :is(.primary, .sd-btn-primary, .shp-buy, .shp-equip, .shp-gift-buy, .practice-start):disabled {
+  background: var(--dj-swan);
+  color: var(--dj-hare);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+/* 次按钮：白面 + swan 边 + 蓝色字（Duolingo outline） */
+.app-shell :is(.quiet, .sd-btn, .sd-btn-quiet, .finish) {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  color: var(--dj-blue-lip);
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 2px 0 var(--dj-swan);
+  transition: transform 0ms, box-shadow 0ms, background .12s;
+}
+.app-shell .page:is(
+  .view-home, .view-practice, .view-growth, .view-stats, .view-craft,
+  .view-shop, .view-skills, .view-skill-tree, .view-video, .view-calendar,
+  .friends-page, .view-characters, .view-poster, .view-collection, .view-daily-knowledge
+) :is(.quiet, .sd-btn, .sd-btn-quiet) {
+  background: var(--dj-snow);
+  color: var(--dj-blue-lip);
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  font-weight: 800;
+}
+.app-shell :is(.quiet, .sd-btn, .sd-btn-quiet, .finish):hover:not(:disabled) {
+  background: var(--dj-polar);
+  transform: none;
+}
+.app-shell :is(.quiet, .sd-btn, .sd-btn-quiet, .finish):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* 输入：Duolingo 文本输入 */
+.app-shell :is(input, select, textarea) {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-snow);
+  color: var(--dj-text);
+  font-family: var(--dj-font);
+  font-size: 16px;
+  font-weight: 600;
+}
+.app-shell :is(input, select, textarea):focus {
+  border-color: var(--dj-selected-border);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--dj-selected-bg);
+}
+
+/* 提示卡 / 引导条：白底细边，不用彩色侧条 */
+.app-shell :is(.notice, .inline-error, .guide-line, .sd-guide) {
+  border-radius: var(--dj-radius);
+  border: 2px solid var(--dj-swan);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+.app-shell .inline-error,
+.app-shell .sd-login-error {
+  border-color: rgb(var(--c-pig));
+  background: rgb(var(--c-walking-fish));
+  color: rgb(var(--c-cardinal));
+}
+
+/* --------------------------------------------------------------------------
+   5 · 首页
+   -------------------------------------------------------------------------- */
+.view-home .home-mobile-greeting { margin: 2px 0 12px; }
+.view-home .home-mobile-greeting b { color: var(--dj-text); font-size: clamp(20px, 5.6vw, 26px); font-weight: 800; }
+
+/* Hero：白卡 + 插画场景，限高避免"一整屏只有图" */
+.view-home .sd-hero.home-practice-card {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(280px, 36vh, 340px);
+  min-height: 280px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+  background: var(--dj-polar);
+}
+.view-home .sd-hero.home-practice-card::before {
+  display: block;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 38%, rgba(255,255,255,.4) 62%, rgba(255,255,255,0) 80%);
+}
+.view-home .sd-hero .sd-hero-scene { border-radius: calc(var(--dj-radius) - 2px); overflow: hidden; }
+.view-home .home-practice-card .sd-hero-copy {
+  position: relative;
+  z-index: 3;
+  max-width: 54%;
+  padding: 24px;
+  gap: 10px;
+  justify-content: center;
+}
+.view-home .home-practice-card .hero-actions { position: static; inset: auto; margin: 4px 0 0; }
+.view-home .sd-hero-date b { font-size: 13px; font-weight: 800; color: var(--dj-green-lip); }
+.view-home .sd-hero-date span { font-size: 12px; color: var(--dj-wolf); font-weight: 700; }
+.view-home .sd-hero-motto {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  color: var(--dj-text);
+  line-height: 1.25;
+}
+.view-home .home-hero-sub { color: var(--dj-wolf); font-size: 15px; font-weight: 600; }
+.view-home .home-practice-card .hero-actions .primary {
+  background: var(--dj-green);
+  border-radius: var(--dj-radius);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  font-weight: 800;
+  min-height: 50px;
+  color: #fff;
+}
+.view-home .home-practice-card .hero-actions .primary:hover {
+  transform: none;
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  filter: brightness(1.06);
+}
+.view-home .home-practice-card .hero-actions .primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--dj-green-lip);
+}
+.view-home .home-poster-shortcut { color: var(--dj-blue-lip); }
+
+/* 栅格（结构修正沿用上一轮） */
+.view-home .home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.view-home .home-layout > * { min-width: 0; }
+.view-home .home-practice-summary { display: contents; }
+
+@media (max-width: 767px) {
+  .view-home .home-layout { display: flex; flex-direction: column; gap: 12px; }
+  .view-home .home-layout > .home-practice-summary { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .view-home .home-layout > .home-area-hero { order: 1; }
+  .view-home .home-layout > .home-area-piece { order: 2; }
+  .view-home .home-layout > .home-area-goal { order: 3; }
+  .view-home .home-layout > .home-area-streak { order: 4; }
+  .view-home .home-layout > .home-area-week { order: 5; }
+  .view-home .home-layout > .home-area-server-stats { order: 6; }
+  .view-home .home-layout > .home-area-steps { order: 7; }
+  .view-home .home-layout > .home-area-assign { order: 8; }
+  .view-home .home-layout > .home-area-rewards { order: 9; }
+  .view-home .home-layout > .home-area-chest { order: 10; }
+  .view-home .home-layout > .home-area-entries { order: 11; }
+  .view-home .home-layout > .home-area-squad { order: 12; }
+  .view-home .home-layout > .home-area-story { order: 13; }
+  .view-home .home-layout > .home-area-dialogue { order: 14; }
+  .view-home .home-layout > .home-area-daily-card { order: 15; }
+  /* 欢迎横幅提到 Hero 之后（与 hero 同档 order:1，DOM 序 hero 在前故先渲染）；
+     旧值 order:16 把它压到页尾，与「Hero 之后、其他区块之前」的产品口径相悖。 */
+  .view-home .home-layout > .home-area-welcome { order: 1; }
+  .view-home .home-layout > .home-area-show { order: 16; }
+  .view-home .home-area-hero .sd-hero.home-practice-card {
+    width: 100%;
+    height: clamp(280px, 82vw, 340px);
+    min-height: 280px;
+  }
+  .view-home .home-practice-card .sd-hero-copy { max-width: 100%; padding: 20px; justify-content: flex-start; }
+  .view-home .home-practice-card .hero-actions { width: min(64%, 240px); margin: 2px 0 0; }
+  .view-home .home-practice-summary .home-piece .section-kicker { position: relative; }
+  .view-home .home-practice-summary .home-piece-change {
+    position: static;
+    inset: auto;
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 4px;
+  }
+  .view-home .home-goal .home-goal-ring { flex-direction: row; align-items: center; gap: 14px; }
+  .view-home .home-goal .home-goal-ring > svg { width: 64px; height: 64px; flex: none; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 16px;
+  }
+  .view-home .home-layout > * { grid-row: auto; grid-column: auto; }
+  .view-home .home-layout > .home-area-hero { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+  /* 2026-10-22 第 6 轮 pad 补齐：欢迎回来固定在 hero 之后（之前 auto-placement 掉到 ~2000px 深）；
+     冒险章节与奖励探险同排等宽（之前 story 全宽掉到页尾、rewards 半宽在别的行）。 */
+  .view-home .home-layout > .home-area-welcome { grid-column: 1 / -1; grid-row: 2; }
+  .view-home .home-layout .home-area-piece { grid-column: 1; grid-row: 3; }
+  .view-home .home-layout .home-area-goal { grid-column: 2; grid-row: 3; }
+  .view-home .home-layout > .home-area-week { grid-column: 1 / -1; grid-row: 4; }
+  .view-home .home-layout > .home-area-story { grid-column: 1; grid-row: 5; align-self: stretch; }
+  .view-home .home-layout > .home-area-rewards { grid-column: 2; grid-row: 5; align-self: stretch; }
+  .view-home .home-layout > .home-area-chest { grid-column: 1; grid-row: 6; }
+  .view-home .home-layout > .home-area-streak { grid-column: 1 / -1; grid-row: 7; }
+  .view-home .home-layout > .home-area-server-stats { grid-column: 1 / -1; grid-row: 8; }
+  .view-home .home-layout > .home-area-steps { grid-column: 1 / -1; grid-row: 9; }
+  .view-home .home-layout > .home-area-assign { grid-column: 1 / -1; grid-row: 10; }
+  .view-home .home-layout > .home-area-entries,
+  .view-home .home-layout > .home-area-squad,
+  .view-home .home-layout > .home-area-dialogue,
+  .view-home .home-layout > .home-area-daily-card { grid-column: 1 / -1; }
+  /* story 已由上方显式放进 row5 col1（与 rewards 并排），不能再落回 1/-1 通栏。 */
+  .view-home .home-layout > .home-area-hero .sd-hero.home-practice-card { width: 100%; }
+}
+@media (min-width: 1280px) {
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 16px;
+  }
+  .view-home .home-layout > * { grid-row: auto; grid-column: auto; }
+  .view-home .home-layout > .home-area-hero { grid-column: 1 / 9; grid-row: 1; width: 100%; }
+  .view-home .home-layout > .home-area-hero .sd-hero.home-practice-card { width: 100%; }
+  /* 右栏：曲目 / 目标 / 连续 三卡独立竖排，不再受左列行高拉伸 */
+  .view-home .home-layout > .home-practice-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-column: 9 / 13;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .view-home .home-layout > .home-area-week { grid-column: 1 / 9; grid-row: 2; }
+  .view-home .home-layout > .home-area-server-stats { grid-column: 1 / 13; grid-row: 3; }
+  .view-home .home-layout > .home-area-steps { grid-column: 1 / 9; grid-row: 4; }
+  .view-home .home-layout > .home-area-assign { grid-column: 1 / 9; }
+  .view-home .home-layout > .home-area-chest { grid-column: 9 / 13; grid-row: 3; }
+  .view-home .home-layout > .home-area-rewards { grid-column: 1 / 7; }
+  .view-home .home-layout > .home-area-entries { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .view-home .home-layout > .home-area-entries > * { min-width: 0; }
+  .view-home .home-layout > .home-area-squad,
+  .view-home .home-layout > .home-area-story,
+  .view-home .home-layout > .home-area-dialogue,
+  .view-home .home-layout > .home-area-daily-card { grid-column: 1 / 13; }
+  .view-home .home-layout .home-area-hero,
+  .view-home .home-layout .home-area-week,
+  .view-home .home-layout .home-area-piece,
+  .view-home .home-layout .home-area-goal { align-self: start; }
+}
+
+/* 首页卡片内容紧凑化 */
+.view-home .p13-streak-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.view-home .p13-streak-grid p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-polar);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.view-home .p13-streak-grid small { color: var(--dj-wolf); font-size: 12px; font-weight: 700; }
+.view-home .p13-streak-grid b { color: var(--dj-text); font-size: 17px; font-weight: 800; }
+.view-home .p13-streak-grid p:first-child b { color: var(--dj-orange); }
+.view-home .p13-shield-note { margin: 10px 0 0; color: var(--dj-wolf); font-size: 12px; font-weight: 600; }
+.view-home .p13-shield-note svg { color: var(--dj-blue); }
+
+.view-home .home-area-week .checkin-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.view-home .home-area-week .checkin-days b { display: block; color: var(--dj-wolf); font-size: 12px; font-weight: 700; }
+.view-home .home-area-week .checkin-dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 6px auto 0;
+  border-radius: 999px;
+  border: 2px solid var(--dj-swan);
+  background: var(--dj-snow);
+}
+.view-home .home-area-week .checkin-days > div.checked .checkin-dot {
+  background: var(--dj-green);
+  border-color: var(--dj-green-lip);
+  color: #fff;
+}
+.view-home .home-week-note { color: var(--dj-wolf); font-size: 12px; }
+.view-home .home-week-continue {
+  margin-top: 12px;
+  border: 2px solid var(--dj-selected-border);
+  border-radius: var(--dj-radius);
+  background: var(--dj-selected-bg);
+  box-shadow: none;
+}
+.view-home .home-week-continue-copy b { color: var(--dj-selected-text); font-size: 14px; font-weight: 800; }
+.view-home .home-week-continue-copy small,
+.view-home .home-week-continue-progress { color: var(--dj-wolf); font-size: 12px; }
+.view-home .home-week-continue-bar { height: 8px; border-radius: 999px; background: #cbe9f7; overflow: hidden; margin-top: 3px; }
+.view-home .home-week-continue-bar i { display: block; height: 100%; border-radius: 999px; background: var(--dj-blue); }
+
+.view-home .home-entry {
+  padding: 12px 14px;
+  gap: 12px;
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+.view-home .home-entry:hover { background: var(--dj-polar); }
+.view-home .home-entry-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--dj-polar); }
+.view-home .home-entry-text b { color: var(--dj-text); font-size: 15px; font-weight: 800; }
+.view-home .home-entry-text small { color: var(--dj-wolf); font-size: 12px; font-weight: 600; }
+.view-home .home-entry > svg:last-child { color: var(--dj-hare); }
+
+/* 今日目标环：绿色（Duolingo 主色） */
+.view-home { --p-ring-green-a: #7BE03A; --p-ring-green-b: #58CC02; }
+
+/* --------------------------------------------------------------------------
+   6 · 技能 / 奖励 / 商店 / 日历 / 视频 / 好友 / 设置
+   -------------------------------------------------------------------------- */
+/* 技能页：白卡，职业选择三选一（选中 iguana） */
+.app-shell .sk-current-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "copy copy" "class song";
+  gap: 14px 18px;
+  padding: 20px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+}
+.app-shell .sk-current-copy { grid-area: copy; }
+.app-shell .sk-hero-class { grid-area: class; margin: 0; }
+.app-shell .sk-hero-song { grid-area: song; margin: 0; padding: 14px 16px; border: 2px solid var(--dj-swan); border-radius: var(--dj-radius); background: var(--dj-snow); }
+.app-shell .sk-current-copy h1 { color: var(--dj-text); }
+.app-shell .sk-current-copy h1 span { color: var(--dj-green); }
+.app-shell .sk-hero-class h2 { display: none; }
+.app-shell .sk-hero-class .class-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.app-shell .sk-hero-class .class-card {
+  min-width: 0;
+  padding: 12px 10px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+.app-shell .sk-hero-class .class-card:hover { background: var(--dj-polar); }
+.app-shell .sk-hero-class .class-card.selected {
+  border-color: var(--dj-selected-border);
+  background: var(--dj-selected-bg);
+  box-shadow: 0 2px 0 var(--dj-selected-border);
+  color: var(--dj-selected-text);
+}
+.app-shell .sk-hero-class .class-card.selected b { color: var(--dj-selected-text); }
+.app-shell .sk-hero-class .class-card b { font-size: 15px; }
+.app-shell .sk-hero-class .class-tagline { font-size: 11px; color: var(--dj-wolf); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.app-shell .sk-hero-class .class-ratio-track { background: var(--dj-swan); }
+.app-shell .sk-hero-class .class-ratio-track i { background: var(--dj-blue); }
+.app-shell .sk-hero-class .class-ratio-track.sing i { background: var(--dj-purple-light); }
+.app-shell .sk-hero-song p { color: var(--dj-wolf); }
+.app-shell .sk-hero-song b { color: var(--dj-text); }
+@media (max-width: 900px) {
+  .app-shell .sk-current-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "class" "song"; }
+}
+
+/* 奖励页 */
+.app-shell .avatar-stage-panel,
+.app-shell .medal-wall,
+.app-shell .sd-power-panel,
+.app-shell .expedition-card,
+.app-shell .egg-dex,
+.app-shell .daily-chest-panel {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+/* 卡片标题 · 全站唯一契约：17px / 800 / --dj-text
+   2026-10-23 第九轮：此前 .sd-section-title 在本层是 18px、在 growth.css 是 16px、
+   .set-card-titles h2 是 17px/700，同类标题三档并存。统一到 17px/800，
+   与 13px/700 的 kicker 形成清晰的两级字阶。 */
+.app-shell :is(.sd-section-title, .shp-card-title, .vd-card-title),
+.app-shell .view-settings .set-card-titles h2 {
+  margin: 0;
+  color: var(--dj-text);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.app-shell .sd-section-title { margin: 0 0 12px; }
+.app-shell .medal-wall-item { border-radius: var(--dj-radius-sm); }
+/* 锁定奖章不再整卡 grayscale + opacity .6：两层叠加会把「未获得」文字压到约 2.3:1。
+   锁定感由灰底、锁标和 growth.css 的灰化奖章图承担，文字保持 AA。 */
+.app-shell .practice-action-card {
+  border: 2px solid var(--dj-swan) !important;
+  border-radius: var(--dj-radius) !important;
+  box-shadow: 0 2px 0 var(--dj-swan) !important;
+  min-height: 84px;
+  background: var(--dj-snow);
+}
+.app-shell .practice-action-card:hover { transform: none; background: var(--dj-polar); }
+.app-shell .practice-action-card > svg { border-radius: 12px; }
+.app-shell .practice-action-card .gw-entry-text > b { color: var(--dj-text); }
+.app-shell .practice-action-card .gw-entry-text > span {
+  display: block; overflow: visible; -webkit-line-clamp: unset;
+  color: var(--dj-wolf); font-size: 12px; line-height: 1.5;
+}
+.app-shell .view-growth .practice-action-card:nth-child(1) > svg { background: var(--dj-purple); }
+.app-shell .view-growth .practice-action-card:nth-child(2) > svg { background: var(--dj-blue); }
+.app-shell .view-growth .practice-action-card:nth-child(3) > svg { background: var(--dj-orange); }
+.app-shell .view-growth .p13-story-cta {
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-green);
+  box-shadow: 0 2px 0 var(--dj-green-lip);
+  font-weight: 800;
+  min-height: 40px;
+  padding: 0 14px;
+}
+.app-shell .view-growth .p13-story-entry { border: 2px solid var(--dj-swan); background: var(--dj-snow); }
+.app-shell .view-growth .reward-entry-grid > * { border-radius: var(--dj-radius); }
+
+/* 商店 */
+.app-shell .shp-head h1 { margin: 0 0 2px; font-size: clamp(24px, 2.2vw, 28px); font-weight: 800; }
+.app-shell .shp-hero { border: 0; background: none; box-shadow: none; gap: 14px; }
+.app-shell .shp-stage-card {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+  background: var(--dj-snow);
+}
+.app-shell .shp-equipped-card,
+.app-shell .shp-points-card,
+.app-shell .shp-gift-card {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+  background: var(--dj-snow);
+}
+.app-shell .shp-tabs { border-bottom: 2px solid var(--dj-swan); }
+.app-shell .shp-tabs .shp-tab {
+  border: 2px solid var(--dj-swan);
+  border-radius: 12px;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--dj-wolf);
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+.app-shell .shp-tab.is-active {
+  background: var(--dj-selected-bg);
+  background-image: none;
+  border-color: var(--dj-selected-border);
+  color: var(--dj-selected-text);
+  box-shadow: 0 2px 0 var(--dj-selected-border);
+}
+.app-shell .shp-grid > * {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+
+/* 日历 */
+.app-shell .cal-layout > * {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+.app-shell .cal-day { border-radius: 10px; }
+.app-shell .cal-day.today,
+.app-shell .cal-day[aria-current='date'] {
+  border: 2px solid var(--dj-selected-border);
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+}
+
+/* 视频 */
+.app-shell .vd-hero {
+  padding: 18px 20px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+}
+.app-shell .vd-hero h1 { font-size: clamp(22px, 2.2vw, 26px); font-weight: 800; margin: 0 0 6px; color: var(--dj-text); }
+.app-shell .view-video .vd-hero .vd-hero-sub,
+.app-shell .view-video .vd-hero-sub.sd-video-pick-sub {
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+  overflow: visible;
+  max-height: none;
+  margin: 0;
+  color: var(--dj-wolf);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell .view-video .vd-hero .tiny-tag { color: var(--dj-green-lip); font-weight: 800; letter-spacing: .04em; }
+.app-shell .view-video .vd-upload.sd-video-pick,
+.app-shell .view-video .vd-tips,
+.app-shell .view-video .vd-flow,
+.app-shell .view-video .vd-demo.sd-panel,
+.app-shell .view-video .vd-history.sd-panel,
+.app-shell .view-video .vd-references.sd-panel,
+.app-shell .view-video .vd-hrow,
+.app-shell .view-video .vd-video-card,
+.app-shell .view-video .vd-stats-card,
+.app-shell .view-video .vd-k3.sd-video-k3,
+.app-shell .view-video .vd-verdicts.sd-video-list,
+.app-shell .view-video .vd-score {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+.app-shell .view-video .vd-drop.sd-video-drop {
+  border: 2px dashed var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-polar);
+}
+.app-shell .view-video .vd-drop-cta {
+  border-radius: var(--dj-radius);
+  background: var(--dj-green);
+  background-image: none;
+  border: 0;
+  color: #fff;
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  font-weight: 800;
+  min-height: 50px;
+}
+.app-shell .view-video .vd-back { border: 0; background: transparent; box-shadow: none; color: var(--dj-blue-lip); }
+.app-shell .vd-actions .primary.vd-cta-orange { background: var(--dj-green); background-image: none; box-shadow: 0 4px 0 var(--dj-green-lip); }
+
+/* 好友：保留 Duolingo 卡头，但恢复上一轮要求的「伙伴场景背景 + 主题立绘」的紧凑版 */
+.app-shell .friends-page-head {
+  padding: 18px 20px;
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background:
+    linear-gradient(100deg, #fff 42%, rgba(255, 255, 255, .72) 66%, rgba(255, 255, 255, .28) 100%),
+    var(--friends-hero-bg, none) right center / auto 128% no-repeat,
+    var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+.app-shell .friends-page-head h1 { margin: 0 0 4px; font-size: clamp(22px, 2.2vw, 26px); font-weight: 800; }
+.app-shell .friends-hero-art { display: flex; align-items: flex-end; }
+.app-shell .friends-hero-art img { height: 92px; width: auto; object-fit: contain; }
+.app-shell .friends-hero-art .friends-hero-buddy { height: 78px; margin-left: -10px; }
+.app-shell .friends-hero-art .friends-hero-note { display: none; }
+.app-shell .friends-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--dj-selected-bg);
+  border: 2px solid var(--dj-selected-border);
+  color: var(--dj-selected-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.app-shell .friend-step-dot { border: 2px solid var(--dj-swan); }
+.app-shell .friend-step-dot.done { background: var(--dj-green); border-color: var(--dj-green-lip); }
+
+/* 设置 */
+.app-shell .view-settings :is(.sd-panel, section) { border-radius: var(--dj-radius); }
+.app-shell .theme-swatch.active,
+.app-shell .theme-swatch[aria-pressed='true'] { outline: 3px solid var(--dj-selected-border); outline-offset: 2px; }
+
+/* 海报工作区按钮 */
+.app-shell .pbw-btn {
+  border-radius: var(--dj-radius-sm);
+  font-weight: 800;
+  border: 2px solid var(--dj-swan);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  background: var(--dj-snow);
+  color: var(--dj-blue-lip);
+}
+.app-shell .pbw-btn-visual:not(:disabled),
+.app-shell .pbw-btn.is-primary:not(:disabled),
+.app-shell .pbw-btn-primary:not(:disabled) {
+  background: var(--dj-green);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+}
+.app-shell .pbw-btn:disabled { background: var(--dj-swan); color: var(--dj-hare); box-shadow: 0 2px 0 var(--dj-swan); }
+
+/* 登录 / 引导：白页 + 白卡 + 绿主按钮（Duolingo 登录页配方） */
+.view-login.login-page,
+.view-migration.login-page {
+  background: var(--dj-polar);
+  background-image: none;
+}
+.view-login .login-card,
+.view-migration .login-card {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+  background: var(--dj-snow);
+}
+.view-login .login-hero-title,
+.view-migration .login-hero-title { color: var(--dj-text); }
+.view-login .login-hero-accent { color: var(--dj-green); }
+.view-login .login-hero-mark { background: rgb(var(--c-canary)); color: var(--dj-gold-text); }
+.view-login .login-tabs,
+.view-migration .login-tabs {
+  background: var(--dj-polar);
+  border-radius: var(--dj-radius-sm);
+  border: 2px solid var(--dj-swan);
+}
+.view-login .login-tab,
+.view-migration .login-tab { color: var(--dj-wolf); font-weight: 800; }
+.view-login .login-tab.active,
+.view-migration .login-tab.active {
+  background: var(--dj-snow);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--dj-swan);
+  color: var(--dj-text);
+}
+.view-login .login-input,
+.view-migration .login-input {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-snow);
+}
+.view-login .login-submit {
+  border-radius: var(--dj-radius);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  background: var(--dj-green);
+  color: #fff;
+}
+.view-login .login-submit:hover:not(:disabled) { filter: brightness(1.06); }
+.view-login .login-submit:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--dj-green-lip);
+}
+.view-login .login-outline,
+.view-migration .login-outline {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  color: var(--dj-blue-lip);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  font-weight: 800;
+}
+.view-login .login-role,
+.view-migration .login-role {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+.view-login .login-role:hover { background: var(--dj-polar); }
+
+/* --------------------------------------------------------------------------
+   7 · 横屏（矮视口）：页头标题条、首页 hero 横条
+   -------------------------------------------------------------------------- */
+@media screen and (max-height: 500px) {
+  :root { --duo-shell-nav-h: 52px; --duo-shell-statusbar-h: 44px; }
+  .app-shell .learning-status-bar { height: 44px; padding-block: 2px; }
+  .app-shell .learning-status-goal-copy { display: none; }
+  .app-shell .learning-status-pill { min-height: 32px; }
+  .app-shell .page { padding-top: 10px; padding-bottom: 76px; }
+  /* 矮视口底栏：压缩高度但保留 safe-area（原 padding-block:2px 会把底部安全区一起吃掉） */
+  .app-shell .tab-bar { min-height: 56px; padding-block: 2px calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell .tab-bar button { min-height: 48px; font-size: 10px; border-radius: 12px; }
+
+  .app-shell :is(.page-title, .practice-hero.page-title, .cal-hero.page-title,
+    .sk-current-hero, .vd-hero, .friends-page-head) {
+    margin-bottom: 10px;
+    padding: 8px 14px;
+    min-height: 0;
+    border-radius: 14px;
+  }
+  .app-shell .view-practice .practice-hero.page-title,
+  .app-shell .view-calendar .cal-hero.page-title,
+  .app-shell .vd-hero,
+  .app-shell .friends-page-head { background: transparent; border: 0; padding: 0 2px; box-shadow: none; }
+  .app-shell .page-title h1,
+  .app-shell .practice-hero h1,
+  .app-shell .cal-hero h1,
+  .app-shell .sk-current-copy h1,
+  .app-shell .vd-hero h1,
+  .app-shell .friends-page-head h1 { font-size: 20px; margin: 0; line-height: 1.2; }
+  .app-shell :is(.page-title > span, .practice-hero .practice-hero-sub,
+    .cal-hero .cal-hero-sub, .sk-current-copy small, .vd-hero-sub,
+    .friends-hero-sub) { display: none; }
+  .app-shell .page-title > p,
+  .app-shell .sk-current-copy > p { display: none; }
+
+  .view-home .sd-hero.home-practice-card,
+  .view-home .home-area-hero {
+    width: 100%;
+    height: 96px;
+    min-height: 96px;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+  .view-home .sd-hero .sd-hero-scene { display: none; }
+  .view-home .sd-hero.home-practice-card::before { display: none; }
+  .view-home .home-practice-card .sd-hero-copy {
+    position: relative;
+    z-index: 2;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    height: 100%;
+    padding: 12px 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .view-home .sd-hero-copy .sd-hero-date { display: none; }
+  .view-home .home-practice-card .sd-hero-copy .sd-hero-motto {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    font-size: 20px;
+    line-height: 1.25;
+    margin: 0;
+    color: var(--dj-text);
+    text-shadow: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .view-home .sd-hero-motto br { display: none; }
+  .view-home .home-practice-card .home-hero-sub { display: none; }
+  .view-home .home-practice-card .hero-actions { position: static; width: auto; margin: 0; flex-direction: row; flex: 0 0 auto; }
+  .view-home .home-practice-card .hero-actions .primary { min-height: 44px; padding-inline: 18px; font-size: 14px; }
+  .view-home .home-practice-card .home-poster-shortcut { display: none; }
+
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 10px;
+  }
+  .view-home .home-layout > * { grid-row: auto; grid-column: auto; }
+  .view-home .home-layout > .home-area-hero { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+  .view-home .home-layout .home-area-piece { grid-column: 1; grid-row: 2; }
+  .view-home .home-layout .home-area-goal { grid-column: 2; grid-row: 2; }
+  .view-home .home-layout > .home-area-streak { grid-column: 1 / -1; grid-row: 3; }
+  .view-home .home-layout > .home-area-week { grid-column: 1 / -1; grid-row: 4; }
+  .view-home .home-layout > .home-area-rewards { grid-column: 1; grid-row: 5; }
+  .view-home .home-layout > .home-area-chest { grid-column: 2; grid-row: 5; }
+  .view-home .home-layout > .home-area-server-stats { grid-column: 1 / -1; grid-row: 6; }
+  .view-home .home-layout > .home-area-steps { grid-column: 1 / -1; grid-row: 7; }
+  .view-home .home-layout > .home-area-entries { grid-column: 1 / -1; grid-row: 8; }
+  .view-home .home-layout > .home-area-squad { grid-column: 1 / -1; grid-row: 9; }
+  .view-home .home-layout > .home-area-story { grid-column: 1 / -1; grid-row: 10; }
+  .view-home .home-layout > .home-area-dialogue { grid-column: 1 / -1; grid-row: 11; }
+  .view-home .home-layout > .home-area-daily-card { grid-column: 1 / -1; grid-row: 12; }
+  .view-home .home-layout > .home-area-assign { grid-column: 1 / -1; grid-row: 13; }
+
+  .app-shell .sk-current-hero { display: flex; align-items: center; gap: 12px; overflow: visible; height: auto; min-height: 0; }
+  .app-shell .sk-current-copy { flex: 0 0 auto; }
+  .app-shell .sk-hero-class { flex: 1 1 auto; margin: 0; }
+  .app-shell .sk-hero-class .class-pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app-shell .sk-hero-class .class-card { padding: 8px 10px; }
+  .app-shell .sk-hero-song { display: none; }
+  .app-shell .view-practice .practice-hero.page-title,
+  .app-shell .view-calendar .cal-hero.page-title { height: auto; overflow: visible; }
+  .app-shell .view-practice .practice-hero .practice-hero-copy > p,
+  .app-shell .view-practice .practice-hero .practice-hero-copy > span,
+  .app-shell .view-calendar .cal-hero > p,
+  .app-shell .view-calendar .cal-hero > span { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   8 · 动效 & 可访问性
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9 · 收口补丁（线上复核 2026-10-21）
+   -------------------------------------------------------------------------- */
+/* 首页 Hero：手机不再全出血到屏幕边缘，与其余卡片同一条 16px 基准线 */
+.app-shell .view-home.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+  width: 100%;
+  margin-inline: 0;
+  border-radius: var(--dj-radius);
+}
+/* 曲目/目标两卡：一律按内容取高，禁止栅格拉伸产生空白 */
+.view-home .home-practice-summary { align-items: start; }
+.view-home .home-piece,
+.view-home .home-goal {
+  justify-content: flex-start;
+  align-self: start;
+  min-height: 0;
+}
+.view-home .home-goal .home-goal-ring-caption { min-width: 0; }
+.view-home .home-goal .home-goal-ring-caption small { color: var(--dj-wolf); }
+/* 目标环轨道切成 Duolingo swan 灰 */
+.view-home .home-goal-ring-track { stroke: rgb(var(--c-swan)); }
+@media (max-width: 767px) {
+  .app-shell .view-home.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+    height: clamp(260px, 74vw, 320px);
+    min-height: 260px;
+  }
+}
+
+/* 手机首页 Hero：文案绝对定位时按内容居中，隐藏副标题避免 CTA 被裁 */
+@media (max-width: 767px) {
+  .app-shell .view-home.home-theme-scene .sd-hero.home-practice-card.home-area-hero {
+    height: 300px;
+    min-height: 300px;
+  }
+  .app-shell .view-home .sd-hero.home-practice-card .sd-hero-copy {
+    position: absolute;
+    inset: 0;
+    max-width: 100%;
+    width: 100%;
+    padding: 20px;
+    justify-content: center;
+    gap: 8px;
+  }
+  .app-shell .view-home .home-practice-card .home-hero-sub { display: none; }
+  .app-shell .view-home .home-practice-card .hero-actions {
+    width: auto;
+    max-width: 100%;
+    margin-top: 6px;
+  }
+  .app-shell .view-home .home-practice-card .hero-actions .primary {
+    width: auto;
+    min-height: 48px;
+    padding-inline: 20px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .app-shell .view-home .sd-hero-motto { font-size: 26px; line-height: 1.25; }
+}
+
+/* 主 CTA：清掉旧橙色光晕（Duolingo 只有硬底边，没有彩色模糊阴影） */
+.view-home .home-practice-card .hero-actions .primary,
+.view-home .home-practice-card .hero-actions .primary:hover,
+.view-home .home-practice-card .hero-actions .primary:active {
+  text-shadow: none;
+  filter: none;
+}
+.view-home .home-practice-card .hero-actions .primary {
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+}
+.view-home .home-practice-card .hero-actions .primary:hover { box-shadow: 0 4px 0 var(--dj-green-lip); }
+.view-home .home-practice-card .hero-actions .primary:active { box-shadow: 0 0 0 var(--dj-green-lip); }
+
+/* 压过 game-ui.css（0,5,0）的旧 CTA 配方：白字 + 硬底边 + 蓝色焦点环 */
+.app-shell .view-home .home-practice-card .hero-actions .primary {
+  background: var(--dj-green);
+  color: #fff;
+  border: 0;
+  border-radius: var(--dj-radius);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  text-shadow: none;
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary:hover:not(:disabled) {
+  background: var(--dj-green);
+  color: #fff;
+  filter: brightness(1.1);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--dj-green-lip);
+}
+.app-shell .view-home .home-practice-card .hero-actions .primary:focus-visible {
+  outline: 3px solid var(--dj-blue);
+  outline-offset: 3px;
+}
+
+/* 连续练习：右栏内改成「标签左 / 数值右」的紧凑行，避免三条狭长条框 */
+@media (min-width: 1280px) {
+  .view-home .home-practice-summary .p13-streak-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .view-home .home-practice-summary .p13-streak-grid p {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+  }
+  .view-home .home-practice-summary .p13-streak-grid p small { font-size: 12px; }
+  .view-home .home-practice-summary .p13-streak-grid p b { font-size: 15px; }
+}
+/* 平板与手机保持三列指标 */
+
+/* 全站页面底色统一为白（Duolingo 页面无彩色渐变） */
+.app-shell > .app-main > .page {
+  background: var(--dj-snow);
+  background-image: none;
+}
+/* 练习页：小标签统一绿色系；难度徽章改中性 chip */
+.app-shell .view-practice .practice-hero-copy > p {
+  color: var(--dj-green-lip);
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.app-shell .view-practice .practice-hero .tiny-tag,
+.app-shell .view-practice .practice-hero-copy .tiny-tag { color: var(--dj-green-lip); }
+.app-shell .view-practice :is(.score-tag, .sd-tag, .practice-tag, .ph-tag, [class*='badge']) {
+  background: var(--dj-polar);
+  color: var(--dj-eel);
+  border: 2px solid var(--dj-swan);
+  border-radius: 10px;
+  box-shadow: none;
+}
+/* 技能页：职业选择外层不再画彩色底 */
+.app-shell .view-skills .sk-hero-class,
+.app-shell .view-skills .sk-hero-class .class-pick-grid { background: transparent; }
+/* 奖励页：换装是主操作，用绿色主按钮 */
+.app-shell .view-growth .avatar-stage-panel .sd-btn-primary,
+.app-shell .view-growth .avatar-stage-panel .primary {
+  background: var(--dj-green);
+  color: #fff;
+  border: 0;
+  border-radius: var(--dj-radius);
+  box-shadow: 0 var(--dj-lip) 0 var(--dj-green-lip);
+  font-weight: 800;
+}
+.app-shell .view-growth .avatar-stage-panel .sd-btn-primary:active:not(:disabled) {
+  transform: translateY(var(--dj-lip));
+  box-shadow: 0 0 0 var(--dj-green-lip);
+}
+/* 曲谱类型标签：Duolingo 中性 chip（白底灰边），不再用橙色实心 */
+.app-shell .view-practice .practice-kind-pill {
+  background: var(--dj-polar);
+  color: var(--dj-eel);
+  border: 2px solid var(--dj-swan);
+  border-radius: 10px;
+  box-shadow: none;
+  font-weight: 800;
+}
+
+/* 教师端：统计卡统一白卡 + 2px 描边，彩色只留在图标块（去杂乱配色） */
+.app-shell .page.teacher-page .tch-todo-stat,
+.app-shell .page.teacher-page .tch-todo-stat.tch-stat-orange,
+.app-shell .page.teacher-page .tch-todo-stat.tch-stat-yellow,
+.app-shell .page.teacher-page .tch-todo-stat.tch-stat-purple,
+.app-shell .page.teacher-page .tch-todo-stat.tch-stat-green,
+.app-shell .page.teacher-page .tch-todo-stat.tch-stat-blue {
+  background: var(--dj-snow);
+  background-image: none;
+  border: 2px solid var(--dj-swan);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  border-radius: var(--dj-radius);
+}
+.app-shell .page.teacher-page button.tch-todo-stat:hover {
+  transform: none;
+  box-shadow: 0 2px 0 var(--dj-swan);
+  background: var(--dj-polar);
+}
+.app-shell .page.teacher-page .tch-todo-stat .tch-stat-icon { border-radius: 10px; }
+.app-shell .page.teacher-page .tch-todo-tabs button.active {
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+  border-color: var(--dj-selected-border);
+}
+.app-shell .page.teacher-page .tch-todo-tabs button.active b { color: var(--dj-selected-text); }
+
+/* 教师端独立壳（不在 .app-shell 内）：同配方再落一次 */
+.page.teacher-page .tch-todo-stat,
+.page.teacher-page .tch-todo-stat.tch-stat-orange,
+.page.teacher-page .tch-todo-stat.tch-stat-yellow,
+.page.teacher-page .tch-todo-stat.tch-stat-purple,
+.page.teacher-page .tch-todo-stat.tch-stat-green,
+.page.teacher-page .tch-todo-stat.tch-stat-blue {
+  background: var(--dj-snow);
+  background-image: none;
+  border: 2px solid var(--dj-swan);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  border-radius: var(--dj-radius);
+}
+.page.teacher-page button.tch-todo-stat:hover {
+  transform: none;
+  box-shadow: 0 2px 0 var(--dj-swan);
+  background: var(--dj-polar);
+}
+.page.teacher-page .tch-todo-tabs button.active {
+  background: var(--dj-selected-bg);
+  color: var(--dj-selected-text);
+  border-color: var(--dj-selected-border);
+}
+.page.teacher-page .tch-todo-tabs button.active b { color: var(--dj-selected-text); }
+/* 教师端主按钮也统一绿色硬底边 */
+.page.teacher-page :is(.tch-submit, .tch-quickpost-go, .tch-activity-go, .tch-evidence-pick) {
+  background: var(--dj-green);
+  border: 0;
+  color: #fff;
+  border-radius: var(--dj-radius);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+  font-weight: 800;
+}
+
+/* 技能页：整页白底，职业选择不再套彩色圆角带 */
+.app-shell .page.skills-page,
+.app-shell .page.skill-tree-page {
+  background: var(--dj-snow);
+  background-image: none;
+}
+.app-shell .view-skills .sk-current-hero .sk-hero-class {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+.app-shell .view-skills .sk-current-hero .sk-hero-class .class-pick-grid {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* 修正：streak 现在位于 display:contents 容器内，必须用后代选择器显式定位，
+   否则旧平板/横屏块的 4/7 列会创建隐式列，把整个网格挤成细条。 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-layout .home-area-streak { grid-column: 1 / -1; grid-row: 5; }
+}
+@media screen and (max-height: 500px) {
+  .view-home .home-layout .home-area-streak { grid-column: 1 / -1; grid-row: 3; }
+}
+
+/* 首页主 CTA 最终形态：无描边、无焦点误环（焦点环仅键盘可见且为蓝色） */
+.app-shell .view-home.page .home-layout .home-area-hero .home-practice-card .hero-actions .primary {
+  border: 0;
+  outline: 0;
+  background-clip: padding-box;
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+}
+.app-shell .view-home.page .home-layout .home-area-hero .home-practice-card .hero-actions .primary:focus-visible {
+  outline: 3px solid var(--dj-blue);
+  outline-offset: 3px;
+}
+
+/* 补卡入口：Duolingo 次按钮（白底 2px 边 + 蓝字），去掉桃色胶囊 */
+.view-home .home-week-makeup button {
+  border: 2px solid var(--dj-swan);
+  border-radius: 12px;
+  background: var(--dj-snow);
+  color: var(--dj-blue-lip);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  font-weight: 800;
+  min-height: 44px;
+}
+
+/* 技能/技能树页：去掉顶部粉彩渐变带与蓝紫底，统一白页（Duolingo 无氛围渐变） */
+.app-shell .view-skills.skills-page,
+.app-shell .view-skill-tree.sub-page {
+  background: var(--dj-snow);
+  background-image: none;
+}
+.app-shell .view-skills::before,
+.app-shell .view-skill-tree::before {
+  display: none;
+  content: none;
+}
+/* 职业选择选中态：iguana 三件套（不是橙色描边） */
+.app-shell .view-skills .class-card.selected {
+  border-color: var(--dj-selected-border);
+  background: var(--dj-selected-bg);
+  box-shadow: 0 2px 0 var(--dj-selected-border);
+  color: var(--dj-selected-text);
+}
+.app-shell .view-skills .class-card.selected b { color: var(--dj-selected-text); }
+/* 好友页：淡紫信息带与黄色胶囊改中性底，彩色只留图标 */
+.app-shell .friends-page .friend-status,
+.app-shell .friends-page .friend-progress,
+.app-shell .friends-page .friends-together {
+  background: var(--dj-polar);
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+}
+.app-shell .friends-page .friend-class-badge,
+.app-shell .friends-page .friend-stat,
+.app-shell .friends-page .friend-items {
+  background: var(--dj-polar);
+  border: 2px solid var(--dj-swan);
+  color: var(--dj-eel);
+}
+
+/* 好友页：状态带/徽章/统计格改中性底（与多邻国 Card 一致） */
+.app-shell .friends-page .friend-status,
+.app-shell .friends-page .friend-progress,
+.app-shell .friends-page .friend-progress:has(.friend-status-text),
+.app-shell .friends-page .friends-reward,
+.app-shell .friends-page .friend-class-badge {
+  background: var(--dj-polar);
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+  color: var(--dj-eel);
+}
+.app-shell .friends-page .friend-class-badge { border-radius: 999px; color: var(--dj-green-lip); }
+.app-shell .friends-page .friend-stat,
+.app-shell .friends-page .friend-stat-text { background: transparent; border: 0; color: var(--dj-eel); }
+.app-shell .friends-page .friends-reward-text { color: var(--dj-heading, var(--dj-text)); }
+
+/* 好友页最终配色：状态带/徽章/当前步统一多邻国语义色 */
+.app-shell .friends-page .friend-status-card {
+  background: var(--dj-polar);
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  box-shadow: none;
+}
+.app-shell .friends-page .friend-status-card.is-done {
+  background: rgb(var(--c-sea-sponge));
+  border-color: rgb(var(--c-turtle));
+}
+.app-shell .friends-page .friend-class-badge {
+  background: var(--dj-polar);
+  color: var(--dj-green-lip);
+  border: 2px solid var(--dj-swan);
+}
+.app-shell .friends-page .friend-step-dot.active,
+.app-shell .friends-page .friend-step-dot.is-active {
+  background: var(--dj-blue);
+  border-color: var(--dj-blue-lip);
+  box-shadow: none;
+}
+.app-shell .friends-page .friend-step-dot.done {
+  background: var(--dj-green);
+  border-color: var(--dj-green-lip);
+}
+
+
+/* 好友页当前步骤：Duolingo 蓝色当前态（橙色渐变退役） */
+.app-shell .friends-page .friend-step.is-active .friend-step-dot {
+  background: var(--dj-blue);
+  border: 2px solid var(--dj-blue-lip);
+  color: #fff;
+  box-shadow: none;
+}
+.app-shell .friends-page .friend-step.is-active .friend-step-label { color: var(--dj-blue-lip); }
+.app-shell .friends-page .friend-step.is-done .friend-step-label { color: var(--dj-green-lip); }
+.app-shell .friends-page .friend-step.is-pending .friend-step-label { color: var(--dj-wolf); }
+.app-shell .friends-page .friend-step.is-done .friend-step-dot {
+  background: var(--dj-green);
+  border: 2px solid var(--dj-green-lip);
+  color: #fff;
+}
+.app-shell .friends-page .friend-step.is-pending .friend-step-dot {
+  background: var(--dj-polar);
+  border: 2px solid var(--dj-swan);
+  color: var(--dj-hare);
+}
+
+/* 练习页计时器：Duolingo 实心圆形控制钮（绿/红/蓝 + 硬底边，去渐变与彩色光晕） */
+.app-shell .view-practice .practice-timer-toggle .practice-ctl-circle {
+  background: var(--dj-green);
+  box-shadow: 0 4px 0 var(--dj-green-lip);
+}
+.app-shell .view-practice .practice-timer-toggle.is-running .practice-ctl-circle {
+  background: var(--dj-blue);
+  box-shadow: 0 4px 0 var(--dj-blue-lip);
+}
+.app-shell .view-practice .practice-timer-stop .practice-ctl-circle {
+  background: var(--dj-red);
+  box-shadow: 0 4px 0 rgb(var(--c-fire-ant));
+}
+.app-shell .view-practice .practice-timer-reset .practice-ctl-circle {
+  background: var(--dj-blue);
+  box-shadow: 0 4px 0 var(--dj-blue-lip);
+}
+/* 云端练习统计：白卡 + 2px 边（去浅橙混合底） */
+.app-shell .view-practice .practice-server-stats {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+}
+.app-shell .view-practice .practice-server-stats span { color: var(--dj-wolf); }
+/* 节拍器卡：白卡 2px 边 */
+.app-shell .view-practice .practice-metro-card {
+  border: 2px solid var(--dj-swan);
+  border-radius: var(--dj-radius);
+  background: var(--dj-snow);
+  box-shadow: none;
+}
+.app-shell .view-practice .practice-metro-body button {
+  border: 2px solid var(--dj-swan);
+  border-radius: 12px;
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+  color: var(--dj-eel);
+}
+.app-shell .view-practice .practice-metro-mute {
+  border: 2px solid var(--dj-swan);
+  border-radius: 12px;
+  background: var(--dj-snow);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+
+
+
+/* --------------------------------------------------------------------------
+   2026-10-21 · UI 巡检收口（Taste-Skill: 禁止无意义空白 / 卡片贴合内容）
+   -------------------------------------------------------------------------- */
+/* 首页右列：四张小卡不再被网格行高拉伸，高度随内容；行内剩余空间留在
+   卡片之间的页面背景上，而不是变成卡内死白。 */
+@media (min-width: 768px) {
+  .view-home .home-area-piece,
+  .view-home .home-area-goal,
+  .view-home .home-area-streak,
+  .view-home .home-area-week { align-self: start; height: auto; }
+  .view-home .home-area-goal { justify-content: flex-start; }
+  .view-home .home-area-streak .p13-streak-panel { height: auto; }
+  /* 今日目标：环与说明左右并排，卡内紧凑 */
+  .view-home .home-area-goal .home-goal-ring { align-items: center; }
+}
+
+/* 通用：页面主标题统一档位，避免技能页 46px 与首页 26px 的字阶断裂 */
+.view-skills .sk-current-copy h1 { font-size: clamp(26px, 2.8vw, 34px); }
+
+/* 好友页 hero：保留上一轮的伙伴场景背景与主题立绘（桌面与移动一致） */
+.friends-page .friends-page-head { background-size: cover; }
+
+/* 管理端统计数字：长数字（Kimi token 用量）在 1/4 卡内降档 + 等宽数字 */
+.admin-v2 .admin-stat-value { font-size: clamp(18px, 1.8vw, 22px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   第 4 轮（2026-10-21）：首页桌面契约补丁。
+   实测（1600×1000，index-DHcy2Uns）：
+   · `.home-area-streak` 在 `.home-practice-summary`（flex 列）里被压成 0 宽
+     —— 统计变成一项一行竖排；强制它占满 summary 宽度。
+   · 对话文本在窄容器里按字断行，加 min-width/anywhere 双保险。
+   注：`.home-area-welcome` 此后已移出 `.home-extensions`（见第 5 轮末块），
+   本块只保留每周小演出的通栏放置。
+   ========================================================================== */
+@media (min-width: 1280px) {
+  .view-home .home-practice-summary > .home-area-streak { width: 100%; flex: 0 0 auto; align-self: stretch; }
+  /* 每周小演出在 `.home-extensions`（2 列 grid）里；独生子女时单列通栏，
+     否则被 2 列轨道 + auto-placement 挤成 70px 窄槽（一字一行竖排）。 */
+  .view-home .home-layout > .home-extensions { grid-column: 1 / 13; }
+  .view-home .home-extensions:has(> :only-child) { grid-template-columns: 1fr; }
+  .view-home .home-extensions > .home-area-show { width: 100%; min-width: 0; }
+}
+.view-home .home-dialogue .sd-guide .sd-guide-text,
+.view-home .home-area-welcome .sd-guide-text { min-width: 0; overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   第 4 轮（2026-10-21）F3：技能页「上传弹奏视频」入口实测白底白字不可见
+   （1280 下 background 白色、color 白色 → 看起来像 200px 空框）。
+   改为多邻国促销横幅配方：macaw 蓝底白字 + 白底蓝字按钮；语义蓝与账号主色无关，
+   ken/默认账号都成立。本层最后加载、特异度最高，覆盖任何旧渐变/白底。
+   ========================================================================== */
+.app-shell .view-skills .skills-video-entry {
+  background: var(--dj-blue);
+  background-image: none;
+  color: #fff;
+  border: 0;
+  box-shadow: 0 4px 0 var(--dj-blue-lip);
+}
+.app-shell .view-skills .skills-video-entry h2,
+.app-shell .view-skills .skills-video-entry span { color: #fff; }
+.app-shell .view-skills .skills-video-entry span { opacity: .85; }
+.app-shell .view-skills .skills-video-entry .primary {
+  background: #fff;
+  color: var(--dj-blue-lip);
+  box-shadow: 0 2px 0 var(--dj-swan);
+}
+
+/* ==========================================================================
+   第 5 轮（2026-10-21）：首页分栏收口（图片2/3/4 + 全局分栏）。
+   实测（1600×1000 本地 dev，ken）：
+   · 右栏 flex 列里 align-items/align-self:start 把「当前曲目」压成内容宽 254.7、
+     「今日目标」撑满 328 —— 同列两卡必须等宽：列改 stretch + 卡 align-self:stretch。
+   · 「练习统计」1/13 与「每日宝箱」9/13 同行互相叠压 —— 统计改 1/9，
+     与「今天的 3 步」（1/9）同列同宽；宝箱独占 9/13，无重叠、底边对齐。
+   · 「冒险章节」通栏薄横幅且与「奖励探险」分行 —— 两卡并入同一 row 6 各半
+     （1/7 与 7/13），align-self:stretch 等高、底边对齐；封面 ≥160px 在 home.css。
+   · Pad（768–1279）：奖励探险/每日宝箱同排两卡 stretch 等高，底边对齐。
+   · 2026-10-22：欢迎横幅钉 row 2 通栏，summary 不再跨行，week/统计/宝箱/三步
+     顺移 row 3/4/5（见块内注释）；entries/squad/dialogue 等仍自动落位。
+   ========================================================================== */
+@media (min-width: 1280px) {
+  .view-home .home-layout > .home-practice-summary { align-items: stretch; }
+  .view-home .home-practice-summary > .home-area-piece,
+  .view-home .home-practice-summary > .home-area-goal {
+    align-self: stretch;
+    width: 100%;
+  }
+  /* 2026-10-22 欢迎横幅钉在 row 2 通栏（主控契约），首屏行序重排：
+     row1 hero(1/9)+summary(9/13，不再跨行) → row2 欢迎横幅(1/13)
+     → row3 本周练习(1/9) → row4 练习统计(1/9)+每日宝箱(9/13)
+     → row5 今天的 3 步(1/9，与统计卡同列同宽) → row6 奖励探险/冒险章节各半。
+     欢迎横幅是条件卡：缺席时 row 2 为空隐式行，只多出一条 gap，不挤压他卡。
+     同时清掉 home.css 为「hero 跨两行」旧契约写的 minmax(240/260px) 行高下限——
+     否则欢迎缺席时 row 2 被撑出 240–260px 死带（实测 week 被顶低 276px）。 */
+  .view-home .home-layout { grid-template-rows: none; }
+  .view-home .home-layout > .home-practice-summary { grid-row: 1; }
+  .view-home .home-layout > .home-area-welcome { grid-column: 1 / 13; grid-row: 2; width: 100%; }
+  .view-home .home-layout > .home-area-week { grid-row: 3; }
+  .view-home .home-layout > .home-area-server-stats {
+    grid-column: 1 / 9;
+    grid-row: 4;
+    align-self: stretch;
+  }
+  .view-home .home-layout > .home-area-chest { grid-row: 4; align-self: stretch; }
+  .view-home .home-layout > .home-area-steps { grid-row: 5; }
+  .view-home .home-layout > .home-area-rewards {
+    grid-column: 1 / 7;
+    grid-row: 6;
+    align-self: stretch;
+  }
+  .view-home .home-layout > .home-area-story {
+    grid-column: 7 / 13;
+    grid-row: 6;
+    align-self: stretch;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-layout > .home-area-rewards,
+  .view-home .home-layout > .home-area-chest { align-self: stretch; }
+  .view-home .home-area-chest > .chest-entry { height: 100%; }
+}
+
+/* 欢迎回来横幅（≥3 天未练条件卡）：2026-10-21 Home.tsx 已把它从 .home-extensions
+   提为 .home-layout 直接子级（Hero 之后），旧「.home-extensions > .home-area-welcome」
+   规则失效，被 auto-placement 挤进 row 4 的 4 列窄槽——内容竖排 1163px 并与
+   「今天的 3 步」叠压。pad/横屏等 grid 上下文一律通栏（桌面由上方块钉 row 2）；
+   手机 order 在上方移动块（hero 之后 order:1）。 */
+.view-home .home-layout > .home-area-welcome { grid-column: 1 / -1; }
+@media (max-width: 767px) {
+  /* 移动端 flex 单列：基础规则的 align-items:start（为 grid 上下文写的「高度贴合
+     内容」）在 flex 列里变成水平收缩，实测 stats 179px / steps 333px / chest 265px
+     全部缩成窄卡。改回 stretch，卡片通栏单列；高度仍由内容决定（主轴不受影响）。 */
+  .view-home .home-layout { align-items: stretch; }
+}
+
+/* 2026-10-22 第 6 轮补充：桌面 Hero 与右侧三卡列同高（行高由右列决定），
+   消除 Hero 下方 ~250px 空白带；场景封面 cover 自然延伸，文案仍顶部对齐。 */
+@media (min-width: 1280px) {
+  .view-home .home-layout > .home-area-hero { align-self: stretch; }
+  .view-home .home-area-hero.sd-hero.home-practice-card { height: 100%; }
+}
+
+/* 2026-10-23 responsive closure: keep the page grid on the same inline axis.
+   The shell can provide a rail, but it must not let a child grid recreate
+   auto-sized min-content tracks that turn cards into narrow vertical strips. */
+.app-shell .page,
+.app-shell .page > *,
+.view-home .home-layout > *,
+.view-calendar .cal-layout > *,
+.page.teacher-page .tch-main > * {
+  min-width: 0;
+}
+
+/* The mobile/tablet greeting is a real in-flow block. The desktop shell owns
+   the greeting from 1280px upward, so the page copy is never left floating. */
+.view-home .home-mobile-greeting {
+  display: grid;
+  gap: var(--duo-space-1, 4px);
+  min-width: 0;
+  margin: 0 0 var(--duo-space-4, 16px);
+  padding-inline: var(--duo-space-1, 4px);
+}
+.view-home .home-mobile-greeting b {
+  min-width: 0;
+  color: var(--dj-text);
+  font-size: clamp(20px, 5.6vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.view-home .home-mobile-greeting span {
+  min-width: 0;
+  color: var(--dj-wolf);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1280px) {
+  .view-home .home-mobile-greeting { display: none; }
+}
+
+@media (max-width: 767px) {
+  .view-home .home-mobile-greeting { margin-bottom: var(--duo-space-3, 12px); }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-home .home-mobile-greeting {
+    margin-bottom: var(--duo-space-5, 20px);
+    padding-inline: var(--duo-space-2, 8px);
+  }
+}
+
+/* 2026-10-23 homepage final responsive closure.
+   The page keeps one semantic flow: greeting → hero → summary → supporting cards.
+   Only the shell changes its tracks; no content or interaction state moves. */
+@media screen and (max-width: 1279px) and (min-height: 501px) {
+  .app-shell .view-home.home-theme-scene .home-mobile-greeting {
+    display: grid;
+    inline-size: 100%;
+    min-width: 0;
+    margin: 0 0 var(--duo-space-4, 16px);
+    padding-inline: 0;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .view-home .home-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .view-home .home-practice-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .view-home .home-layout > .home-area-entries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+  }
+  .view-home .home-layout > .home-area-entries > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--duo-space-4, 16px);
+    align-items: start;
+  }
+
+  .view-home .home-layout > *,
+  .view-home .home-layout .home-practice-summary > * {
+    min-width: 0;
+    grid-row: auto;
+  }
+
+  .view-home .home-layout > .home-area-hero,
+  .view-home .home-layout > .home-area-welcome,
+  .view-home .home-layout > .home-area-server-stats,
+  .view-home .home-layout > .home-area-entries,
+  .view-home .home-layout > .home-area-squad,
+  .view-home .home-layout > .home-area-extensions {
+    grid-column: 1 / -1;
+  }
+
+  .view-home .home-layout .home-practice-summary > *,
+  .view-home .home-layout > .home-area-week,
+  .view-home .home-layout > .home-area-steps,
+  .view-home .home-layout > .home-area-assign,
+  .view-home .home-layout > .home-area-chest,
+  .view-home .home-layout > .home-area-rewards,
+  .view-home .home-layout > .home-area-story,
+  .view-home .home-layout > .home-area-dialogue {
+    grid-column: auto;
+  }
+
+  .view-home .home-layout > .home-area-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-3, 12px);
+  }
+  .view-home .home-layout > .home-area-entries > * {
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .view-home .home-mobile-greeting { display: none; }
+}
+
+/* 2026-10-23 Home responsive closure.
+   Keep the greeting and every Home surface on the same inline axis.  Phones use
+   one content column; the 768–1279 intermediate range uses two equal tracks;
+   the existing wide desktop grid starts at 1280px so its rail never becomes a
+   narrow strip.  These rules are deliberately last because duo-final.css is
+   the shipped cascade boundary for the app. */
+.view-home .home-mobile-greeting {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.view-home .home-layout > *,
+.view-home .home-layout .home-practice-summary > * {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.view-home .home-server-stats-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--duo-space-3, 12px);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view-home .home-server-stats-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--duo-space-2, 8px);
+  min-inline-size: 0;
+  padding: var(--duo-space-2, 8px);
+  border-radius: var(--dj-radius-sm);
+  background: var(--dj-polar);
+}
+
+.view-home .home-server-stats-list li span,
+.view-home .home-server-stats-list li b {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.view-home .home-server-stats-list li span {
+  color: var(--dj-wolf);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view-home .home-server-stats-list li b {
+  color: var(--dj-text);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 767px) {
+  .view-home .home-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .view-home .home-server-stats-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-home .home-layout > *,
+  .view-home .home-layout > .home-area-hero,
+  .view-home .home-layout > .home-area-welcome,
+  .view-home .home-layout > .home-area-week,
+  .view-home .home-layout > .home-area-server-stats,
+  .view-home .home-layout > .home-area-steps,
+  .view-home .home-layout > .home-area-assign,
+  .view-home .home-layout > .home-area-rewards,
+  .view-home .home-layout > .home-area-chest,
+  .view-home .home-layout > .home-area-entries,
+  .view-home .home-layout > .home-area-squad,
+  .view-home .home-layout > .home-area-story,
+  .view-home .home-layout > .home-area-dialogue,
+  .view-home .home-layout > .home-area-daily-card,
+  .view-home .home-layout > .home-extensions {
+    inline-size: 100%;
+    max-inline-size: none;
+    grid-column: 1 / -1;
+  }
+
+  .view-home .home-practice-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+    inline-size: 100%;
+  }
+
+  .view-home .home-practice-summary > * {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    align-self: start;
+  }
+
+  .view-home .home-area-chest,
+  .view-home .home-area-rewards,
+  .view-home .home-area-story {
+    align-self: start;
+  }
+
+  .view-home .home-area-chest > .chest-entry {
+    block-size: auto;
+    inline-size: 100%;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  /* Pad and compact desktop share a predictable two-column skeleton.  The
+     full-width rows remain full-width; paired cards always divide the same
+     two minmax tracks instead of inheriting legacy 3/6/13-column placement. */
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: start;
+    gap: var(--duo-space-4, 16px);
+  }
+
+  .view-home .home-practice-summary {
+    display: contents;
+  }
+
+  .view-home .home-layout .home-area-hero,
+  .view-home .home-layout .home-area-welcome,
+  .view-home .home-layout .home-area-week,
+  .view-home .home-layout .home-area-steps,
+  .view-home .home-layout .home-area-assign,
+  .view-home .home-layout .home-area-story,
+  .view-home .home-layout .home-area-entries,
+  .view-home .home-layout .home-area-squad,
+  .view-home .home-layout .home-area-dialogue,
+  .view-home .home-layout .home-area-daily-card,
+  .view-home .home-layout .home-extensions {
+    grid-column: 1 / -1;
+  }
+
+  .view-home .home-layout .home-area-piece,
+  .view-home .home-layout .home-area-goal,
+  .view-home .home-layout .home-area-streak,
+  .view-home .home-layout .home-area-server-stats,
+  .view-home .home-layout .home-area-rewards,
+  .view-home .home-layout .home-area-chest {
+    grid-column: auto;
+  }
+
+  .view-home .home-layout .home-area-hero { order: 1; }
+  .view-home .home-layout .home-area-welcome { order: 2; }
+  .view-home .home-layout .home-area-piece,
+  .view-home .home-layout .home-area-goal { order: 3; }
+  .view-home .home-layout .home-area-week { order: 4; }
+  .view-home .home-layout .home-area-streak,
+  .view-home .home-layout .home-area-server-stats { order: 5; }
+  .view-home .home-layout .home-area-steps { order: 6; }
+  .view-home .home-layout .home-area-assign { order: 7; }
+  .view-home .home-layout .home-area-rewards,
+  .view-home .home-layout .home-area-chest { order: 8; }
+  .view-home .home-layout .home-area-story { order: 9; }
+  .view-home .home-layout .home-area-entries { order: 10; }
+  .view-home .home-layout .home-area-squad { order: 11; }
+  .view-home .home-layout .home-area-dialogue { order: 12; }
+  .view-home .home-layout .home-area-daily-card,
+  .view-home .home-layout .home-extensions { order: 13; }
+
+  .view-home .home-layout .home-area-hero,
+  .view-home .home-layout .home-area-welcome,
+  .view-home .home-layout .home-area-week,
+  .view-home .home-layout .home-area-server-stats,
+  .view-home .home-layout .home-area-steps,
+  .view-home .home-layout .home-area-assign,
+  .view-home .home-layout .home-area-story,
+  .view-home .home-layout .home-area-entries,
+  .view-home .home-layout .home-area-squad,
+  .view-home .home-layout .home-area-dialogue,
+  .view-home .home-layout .home-area-daily-card,
+  .view-home .home-layout .home-extensions,
+  .view-home .home-layout .home-area-piece,
+  .view-home .home-layout .home-area-goal,
+  .view-home .home-layout .home-area-streak,
+  .view-home .home-layout .home-area-rewards,
+  .view-home .home-layout .home-area-chest {
+    align-self: start;
+    min-inline-size: 0;
+  }
+
+  .view-home .home-layout .home-area-chest > .chest-entry {
+    block-size: auto;
+    inline-size: 100%;
+  }
+
+  .view-home .home-layout .home-area-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .view-home .home-layout .home-area-entries > * {
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+}
+
+/* Practice responsive closure: this is the final geometry contract for the
+   existing Practice DOM. Older rules keep the visual treatment; this layer
+   owns only shrinkable tracks, equal card widths, and predictable gaps so the
+   page cannot recreate narrow rails or overlapping control cards. */
+.view-practice .practice-layout,
+.view-practice .practice-layout .practice-primary,
+.view-practice .practice-layout .practice-sidebar,
+.view-practice .practice-layout .practice-primary > *,
+.view-practice .practice-layout .practice-sidebar > *,
+.view-practice .practice-action-grid,
+.view-practice .practice-action-card,
+.view-practice .practice-action-card > *,
+.view-practice .practice-action-text {
+  min-width: 0;
+}
+
+.view-practice .practice-layout .practice-primary > *,
+.view-practice .practice-layout .practice-sidebar > *,
+.view-practice .practice-action-grid,
+.view-practice .practice-action-card {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.view-practice img {
+  max-width: 100%;
+}
+
+.view-practice .practice-action-text b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.view-practice .practice-action-card.tint-green .practice-action-icon {
+  background: var(--dj-green);
+}
+.view-practice .practice-action-card.tint-green .practice-action-chevron {
+  color: var(--dj-green-lip);
+}
+.view-practice .practice-action-card.tint-purple .practice-action-icon {
+  background: var(--dj-blue);
+}
+.view-practice .practice-action-card.tint-purple .practice-action-chevron {
+  color: var(--dj-blue-lip);
+}
+.view-practice .practice-action-card.tint-pink .practice-action-icon {
+  background: var(--dj-red);
+}
+.view-practice .practice-action-card.tint-pink .practice-action-chevron {
+  color: var(--dj-red);
+}
+.view-practice .practice-action-card.tint-cream .practice-action-icon {
+  background: var(--dj-gold);
+}
+.view-practice .practice-action-card.tint-cream .practice-action-chevron {
+  color: var(--dj-gold-text);
+}
+
+@media screen and (max-width: 767px) {
+  .view-practice .practice-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+    align-items: start;
+  }
+
+  .view-practice .practice-layout .practice-primary,
+  .view-practice .practice-layout .practice-sidebar {
+    display: contents;
+  }
+
+  .view-practice .practice-layout .practice-action-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+    align-items: stretch;
+  }
+
+  .view-practice .practice-layout .practice-library {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .view-practice .practice-timer-actions {
+    inline-size: 100%;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .view-practice .practice-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "primary sidebar";
+    gap: var(--duo-space-4, 16px);
+    align-items: start;
+  }
+
+  .view-practice .practice-layout .practice-primary,
+  .view-practice .practice-layout .practice-sidebar {
+    display: flex;
+    align-self: start;
+    min-width: 0;
+  }
+
+  .view-practice .practice-layout .practice-primary {
+    flex-direction: column;
+    gap: var(--duo-space-4, 16px);
+  }
+
+  .view-practice .practice-layout .practice-sidebar {
+    flex-direction: column;
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .view-practice .practice-layout .practice-sidebar .practice-library {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .view-practice .practice-layout .practice-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-3, 12px);
+    align-items: stretch;
+  }
+
+  .view-practice .practice-layout .practice-action-card.tint-cream {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .view-practice .practice-layout .practice-sidebar {
+    align-self: start;
+  }
+
+  .view-practice .practice-layout .practice-sidebar .practice-library {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .view-practice .practice-action-grid {
+    align-items: stretch;
+  }
+}
+
+/* Skills final responsive closure: the hero only has copy + current-song
+   content now; keep those real tracks aligned instead of reserving the
+   removed class-choice row. Phone is one track, portrait pad is two equal
+   tracks, and every child can shrink inside its track. */
+.app-shell .view-skills .sk-current-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'song';
+  align-items: start;
+  gap: var(--duo-space-3, 12px);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 8px 0 18px;
+  padding: 16px;
+  overflow: visible;
+}
+.app-shell .view-skills .sk-current-copy,
+.app-shell .view-skills .sk-hero-song {
+  grid-column: auto;
+  min-width: 0;
+  width: 100%;
+}
+.app-shell .view-skills .sk-current-copy { grid-area: copy; }
+.app-shell .view-skills .sk-hero-song {
+  display: flex;
+  grid-area: song;
+  align-self: stretch;
+  margin: 0;
+}
+.app-shell .view-skills .sk-hero-song > div,
+.app-shell .view-skills .sk-hero-song > div > span {
+  min-width: 0;
+}
+.app-shell .view-skills .sk-hero-song b {
+  overflow-wrap: anywhere;
+}
+.app-shell .view-skills .sk-hero-tech-chips {
+  min-width: 0;
+}
+.app-shell .view-skills .sk-hero-tech-chip {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.app-shell .view-skills .current-skill-nodes,
+.app-shell .view-skills .practice-action-grid,
+.app-shell .view-skills .sk-level-grid,
+.app-shell .view-skills .current-skill-nodes > *,
+.app-shell .view-skills .practice-action-grid > *,
+.app-shell .view-skills .sk-level-grid > * {
+  min-width: 0;
+}
+.app-shell .view-skills .current-skill-nodes > *,
+.app-shell .view-skills .practice-action-grid > *,
+.app-shell .view-skills .sk-level-grid > * {
+  width: 100%;
+}
+.app-shell .view-skills .current-skill-nodes img,
+.app-shell .view-skills .practice-action-card img {
+  display: block;
+  max-width: 100%;
+}
+
+@media screen and (max-width: 767px) {
+  .app-shell .view-skills .sk-hero-tech-chips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-2, 8px);
+  }
+
+  .app-shell .view-skills .current-skill-nodes,
+  .app-shell .view-skills .practice-action-grid,
+  .app-shell .view-skills .sk-level-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .app-shell .view-skills .sk-current-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'copy song';
+    gap: var(--duo-space-4, 16px);
+    padding: 18px;
+  }
+
+  .app-shell .view-skills .sk-hero-tech-chips,
+  .app-shell .view-skills .current-skill-nodes,
+  .app-shell .view-skills .practice-action-grid,
+  .app-shell .view-skills .sk-level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-3, 12px);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .app-shell .view-skills .sk-current-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template-areas: 'copy song';
+    gap: 14px;
+    margin-top: 0;
+  }
+
+  .app-shell .view-skills .current-skill-nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+/* Growth final responsive closure: this file is the last stylesheet in the
+   learner bundle, so it owns the card tracks after the historical page rules.
+   Keep every track shrinkable and keep the daily card's portrait artwork in
+   normal flow; only its Growth wrapper may widen the reusable component. */
+.app-shell .view-growth.page,
+.app-shell .view-growth.page > *,
+.app-shell .view-growth .reward-entry-grid,
+.app-shell .view-growth .growth-daily-card,
+.app-shell .view-growth .growth-daily-card > *,
+.app-shell .view-growth .reward-entry-grid > *,
+.app-shell .view-growth .medal-wall-grid > *,
+.app-shell .view-growth .p13-bests-grid > *,
+.app-shell .view-growth .sd-egg-shelf > * {
+  min-inline-size: 0;
+}
+
+.app-shell .view-growth.page > *,
+.app-shell .view-growth .reward-entry-grid,
+.app-shell .view-growth .growth-daily-card,
+.app-shell .view-growth .growth-daily-card > .daily-knowledge-card-panel {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell .view-growth .reward-entry-grid,
+.app-shell .view-growth .medal-wall-grid,
+.app-shell .view-growth .p13-bests-grid,
+.app-shell .view-growth .sd-egg-shelf {
+  display: grid;
+  align-items: stretch;
+  gap: var(--duo-space-3, 12px);
+}
+
+.app-shell .view-growth .reward-entry-grid > .practice-action-card,
+.app-shell .view-growth .medal-wall-grid > .medal-wall-item,
+.app-shell .view-growth .p13-bests-grid > p,
+.app-shell .view-growth .sd-egg-shelf > .sd-egg-pedestal {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.app-shell .view-growth .practice-action-card .gw-entry-text,
+.app-shell .view-growth .practice-action-card .gw-entry-art {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.app-shell .view-growth .growth-daily-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--duo-space-3, 12px);
+}
+
+.app-shell .view-growth .growth-daily-card > .daily-knowledge-card-panel,
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-panel-actions,
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-locked {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+}
+
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+  box-sizing: border-box;
+}
+
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-art,
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-image {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+@media screen and (max-width: 767px) {
+  .app-shell .view-growth.page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .app-shell .view-growth .gw-hero-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell .view-growth .reward-entry-grid,
+  .app-shell .view-growth .medal-wall-grid,
+  .app-shell .view-growth .p13-bests-grid,
+  .app-shell .view-growth .sd-egg-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell .view-growth .reward-entry-grid > .practice-action-card,
+  .app-shell .view-growth .medal-wall-grid > .medal-wall-item,
+  .app-shell .view-growth .p13-bests-grid > p,
+  .app-shell .view-growth .sd-egg-shelf > .sd-egg-pedestal {
+    grid-column: auto;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .app-shell .view-growth.page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--duo-space-4, 16px);
+    row-gap: var(--duo-space-3, 12px);
+    align-items: start;
+  }
+
+  .app-shell .view-growth.page > .page-title,
+  .app-shell .view-growth.page > .notice,
+  .app-shell .view-growth.page > .sd-guide,
+  .app-shell .view-growth.page > .reward-entry-grid,
+  .app-shell .view-growth.page > .growth-daily-card,
+  .app-shell .view-growth.page > .expedition-card,
+  .app-shell .view-growth.page > .chest-entry,
+  .app-shell .view-growth.page > .daily-chest-panel,
+  .app-shell .view-growth.page > .p13-story-entry,
+  .app-shell .view-growth.page > .egg-dex,
+  .app-shell .view-growth.page > .p13-bests-panel {
+    grid-column: 1 / -1;
+  }
+
+  .app-shell .view-growth.page > .avatar-stage-panel {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+
+  .app-shell .view-growth.page > .medal-wall,
+  .app-shell .view-growth.page > .sd-power-panel {
+    grid-column: 2;
+  }
+
+  .app-shell .view-growth .reward-entry-grid,
+  .app-shell .view-growth .medal-wall-grid,
+  .app-shell .view-growth .p13-bests-grid,
+  .app-shell .view-growth .sd-egg-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell .view-growth .reward-entry-grid > .practice-action-card:last-child,
+  .app-shell .view-growth .medal-wall-grid > .medal-wall-item:last-child,
+  .app-shell .view-growth .p13-bests-grid > p:last-child,
+  .app-shell .view-growth .sd-egg-shelf > .sd-egg-pedestal:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .app-shell .view-growth .reward-entry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app-shell .view-growth .medal-wall-grid,
+  .app-shell .view-growth .p13-bests-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .app-shell .view-growth .sd-egg-shelf {
+    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  }
+}
+
+/* ========================================================================== 
+   首页最终响应式收口（唯一最终契约）
+   --------------------------------------------------------------------------
+   历史视图 CSS 与前几轮首页契约保留给旧静态检查和回滚使用；本块位于
+   duo-final.css 末尾，是首页真正的最终生效层。问候栏与页面内容共用
+   同一 inline 轴，手机严格单列，Pad 仅使用两条等分 minmax 轨道。
+   ========================================================================== */
+.app-shell .view-home,
+.app-shell .view-home .home-layout,
+.app-shell .view-home .home-practice-summary,
+.app-shell .view-home .home-layout > * {
+  min-inline-size: 0;
+}
+
+.app-shell .view-home .home-mobile-greeting {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: var(--duo-space-1, 4px);
+  margin: 0 0 var(--duo-space-4, 16px);
+  padding-inline: 0;
+  text-align: start;
+}
+
+.app-shell .view-home .home-mobile-greeting b,
+.app-shell .view-home .home-mobile-greeting span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-shell .view-home .home-mobile-greeting b {
+  color: var(--dj-text);
+  font-size: clamp(20px, 5.6vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.app-shell .view-home .home-mobile-greeting span {
+  color: var(--dj-wolf);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.app-shell .view-home .home-layout > *,
+.app-shell .view-home .home-practice-summary > * {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.app-shell .view-home .home-entry,
+.app-shell .view-home .home-area-chest > .chest-entry,
+.app-shell .view-home .home-assignment,
+.app-shell .view-home .home-area-steps > .p13-steps-card {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.app-shell .view-home .home-piece-icon,
+.app-shell .view-home .home-assignment-icon,
+.app-shell .view-home .home-entry-icon img,
+.app-shell .view-home .home-week-continue-art,
+.app-shell .view-home .home-chapter-banner,
+.app-shell .view-home .home-chapter-avatar,
+.app-shell .view-home .home-dialogue-companion img,
+.app-shell .view-home .home-squad-char img {
+  max-width: 100%;
+}
+
+.app-shell .view-home .home-entry-icon img,
+.app-shell .view-home .home-assignment-icon,
+.app-shell .view-home .home-week-continue-art {
+  object-fit: contain;
+}
+
+@media screen and (max-width: 767px) {
+  .app-shell .view-home .home-mobile-greeting {
+    margin-bottom: var(--duo-space-3, 12px);
+  }
+
+  .app-shell .view-home .home-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .app-shell .view-home .home-layout > * {
+    inline-size: 100%;
+    max-inline-size: none;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .app-shell .view-home .home-practice-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+    inline-size: 100%;
+  }
+
+  .app-shell .view-home .home-practice-summary > * {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    align-self: start;
+  }
+
+  .app-shell .view-home .home-layout > .home-area-entries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .app-shell .view-home .home-layout > .home-area-entries > * {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .app-shell .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: start;
+    gap: var(--duo-space-4, 16px);
+  }
+
+  .app-shell .view-home .home-practice-summary {
+    display: contents;
+  }
+
+  .app-shell .view-home .home-layout > .home-area-hero,
+  .app-shell .view-home .home-layout > .home-area-welcome,
+  .app-shell .view-home .home-layout > .home-area-week,
+  .app-shell .view-home .home-layout > .home-area-steps,
+  .app-shell .view-home .home-layout > .home-area-assign,
+  .app-shell .view-home .home-layout > .home-area-story,
+  .app-shell .view-home .home-layout > .home-area-entries,
+  .app-shell .view-home .home-layout > .home-area-squad,
+  .app-shell .view-home .home-layout > .home-area-dialogue,
+  .app-shell .view-home .home-layout > .home-area-daily-card,
+  .app-shell .view-home .home-layout > .home-extensions {
+    grid-column: 1 / -1;
+  }
+
+  .app-shell .view-home .home-layout > .home-area-hero { order: 1; }
+  .app-shell .view-home .home-layout > .home-area-welcome { order: 2; }
+  .app-shell .view-home .home-layout > .home-area-week { order: 4; }
+  .app-shell .view-home .home-layout > .home-area-steps { order: 6; }
+  .app-shell .view-home .home-layout > .home-area-assign { order: 7; }
+  .app-shell .view-home .home-layout > .home-area-story { order: 9; }
+  .app-shell .view-home .home-layout > .home-area-entries { order: 10; }
+  .app-shell .view-home .home-layout > .home-area-squad { order: 11; }
+  .app-shell .view-home .home-layout > .home-area-dialogue { order: 12; }
+  .app-shell .view-home .home-layout > .home-area-daily-card,
+  .app-shell .view-home .home-layout > .home-extensions { order: 13; }
+
+  .app-shell .view-home .home-layout > .home-practice-summary > .home-area-piece,
+  .app-shell .view-home .home-layout > .home-practice-summary > .home-area-goal {
+    grid-column: span 1;
+    grid-row: auto;
+    order: 3;
+    align-self: start;
+    inline-size: 100%;
+  }
+
+  .app-shell .view-home .home-layout > .home-practice-summary > .home-area-streak,
+  .app-shell .view-home .home-layout > .home-area-server-stats,
+  .app-shell .view-home .home-layout > .home-area-rewards,
+  .app-shell .view-home .home-layout > .home-area-chest {
+    grid-column: span 1;
+    grid-row: auto;
+    order: 5;
+    align-self: start;
+    inline-size: 100%;
+  }
+
+  .app-shell .view-home .home-layout > .home-area-rewards,
+  .app-shell .view-home .home-layout > .home-area-chest {
+    order: 8;
+  }
+
+  .app-shell .view-home .home-layout > .home-area-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--duo-space-3, 12px);
+  }
+
+  .app-shell .view-home .home-layout > .home-area-entries > * {
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .app-shell .view-home .home-mobile-greeting {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .app-shell .view-home .home-mobile-greeting {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 800px) and (min-height: 501px) {
+  .app-shell .view-home.home-theme-scene .home-mobile-greeting {
+    display: none;
+  }
+}
+
+/* Skills and rewards final responsive closure. Keep these component rules in the
+   last stylesheet so the phone/Pad contract wins over historical view CSS. */
+.app-shell .view-skills .knowledge-journey-path,
+.app-shell .view-skills .knowledge-journey-path > li,
+.app-shell .view-growth .growth-daily-card,
+.app-shell .view-growth .growth-daily-card > *,
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell .view-skills .knowledge-journey-path > li {
+  inline-size: 100%;
+}
+
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--duo-space-2, 8px);
+}
+
+.app-shell .view-growth .growth-daily-card .daily-knowledge-card-actions > button {
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.app-shell .view-growth .reward-entry-grid img,
+.app-shell .view-growth .medal-wall-grid img,
+.app-shell .view-growth .p13-story-entry img,
+.app-shell .view-growth .sd-egg-shelf img {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.app-shell .view-growth .gw-hero-id,
+.app-shell .view-growth .gw-hero-name,
+.app-shell .view-growth .gw-hero-desc {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .app-shell .view-growth .growth-daily-card .daily-knowledge-card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* 2026-10-23 final learner layout closure.
+   Phone one track, Pad two tracks, consistent card axes, and no scene-specific
+   hiding of the greeting bar. This is the shipped cascade boundary. */
+.app-shell .view-home.home-theme-scene .home-mobile-greeting { display: grid; }
+.app-shell .view-home .home-mobile-greeting {
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-inline: 0;
+  padding-inline: var(--duo-space-3, 12px);
+}
+
+@media screen and (max-width: 767px) {
+  .app-shell .view-home .home-layout,
+  .app-shell .view-practice .practice-layout,
+  .app-shell .view-skills .sk-current-hero,
+  .app-shell .view-growth.page { display: flex; flex-direction: column; align-items: stretch; grid-template-columns: none; }
+  .app-shell .view-home .home-layout > *,
+  .app-shell .view-home .home-practice-summary > *,
+  .app-shell .view-practice .practice-layout > *,
+  .app-shell .view-skills .sk-current-hero > *,
+  .app-shell .view-growth.page > * { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; }
+  .app-shell .view-home .home-practice-summary,
+  .app-shell .view-practice .practice-primary,
+  .app-shell .view-practice .practice-sidebar { display: contents; }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) and (min-height: 501px) {
+  .app-shell .view-home .home-layout,
+  .app-shell .view-practice .practice-layout,
+  .app-shell .view-growth.page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; align-items: stretch; gap: var(--duo-space-4, 16px); }
+  .app-shell .view-home .home-layout > .home-area-hero,
+  .app-shell .view-home .home-layout > .home-area-welcome,
+  .app-shell .view-home .home-layout > .home-area-week,
+  .app-shell .view-home .home-layout > .home-area-steps,
+  .app-shell .view-home .home-layout > .home-area-server-stats,
+  .app-shell .view-home .home-layout > .home-area-squad,
+  .app-shell .view-home .home-layout > .home-area-dialogue,
+  .app-shell .view-home .home-layout > .home-extensions,
+  .app-shell .view-practice .practice-action-grid,
+  .app-shell .view-growth.page > .page-title,
+  .app-shell .view-growth.page > .growth-daily-card,
+  .app-shell .view-growth.page > .expedition-card { grid-column: 1 / -1; }
+  .app-shell .view-home .home-practice-summary,
+  .app-shell .view-practice .practice-primary,
+  .app-shell .view-practice .practice-sidebar { display: contents; }
+  .app-shell .view-practice .practice-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .view-practice .practice-action-grid > .practice-action-card:last-child { grid-column: 1 / -1; }
+}
+
+@media screen and (min-width: 1280px) {
+  .app-shell .view-home .home-mobile-greeting { display: none; }
+  .app-shell .view-home .home-practice-summary { align-items: stretch; }
+  .app-shell .view-home .home-practice-summary > *,
+  .app-shell .view-home .home-area-server-stats,
+  .app-shell .view-home .home-area-steps,
+  .app-shell .view-home .home-area-chest,
+  .app-shell .view-home .home-area-story,
+  .app-shell .view-home .home-area-rewards { align-self: stretch; min-inline-size: 0; }
+}
+
+/* Practice encouragement is a real framed scene, not a floating decoration. */
+.app-shell .view-practice .practice-cheer {
+  position: relative; box-sizing: border-box; min-block-size: 112px; inline-size: 100%; padding: 16px 20px; overflow: hidden;
+  border: 2px solid var(--dj-swan); border-radius: var(--dj-radius); background: linear-gradient(135deg, var(--dj-selected-bg), var(--dj-polar)); box-shadow: 0 4px 0 var(--dj-swan);
+}
+.app-shell .view-practice .practice-cheer-panda { max-block-size: 104px; object-fit: contain; z-index: 1; }
+.app-shell .view-practice .practice-cheer-bubble { position: relative; z-index: 2; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; transform: none; }
+
+/* 卡片几何最终契约：并排区域同轨、同圆角、同描边，内容可伸缩但不溢出。 */
+.app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) {
+  min-inline-size: 0;
+  align-items: stretch;
+}
+
+.app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+}
+
+.app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) :is(.home-entry, .sd-panel, .practice-action-card, .cal-duo-card, .cal-stat, .friend-card, .friends-together, .vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-verdicts) {
+  border-radius: var(--duo-radius-card, var(--dj-radius, 16px));
+  border-color: var(--ui-border, var(--dj-swan));
+}
+
+@media (max-width: 767px) {
+  .app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Final card frame contract: paired surfaces share tracks without changing page content. */
+.app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) > * {
+  min-block-size: 100%;
+}
+
+.app-shell .app-main :is(.home-card-pair, .reward-entry-grid, .cal-duo, .cal-stats, .friends-stage, .vd-pick-grid, .vd-report-grid, .vd-verdicts-grid) :is(.home-entry, .sd-panel, .practice-action-card, .cal-duo-card, .cal-stat, .friend-card, .friends-together, .vd-upload, .vd-tips, .vd-video-card, .vd-stats-card, .vd-verdicts) {
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  border-color: var(--ui-card-border, var(--ui-border, var(--dj-swan)));
+}
+
+

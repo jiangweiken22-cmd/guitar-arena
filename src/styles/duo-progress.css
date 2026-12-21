@@ -1,0 +1,76 @@
+/* ==========================================================================
+   多邻国风格 · 第 2 批：进度条语言补齐（2026-10-19）
+   --------------------------------------------------------------------------
+   重要前提（本轮实测发现，勿再另立标准）：
+   `styles/game-ui.css` 早已有一层统一进度轨 ——
+     "One readable, animated progress track across practice, skill, and reward"
+     `.practice-timer-track / .practice-adventure-rail / .sd-power-level-track /
+      .sk-node-track / .class-ratio-track / .today-progress span`
+     统一 `height:16px; border-radius:999px; border:0` + 填充 `width 320ms ease`。
+   所以本层**不再定义高度标准**（第一版曾写 10px，与房规打架且被 0,3,0 特异度压掉，
+   只有未被房规覆盖的 .home-week-continue-bar 生效，反而制造了两种粗细）。
+   现改为服从房规 16px，只补房规没覆盖的三件事：
+
+   1) 轨道底色统一走 token：房规只管高度/圆角，轨道色仍各写各的
+      （.home-week-continue-bar 硬编码 #E3EAF6、.practice-adventure-rail 用 rgba(255,255,255,.86)），
+      统一为 var(--paper-sunk) #EFF2F8 —— 与顶栏学习状态条同一支轨道色。
+   2) 把房规漏掉的 .home-week-continue-bar（首页「继续练习」子卡内的迷你条，原 6px）
+      纳入同一语言：16px 药丸 + token 轨道。
+   3) 填充"糖面"高光：inset 0 2px 0 rgba(255,255,255,.28)，只用 inset 阴影叠在各页
+      自有渐变之上，**不改任何语义色**（首页蓝绿、练习橙、技能紫各自保留）。
+
+   特异度：统一加 `.app-shell` 前缀 → 0,3,0，与房规同级；本文件在 App.tsx 中
+   紧随 duo-cta.css 导入（晚于 game-ui.css），同级由本层收口。
+   作用域：只含学员端 .view-*，管理端/教师端不涉及。
+   ========================================================================== */
+
+/* 1) + 2) 轨道：token 底色 + 药丸 + 裁切；把迷你条并入 16px 房规 */
+.app-shell .view-home .home-week-continue-bar,
+.app-shell .view-practice .practice-adventure-rail,
+.app-shell .view-practice .practice-timer-track,
+.app-shell .view-growth .sd-power-level-track,
+.app-shell .view-skills .current-skill-nodes .sk-node-track,
+.app-shell .view-skills .class-ratio-track {
+  height: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-sunk, #EFF2F8);
+}
+
+/* 3) 填充：圆角继承 + 顶部高光 + 与房规同一条 width 曲线（语义色不动） */
+.app-shell .view-home .home-week-continue-bar i,
+.app-shell .view-practice .practice-adventure-rail i,
+.app-shell .view-practice .practice-timer-track span,
+.app-shell .view-growth .sd-power-level-bar,
+.app-shell .view-skills .current-skill-nodes .sk-node-track i,
+.app-shell .view-skills .class-ratio-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28);
+  transition: width 320ms ease;
+}
+
+/* 紧凑横屏（844×390，可视高仅 273px）：16px 收到 12px，仍是一条完整药丸 */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .app-shell .view-home .home-week-continue-bar,
+  .app-shell .view-practice .practice-adventure-rail,
+  .app-shell .view-practice .practice-timer-track,
+  .app-shell .view-growth .sd-power-level-track,
+  .app-shell .view-skills .current-skill-nodes .sk-node-track,
+  .app-shell .view-skills .class-ratio-track {
+    height: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .view-home .home-week-continue-bar i,
+  .app-shell .view-practice .practice-adventure-rail i,
+  .app-shell .view-practice .practice-timer-track span,
+  .app-shell .view-growth .sd-power-level-bar,
+  .app-shell .view-skills .current-skill-nodes .sk-node-track i,
+  .app-shell .view-skills .class-ratio-track i {
+    transition: none;
+  }
+}

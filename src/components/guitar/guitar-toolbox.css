@@ -1,0 +1,841 @@
+/* ==========================================================================
+   Duolingo-Style Guitar Practice Toolbox (Tuner + Metronome + Drawer)
+   Pure class namespace: .duo-toolbox-*, .duo-tuner-*, .duo-metro-*
+   ========================================================================== */
+
+.duo-toolbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .duo-toolbox-overlay {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.duo-toolbox-sheet,
+.duo-tuner-card,
+.duo-metro-card {
+  font-family: 'Nunito', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  color: #3C3C3C;
+  box-sizing: border-box;
+}
+
+.duo-toolbox-sheet *,
+.duo-tuner-card *,
+.duo-metro-card * {
+  box-sizing: border-box;
+}
+
+.duo-toolbox-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: min(90dvh, 780px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: #F7F7F7;
+  border-top: 2px solid #E5E5E5;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 16px calc(26px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.duo-toolbox-sheet::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (min-width: 640px) {
+  .duo-toolbox-sheet {
+    border: 2px solid #E5E5E5;
+    border-radius: 24px;
+    box-shadow: 0 6px 0 #E5E5E5, 0 20px 40px rgba(15, 23, 42, 0.18);
+    padding: 18px 20px 20px;
+  }
+}
+
+.duo-toolbox-grabber {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: #D4D4D4;
+  margin: 0 auto 2px;
+}
+
+@media (min-width: 640px) {
+  .duo-toolbox-grabber {
+    display: none;
+  }
+}
+
+.duo-toolbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.duo-toolbox-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #3C3C3C;
+}
+
+.duo-toolbox-close {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #777777;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.duo-toolbox-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.duo-toolbox-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #EBEBEB;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+  padding: 4px;
+}
+
+.duo-toolbox-tab {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #777777;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 80ms ease, background-color 120ms ease, color 120ms ease, box-shadow 80ms ease;
+}
+
+.duo-toolbox-tab.is-active {
+  background: #FFFFFF;
+  border-color: #1CB0F6;
+  box-shadow: 0 3px 0 #1899D6;
+  color: #1899D6;
+}
+
+.duo-toolbox-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.duo-toolbox-lab-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #CE82FF;
+  box-shadow: 0 4px 0 #A559D9;
+  color: #8E3CCB;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.duo-toolbox-lab-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #A559D9;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Focus Outline
+   -------------------------------------------------------------------------- */
+.duo-toolbox-sheet button:focus-visible,
+.duo-tuner-card button:focus-visible,
+.duo-metro-card button:focus-visible,
+.duo-metro-card input:focus-visible,
+.duo-metro-card select:focus-visible {
+  outline: 3px solid #1CB0F6;
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   GuitarTuner (.duo-tuner-*)
+   -------------------------------------------------------------------------- */
+.duo-tuner-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duo-tuner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-tuner-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4B5563;
+  white-space: nowrap;
+}
+
+.duo-tuner-auto-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 44px;
+  min-width: 104px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #777777;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.duo-tuner-auto-pill.is-active {
+  background: #DDF4FF;
+  border-color: #1CB0F6;
+  box-shadow: 0 4px 0 #1899D6;
+  color: #1899D6;
+}
+
+.duo-tuner-auto-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 currentColor;
+}
+
+.duo-tuner-gauge-panel {
+  background: #FAFAFA;
+  border: 2px solid #EFEFEF;
+  border-radius: 18px;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.duo-tuner-gauge-panel.is-in-tune {
+  background: #F1FBEA;
+  border-color: #58CC02;
+  box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.18);
+}
+
+.duo-tuner-gauge-panel.is-flat {
+  background: #FFF8EB;
+  border-color: #FF9600;
+}
+
+.duo-tuner-gauge-panel.is-sharp {
+  background: #FFF1F1;
+  border-color: #FF4B4B;
+}
+
+.duo-tuner-svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.duo-tuner-needle {
+  transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-tuner-glow {
+  filter: drop-shadow(0 0 8px rgba(88, 204, 2, 0.65));
+}
+
+.duo-tuner-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.duo-tuner-note-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.duo-tuner-note {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #3C3C3C;
+}
+
+.duo-tuner-note.is-in-tune {
+  color: #58CC02;
+}
+
+.duo-tuner-note.is-flat {
+  color: #FF9600;
+}
+
+.duo-tuner-note.is-sharp {
+  color: #FF4B4B;
+}
+
+.duo-tuner-hz {
+  font-size: 16px;
+  font-weight: 800;
+  color: #6B7280;
+}
+
+.duo-tuner-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  background: #EDEDED;
+  color: #555555;
+}
+
+.duo-tuner-badge.is-in-tune {
+  background: #58CC02;
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(88, 204, 2, 0.45);
+}
+
+.duo-tuner-badge.is-flat {
+  background: #FF9600;
+  color: #FFFFFF;
+}
+
+.duo-tuner-badge.is-sharp {
+  background: #FF4B4B;
+  color: #FFFFFF;
+}
+
+.duo-tuner-strings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.duo-tuner-strings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #6B7280;
+}
+
+.duo-tuner-strings-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 380px) {
+  .duo-tuner-strings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.duo-tuner-string-btn {
+  min-width: 44px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 80ms ease, box-shadow 80ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.duo-tuner-string-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.duo-tuner-string-btn.is-target {
+  background: #DDF4FF;
+  border-color: #1CB0F6;
+  box-shadow: 0 4px 0 #1899D6;
+  color: #1899D6;
+}
+
+.duo-tuner-string-btn.is-in-tune {
+  background: #E8F9D8;
+  border-color: #58CC02;
+  box-shadow: 0 4px 0 #58A700;
+  color: #46A302;
+}
+
+.duo-tuner-string-btn.is-ringing {
+  transform: translateY(1px);
+  border-color: #FFC800;
+  background: #FFFBEB;
+}
+
+.duo-tuner-string-code {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.duo-tuner-string-freq {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.78;
+}
+
+.duo-tuner-primary-btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 16px;
+  background: #58CC02;
+  border: 2px solid #58CC02;
+  box-shadow: 0 4px 0 #58A700;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.duo-tuner-primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #58A700;
+}
+
+.duo-tuner-primary-btn.is-listening {
+  background: #FF4B4B;
+  border-color: #FF4B4B;
+  box-shadow: 0 4px 0 #EA2B2B;
+}
+
+.duo-tuner-primary-btn.is-listening:active {
+  box-shadow: 0 2px 0 #EA2B2B;
+}
+
+.duo-tuner-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFF8EB;
+  border: 2px solid #FFD89B;
+  color: #B45309;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   MetronomeWidget (.duo-metro-*)
+   -------------------------------------------------------------------------- */
+.duo-metro-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #E5E5E5;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duo-metro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-metro-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.duo-metro-meters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duo-metro-meter-pill {
+  min-width: 50px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #6B7280;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 80ms ease, box-shadow 80ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.duo-metro-meter-pill.is-active {
+  background: #DDF4FF;
+  border-color: #1CB0F6;
+  box-shadow: 0 4px 0 #1899D6;
+  color: #1899D6;
+}
+
+.duo-metro-meter-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 currentColor;
+}
+
+.duo-metro-beats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 36px;
+  padding: 6px 0;
+}
+
+.duo-metro-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #E5E5E5;
+  border: 2px solid #D4D4D4;
+  transition: transform 90ms ease, background-color 90ms ease, box-shadow 90ms ease;
+}
+
+.duo-metro-dot.is-accent {
+  width: 26px;
+  height: 26px;
+  border-color: #BDBDBD;
+}
+
+.duo-metro-dot.is-active {
+  background: #1CB0F6;
+  border-color: #1899D6;
+  transform: scale(1.22);
+  box-shadow: 0 0 12px rgba(28, 176, 246, 0.55);
+}
+
+.duo-metro-dot.is-accent.is-active {
+  background: #58CC02;
+  border-color: #46A302;
+  box-shadow: 0 0 14px rgba(88, 204, 2, 0.6);
+}
+
+.duo-metro-tempo-panel {
+  background: #FAFAFA;
+  border: 2px solid #EFEFEF;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-metro-tempo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.duo-metro-step-btn {
+  min-width: 54px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-metro-step-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.duo-metro-bpm-field {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.duo-metro-bpm-input {
+  width: 88px;
+  min-height: 44px;
+  border: 2px solid #E5E5E5;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 28px; /* >= 16px prevents iOS Safari auto-zoom */
+  font-weight: 900;
+  text-align: center;
+  padding: 2px 6px;
+}
+
+.duo-metro-bpm-unit {
+  font-size: 14px;
+  font-weight: 900;
+  color: #777777;
+}
+
+.duo-metro-slider {
+  width: 100%;
+  min-height: 36px;
+  accent-color: #58CC02;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.duo-metro-controls-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-metro-voice-row,
+.duo-metro-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duo-metro-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #6B7280;
+  white-space: nowrap;
+}
+
+.duo-metro-select {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom */
+  font-weight: 800;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.duo-metro-mute-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #3C3C3C;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.duo-metro-mute-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.duo-metro-volume-val {
+  min-width: 42px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 800;
+  color: #6B7280;
+}
+
+.duo-metro-hint {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6B7280;
+}
+
+.duo-metro-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duo-metro-primary-btn {
+  flex: 1;
+  min-height: 50px;
+  border-radius: 16px;
+  background: #58CC02;
+  border: 2px solid #58CC02;
+  box-shadow: 0 4px 0 #58A700;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.duo-metro-primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #58A700;
+}
+
+.duo-metro-primary-btn.is-playing {
+  background: #FF4B4B;
+  border-color: #FF4B4B;
+  box-shadow: 0 4px 0 #EA2B2B;
+}
+
+.duo-metro-primary-btn.is-playing:active {
+  box-shadow: 0 2px 0 #EA2B2B;
+}
+
+.duo-metro-preview-btn {
+  min-width: 48px;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.duo-metro-preview-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.duo-metro-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFF1F1;
+  border: 2px solid #FFC1C1;
+  color: #D92D20;
+  font-size: 14px;
+  font-weight: 800;
+}

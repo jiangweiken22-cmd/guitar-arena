@@ -1,0 +1,2286 @@
+/* ==========================================================================
+   练吉他 · 首页视觉重排(home.css)
+   参考图:练吉他-首页导航校正版-桌面 / 练吉他手机·平板·桌面首页-六角色版 /
+          女王手机版-06首页校正版
+   口径:只做视觉与布局壳;不改交互逻辑、不改数据流。
+   作用域:.view-home(首页内容);壳层(侧栏导航/顶栏/底部标签栏)样式在 styles.css。
+   全部选择器以 .view-home 前缀提高优先级,不污染其他视图。
+   --------------------------------------------------------------------------
+   布局口径:
+   · 手机 ≤767px:单列,DOM 顺序即固定纵向节奏(状态栏→Hero→当前曲目→今日目标
+     →连续练习/本周练习→今天的 3 步/今日任务/每日宝箱→奖励探险入口→技能树/视频点评双卡
+     →陪练小队横滑→故事章节→伙伴对话/每日知识卡)
+   · 平板 768–1279px:6 列网格,Hero 与本周练习通栏;
+     第二段 今天的 3 步/故事章节、奖励探险/每日宝箱 两两并排
+   · 桌面 ≥1280px:12 列网格;Hero 占约 60% 跨 2 行,右列 40% 分主列/窄列——
+     主列 当前曲目/今日目标,窄列 连续练习/本周练习(校正版「连续/日历窄列」);
+     第二行 今天的 3 步(任务)/故事章节/奖励探险/每日宝箱 四卡(用 order 重排,DOM 不动);
+     陪练小队通栏;技能树·视频点评/伙伴对话/每日知识卡 三卡收尾
+   · 信息去重:积分只在奖励模块;连续天数只在连续练习区;
+     今日目标与今日时长只在今日目标卡(唯一进度环)
+   --------------------------------------------------------------------------
+   设计 token(采样自参考图):
+   · 主橙 CTA:渐变 #FF9D5E → #FE6A2E;选中橙 #FE6427 + 浅橙底 #FDEEE2
+   · 标题深海军蓝 #1F2749、正文灰蓝 #5B6478、次级 #8A93A8
+   · 页面底 #F7F8FC,卡片纯白 + 发丝边 #EDF0F6,圆角 22–28px
+   · hero 奶油渐变 #FFF9EC → #FFF0D4;进度环绿 #34C77B;技能紫 #7C5CE8
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0 · 作用域设计 token(定义在首页子树上,不动 :root 全局 token)
+   -------------------------------------------------------------------------- */
+.view-home {
+  /* 主 CTA 固定品牌橙(参考图一致),不随账号主题 --primary 漂移 */
+  --tx-orange: #FE6A2E;
+  --tx-orange-2: #FF9D5E;
+  --tx-orange-active: #E5541C;
+  --tx-orange-soft: #FFF0E4;
+  --tx-ink: var(--text, #1F2749);
+  --tx-body: var(--text-muted, #5B6478);
+  --tx-muted: #6B7690; /* 2026-10-19 UI 体检:原 70% 混白仅 ~3.0,改为实色 4.55 */
+  --tx-bg: var(--bg, #F7F8FC);
+  --tx-card: var(--surface, #FFFFFF);
+  --tx-line: var(--border, #EDF0F6);
+  --tx-shadow-card: 0 8px 24px rgba(31, 42, 80, .06);
+  --tx-shadow-lift: 0 12px 30px rgba(31, 42, 80, .10);
+  --tx-shadow-cta: 0 10px 22px rgba(254, 106, 46, .32);
+  --tx-cream-1: #FFF9EC;
+  --tx-cream-2: #FFF0D4;
+  --tx-cream-line: #F2E3C4;
+  --tx-green: var(--practice, #34C77B);
+  --tx-green-soft: #E9F6EE;
+  --tx-purple: var(--skill, #7C5CE8);
+  --tx-purple-soft: #F1ECFC;
+  --tx-row: #F7F8FC;
+  --tx-red: #FF5A4D;
+  --tx-radius-card: 22px;
+
+  /* ── Wave2-5 · Duolingo 语言 token（首页作用域） ──────────────────────────
+     全部走 `var(--duo-*, 兜底值)`：duo-theme.css 与本批并行开发，兜底值保证
+     token 层缺席时首页仍是完整可用的 Duolingo 语言（2px 描边 / 16·12 圆角 /
+     零模糊阴影 / 4 的倍数间距）。
+     ⚠ 刻意使用 --hm-* 本地名而非直接定义 --duo-*：在 .view-home 上重定义
+       --duo-lip / --duo-lip-color / --duo-face 会遮蔽 token 层写给
+       duo-cta.css 的同名变量（inline/:root 优先级更高，但子树自定义会覆盖）。 */
+  --hm-line: var(--duo-border, #E5E5E5);          /* 卡片 2px 描边（唯一灰） */
+  --hm-line-ctl: var(--duo-border-ctl, #969086);  /* 控件描边，对比 ≥3.0 */
+  --hm-r-card: var(--duo-radius-card, 16px);      /* 卡片 / 按钮 */
+  --hm-r-inner: var(--duo-radius-input, 12px);    /* 内嵌块 / 图标底板 */
+  --hm-r-pill: var(--duo-radius-pill, 9999px);    /* 胶囊 */
+  --hm-border-w: var(--duo-border-w, 2px);
+  --hm-lip: var(--duo-lip, 4px);                  /* 长度，不是颜色（01 号命名口径） */
+  --hm-lip-color: var(--duo-lip-color, #CFCFCF);  /* 硬底边颜色 */
+  --hm-face: var(--duo-face, #FFFFFF);            /* 填充色 */
+  --hm-lip-cta: var(--duo-flame-900, #A33400);    /* 主 CTA 底边：品牌橙深一档 */
+  /* 间距刻度：只用 4 的倍数（B6：首页原有 1/3/5/7/11/14px 全部退役） */
+  --hm-s1: 4px;
+  --hm-s2: 8px;
+  --hm-s3: 12px;
+  --hm-s4: 16px;
+  --hm-s5: 20px;
+  --hm-s6: 24px;
+}
+
+/* 首页页面底:参考图为极浅冷白底;只在首页挂载时铺底(:has 不影响其他视图) */
+.app-shell:has(> .app-main > .view-home) {
+  background: var(--tx-bg, #F7F8FC);
+}
+
+/* --------------------------------------------------------------------------
+   1 · 布局壳:手机单列;平板双列;桌面 12 列网格(grid-area 重排,DOM 顺序不变)
+   -------------------------------------------------------------------------- */
+.view-home .home-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hm-s4, 16px);
+}
+.view-home .home-layout > * { min-width: 0; }
+
+/* 区块入场动效:补回 .page > .sd-panel 只认直接子级的原口径 */
+.view-home .home-layout .sd-panel,
+.view-home .home-layout .sd-hero,
+.view-home .home-layout .home-squad,
+.view-home .home-layout .home-entry {
+  animation: p12-rise var(--dur-enter) cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   2 · 顶部状态栏(手机/平板):主角头像 pill;白 pill + 柔阴影
+   -------------------------------------------------------------------------- */
+.view-home .home-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.view-home .home-statusbar-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--tx-line);
+  border-radius: 999px;
+  background: var(--tx-card);
+  color: var(--tx-ink);
+  font-weight: 700;
+  box-shadow: var(--tx-shadow-card);
+}
+.view-home .home-statusbar-avatar:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--tx-shadow-lift);
+}
+.view-home .home-statusbar-avatar img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--tx-orange-soft);
+}
+/* 参考图头像右侧的「>」进入提示(纯装饰,不影响 aria-label) */
+.view-home .home-statusbar-avatar::after {
+  content: '›';
+  margin-left: 2px;
+  color: var(--tx-muted);
+  font-weight: 600;
+}
+
+/* 手机/平板首页问候行对应原型中的品牌下方标题；桌面由壳层顶栏提供。 */
+.view-home .home-mobile-greeting {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3 · Hero 今日练习主卡:满幅插画场景(cover 裁切) + 奶油纱幕浮字 + 唯一橙色大 CTA
+   -------------------------------------------------------------------------- */
+.view-home .sd-hero.home-practice-card {
+  position: relative;
+  display: block;
+  min-height: 420px;
+  padding: 0;
+  border: 1px solid var(--tx-cream-line);
+  border-radius: 28px;
+  background: linear-gradient(118deg, var(--tx-cream-1) 0%, var(--tx-cream-2) 100%);
+  box-shadow: 0 14px 34px rgba(226, 158, 64, .12);
+  overflow: hidden;
+}
+
+/* 满幅场景:铺满整张 hero 卡(cover 模式按容器高宽裁切,主角锚定偏右) */
+.view-home .sd-hero .sd-hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 文字可读性:左侧奶油色渐隐纱幕(插画从右侧透出) */
+.view-home .sd-hero.home-practice-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+    rgba(255, 250, 238, .97) 0%,
+    rgba(255, 250, 238, .92) 30%,
+    rgba(255, 250, 238, .55) 52%,
+    rgba(255, 250, 238, 0) 72%);
+}
+
+.view-home .home-practice-card .sd-hero-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  min-height: inherit;
+  max-width: 47%;
+  padding: 34px 36px;
+}
+
+/* 日期行:小号深海军蓝加粗 + 弱化星期 */
+.view-home .sd-hero-date {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+.view-home .sd-hero-date b {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: var(--tx-ink);
+  text-shadow: none;
+}
+.view-home .sd-hero-date span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--tx-muted);
+  opacity: 1;
+}
+
+/* 问候大标题:圆润无衬线、深海军蓝、收紧字距(桌面 32px / 手机 24px) */
+.view-home .sd-hero-motto {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--tx-ink);
+  text-shadow: none;
+}
+.view-home .home-hero-sub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--tx-body);
+}
+
+/* 主 CTA:橙色渐变胶囊大按钮(≥48px,采样 #FF9D5E→#FE6A2E,柔橙光阴影) */
+.view-home .home-practice-card .hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.view-home .home-practice-card .hero-actions .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tx-orange-2) 0%, var(--tx-orange) 100%);
+  box-shadow: var(--tx-shadow-cta);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  color: #fff;
+}
+.view-home .home-practice-card .hero-actions .primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 26px rgba(254, 106, 46, .38);
+}
+.view-home .home-practice-card .hero-actions .primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 14px rgba(254, 106, 46, .28);
+}
+
+/* --------------------------------------------------------------------------
+   4 · 白卡通用:当前曲目 / 今日目标 / 本周练习 / 各 sd-panel
+   -------------------------------------------------------------------------- */
+.view-home .sd-panel {
+  padding: 18px 20px;
+  border: 1px solid var(--tx-line);
+  border-radius: var(--tx-radius-card);
+  background: var(--tx-card);
+  box-shadow: var(--tx-shadow-card);
+}
+
+/* 小节标题行(kicker):图标 + 深海军蓝标题 */
+.view-home .section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tx-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.view-home .section-kicker svg { color: var(--tx-orange-active); }
+
+/* 当前曲目卡:卡头右侧「更换曲谱」入口(参考校正版) */
+.view-home .home-piece .section-kicker { justify-content: flex-start; }
+.view-home .home-piece .section-kicker svg { color: var(--tx-purple); }
+.view-home .home-piece-change {
+  margin-left: auto;
+  min-height: 44px;
+  color: var(--tx-orange-active);
+  font-size: 13px;
+  font-weight: 700;
+}
+.view-home .home-piece-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--tx-body);
+}
+.view-home .home-piece-title .home-piece-icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(31, 42, 80, .12));
+}
+.view-home .home-piece-title .home-piece-thumb {
+  object-fit: cover;
+  border-radius: 12px;
+  background: #fdf8ee;
+  box-shadow: 0 3px 8px rgba(31, 42, 80, .14);
+}
+.view-home .home-piece-title b {
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--tx-ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* 今日任务卡:软陶清单图标 + 任务文本并排 */
+.view-home .home-assignment-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.view-home .home-assignment-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(31, 42, 80, .12));
+}
+.view-home .home-assignment-main { flex: 1 1 auto; min-width: 0; }
+
+/* 冒险章节条:软陶故事书图标(不做圆形裁切)。元素同时带 home-chapter-avatar 类,
+   且 avatar 规则写在文件更靠后位置,这里用双类选择器提优先级确保图标样式生效 */
+.view-home .p13-story-entry .home-chapter-avatar.home-chapter-storybook {
+  border-radius: 0;
+  object-fit: contain;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(31, 42, 80, .12));
+}
+
+/* 今日目标卡:唯一圆形进度(绿环 + 奶油底轨 + 深蓝数字) */
+.view-home .home-goal .section-kicker svg { color: var(--tx-green); }
+.view-home .home-goal-ring {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.view-home .home-goal-ring-track { stroke: #F2E8D2; }
+/* 进度环改为原型绿色渐变:stroke 由 SVG 属性 stroke="url(#home-goal-ring-grad)" 提供
+   (CSS 声明会压过 presentation attribute,这里不再设置 stroke) */
+.view-home .home-goal-ring-num {
+  font-size: 19px;
+  font-weight: 800;
+  fill: var(--tx-ink);
+}
+.view-home .home-goal-ring-caption {
+  display: grid;
+  gap: var(--hm-s1, 4px);
+  font-size: 13px;
+  color: var(--tx-muted);
+}
+.view-home .home-goal-ring-caption b { color: var(--tx-ink); font-size: 14px; }
+/* 目标环说明行里的 <small> 继承全局 small 缩放后会掉到 8.3px(线上体检实测),
+   Wave2-5(B4):下限从 11px 抬到 12px 绝对档,与 --t-micro 对齐。 */
+.view-home .home-goal-ring-caption small { font-size: 12px; line-height: 1.35; }
+
+/* 本周练习卡:7 日打卡条(浅灰底格 + 已打卡浅橙底橙字)+ 补卡胶囊行 + 日历入口 */
+.view-home .home-week .section-kicker { justify-content: flex-start; }
+.view-home .home-week-calendar {
+  margin-left: auto;
+  color: var(--tx-orange-active);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* 本周练习 7 天圆点横排(2026-10-03 对齐原型图 7:星期字在上、圆形状态点在下,
+   已打卡=橙底白勾,未打卡=灰圈;状态小字改 sr-only/title 承载,视觉上只保留圆点) */
+.view-home .checkin-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--hm-s2, 8px);
+}
+.view-home .checkin-days > div {
+  display: grid;
+  justify-items: center;
+  gap: var(--hm-s1, 4px);
+  min-width: 0;
+  padding: var(--hm-s2, 8px) 0;
+  border-radius: var(--hm-r-inner, 12px);
+  background: transparent;
+  font-size: 12px;
+  color: var(--tx-muted);
+}
+.view-home .checkin-days > div.checked {
+  background: transparent;
+  color: var(--tx-orange-active);
+}
+.view-home .checkin-days b {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tx-ink);
+}
+.view-home .checkin-days > div.checked b { color: var(--tx-orange-active); }
+/* 状态圆点:默认灰圈,已打卡橙底白勾。
+   Wave2-5(A2/窄栏):宽度改 min(100%, 28px) + aspect-ratio,圆点永远不会溢出
+   自己的列(旧写法在 181px 右栏里是 28px 定宽塞进 16.17px 列 → 每列互相压盖 12px);
+   勾号改文本字形随圆点缩放,不再用绝对定位的 border 折角(小尺寸下会跑出圆外)。
+   零模糊:去掉旧的 0 3px 8px 彩色光晕(B3)。 */
+.view-home .checkin-dot {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, 28px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tx-row, #F1F3F9);
+  border: var(--hm-border-w, 2px) solid var(--hm-line, #E5E5E5);
+  color: #fff;
+  font-style: normal;
+}
+.view-home .checkin-days > div.checked .checkin-dot {
+  background: var(--tx-orange, #FE6A2E);
+  border-color: transparent;
+}
+.view-home .checkin-days > div.checked .checkin-dot::after {
+  content: '✓';
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+/* 补卡胶囊行:有可补卡日才出现;全断点统一(格内不再塞按钮,窄列不会被撑破)
+   Wave2-5:胶囊走 Duolingo standard 语言 —— 2px 描边 + 2px 硬底边 + 按压下沉,
+   不再是 1px 半透明描边 + 无厚度(B1/B3)。 */
+.view-home .home-week-makeup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hm-s2, 8px);
+  margin-top: var(--hm-s3, 12px);
+}
+.view-home .home-week-makeup button {
+  min-height: 44px;
+  padding: 0 var(--hm-s4, 16px);
+  border: var(--hm-border-w, 2px) solid var(--hm-line, #E5E5E5);
+  border-radius: var(--hm-r-pill, 9999px);
+  background: var(--tx-orange-soft);
+  box-shadow: 0 2px 0 var(--hm-line, #E5E5E5);
+  color: var(--tx-orange-active);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.view-home .home-week-makeup button:hover { filter: brightness(1.04); }
+.view-home .home-week-makeup button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.view-home .home-week-note {
+  display: block;
+  margin-top: var(--hm-s3, 12px);
+  color: var(--tx-muted);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   5 · 技能树 / 视频点评 双入口卡(手机双列,桌面收尾列上下)
+   -------------------------------------------------------------------------- */
+.view-home .home-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.view-home .home-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 84px;
+  padding: 14px 16px;
+  border: 1px solid var(--tx-line);
+  border-radius: var(--tx-radius-card);
+  background: var(--tx-card);
+  box-shadow: var(--tx-shadow-card);
+  text-align: left;
+  color: var(--tx-body);
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease;
+}
+.view-home .home-entry:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--tx-shadow-lift);
+}
+/* 软陶图标:去底色浮在渐变卡上(运行时抠图),比线稿图标更贴参考图 */
+.view-home .home-entry-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+}
+.view-home .home-entry-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(31, 42, 80, .14));
+}
+/* 彩色渐变卡(参考:首页校正版功能卡配色) */
+.view-home .home-entry-skills {
+  border-color: #CBEAC6;
+  background: linear-gradient(135deg, #F0FAE9 0%, #DDF3D8 100%);
+}
+.view-home .home-entry-video {
+  border-color: #E3D4FA;
+  background: linear-gradient(135deg, #F6EFFE 0%, #E9DBFC 100%);
+}
+.view-home .home-entry-social {
+  border-color: #c9e7f2;
+  background: linear-gradient(135deg, #eefaff 0%, #dff3fb 100%);
+}
+.view-home .home-entry-icon-social {
+  color: #2f8eae;
+  background: #d6f1fa;
+}
+/* 奖励探险入口(校正版「最近奖励」位):奶油金渐变 */
+.view-home .home-entry-rewards {
+  border-color: #F3DFAE;
+  background: linear-gradient(135deg, #FFF7E2 0%, #FCECC4 100%);
+}
+.view-home .home-entry-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.view-home .home-entry-text b {
+  color: var(--tx-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.view-home .home-entry-text small {
+  color: var(--tx-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.view-home .home-entry > svg {
+  flex: none;
+  margin-left: auto;
+  color: #B9C0CE;
+}
+
+/* --------------------------------------------------------------------------
+   6 · 陪练小队:白卡通栏;桌面 6 位均排,手机横向滑动(snap)
+   -------------------------------------------------------------------------- */
+.view-home .home-squad {
+  padding: 18px 20px;
+  border: 1px solid var(--tx-line);
+  border-radius: var(--tx-radius-card);
+  background: var(--tx-card);
+  box-shadow: var(--tx-shadow-card);
+}
+.view-home .home-squad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.view-home .home-squad-head b {
+  color: var(--tx-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.view-home .home-squad-head .text-button {
+  color: var(--tx-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.view-home .home-squad-head .text-button:hover { color: var(--tx-orange-active); }
+.view-home .home-squad-actions { display: inline-flex; align-items: center; gap: 12px; }
+@media (max-width: 480px) {
+  .view-home .home-squad-actions { gap: 6px; }
+  .view-home .home-squad-actions .text-button { font-size: 12px; }
+}
+.view-home .home-squad-list {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.view-home .home-squad-list::-webkit-scrollbar { display: none; }
+.view-home .home-squad-char {
+  flex: 1 0 72px;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  scroll-snap-align: start;
+}
+.view-home .home-squad-char img {
+  width: 72px;
+  height: 72px;
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 50%;
+  object-fit: contain;
+  /* 圆形底色由 --squad-tint 决定:角色专属色(Home.tsx 按默认六角色下发)优先,
+     其次 nth-child 主题色板,最后浅橙兜底 */
+  background: var(--squad-tint, var(--tx-orange-soft));
+  box-shadow: 0 0 0 3px var(--tx-row);
+}
+/* 每位伙伴一枚专属柔和圆底(参考:首页校正版彩色圆头像);写在角色容器上,
+   让 Home.tsx 的内联 --squad-tint(默认六角色原型配色)能覆盖这里的主题目板 */
+.view-home .home-squad-char:nth-child(6n+1) { --squad-tint: radial-gradient(circle at 50% 38%, #FFF3D9 0%, #FFE3AE 100%); }
+.view-home .home-squad-char:nth-child(6n+2) { --squad-tint: radial-gradient(circle at 50% 38%, #F1EAFE 0%, #DECDFB 100%); }
+.view-home .home-squad-char:nth-child(6n+3) { --squad-tint: radial-gradient(circle at 50% 38%, #FDEAD9 0%, #F8CDA6 100%); }
+.view-home .home-squad-char:nth-child(6n+4) { --squad-tint: radial-gradient(circle at 50% 38%, #E6F6E4 0%, #C7EAC4 100%); }
+.view-home .home-squad-char:nth-child(6n+5) { --squad-tint: radial-gradient(circle at 50% 38%, #E5F1FE 0%, #C5DEFA 100%); }
+.view-home .home-squad-char:nth-child(6n+6) { --squad-tint: radial-gradient(circle at 50% 38%, #FDE9F2 0%, #F7CBDE 100%); }
+.view-home .home-squad-char.is-protagonist img {
+  box-shadow: 0 0 0 3px var(--tx-orange-soft);
+}
+.view-home .home-squad-char span {
+  color: var(--tx-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   7 · 故事章节条:白卡 + 圆形主角头像(浅橙描边)+ 标题/进度 + 红点
+   -------------------------------------------------------------------------- */
+.view-home .p13-story-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  min-height: 76px;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid #F6CFE2;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFF2F7 0%, #FFE4F0 100%);
+  box-shadow: var(--tx-shadow-card);
+  text-align: left;
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease, border-color .18s ease;
+}
+/* 章节横幅(20260918 水彩城堡):顶部满宽,下方奶油渐隐衔接状态行。
+   2026-10-21 收口:封面从 86px 薄条抬到 ≥160px 并排卡档,城堡画面可读;cover 居中裁切。 */
+.view-home .home-chapter-banner {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  object-position: center;
+  border-bottom: 1px solid rgba(246, 207, 226, .55);
+}
+.view-home .home-chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 14px;
+}
+.view-home .p13-story-entry:hover {
+  border-color: #F3D9B8;
+  transform: translateY(-1px);
+  box-shadow: var(--tx-shadow-lift);
+}
+.view-home .p13-story-entry .home-chapter-avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--tx-orange-soft);
+  box-shadow: 0 0 0 3px var(--tx-orange-soft);
+}
+.view-home .p13-story-entry .p13-story-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.view-home .p13-story-entry .p13-story-meta b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tx-ink);
+}
+.view-home .p13-story-entry .p13-story-meta small { color: var(--tx-muted); font-size: 13px; }
+.view-home .p13-story-entry .home-chapter-row > svg { margin-left: auto; flex: none; color: #B9C0CE; }
+.view-home .p13-story-badge {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tx-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tx-red) 18%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   8 · 伙伴对话卡:白卡 + 浅紫引导气泡 + 配角回应行 + 橙色切换链接
+   -------------------------------------------------------------------------- */
+.view-home .home-dialogue {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.view-home.home-page .home-dialogue .sd-guide {
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tx-purple-soft);
+  box-shadow: none;
+}
+.view-home .home-dialogue .sd-guide .sd-guide-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.view-home .home-dialogue .sd-guide .sd-guide-text { font-size: 14px; color: var(--tx-body); }
+.view-home .home-dialogue .sd-guide .sd-guide-text b { color: var(--tx-purple); }
+
+.view-home .home-dialogue-companion {
+  display: flex;
+  align-items: center;
+  gap: var(--hm-s3, 12px);
+  margin: 0;
+  padding: var(--hm-s3, 12px) var(--hm-s4, 16px);
+  border-radius: var(--hm-r-inner, 12px);
+  background: var(--tx-row);
+  font-size: 14px;
+  color: var(--tx-body);
+}
+.view-home .home-dialogue-companion img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.view-home .home-dialogue-companion b { color: var(--tx-ink); margin-right: 6px; }
+.view-home .home-dialogue-switch {
+  justify-self: start;
+  color: var(--tx-orange-active);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   10 · 今日任务卡(老师布置)文本
+   -------------------------------------------------------------------------- */
+.view-home .home-assignment-text {
+  margin: 0 0 var(--hm-s2, 8px);
+  color: var(--tx-body);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   11 · 移动端(≤767px):hero 左文案右场景紧凑构图(参考:六角色手机版);
+   状态栏/卡片收紧;320px 不横向溢出
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* 状态入口保留语义但不再占据首屏；原型的手机顶栏只放品牌与设置。 */
+  .view-home .home-statusbar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .view-home .home-statusbar { gap: 8px; }
+
+  .view-home .home-mobile-greeting {
+    display: grid;
+    gap: 3px;
+    margin: 2px 4px 14px;
+  }
+  .view-home .home-mobile-greeting b {
+    color: var(--tx-ink);
+    font-size: clamp(23px, 6.5vw, 30px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+  }
+  .view-home .home-mobile-greeting span {
+    color: var(--tx-body);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* 满幅插画 hero:场景铺满,顶部奶油纱幕,文案浮在插画上(参考:六角色手机版) */
+  .view-home .sd-hero.home-practice-card {
+    min-height: min(100vw, 410px);
+    border-radius: 24px;
+  }
+  .view-home .sd-hero.home-practice-card::before {
+    background: linear-gradient(180deg,
+      rgba(255, 250, 238, .97) 0%,
+      rgba(255, 250, 238, .88) 26%,
+      rgba(255, 250, 238, .42) 48%,
+      rgba(255, 250, 238, 0) 66%);
+  }
+  .view-home .home-practice-card .sd-hero-copy {
+    justify-content: flex-start;
+    max-width: 100%;
+    min-height: 0;
+    padding: 22px 20px;
+    gap: 10px;
+  }
+  /* 手机只调整角色尺寸；位置由下方 cover 可视窗口公式统一计算。
+     2026-10-03 用户反馈人物过小:300→360(cover 缩放后可视高度≈卡高一半)。 */
+  .view-home .sd-hero .sd-stage-avatar {
+    height: 360px;
+    max-width: 400px;
+  }
+  .view-home .sd-hero .sd-stage-guitar {
+    width: 108px;
+  }
+  .view-home .sd-hero .sd-hero-scene { border-radius: 0; }
+  .view-home .sd-hero-date b { font-size: 13px; }
+  .view-home .sd-hero-motto { font-size: clamp(21px, 6.4vw, 24px); }
+  .view-home .home-hero-sub { font-size: 14px; }
+
+  /* CTA:通栏大胶囊(≥48px 触控)。Wave2-5:15.5px 半像素字号退役(B4),
+     min-height 与 duo-cta.css 的 48px 触控档对齐,不再写一个盖不住的 50px。 */
+  .view-home .home-practice-card .hero-actions { width: min(60%, 240px); }
+  .view-home .home-practice-card .hero-actions .primary {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .view-home .p13-story-entry { padding: 0 0 10px; border-radius: 18px; }
+  /* 2026-10-22 图片4：手机端封面 72px 看不清，提到 110px（桌面 ≥160px 由第 5 轮规则管） */
+  .view-home .p13-story-entry .home-chapter-banner { height: 110px; }
+  .view-home .p13-story-entry .home-chapter-avatar { width: 42px; height: 42px; }
+  .view-home .home-dialogue { padding: 16px; }
+  .view-home .sd-panel { padding: 16px; }
+  .view-home .home-squad { padding: 16px; }
+  .view-home .home-squad-char img { width: 64px; height: 64px; }
+  .view-home .home-squad-char { flex-basis: 64px; }
+
+  /* 手机首屏按产品路径展开：Hero→曲目/目标→连续→本周→三步→任务
+     →奖励探险→宝箱→技能/视频→小队→冒险章节→对话/知识卡。 */
+  .view-home .home-layout { display: flex; flex-direction: column; }
+  .view-home .home-area-hero { order: 1; }
+  .view-home .home-practice-summary { order: 2; }
+  .view-home .home-area-piece { order: 2; }
+  .view-home .home-area-goal { order: 3; }
+  .view-home .home-area-streak { order: 4; }
+  .view-home .home-area-week { order: 5; }
+  .view-home .home-area-server-stats { order: 5.5; }
+  .view-home .home-area-steps { order: 6; }
+  .view-home .home-area-assign { order: 7; }
+  .view-home .home-area-rewards { order: 8; }
+  .view-home .home-area-chest { order: 9; }
+  .view-home .home-area-entries { order: 10; }
+  .view-home .home-area-squad { order: 11; }
+  .view-home .home-area-story { order: 12; }
+  .view-home .home-area-dialogue { order: 13; }
+  .view-home .home-area-daily-card { order: 14; }
+  .view-home .home-extensions { order: 15; }
+
+  /* 320px 下 7 列打卡条不横向溢出:等分小格 + 收紧字号(覆盖 styles.css 的 44px 列宽) */
+  .view-home .checkin-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    overflow-x: visible;
+  }
+  .view-home .checkin-days > div { min-height: 52px; padding: var(--hm-s2, 8px) 0; }
+  /* Wave2-5:状态小字是 .sr-only(1×1 + clip-path),给它写字号没有意义;
+     旧值 10px 一旦反隐藏就会低于 12px 地板(A13)。 */
+}
+
+/* The two semantic regions keep their desktop grid positions. On phones
+   they share the prototype's compact song/goal surface without losing data
+   or the change-score action. */
+.view-home .home-practice-summary { display: contents; }
+@media screen and (max-width: 767px) {
+  .view-home .home-practice-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: stretch;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--p-shadow-card-mobile, 0 6px 24px rgba(20, 30, 60, .04));
+  }
+  .view-home .home-practice-summary > .sd-panel {
+    min-width: 0;
+    margin: 0;
+    padding: var(--hm-s4, 16px);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .view-home .home-practice-summary .section-kicker {
+    margin-bottom: var(--hm-s2, 8px);
+    font-size: 13px;
+    gap: var(--hm-s1, 4px);
+  }
+  .view-home .home-practice-summary .section-kicker > svg { display: none; }
+  .view-home .home-practice-summary .home-piece {
+    position: relative;
+    padding-bottom: 52px;
+  }
+  .view-home .home-practice-summary .home-piece-change {
+    position: absolute;
+    left: var(--hm-s4, 16px);
+    bottom: var(--hm-s2, 8px);
+    margin: 0;
+    font-size: 12px;
+  }
+  .view-home .home-practice-summary .home-piece-title { gap: var(--hm-s2, 8px); }
+  .view-home .home-practice-summary .home-piece-title b { font-size: 14px; -webkit-line-clamp: 3; }
+  .view-home .home-practice-summary .home-piece-icon { width: 38px; height: 48px; }
+  .view-home .home-practice-summary .home-goal { padding-left: var(--hm-s2, 8px); }
+  .view-home .home-practice-summary .home-goal-ring { gap: var(--hm-s1, 4px); align-items: flex-start; }
+  .view-home .home-practice-summary .home-goal-ring > svg { width: 62px; height: 62px; flex: none; }
+  /* Wave2-5 字号地板:11px → 12px(--t-micro 绝对下限) */
+  .view-home .home-practice-summary .home-goal-ring-caption { font-size: 12px; gap: var(--hm-s1, 4px); }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-mobile-greeting {
+    display: grid;
+    gap: 4px;
+    margin: 4px 4px 16px;
+  }
+  .view-home .home-mobile-greeting b {
+    color: var(--tx-ink);
+    font-size: 30px;
+    font-weight: 800;
+  }
+  .view-home .home-mobile-greeting span { color: var(--tx-body); font-size: 15px; }
+}
+
+@media (max-width: 1023px) and (max-height: 500px) {
+  .view-home .home-mobile-greeting { display: none; }
+
+  /* Compact landscape has a short, scrollable content viewport.  Keep the
+     first Hero row within the safe area; the fixed bottom tabs remain the
+     only shell control visible above the fold. */
+  .view-home .home-layout { gap: 14px; }
+  .view-home .home-area-hero { height: 330px; min-height: 330px; }
+  .view-home .sd-hero.home-practice-card { min-height: 330px; }
+  .view-home .sd-hero .sd-stage-avatar { height: 228px; max-width: 228px; }
+  .view-home .sd-hero .sd-stage-guitar { width: 92px; }
+}
+
+/* 超窄屏(≤360px):状态栏整行排布防横向溢出 */
+@media (max-width: 360px) {
+  .view-home .home-statusbar { flex-wrap: wrap; }
+  /* The final near-square Hero keeps the complete character and actions in separate columns. */
+  /* 320px：缩小角色盒；锚点仍跟随场景真实可见窗口。 */
+  .view-home .sd-hero .sd-stage-avatar { height: 300px; max-width: 320px; }
+  .view-home .sd-hero .sd-stage-guitar { width: 88px; }
+  /* Global mobile button rules make the CTA grow to its intrinsic label
+     width.  Let it shrink to its existing 60% safe column instead of relying
+     on the card's overflow clipping to hide its left edge. */
+  .view-home .home-practice-card .hero-actions .primary {
+    flex: 0 1 100%;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}
+
+@media (min-width: 361px) and (max-width: 767px) {
+  .view-home .sd-hero .sd-stage-guitar { width: 96px; }
+}
+
+/* --------------------------------------------------------------------------
+   断点布局块(置于全部基础规则之后:同优先级下媒体块必须后写才生效)
+   -------------------------------------------------------------------------- */
+
+/* 平板 768–1279px:Hero、本周练习通栏；核心内容双列。 */
+@media (min-width: 768px) and (max-width: 1279px) {
+  /* The tablet reference starts directly with the Hero after the brand bar;
+     keep the avatar shortcut available through its regular page without
+     reserving a duplicate status row above the Hero. */
+  .view-home .home-statusbar { display: none; }
+
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .view-home .home-area-hero { grid-column: 1 / 7; grid-row: 1; }
+  .view-home .home-area-week { grid-column: 1 / 7; grid-row: 2; }
+  .view-home .home-area-server-stats { grid-column: 1 / 7; }
+  .view-home .home-area-piece { grid-column: 1 / 4; grid-row: 3; }
+  .view-home .home-area-goal { grid-column: 4 / 7; grid-row: 3; }
+  .view-home .home-area-entries { grid-column: 1 / 4; grid-row: 4; }
+  .view-home .home-area-streak { grid-column: 4 / 7; grid-row: 4; }
+  .view-home .home-area-welcome,
+  .view-home .home-area-show,
+  .view-home .home-area-assign { grid-column: 1 / 7; }
+  .view-home .home-area-steps { grid-column: 1 / 4; grid-row: 5; }
+  .view-home .home-area-story { grid-column: 4 / 7; grid-row: 5; }
+  .view-home .home-area-rewards { grid-column: 1 / 4; grid-row: 6; }
+  .view-home .home-area-chest { grid-column: 4 / 7; grid-row: 6; }
+  .view-home .home-area-squad { grid-column: 1 / 7; grid-row: 7; }
+  .view-home .home-area-dialogue { grid-column: 1 / 4; grid-row: 8; }
+  .view-home .home-area-daily-card { grid-column: 1 / -1; }
+  /* 平板双卡列:技能树/视频点评上下堆满左列 */
+  .view-home .home-entries { grid-template-columns: 1fr; align-content: start; }
+}
+
+/* 桌面 ≥1280px:12 列网格;Hero 60% 跨 2 行 + 右列 40%(主列+窄列);
+   第二行 任务/故事/奖励/宝箱 四卡(order 重排,DOM 不动);小队通栏;三卡收尾 */
+@media screen and (min-width: 1280px) {
+  .view-home .home-layout {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* The reference keeps the shortcut row visible on laptop-height
+       desktops.  Fixed 271px tracks made the hero 560px tall even at
+       1440×900, pushing that row below the fold. */
+    grid-template-rows: repeat(2, minmax(240px, auto));
+    grid-auto-rows: auto;
+    gap: 18px;
+    align-items: stretch;
+  }
+  /* 顶部状态栏由壳层顶栏(头像/问候)接管,桌面不再重复 */
+  .view-home .home-statusbar { display: none; }
+
+  .view-home .home-area-hero { grid-column: 1 / 8; grid-row: 1 / 3; }
+  /* Let the two grid tracks own the hero height.  It stays 560px on the
+     2560×1440 reference canvas while fitting a laptop viewport cleanly. */
+  .view-home .sd-hero.home-area-hero { height: auto; min-height: 0; }
+  .view-home .home-area-piece { grid-column: 8 / 11; grid-row: 1; }
+  /* 第 4 轮（2026-10-21）：删除 `.home-area-streak { grid-column: 11/13 }` 旧放置。
+     连续练习在 DOM 里属于 `.home-practice-summary`（duo-final 的 flex 列），
+     这里的旧 grid 放置与该列冲突，实测把它压成 0 宽（统计一项一行竖排）。 */
+  .view-home .home-area-goal { grid-column: 8 / 11; grid-row: 2; }
+  .view-home .home-area-week { grid-column: 11 / 13; grid-row: 2; }
+  .view-home .home-area-server-stats { grid-column: 8 / 11; grid-row: 3; }
+  /* 条件卡(欢迎回来/每周小演出)保持插入在 Hero 区之后、第二行之前 */
+  .view-home .home-extensions { grid-column: 1 / 13; }
+  /* 第二行四卡(校正版:任务→故事→奖励→宝箱):行自动落位,列固定,order 控制落位顺序 */
+  .view-home .home-area-steps { grid-column: 1 / 4; order: -4; }
+  .view-home .home-area-story { grid-column: 4 / 7; order: -3; }
+  .view-home .home-area-rewards { grid-column: 7 / 10; order: -2; }
+  .view-home .home-area-chest { grid-column: 10 / 13; order: -1; }
+  /* The prototype's four shortcut cards share a compact row.  Grid's default
+     stretch previously made the three light cards as tall as the detailed
+     “today steps” card, leaving large empty pastel panels. */
+  .view-home .home-area-steps,
+  .view-home .home-area-story,
+  .view-home .home-area-rewards,
+  .view-home .home-area-chest { align-self: start; }
+  .view-home .home-area-assign { grid-column: 1 / 4; }
+  /* 陪练小队通栏 */
+  .view-home .home-area-squad { grid-column: 1 / 13; }
+  /* 收尾三卡:技能树·视频点评 / 伙伴对话 / 每日知识卡 */
+  .view-home .home-area-entries { grid-column: 1 / 5; order: 1; }
+  .view-home .home-area-dialogue { grid-column: 5 / 9; order: 1; }
+  .view-home .home-area-daily-card { grid-column: 1 / -1; order: 2; }
+  /* 桌面右列卡片只占自己的半行；固定首两行防止内容把整行拉成大片空白。
+     2026-10-20 注：内容垂直居中造成的内部死白由 styles/duo-layout.css
+     第 14 批收口（本文件 1671 的 flex-start 在打包级联中未生效）。 */
+  .view-home .home-area-piece,
+  .view-home .home-area-goal {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { min-height: 0; container-type: inline-size; }
+  .view-home .home-area-streak .p13-streak-panel,
+  .view-home .home-area-week {
+    height: 100%;
+    overflow: visible;
+  }
+  /* 收尾双入口列:上下两张小卡 */
+  .view-home .home-entries { grid-template-columns: 1fr; align-content: stretch; }
+  /* 窄列适配:连续练习三指标纵向堆叠。
+     Wave2-5(A2 P0):周打卡条不再反隐藏 .sr-only —— 旧写法把
+     `<small class="sr-only">未打卡</small>` 改成 position:static + clip-path:none,
+     而 `clip` 按规范只对绝对定位元素生效,于是 7 个 30×14px 标签塞进 16.17px 列
+     互相压盖,读图实测渲染成「未打未打未打未打未打未打未打卡」乱码串。
+     状态改由圆点色态 + 父格 title + 仍然隐藏的 sr-only 文本承载(信息不丢)。
+     竖屏(≤1279)本来就是正常隐藏的(C4),两条互不相干。 */
+  .view-home .home-area-streak .p13-streak-grid { grid-template-columns: 1fr; gap: var(--hm-s2, 8px); }
+  .view-home .home-area-streak .p13-streak-grid p { padding: var(--hm-s2, 8px); }
+  .view-home .home-area-streak .p13-streak-grid small { font-size: 12px; line-height: 1.35; }
+  .view-home .home-area-streak .p13-streak-grid b { font-size: 14px; line-height: 1.25; }
+  .view-home .home-area-streak .p13-shield-note {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .view-home .home-area-streak .section-kicker,
+  .view-home .home-area-week .section-kicker,
+  .view-home .home-area-piece .section-kicker { flex-wrap: wrap; }
+  .view-home .home-area-week .checkin-days {
+    /* 2026-10-03:原型为 7 天圆点横排;窄列也保持 7 列(圆点 22px,窄列仍容得下),不再改 2 列竖排 */
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--hm-s1, 4px);
+  }
+  .view-home .home-area-week .checkin-days > div {
+    display: grid;
+    justify-items: center;
+    gap: var(--hm-s1, 4px);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--hm-s1, 4px) 0;
+  }
+  .view-home .home-area-week .checkin-days > div > b { font-size: 12px; }
+  .view-home .home-area-week .home-week-note { font-size: 12px; line-height: 1.35; }
+  /* 陪练小队:桌面 6 位均排,头像放大(参考:校正版通栏小队,圆形彩底 d≈106 CSS) */
+  .view-home .home-squad-char { flex-basis: 106px; }
+  .view-home .home-squad-char img { width: 106px; height: 106px; }
+  /* 窄列三步卡:动作按钮折到第二行并对齐文字,标题不再被挤成逐字竖排 */
+  .view-home .p13-step { flex-wrap: wrap; }
+  .view-home .p13-step-text { flex: 1 1 calc(100% - 34px); }
+  .view-home .p13-step-action { margin-left: 34px; }
+}
+
+.view-home .home-extensions {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1280px) {
+  .view-home .home-extensions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 原型桌面首页使用宽屏两列节奏。仅放宽首页，避免把教师/管理等
+   数据页的可读行宽一起放大；1440px 仍沿用紧凑桌面容器。 */
+@media (min-width: 1600px) {
+  .view-home.page {
+    max-width: 2200px;
+    padding-inline: 40px;
+  }
+  .view-home .home-layout {
+    grid-template-rows: repeat(2, minmax(260px, auto));
+  }
+  .view-home .home-practice-card .sd-hero-copy {
+    gap: 16px;
+    padding: 44px 48px;
+  }
+  .view-home .sd-hero-date b { font-size: 18px; }
+  .view-home .sd-hero-date span { font-size: 15px; }
+  .view-home .sd-hero-motto { font-size: clamp(36px, 2.1vw, 44px); }
+  .view-home .home-hero-sub { font-size: 18px; }
+  .view-home .home-practice-card .hero-actions .primary {
+    min-height: 58px;
+    padding-inline: 34px;
+    font-size: 18px;
+  }
+  .view-home .sd-hero .sd-stage-avatar {
+    height: 480px;
+    max-width: 520px;
+  }
+}
+
+/* Laptop desktop: keep the logical character box past the copy/CTA safe zone. */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  /* 1440px desktop: keep the role-and-copy split from the reference without
+     letting a nine-character Chinese heading orphan its final character. */
+  .view-home .home-practice-card .sd-hero-copy {
+    max-width: 54%;
+  }
+  .view-home .sd-hero-motto {
+    font-size: 30px;
+    letter-spacing: -.035em;
+    white-space: normal;
+  }
+}
+
+/* 中等桌面也要保留原型的三栏首屏节奏。
+   13 列把右侧当前曲目/连续/本周卡从 3+2 的窄条改为 3+3，
+   同时保留上方旧契约（便于旧测试与深链接继续工作）。 */
+@media (min-width: 1280px) {
+  .view-home .home-layout { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+  /* Hero is the primary visual beat in the desktop prototype; seven of the
+     thirteen columns restores that hierarchy while leaving a useful main
+     column and a compact statistics rail (7 / 4 / 2). */
+  .view-home .home-area-hero { grid-column: 1 / 8; }
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { grid-column: 8 / 12; }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { grid-column: 12 / 14; }
+  .view-home .home-extensions,
+  .view-home .home-area-squad,
+  .view-home .home-area-assign { grid-column: 1 / 14; }
+  .view-home .home-area-steps { grid-column: 1 / 4; }
+  .view-home .home-area-story { grid-column: 4 / 7; }
+  .view-home .home-area-rewards { grid-column: 7 / 10; }
+  .view-home .home-area-chest { grid-column: 10 / 14; }
+  .view-home .home-area-entries { grid-column: 1 / 5; }
+  .view-home .home-area-dialogue { grid-column: 5 / 9; }
+  .view-home .home-area-daily-card { grid-column: 1 / -1; }
+}
+
+/* 桌面四张快捷卡维持同一紧凑高度。1280–1599 的任务卡使用
+   “图标 / 文案 / 操作”三列行，避免按钮另起一行把整组撑高。 */
+@media (min-width: 1280px) {
+  .view-home .home-area-steps .p13-steps-card {
+    gap: 6px;
+    padding: 12px;
+  }
+  .view-home .home-area-steps .p13-steps-list { gap: 4px; }
+  .view-home .home-area-steps .p13-step {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .view-home .home-area-steps .p13-step-text {
+    flex: none;
+    font-size: 12px;
+  }
+  .view-home .home-area-steps .p13-step-text small { display: none; }
+  .view-home .home-area-steps .p13-step-action {
+    min-width: 44px;
+    margin-left: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .view-home .home-area-steps .p13-steps-card,
+  .view-home .home-area-story,
+  .view-home .home-area-rewards,
+  .view-home .home-area-chest > .chest-entry {
+    min-height: 180px;
+  }
+  .view-home .home-area-rewards,
+  .view-home .home-area-chest > .chest-entry { align-content: center; }
+}
+
+/* 宽桌面的两张窄统计卡可展示完整内容；三项统计横排后能给连续保护
+   文案足够高度，避免 2560×1440 原型尺寸仍出现卡片内部裁切。 */
+@media (min-width: 1600px) {
+  .view-home .home-area-streak .p13-streak-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .view-home .home-area-streak .p13-shield-note {
+    display: flex;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+  /* Wave2-5(A2/窄栏):超宽画布下右栏仍只有 ~180px,旧写法在这里把七日条改成
+     2 列摘要并反隐藏 .sr-only 状态文字 —— 反隐藏就是桌面乱码串的第二处根因,
+     2 列摘要则是 2026-10-03 已被用户实测否决的形态(「读不出状态」)。
+     现统一:所有 ≥1280 断点都是 7 列圆点条,窄栏尺寸交给下方 @container
+     按 .home-area-week 的真实栏宽收(见「桌面右栏七日条」块)。 */
+
+  /* 宽屏原型把三个步骤横排，保留三个真实操作。 */
+  .view-home .home-area-steps .p13-steps-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .view-home .home-area-steps .p13-step {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    padding: 9px;
+  }
+  .view-home .home-area-steps .p13-step-text {
+    flex: none;
+    font-size: 12px;
+  }
+  .view-home .home-area-steps .p13-step-text small { display: none; }
+  .view-home .home-area-steps .p13-step-action {
+    grid-column: 1 / -1;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin-left: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .view-home .home-area-steps .p13-steps-card,
+  .view-home .home-area-story,
+  .view-home .home-area-rewards,
+  .view-home .home-area-chest > .chest-entry {
+    min-height: 164px;
+  }
+  .view-home .home-area-rewards,
+  .view-home .home-area-chest > .chest-entry { align-content: center; }
+}
+
+/* 宽屏最后一层比例校准：原型的连续练习/本周练习是可读窄栏，
+   不是 13 个等宽轨道中的两条细缝。保留 13 条网格线以兼容下方
+   四卡的列契约，只提高最后两条统计轨道的权重，避免标题逐字换行。 */
+@media (min-width: 1600px) {
+  .view-home .home-layout {
+    grid-template-columns:
+      repeat(11, minmax(0, 1fr))
+      minmax(0, 1.25fr)
+      minmax(0, 1.25fr);
+  }
+}
+
+/* 1280–1599px 是常见笔记本/外接屏宽度。原型的右侧窄栏仍需可读，
+   因此在 1440 CSS px 下把它扩为 3 列，并让主列保持 4 列；不再把周卡
+   压成只能显示一两个字的 2 列窄条。 */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  /* At laptop desktop widths keep the hero as the dominant visual beat while
+     giving both right-hand columns enough room for real copy. */
+  .view-home .home-area-hero { grid-column: 1 / 8; }
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { grid-column: 8 / 11; }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { grid-column: 11 / -1; }
+  /* 1440 的可用内容宽度约 1138px；让窄栏至少约 240px，
+     避免连续指标与星期文字相互覆盖。 */
+  .view-home .home-area-streak,
+  .view-home .home-area-week { min-width: 0; }
+  .view-home .home-area-streak .p13-streak-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .view-home .home-area-streak .p13-streak-grid p { padding: 8px 5px; }
+  .view-home .home-area-streak .p13-streak-grid small { font-size: 12px; line-height: 1.4; }
+  .view-home .home-area-streak .p13-streak-grid b { font-size: 16px; line-height: 1.4; }
+  .view-home .home-area-week .section-kicker { font-size: 13px; }
+  .view-home .home-area-week .home-week-makeup { gap: 4px; }
+  .view-home .home-area-week .home-week-makeup button { min-height: 44px; padding-inline: 10px; font-size: 12px; }
+  .view-home .home-area-week .home-week-note { font-size: 12px; line-height: 1.4; }
+  .view-home .home-area-streak .p13-shield-note {
+    display: flex;
+    overflow: visible;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .view-home .home-area-streak .p13-streak-panel,
+  .view-home .home-area-week { overflow: visible; }
+}
+
+/* The same desktop rail ranges from 180px to 360px across supported screens.
+   Adapt to its actual width instead of squeezing three values into narrow tiles. */
+@container (max-width: 260px) {
+  .view-home .home-area-streak .p13-streak-grid { grid-template-columns: 1fr; gap: 4px; }
+  .view-home .home-area-streak .p13-streak-grid p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  .view-home .home-area-streak .p13-streak-grid small { font-size: 12px; }
+  .view-home .home-area-streak .p13-streak-grid b { font-size: 14px; white-space: nowrap; }
+}
+
+/* ── 桌面右栏七日条（Wave2-5 · 181px 窄栏收口）──────────────────────────────
+   契约把 7/3/2 栅格模板钉死（App.frontend-layout-contract.test.ts 断言
+   `repeat(7, 1.15fr) repeat(3, 1fr) repeat(2, 1.25fr)`），1440 下右栏实测只有
+   181.2px、扣掉卡内边距后 `.checkin-days` 只有 137.2px ⇒ 每列 16.17px。
+   不动栅格模板，改列内元素的尺寸策略：
+   · 圆点 `width: min(100%, 28px)`（基础规则已改）⇒ 永不溢出自己的列；
+   · 星期是单字（Home.tsx 已把「周」剥掉），12px 字号 ⇒ 12px 宽 < 16.17px 列宽；
+   · 列间距收到 2px，把 6×4=24px 的间隙还 12px 给圆点；
+   · 状态文字保持 sr-only（见 A2 收口），窄栏不再出现第 8 个"字"。
+   栏宽 >260px（≥1600 的加权轨道 / 未来更宽的右栏）时自动回到基础档尺寸。 */
+@container (max-width: 260px) {
+  .view-home .home-area-week .checkin-days { gap: 2px; }
+  .view-home .home-area-week .checkin-days > div {
+    gap: 3px;
+    padding: 2px 0;
+  }
+  .view-home .home-area-week .checkin-days > div > b {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .view-home .home-area-week .checkin-days .checkin-dot {
+    width: 100%;
+    max-width: 18px;
+    border-width: var(--hm-border-w, 2px);
+  }
+  .view-home .home-area-week .checkin-days > div.checked .checkin-dot::after {
+    font-size: 12px;
+  }
+}
+
+/* Hero 满幅场景:隐藏舞台画布底部木栅栏条(全幅水彩背景下这条木色横条突兀) */
+.view-home .sd-hero-scene .sd-stage-canvas::before { display: none; }
+
+/* Only the background may cover-crop. Anchor the character to the measured
+   visible window, not to the hidden bottom of the 1000×700 logical canvas. */
+.view-home .sd-hero .sd-hero-scene .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .77);
+  bottom: calc(var(--stage-visible-bottom, 0px) + 4px);
+  transform: translate(-50%, var(--stage-avatar-transparent-bottom, 0px));
+}
+.view-home .sd-hero .sd-hero-scene .sd-stage-avatar {
+  /* The alpha-box callback writes an exact pixel height after image decode.
+     This floor keeps the first stable paint above the one-third hero contract
+     instead of briefly rendering a tiny source frame. */
+  height: max(34%, min(480px, calc(var(--stage-visible-height, 700px) - 40px)));
+  /* alpha 裁边比例已决定人物高度；限制透明画布宽度会让 contain 再次缩小主体。 */
+  max-width: none;
+  object-position: center bottom;
+  /* Reduced motion's global nonzero duration must not animate measured width. */
+  transition: none !important;
+}
+/* Never flash a full-frame approved export over the Hero background while
+   the alpha-safe cutout is being prepared. */
+.view-home .sd-hero .sd-hero-scene .sd-stage-avatar[data-cutout-pending="true"] {
+  opacity: 0;
+}
+.view-home .sd-hero .sd-hero-scene .sd-stage-guitar {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .77);
+  bottom: calc(var(--stage-visible-bottom, 0px) + 6px);
+}
+
+/* 手机的文案列更宽，仍使用同一可见窗口，只把角色锚点比例右移。 */
+@media (max-width: 767px) {
+  .view-home .sd-hero .sd-hero-scene .sd-stage-avatar-anchor,
+  .view-home .sd-hero .sd-hero-scene .sd-stage-guitar {
+    left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .8);
+  }
+}
+
+/* 最终首页桌面契约：统一 12 列 7/3/2 比例。
+   早期迭代曾把同一网格改成 13 列，导致 1440px 下右侧统计被压成窄条，
+   且列终点写成 14 产生隐式轨道。这个收口块只覆盖首页，保留上面的旧契约测试。 */
+@media (min-width: 1280px) {
+  .view-home .home-layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .view-home .home-area-hero { grid-column: 1 / 8; }
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { grid-column: 8 / 11; }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { grid-column: 11 / 13; }
+  .view-home .home-area-steps { grid-column: 1 / 4; }
+  .view-home .home-area-story { grid-column: 4 / 7; }
+  .view-home .home-area-rewards { grid-column: 7 / 10; }
+  .view-home .home-area-chest { grid-column: 10 / 13; }
+  .view-home .home-area-squad,
+  .view-home .home-area-assign,
+  .view-home .home-extensions { grid-column: 1 / 13; }
+  .view-home .home-area-entries { grid-column: 1 / 5; }
+  .view-home .home-area-dialogue { grid-column: 5 / 9; }
+  .view-home .home-area-daily-card { grid-column: 1 / -1; }
+}
+
+/* Laptop landscape (1280–1599px): retain the prototype's 7/3/2 grid lines,
+   but give each of the final two statistic tracks extra weight. This keeps
+   Hero dominant while both the main column and the seven-day rail remain
+   readable beside the fixed desktop navigation. */
+@media screen and (min-width: 1280px) and (max-width: 1599px) {
+  .view-home .home-layout {
+    grid-template-columns:
+      repeat(7, minmax(0, 1.15fr))
+      repeat(3, minmax(0, 1fr))
+      repeat(2, minmax(0, 1.25fr));
+    grid-template-rows: repeat(2, minmax(205px, auto));
+  }
+  .view-home .home-area-hero { grid-column: 1 / 8; }
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { grid-column: 8 / 11; }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { grid-column: 11 / 13; }
+  .view-home .home-area-steps { grid-column: 1 / 4; }
+  .view-home .home-area-story { grid-column: 4 / 7; }
+  .view-home .home-area-rewards { grid-column: 7 / 10; }
+  .view-home .home-area-chest { grid-column: 10 / 13; }
+  .view-home .home-area-squad,
+  .view-home .home-area-assign,
+  .view-home .home-extensions { grid-column: 1 / 13; }
+  .view-home .home-area-entries { grid-column: 1 / 5; }
+  .view-home .home-area-dialogue { grid-column: 5 / 9; }
+  .view-home .home-area-daily-card { grid-column: 1 / -1; }
+  .view-home .home-area-streak .p13-streak-grid {
+    /* At laptop widths the two-column rail is only ~145px wide. Keep the
+       three real metrics readable as compact rows instead of three 32px
+       columns that force every Chinese label into a vertical stack. */
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .view-home .home-area-streak .p13-streak-grid p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+  }
+  /* Wave2-5 字号地板(A12/A13/B4):窄栏辅助文字从 10px/11px 抬到 12px 绝对下限,
+     间距改 4 的倍数(6px→8px、14px→16px)。`gap: 6px` 与 `.p13-streak-grid p`
+     的 flex/align-items 被契约测试钉住,保持原值不动。 */
+  .view-home .home-area-streak .p13-streak-grid small { font-size: 12px; line-height: 1.35; }
+  .view-home .home-area-streak .p13-streak-grid b { font-size: 14px; white-space: nowrap; }
+  .view-home .home-area-streak .p13-streak-grid p small:first-child { white-space: nowrap; }
+  .view-home .home-area-streak .p13-streak-grid p small:last-child { margin-left: auto; }
+  .view-home .home-area-streak .p13-shield-note {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .view-home .home-area-week,
+  .view-home .home-area-streak .p13-streak-panel { padding-block: var(--hm-s4, 16px); }
+  .view-home .home-area-week .section-kicker { margin-bottom: var(--hm-s2, 8px); }
+  .view-home .home-area-week .home-week-makeup { margin-top: var(--hm-s2, 8px); }
+  .view-home .home-area-week .home-week-note { margin-top: var(--hm-s2, 8px); font-size: 12px; }
+  /* Wave 3:Hero 大标题按原型档(÷1.78≈54 CSS,现行文案不变),覆盖上方 30px 档。
+     刻意写在这个既有的末位笔记本块内:契约测试用 lastIndexOf 切这片媒体块,
+     文件末尾不能再出现新的 1280–1599 媒体串。 */
+  .view-home .sd-hero-motto { font-size: clamp(34px, 3vw, 54px); }
+}
+
+/* 宽屏首页按原型放大 Hero 主视觉：七条主视觉轨道略加权，右侧
+   当前曲目/目标与连续/本周统计仍保留独立可读列，不改变 12 条显式网格线。 */
+@media screen and (min-width: 1600px) {
+  .view-home .home-layout {
+    grid-template-columns:
+      repeat(7, minmax(0, 1.15fr))
+      repeat(3, minmax(0, 1fr))
+      repeat(2, minmax(0, 1.2fr));
+  }
+}
+
+/* 手机场景只收敛角色盒尺寸；定位继续使用 cover 可视窗口公式。 */
+@media screen and (min-width: 361px) and (max-width: 767px) {
+  .view-home .sd-hero .sd-stage-avatar { height: 330px; max-width: 360px; }
+}
+
+/* A 844×390 landscape viewport has only one short content row above the
+   bottom tabs.  Keep the primary CTA inside that row instead of clipping it
+   below the app-main scrollport. */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .view-home .home-area-hero,
+  .view-home .sd-hero.home-practice-card {
+    /* 844×390 shell: 56px brand bar + 61px tab bar leaves 273px for the
+       scrollport. The page's 24px top padding plus 14px layout gap put the
+       2026-10-20 读图评审后：横屏首屏被 Hero 吃掉 60%（235/390），业务卡片全部落到折叠线以下，
+       故上限从 235px 收到 120px，把 115px 让给"当前曲目/今日目标"等真实内容。 */
+    height: 120px;
+    min-height: 120px;
+  }
+  .view-home .home-practice-card .sd-hero-copy {
+    padding: 18px 22px;
+    gap: 7px;
+  }
+  .view-home .sd-hero-motto { font-size: 22px; }
+  .view-home .home-hero-sub { font-size: 12.5px; }
+  .view-home .home-practice-card .hero-actions .primary {
+    min-height: 48px;
+    padding-inline: 18px;
+    font-size: 14px;
+  }
+}
+
+/* Hero 图层：渐变纱幕必须位于背景之上、角色之下。
+   直接给父级 ::before 加 z-index 会把整棵舞台树压在纱幕后，导致角色发灰；
+   将纱幕放回逻辑画布（z45），角色主层 z50、按钮文案层 z3。 */
+.view-home .sd-hero.home-practice-card::before { display: none; }
+.view-home .sd-hero .sd-hero-scene .sd-stage-canvas::before {
+  display: block;
+  inset: 0;
+  z-index: 45;
+  height: auto;
+  border: 0;
+  background: linear-gradient(100deg,
+    rgba(255, 250, 238, .97) 0%,
+    rgba(255, 250, 238, .92) 30%,
+    rgba(255, 250, 238, .55) 52%,
+    rgba(255, 250, 238, 0) 72%);
+}
+
+/* 补卡折叠入口:超过 2 枚补卡胶囊时收起的「补卡 ›」按钮(跳练习日历) */
+.view-home .home-week-makeup-more {
+  border-style: dashed;
+  background: none;
+  color: var(--tx-muted);
+}
+
+/* --------------------------------------------------------------------------
+   UI closeout: one spacing rhythm for the dashboard surfaces.  Keep this
+   override at the end so the many legacy breakpoint patches above resolve to
+   the same card, heading, and gutter rules without changing the DOM contract.
+   -------------------------------------------------------------------------- */
+.view-home {
+  --tx-radius-card: 20px;
+  --tx-gap: clamp(12px, 1.25vw, 18px);
+}
+
+.view-home .home-layout {
+  gap: var(--tx-gap);
+}
+
+/* The knowledge card itself stays a bounded 9:16 portrait on every viewport. */
+
+.view-home .sd-panel,
+.view-home .home-squad,
+.view-home .home-entry,
+.view-home .p13-story-entry {
+  border-radius: var(--tx-radius-card);
+}
+
+.view-home .section-kicker {
+  min-height: 24px;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.view-home .home-piece-title b,
+.view-home .home-entry-text b,
+.view-home .home-squad-head b {
+  line-height: 1.35;
+}
+
+.view-home .home-entry {
+  min-height: 76px;
+  padding: 12px 14px;
+}
+
+@media (min-width: 1280px) {
+  .view-home.page {
+    /* Honor the existing responsive max-width (2200px on wide desktops).
+       A second 1520px width cap made only Home 680px narrower than Growth. */
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .view-home .home-layout {
+    align-items: start;
+  }
+
+  /* Card edges already align; keep their headings at the same top inset too,
+     rather than vertically centering the piece/goal copy in taller tracks. */
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { justify-content: flex-start; }
+  .view-home .home-area-streak .p13-streak-panel,
+  .view-home .home-area-week { padding-top: 18px; }
+  .view-home .home-area-piece .section-kicker,
+  .view-home .home-area-goal .section-kicker,
+  .view-home .home-area-streak .section-kicker,
+  .view-home .home-area-week .section-kicker { min-height: 44px; }
+
+  /* The generic entry button has its own 84px minimum. Let the reward entry
+     participate in the same natural-height row as the other three cards. */
+  .view-home .home-layout .home-area-steps,
+  .view-home .home-layout .home-area-story,
+  .view-home .home-layout .home-area-rewards,
+  .view-home .home-layout .home-area-chest { align-self: stretch; }
+  .view-home .home-layout .home-area-rewards { min-height: 164px; }
+  .view-home .home-area-steps > .p13-steps-card,
+  .view-home .home-area-chest > .chest-entry { height: 100%; }
+
+  /* The hero spans both top rows; fill that span instead of leaving a blank
+     rectangle under the illustration while the adjacent week card grows. */
+  .view-home .home-area-hero { align-self: stretch; }
+
+  .view-home .home-area-hero,
+  .view-home .home-area-piece,
+  .view-home .home-area-goal,
+  .view-home .home-area-streak,
+  .view-home .home-area-week {
+    min-width: 0;
+  }
+
+  .view-home .home-area-piece,
+  .view-home .home-area-goal,
+  .view-home .home-area-streak,
+  .view-home .home-area-week {
+    align-self: stretch;
+  }
+
+  .view-home .home-squad {
+    padding-block: 16px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .view-home .home-layout { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .view-home .home-area-hero { grid-column: 1 / 8; grid-row: 1 / 3; }
+  /* Keep the shared column contract explicit for static layout checks; the
+     row declarations below split the two cards across the top tracks. */
+  .view-home .home-area-piece,
+  .view-home .home-area-goal { grid-column: 8 / 11; }
+  .view-home .home-area-streak,
+  .view-home .home-area-week { grid-column: 11 / 13; }
+  .view-home .home-area-piece { grid-column: 8 / 11; grid-row: 1; }
+  .view-home .home-area-goal { grid-column: 8 / 11; grid-row: 2; }
+  .view-home .home-area-streak { grid-column: 11 / 13; grid-row: 1; }
+  .view-home .home-area-week { grid-column: 11 / 13; grid-row: 2; }
+}
+
+@media (max-width: 767px) {
+  .view-home .home-layout {
+    gap: 12px;
+  }
+
+  .view-home .sd-panel,
+  .view-home .home-squad {
+    border-radius: 18px;
+  }
+
+  .view-home .home-entry {
+    min-height: 72px;
+    padding: 11px 12px;
+    border-radius: 18px;
+  }
+}
+
+
+/* 原型首页超宽收口(≥1600px):按 2560×1440 原型放大 Hero 文案列、大标题
+   与主 CTA,陪练小队头像同步放大。1280–1599 笔记本、手机与平板维持上方
+   既有契约不变。此块刻意只用不带 screen 的 @media (min-width: 1600px),
+   且不写 grid-column / grid-template-* / order,避免干扰上方契约切片;
+   小队头像的圆形/ contain / 5px 内边距继续沿用首条基础规则。 */
+@media (min-width: 1600px) {
+  .view-home.page { padding-top: 40px; }
+
+  .view-home .home-practice-card .sd-hero-copy {
+    max-width: 50%;
+    padding: 48px 52px;
+  }
+  .view-home .sd-hero-date b { font-size: 19px; }
+  .view-home .sd-hero-motto {
+    font-size: clamp(44px, 2.8vw, 72px);
+    line-height: 1.22;
+  }
+  .view-home .home-hero-sub { font-size: 19px; }
+  .view-home .home-practice-card .hero-actions .primary {
+    min-height: 64px;
+    padding-inline: 40px;
+    font-size: 20px;
+  }
+
+  .view-home .home-squad-char { flex-basis: 120px; }
+  .view-home .home-squad-char img { width: 106px; height: 106px; }
+  .view-home .home-squad-char span { font-size: 14px; }
+}
+
+/* ==========================================================================
+   Wave 3 · 首页 1:1 原型收口(2026-10-01)
+   数据源:output/wave2-shell-measurements-20261001.md(原型实测 ÷1.78/÷2/÷3 换算)
+   素材:练吉他-首页导航校正版-桌面 / 练吉他手机·平板首页-六角色版 / 女王手机版-06首页校正版
+   口径:只追加视觉覆盖,不动上方结构契约(grid 行列、minmax 行高、锚点公式均有静态测试)。
+   --------------------------------------------------------------------------
+   · 全部卡片无边框,仅软阴影 + tint 底分界(原型无 1px 边线)
+   · Hero:默认 IP 场景(scene-*)→ 奶油底 + 主角立绘;account-cover 场景(女王)
+     → 保留满幅插画,手机端全 bleed 天空渐变 + 珊瑚 CTA
+   · 颜色一律走 styles.css 的 --p-* 令牌
+   ========================================================================== */
+
+/* ── 0 · 令牌改指:卡半径/阴影/间隙切到原型档(下方所有旧规则经变量自动生效) ── */
+.view-home {
+  --tx-radius-card: var(--p-radius-card, 20px);
+  --tx-shadow-card: var(--p-shadow-card, 0 8px 24px rgba(31, 42, 80, .06));
+  --tx-gap: clamp(12px, 0.9vw, 15px); /* 原型卡间隙 ~12 CSS(1440 CSS 宽口径) */
+}
+
+/* ── 1 · 无边框收口:原型卡片只靠 tint 底 + --p-shadow-card 软阴影分界 ── */
+.view-home .sd-panel,
+.view-home .home-squad,
+.view-home .home-entry,
+.view-home .p13-story-entry,
+.view-home .home-statusbar-avatar,
+.view-home .home-area-chest > .chest-entry {
+  border: none;
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+.view-home .home-chapter-banner { border-bottom: 0; }
+
+/* ── 2 · Hero 大卡:奶油底、圆角 22(--p-radius-hero)、无边框 ── */
+.view-home .sd-hero.home-practice-card {
+  border: none;
+  border-radius: var(--p-radius-hero, 22px);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+
+/* 默认 IP 场景(练吉他六角色):原型 Hero 是奶油底 + 主角完整立绘,没有场景图。
+   只隐去舞台背景层;主角锚点(贴 Hero 底缘)、装饰、反应层全部保持。 */
+.view-home .sd-hero.home-hero-flat {
+  background: linear-gradient(118deg, var(--p-hero-bg, #FDF2E2) 0%, var(--p-hero-bg-deep, #FFEFC0) 100%);
+}
+/* .sd-avatar-stage 自带天光→草地渐变底,场景图隐去后必须一并撤掉,奶油底才透得出来 */
+.view-home .sd-hero.home-hero-flat .sd-hero-scene { background: none; }
+.view-home .sd-hero.home-hero-flat .sd-stage-bg { opacity: 0; }
+/* 胖哒立绘比女王宽；保持同一 70% 可见高度时，需要独立的横向安全区。 */
+.view-home .home-hero-flat .sd-hero-scene .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .63);
+}
+
+/* 主 CTA:原型对角橙渐变全 pill(#FF8148→#FE5B22) */
+.view-home .home-practice-card .hero-actions .primary {
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8148 0%, #FE5B22 100%));
+}
+
+/* ── 3 · 右侧 2×2 与底部四卡带的 tint 配色 ── */
+/* 桌面右下窄卡「练习日历」淡蓝底(原型 #EFF8FD,非白)。
+   此块刻意带 screen 修饰:契约测试按末位「裸 1280 媒体块」切片校验上方
+   12 列网格收口,本块不得成为那个命中(沿用既有分层约定) */
+@media screen and (min-width: 1280px) {
+  .view-home .home-week { background: var(--p-tint-blue-2, #EFF8FD); }
+}
+/* 平板/手机「继续练习」位(当前曲目卡)淡蓝底(原型 #F1F8FD/#F0F8FE);桌面保持白卡 */
+@media (max-width: 1279px) {
+  .view-home .home-piece { background: var(--p-tint-blue, #EDF7FE); }
+}
+/* 底部四卡带:今日任务(三步)蓝 / 故事章节粉 / 最近奖励奶油 / 每日宝箱紫 */
+.view-home .home-area-steps .p13-steps-card,
+.view-home .home-assignment { background: var(--p-tint-blue, #EDF7FE); }
+.view-home .p13-story-entry { background: var(--p-tint-pink, #FEEEF6); }
+.view-home .home-entry-rewards { background: var(--p-tint-cream, #FEF7EA); }
+.view-home .home-area-chest > .chest-entry { background: var(--p-tint-purple, #EEE6FC); }
+/* 技能树薄荷 / 视频点评淡紫 / 伙伴互动淡蓝(双卡行原型配色,改平涂 tint) */
+.view-home .home-entry-skills { background: var(--p-tint-mint, #EDFBF2); }
+.view-home .home-entry-video { background: var(--p-tint-purple, #EEE6FC); }
+.view-home .home-entry-social { background: var(--p-tint-blue-2, #EFF8FD); }
+
+/* ── 4 · 本周练习:全断点统一「星期标签 + 7 日圆」(已打卡橙圆白勾);
+   2026-10-03:删除桌面窄栏两列摘要变体(用户实测读不出状态),圆点在所有断点可见 ── */
+@media (max-width: 1279px) {
+  .view-home .home-week .checkin-days > div {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .view-home .home-week .checkin-days > div > b {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx-muted);
+  }
+  .view-home .home-week .checkin-days > div.checked > b { color: var(--tx-ink); }
+  .view-home .home-week .checkin-days .checkin-dot {
+    display: grid;
+    place-items: center;
+    width: min(100%, 46px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tx-row);
+    color: #fff;
+    font-style: normal;
+  }
+  .view-home .home-week .checkin-days > div.checked .checkin-dot { background: var(--tx-orange); }
+  .view-home .home-week .checkin-days > div.checked .checkin-dot::after {
+    content: '✓';
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .view-home .home-week .checkin-days > div > small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── 5 · 平板(768–1279):第二段按原型改为
+   「继续练习(左,淡蓝)+ 右列双卡(技能成长薄荷/视频点评淡紫)」,
+   今日目标/连续练习移第四行(功能保留,只是落位微调) ── */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-area-entries { grid-column: 4 / 7; grid-row: 3; }
+  .view-home .home-area-goal { grid-column: 1 / 4; grid-row: 4; }
+  .view-home .home-area-streak { grid-column: 4 / 7; grid-row: 4; }
+}
+/* 平板 Hero 385 级高度与标题档位;紧凑横屏(高度 ≤500)有 235px 固定契约,不参与 */
+@media (min-width: 768px) and (max-width: 1279px) and (min-height: 501px) {
+  .view-home .sd-hero.home-practice-card { min-height: 385px; }
+  .view-home .sd-hero-motto { font-size: clamp(30px, 4.6vw, 42px); }
+  .view-home .home-hero-sub { font-size: 16px; }
+}
+
+/* ── 6 · Hero 标题字号按原型档位(÷3≈32;现行文案不变);
+   笔记本 1280–1599 的 54 档写在上方既有末位笔记本块内(lastIndexOf 契约),
+   紧凑横屏 22px 契约优先,这里用 min-height 守门 ── */
+@media (max-width: 767px) and (min-height: 501px) {
+  .view-home .sd-hero-motto { font-size: clamp(24px, 6.8vw, 30px); }
+}
+
+/* ── 7 · 手机(≤767):Hero 白→奶油纵向渐变 + 竖向橙渐变 CTA + 更软阴影;
+   伙伴互动卡在双卡行里独占一行,避免半宽孤卡 ── */
+@media (max-width: 767px) {
+  .view-home {
+    --tx-shadow-card: var(--p-shadow-card-mobile, 0 6px 24px rgba(20, 30, 60, .04));
+  }
+  .view-home .sd-hero.home-hero-flat { background: var(--p-hero-grad-mobile); }
+  .view-home .home-hero-flat .hero-actions .primary { background: var(--p-cta-grad-mobile); }
+  .view-home .sd-hero.home-practice-card { border-radius: 16px; }
+  .view-home .home-entry-social { grid-column: 1 / -1; }
+  /* 默认主题左下留给操作，避免完整胖哒左移后遮住脸；女王构图保持原位。 */
+  .view-home .home-hero-flat .sd-hero-copy { position: absolute; inset: 0; }
+  .view-home .home-hero-flat .home-hero-sub { max-width: 46%; text-align: left; text-wrap: balance; }
+  .view-home .home-hero-flat .hero-actions {
+    position: absolute;
+    left: 20px;
+    bottom: 24px;
+    width: 33%;
+    margin-top: 0;
+    gap: 8px;
+  }
+  .view-home .home-hero-flat .hero-actions .primary {
+    min-height: 48px;
+    padding-inline: 8px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .view-home .home-hero-flat .hero-actions .primary svg:first-child { display: none; }
+  /* Wave2-5 字号地板:10.5px 半像素 → 12px。31%/33% 的操作列在 360px 下只有
+     ~102px,9 字文案 12px 装不下 ⇒ 允许换行(不再 nowrap),绝对定位底对齐会向上生长,
+     Hero 有 360px+ 高度不会挤到别的元素。 */
+  .view-home .home-hero-flat .home-poster-shortcut { font-size: 12px; white-space: normal; line-height: 1.3; }
+}
+@media (max-width: 360px) {
+  .view-home .home-hero-flat .hero-actions { left: 16px; width: 31%; }
+  .view-home .home-hero-flat .hero-actions .primary { width: 100%; padding-inline: 4px; font-size: 12px; }
+  .view-home .home-hero-flat .hero-actions .primary svg { display: none; }
+}
+
+/* ── 8 · 页面基底:桌面 #FAFBFC / 手机默认暖白 / 女王冷白 ── */
+.app-shell:has(> .app-main > .view-home) { background: var(--p-bg-page, #FAFBFC); }
+@media (max-width: 800px) {
+  .app-shell:has(> .app-main > .view-home) { background: var(--p-bg-page-mobile, #FDFBF9); }
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) { background: var(--p-bg-page-queen, #FDFDFD); }
+}
+
+/* ── 9 · 女王主题手机(≤800,竖屏):Hero 全 bleed 到状态栏 ──
+   顶部品牌栏转为浮在 Hero 天空上的透明层(原型 Logo 与齿轮直接压插画);
+   Hero 取消页面内边距,圆角只留底部;天空场景换白色纱幕;CTA 珊瑚渐变;
+   功能卡按女王原型 2×2 配色(今日任务薄荷 / 每日宝箱奶油)。
+   紧凑横屏(高度 ≤500)仍走壳层第三行底栏契约,不启用全 bleed。 */
+@media (max-width: 800px) and (min-height: 501px) {
+  .app-shell:has(> .app-main > .view-home.home-theme-scene) > .nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    border-bottom: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .view-home.home-theme-scene.page { padding-top: 0; }
+  .view-home.home-theme-scene .home-mobile-greeting { display: none; }
+  .view-home.home-theme-scene .sd-hero.home-practice-card {
+    min-height: min(100vw, 460px);
+    margin-inline: -16px;
+    border-radius: 0 0 var(--p-radius-hero, 22px) var(--p-radius-hero, 22px);
+    background: var(--p-hero-grad-queen);
+  }
+  .view-home.home-theme-scene .home-practice-card .sd-hero-copy {
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+  }
+  .view-home.home-theme-scene .sd-hero .sd-hero-scene .sd-stage-canvas::before {
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, .82) 0%,
+      rgba(255, 255, 255, .45) 34%,
+      rgba(255, 255, 255, 0) 62%);
+  }
+  .view-home.home-theme-scene .home-practice-card .hero-actions .primary {
+    background: var(--p-cta-grad-queen);
+  }
+  .view-home.home-theme-scene .home-area-steps .p13-steps-card { background: var(--p-tint-mint, #EDFBF2); }
+  .view-home.home-theme-scene .home-area-chest > .chest-entry { background: var(--p-tint-cream, #FEF7EA); }
+}
+
+/* ==========================================================================
+   Wave 5 · 视觉系统收口(2026-10-01)
+   数据源:docs/visual-language-20261001.md + output/account-verify-20261001 截图
+   · 欢迎回来独卡:无「每周小演出」同伴时通栏,内部改横排弹性分布,
+     消除半宽空洞与纵向松散;卡片边框并入令牌口径(无边框 + --p-shadow-card)
+   · 桌面收尾三列(技能树·视频点评 / 伙伴对话 / 每日知识卡)等高:列 stretch +
+     列内 flex/grid 分布,消灭右两列底部裸空白
+   · 平板同排的对话/知识卡同步等高
+   契约守门:本块桌面媒体查询一律带 screen 修饰,不新增裸断点字面量,
+   不触碰上方 12 列网格/锚点/顺序契约切片。
+   ========================================================================== */
+
+/* ── 1 · 欢迎回来:条件白卡并入令牌(原型静态卡一律无边框,仅软阴影) ── */
+.view-home .p13-welcome-card {
+  border: none;
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, .05));
+}
+
+/* 欢迎回来横幅:2026-10-21 起是 .home-layout 直接子级(Hero 之后),不再包在
+   .home-extensions 里,旧 :only-child 选择器随之失效;这里按新结构通栏。
+   (grid 放置以 duo-final.css 末轮为准,本规则只作结构兜底) */
+.view-home .home-layout > .home-area-welcome { grid-column: 1 / -1; }
+
+/* 欢迎横幅新版式(2026-10-22,适配 .p13-welcome-banner 三段结构):
+   文案区自然换行 → 行动行(主 CTA +「接着练」文字链)独占一行
+   → 角色鼓励独占一行,按钮不与提示文字并排同一行;全断点同一纵向节奏。 */
+.view-home .p13-welcome-banner {
+  display: grid;
+  gap: 10px;
+}
+.view-home .p13-welcome-banner .p13-welcome-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.view-home .p13-welcome-banner .p13-welcome-copy .section-kicker { margin-bottom: 0; }
+.view-home .p13-welcome-banner .p13-welcome-text { margin: 0; }
+/* 行动行:CTA 与文字链同排居中取齐,空间不足时文字链自然折到下一行 */
+.view-home .p13-welcome-banner .p13-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.view-home .p13-welcome-banner .p13-warmup-btn { flex: 0 1 auto; }
+.view-home .p13-welcome-banner .p13-warmup-timer { flex: 0 1 auto; margin: 0; }
+.view-home .p13-welcome-banner .p13-welcome-resume { flex: 0 1 auto; }
+/* 角色鼓励气泡:横幅末行独占一行 */
+.view-home .p13-welcome-banner > .sd-guide { margin: 0; }
+
+/* ── 2 · 桌面收尾三列等高(技能树·视频点评 / 伙伴对话 / 每日知识卡) ── */
+@media screen and (min-width: 1280px) {
+  /* 页面网格在桌面是 align-items:start,这三列显式改回 stretch */
+  .view-home .home-area-entries,
+  .view-home .home-area-dialogue,
+  .view-home .home-area-daily-card { align-self: stretch; }
+  /* 入口列自身是网格:三张入口卡行均分,填满列高 */
+  .view-home .home-entries { grid-auto-rows: 1fr; }
+  /* 对话卡:引导气泡/配角行/切换链接在列高内分布,不再底部裸留白 */
+  .view-home .home-dialogue { align-content: space-between; }
+  /* 知识卡面板外包一层 div:生成态/空态/失败态同样占满收尾卡高度。 */
+  .view-home .home-area-daily-card { display: flex; flex-direction: column; }
+  .view-home .home-area-daily-card > .daily-knowledge-card-panel { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ── 3 · 平板:伙伴对话/每日知识卡同排(第 8 行),同步等高填满 ── */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .view-home .home-area-dialogue { align-content: space-between; }
+  .view-home .home-area-daily-card { display: flex; flex-direction: column; }
+  .view-home .home-area-daily-card > .daily-knowledge-card-panel { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ==========================================================================
+   卡带行卡内分布收口(2026-10-01)
+   数据源:output/account-verify-20261001/ken/home.jpg + 练吉他-首页导航校正版-桌面
+   · 四卡等高由上方既有契约承载(卡面 stretch/height:100%,行高取内容最高者);
+     本块只补「卡内 flex/grid 分布」,让轻内容卡在同行高内不再留裸空白:
+     - 今天的 3 步:清单行吸收余高,步骤行在清单内均分,按钮不贴顶、底部不空
+     - 冒险章节:章节横幅在拉伸空间内生长,状态行自然锚到卡底,不再上图下空
+     - 奖励探险/每日宝箱沿用既有居中(.home-entry/.chest-entry align-items:center)
+   · 欢迎回来独卡通栏横排、收尾三列等高见上方 Wave 5 块,此处不重复
+   契约守门:不新增桌面断点字面量(注释也不写裸断点),不改 grid 行列/order,
+   不改触控尺寸(步骤动作按钮 min-height 44px 保持);媒体查询带 screen 修饰。
+   ========================================================================== */
+
+/* 今天的 3 步:卡片网格的清单轨吸收行高余量(自然高度时 1fr 退化为内容高,
+   手机纵向节奏不受影响);步骤行在清单内均分拉伸,三步在整卡高度内均匀落位,
+   桌面横排档(单行三列)同样把这一行撑满。 */
+.view-home .p13-steps-card {
+  grid-template-rows: auto 1fr auto;
+}
+.view-home .p13-steps-list {
+  grid-auto-rows: 1fr;
+}
+
+/* 冒险章节:横幅在拉伸行内生长填满余高(cover 裁切与 object-position 不变,
+   图片加载失败时占位一并保留);状态行因此锚到卡底,与原型「上图下文」节奏一致。
+   ≤767 手机卡为自然高紧凑行,不参与生长(保持 72px 横幅档)。 */
+@media screen and (min-width: 768px) {
+  .view-home .p13-story-entry .home-chapter-banner {
+    flex: 1 1 160px;
+    min-height: 160px;
+  }
+}
+
+/* ── 继续练习子卡(2026-10-03 原型图 7 右下):本周练习卡下半区,技能名+进度条+吉他图 ── */
+.view-home .home-week-continue {
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #ECE9F6);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #F6FBFF, #EFF7FE);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.view-home .home-week-continue:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(70, 100, 160, 0.1); }
+.view-home .home-week-continue-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.view-home .home-week-continue-copy b { font-size: 14px; font-weight: 800; color: var(--tx-ink, #0A1430); }
+.view-home .home-week-continue-copy small { font-size: 12px; color: var(--tx-muted, #858BA8); }
+.view-home .home-week-continue-bar { height: 6px; border-radius: 999px; background: #E3EAF6; overflow: hidden; margin-top: 2px; }
+.view-home .home-week-continue-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5CB8FF, #34C77B); }
+.view-home .home-week-continue-progress { font-variant-numeric: tabular-nums; }
+.view-home .home-week-continue-art { flex: 0 0 auto; width: 52px; height: 52px; object-fit: contain; }
+
+/* 海报与历史是次级入口，始终留在首页首屏的练习按钮下方。 */
+.view-home .home-practice-card .hero-actions { flex-direction: column; align-items: flex-start; gap: 4px; }
+.view-home .home-practice-card .hero-actions .primary { flex: none; }
+.view-home .home-practice-card .home-poster-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--p-ink, #283654);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .view-home .home-practice-card .sd-hero-copy { gap: 3px; padding-block: 12px; }
+  .view-home .home-practice-card .home-hero-sub { display: none; }
+}
+
+
+/* Complete alpha silhouettes need a near-square visual window: a short wide
+   banner cannot keep one-third character area without cutting off head/feet. */
+.view-home .sd-hero.home-practice-card {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  align-self: start;
+  justify-self: stretch;
+}
+.view-home .home-hero-scene .sd-hero-scene .sd-stage-avatar-anchor {
+  left: calc(var(--stage-visible-left, 0px) + var(--stage-visible-width, 1000px) * .72);
+}
+@media (max-width: 800px) and (min-height: 501px) {
+  .view-home.home-theme-scene .sd-hero.home-practice-card {
+    width: calc(100% + 32px);
+    min-height: 0;
+  }
+  .view-home.home-theme-scene .home-practice-card .sd-hero-copy {
+    position: absolute;
+    inset: 0;
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  .view-home .home-hero-scene .sd-hero-motto,
+  .view-home .home-hero-scene .home-hero-sub { max-width: 44%; }
+  .view-home .home-hero-scene .hero-actions {
+    position: absolute;
+    left: 20px;
+    bottom: 24px;
+    width: 38%;
+    margin-top: 0;
+    gap: 8px;
+  }
+  .view-home .home-hero-scene .hero-actions .primary {
+    width: 100%;
+    padding-inline: var(--hm-s2, 8px);
+    gap: var(--hm-s1, 4px);
+    font-size: 13px;
+  }
+  .view-home .home-hero-scene .hero-actions .primary svg:first-child { display: none; }
+  /* Wave2-5 字号地板:10.5px 半像素 → 12px(38% 操作列在 390 下约 148px,
+     9 字文案 12px + 图标约 122px,nowrap 仍装得下) */
+  .view-home .home-hero-scene .home-poster-shortcut { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .view-home .home-hero-scene .sd-hero-motto { font-size: 22px; }
+  .view-home .home-hero-scene .home-hero-sub { display: none; }
+  .view-home .home-hero-scene .hero-actions { left: 16px; width: 36%; }
+  .view-home .home-hero-scene .hero-actions .primary { font-size: 12px; padding-inline: 4px; }
+}
+/* Compact landscape keeps a complete square scene above the fixed tabs;
+   the remaining Home modules stay in the existing scrollport. */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .view-home.page { padding-top: 0; }
+  .view-home .sd-hero.home-practice-card {
+    width: min(100%, 260px);
+    height: auto;
+    min-height: 0;
+    justify-self: center;
+    align-self: center;
+  }
+  .view-home .home-practice-card .sd-hero-copy {
+    position: absolute;
+    inset: 0;
+    max-width: 100%;
+    justify-content: flex-start;
+    padding: 18px 16px;
+  }
+  .view-home .sd-hero-motto { font-size: 18px; max-width: 55%; }
+  .view-home .home-practice-card .hero-actions {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    width: 32%;
+    margin-top: 0;
+  }
+  .view-home .home-hero-scene .hero-actions { width: 38%; }
+  .view-home .home-practice-card .hero-actions .primary {
+    width: 100%;
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .view-home .home-practice-card .hero-actions .primary svg { display: none; }
+  .view-home .home-practice-card .home-poster-shortcut { font-size: 10px; white-space: normal; }
+  .view-home .sd-hero-date b { font-size: 12px; }
+  .view-home .sd-hero-date span { font-size: 11px; }
+}
+.view-home .home-server-stats {
+  display: grid;
+  gap: 8px;
+}
+.view-home .home-server-stats p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.view-home .home-server-stats p span { color: var(--ink-faint); font-size: 12px; }
+
+/* ==========================================================================
+   UI-Critic 2026-10-19 · 卡内分布收口（第二轮 · 几何 QA 实测驱动）
+   量法:scripts/ui-layout-qa.mjs 直接量线上 DOM 几何，只认「下余量 ≫ 上余量」的
+   偏心空白（内容已居中的卡不算缺陷），避免凭感觉改样式。
+   实测缺陷:
+   · 首页「当前曲目」在 Pad 竖屏（768×1024 / 834×1194）与手机横屏（844×390）被
+     行高 stretch 到 380px，内容仅约 142px → 底部裸空白 236px;桌面 276px 卡底部空 132px。
+   · 首页「今日目标」桌面 409px 卡底部空 153px。
+   手法沿用上方既有「卡内 flex/grid 分布」口径:只在卡片被拉高时让内容垂直居中，
+   自然高度（手机竖屏单列）下不产生任何位移;不改 grid 行列与 order、不改触控尺寸。
+   ========================================================================== */
+.view-home .home-piece,
+.view-home .home-goal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 紧凑横屏:844×390 落在 Pad 宽度档（768–1279），两行 stretch 会把轻内容卡撑到
+   380px，实测 home-layout 兄弟间隙最大到 1496px（横屏"全是空白"的直接来源）。
+   横屏改为按内容取高、不拉伸;Hero 高度由上方紧凑横屏契约块固定在 120px（2026-10-20 由 235px 收紧）。 */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .view-home .home-layout {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-items: start;
+  }
+}

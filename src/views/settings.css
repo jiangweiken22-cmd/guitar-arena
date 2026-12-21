@@ -1,0 +1,1257 @@
+/* ==========================================================================
+   设置页 + 主题设置 · 高保真重制(范围:SettingsPage / ThemeSettings)
+   参考:女王手机版-28账户主题设置.png / 新版账户与设置桌面原型(陪练小队大卡版)
+   作用域:.view-settings(根 class),不碰全局 token;主题色板变量(--primary/
+   --text/--border 等)继续生效,换主题即换肤。
+   桌面结构(对齐新版原型):左列 账户信息 → 主题颜色 → 技能任务;
+   右列 已同步胶囊(置顶) → 我的陪练小队大卡(当前主角奶油卡 + 故事伙伴网格)
+   → 舞台背景 → 练习伙伴入口。卡片一律无边框、--p-shadow-card 软阴影。
+   ========================================================================== */
+
+/* ---------- 页面骨架:移动端单列,卡片间距 14;order 即移动端流序 ---------- */
+.view-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text, #232946);
+}
+
+/* 移动端视觉顺序:同步胶囊紧随标题(原型置顶),其后账户/主题/小队/技能…… */
+.view-settings > .page-title { order: 0; }
+.view-settings > .notice { order: 1; margin: 0; }
+.view-settings .set-sync-panel { order: 2; }
+.view-settings .set-card-account { order: 3; }
+.view-settings .set-card-theme { order: 4; }
+.view-settings .set-card-characters { order: 5; }
+.view-settings .set-card-skills { order: 6; }
+.view-settings .set-card-stage { order: 7; }
+.view-settings .set-card-story { order: 8; }
+.view-settings .set-card-friends { order: 9; }
+.view-settings .set-card-goal { order: 10; }
+.view-settings .set-card-logout { order: 11; }
+.view-settings .set-card-family { order: 12; }
+.view-settings .set-card-admin { order: 13; }
+/* 老师卡同时带 set-card-admin,需后置规则覆盖共享类的 order */
+.view-settings .set-card-teacher { order: 12; }
+
+.view-settings .page-title {
+  max-width: none;
+  margin: 4px 2px 6px;
+}
+
+.view-settings .page-title h1 {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(26px, 6.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text, #1E2242);
+}
+
+.view-settings .page-title > span {
+  font-size: 13px;
+  color: var(--text-muted, #8A8FA8);
+}
+
+/* ---------- 白卡基座:无边框、--p-radius-hero 圆角、--p-shadow-card 软阴影 ---------- */
+.view-settings .sd-panel.set-card {
+  max-width: none;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: var(--p-radius-hero, 22px);
+  background: var(--surface, #FFFFFF);
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, 0.05));
+  color: var(--text, #232946);
+}
+
+/* 参考图的分区淡彩底(很浅,换主题时随变量走) */
+.view-settings .set-card-story { background: color-mix(in srgb, var(--info, #55A6D9) 4%, var(--surface, #FFFFFF)); }
+.view-settings .set-card-family { background: linear-gradient(135deg, #fff8f1, #fff); }
+.view-settings .set-icon-family { background: linear-gradient(135deg, #f7b267, #f28c65); }
+.view-settings .set-family-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 14px; }
+.view-settings .set-family-gift { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; align-items: center; min-width: 0; border: 1px solid #f3dfd0; border-radius: 16px; padding: 10px; background: #fff; }
+.view-settings .set-family-gift img { width: 64px; height: 64px; object-fit: contain; grid-row: span 3; }
+.view-settings .set-family-gift > div { min-width: 0; }
+.view-settings .set-family-gift b, .view-settings .set-family-gift small { display: block; }
+.view-settings .set-family-gift small { color: var(--text-muted, #8a8fa8); line-height: 1.4; }
+.view-settings .set-family-price { color: #e07843; font-weight: 800; white-space: nowrap; }
+.view-settings .set-family-gift button { grid-column: 2; min-height: 44px; padding: 5px 10px; justify-self: start; }
+.view-settings .set-family-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.view-settings .set-family-actions button { grid-column: auto; }
+.view-settings .set-family-history { grid-column: 1 / -1; color: #4f9d72; }
+.view-settings .set-family-redemptions { margin-top: 16px; border-top: 1px solid #f0d8c7; padding-top: 12px; }
+.view-settings .set-family-redemptions h3 { margin: 0 0 8px; font-size: 15px; }
+.view-settings .set-family-redemption { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f6e9df; }
+.view-settings .set-family-redemption span { color: #5c6681; }
+.view-settings .set-family-editor { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #f0d8c7; }
+.view-settings .set-family-editor-disclosure { margin-top: 18px; border-top: 1px dashed #f0d8c7; }
+.view-settings .set-family-editor-disclosure > summary {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 2px;
+  color: var(--settings-text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.view-settings .set-family-editor-disclosure > summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ui-accent) 32%, transparent);
+  outline-offset: 2px;
+}
+.view-settings .set-family-editor-disclosure > summary > svg { flex: none; }
+.view-settings .set-family-editor-disclosure[open] > summary > svg { transform: rotate(180deg); }
+.view-settings .set-family-editor-disclosure .set-family-editor { margin-top: 0; padding-top: 0; border-top: 0; }
+.view-settings .set-family-editor h3 { margin: 0 0 10px; font-size: 15px; }
+.view-settings .set-family-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 120px auto; gap: 8px; }
+.view-settings .set-family-fields input { min-width: 0; border: 1px solid #e4e7f0; border-radius: 10px; padding: 9px 10px; font: inherit; }
+@media (max-width: 780px) {
+  .view-settings .set-family-grid { grid-template-columns: 1fr; }
+  .view-settings .set-family-fields { grid-template-columns: 1fr 1fr; }
+  .view-settings .set-family-fields input:nth-child(2) { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .view-settings .set-family-fields { grid-template-columns: minmax(0, 1fr); }
+  .view-settings .set-family-fields input:nth-child(2) { grid-column: auto; }
+  .view-settings .set-family-fields button { width: 100%; }
+}
+.view-settings .set-card-theme { background: color-mix(in srgb, var(--ui-accent) 4%, var(--ui-surface)); }
+.view-settings .set-card-admin { background: color-mix(in srgb, var(--ui-secondary) 4%, var(--ui-surface)); }
+.view-settings .set-card-logout { background: color-mix(in srgb, var(--duo-error, var(--danger)) 4%, var(--ui-surface)); }
+
+/* ---------- 卡头:渐变图标砖 + 标题/副标题 ---------- */
+.view-settings .set-card-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.view-settings .set-card-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #FFFFFF;
+  box-shadow: 0 5px 12px rgba(61, 66, 120, 0.16);
+}
+
+.view-settings .set-icon-account { background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%); }
+.view-settings .set-icon-story { background: var(--settings-accent); }
+.view-settings .set-icon-characters { background: linear-gradient(135deg, #F6AD55 0%, #F2803A 100%); }
+.view-settings .set-icon-goal { background: linear-gradient(135deg, #34D399 0%, #10B981 100%); }
+.view-settings .set-icon-theme { background: var(--settings-accent); }
+/* 舞台背景图标砖:原型为绿色,色值由既有 --p-practice-green 派生,不引入新裸色 */
+.view-settings .set-icon-stage { background: linear-gradient(135deg, var(--p-practice-green, #5CE693) 0%, color-mix(in srgb, var(--p-practice-green, #5CE693) 70%, #12805C) 100%); }
+.view-settings .set-icon-skills { background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%); }
+.view-settings .set-icon-admin { background: linear-gradient(135deg, #94A3B8 0%, #64748B 100%); }
+.view-settings .set-icon-teacher { background: linear-gradient(135deg, #FFB37C 0%, #FE6B35 100%); }
+.view-settings .set-icon-logout { background: linear-gradient(135deg, #F87171 0%, #EF4444 100%); }
+
+.view-settings .set-card-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.view-settings .set-card-titles h2 {
+  margin: 1px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text, #20254A);
+}
+
+.view-settings .set-card-titles p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted, #8A8FA8);
+}
+
+.view-settings .set-card-note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.view-settings .set-card-fold {
+  flex: none;
+  margin-top: 4px;
+  color: #C4C9DC;
+}
+
+/* ---------- 账户卡:卡头(标题 + 右侧两入口按钮) + 头像块 ---------- */
+.view-settings .set-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 0;
+}
+
+.view-settings .set-profile-avatar {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.view-settings .set-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #F3F5FB;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(61, 66, 120, 0.14);
+}
+
+.view-settings .set-profile-meta { min-width: 0; }
+
+.view-settings .set-profile-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text, #1E2242);
+}
+
+.view-settings .set-profile-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted, #8A8FA8);
+}
+
+.view-settings .set-profile-badges { margin: 7px 0 0; }
+
+.view-settings .set-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface));
+  color: var(--ui-accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- 表单:白底细边输入,盖掉 stardew 凹陷槽 ---------- */
+.view-settings .set-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+/* 账户操作:原型为卡头右侧两枚白底细边按钮;窄屏时折到卡头下一行通栏 */
+.view-settings .set-account-actions {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-settings .set-account-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border, #e6e8f2);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  box-shadow: none;
+  color: var(--text, #3a3f5c);
+  font: 700 13px/1.3 inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-settings .set-account-action span { flex: none; }
+.view-settings .set-account-action:hover {
+  background: color-mix(in srgb, var(--ui-accent) 5%, var(--ui-surface));
+}
+.view-settings .set-account-action[aria-expanded='true'] {
+  border-color: color-mix(in srgb, var(--ui-accent) 40%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-accent) 9%, var(--ui-surface));
+  color: var(--ui-accent-strong);
+}
+.view-settings .set-account-action[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
+
+.view-settings .set-account-editor {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.view-settings .set-account-editor.is-open {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #ececf4);
+}
+.view-settings .set-account-editor-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.view-settings .set-account-editor-group[hidden] { display: none; }
+.view-settings .set-account-editor-hint {
+  margin: 8px 2px 0;
+  color: var(--text-muted, #8a8fa8);
+  font-size: 12px;
+}
+
+.view-settings .onboarding-field > span:first-child,
+.view-settings .set-field > span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #3A3F5C);
+}
+
+.view-settings .onboarding-field input,
+.view-settings .onboarding-field textarea,
+.view-settings .sd-settings-input-row input,
+.view-settings .onboarding-companion input {
+  border: 1px solid var(--border, #E6E8F2);
+  border-radius: 12px;
+  background: var(--surface, #FFFFFF);
+  box-shadow: none;
+  color: var(--text, #232946);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 14px;
+  min-height: 46px;
+}
+
+.view-settings .onboarding-field textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.view-settings .onboarding-field input:focus-visible,
+.view-settings .onboarding-field textarea:focus-visible,
+.view-settings .sd-settings-input-row input:focus-visible,
+.view-settings .onboarding-companion input:focus-visible,
+.view-settings .set-theme-hex:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ui-accent) 32%, transparent);
+  outline-offset: 1px;
+  border-color: var(--ui-accent-border);
+}
+
+.view-settings .sd-settings-input-row { gap: 8px; }
+
+/* ---------- 按钮:主按钮紫渐变;修改密码橙渐变;弱按钮白底细边 ---------- */
+.view-settings .sd-btn {
+  border-radius: 12px;
+  min-height: 44px;
+  white-space: nowrap; /* 防止「修改密码」等按钮文字在窄格里折行 */
+}
+
+.view-settings .sd-btn-primary {
+  border-color: transparent;
+  background: var(--ui-accent);
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--ui-accent-border);
+  font-weight: 700;
+}
+
+.view-settings .sd-btn-primary.set-btn-warm {
+  background: var(--settings-accent);
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--settings-accent-strong);
+}
+
+.view-settings .sd-btn-quiet {
+  border: 1px solid var(--border, #E6E8F2);
+  background: var(--surface, #FFFFFF);
+  box-shadow: none;
+  color: var(--text, #3A3F5C);
+  font-weight: 600;
+}
+
+.view-settings .sd-btn-quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 6%, var(--ui-surface));
+}
+
+.view-settings .sd-settings-status {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted, #8A8FA8);
+}
+
+.view-settings .sd-settings-status b { color: var(--text, #3A3F5C); }
+
+/* ---------- 我的陪练小队:管理入口 + 主角大卡 + 故事伙伴网格 ---------- */
+.view-settings .set-enter-btn {
+  flex: none;
+  margin-left: auto;
+  border: none;
+  background: color-mix(in srgb, var(--ui-accent) 9%, transparent);
+  color: var(--ui-accent-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-height: 44px;
+  min-width: 124px;
+}
+
+.view-settings .set-squad-count {
+  margin-left: 10px;
+  font-size: 1.12em;
+  font-weight: 800;
+  color: var(--p-text-primary, #0A1430);
+}
+
+/* 原型:小队卡体内左右分区 —— 左主角奶油大卡,右故事伙伴网格;
+   2026-10-03 修复:align-items 从 stretch 改 start,主角卡不再被拉成右栏等高(大段空白),
+   立绘区固定高度上限,卡高随内容自然收拢(对齐原型图 8:主角卡≈伙伴两行高) */
+.view-settings .set-squad-body {
+  display: grid;
+  grid-template-columns: minmax(170px, 4fr) minmax(0, 7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.view-settings .set-hero-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--p-radius-card, 17px);
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+}
+
+/* 皇冠徽章:白胶囊 + 既有橙文字令牌 */
+.view-settings .set-hero-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface, #FFFFFF);
+  color: var(--ui-accent-strong);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(20, 30, 60, 0.06);
+}
+
+.view-settings .set-hero-image {
+  position: relative;
+  flex: none;
+  height: clamp(220px, 32vh, 320px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-settings .set-hero-image img {
+  width: min(100%, 280px);
+  max-height: 100%;
+  object-fit: contain;
+  filter: none;
+}
+
+.view-settings .set-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.view-settings .set-hero-meta b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--p-text-primary, #0A1430);
+}
+
+.view-settings .set-hero-meta small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--p-text-secondary, #858BA8);
+}
+
+.view-settings .set-squad-companions {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.view-settings .set-squad-companions-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.view-settings .set-squad-companions-head .set-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+.view-settings .set-squad-companions-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--p-text-primary, #0A1430);
+}
+
+.view-settings .set-squad-companions-head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--p-text-secondary, #858BA8);
+}
+
+/* 故事伙伴 3 列网格:每张卡一层角色 tint(原型按角色定色,色值走 --p-squad-* 令牌) */
+.view-settings .set-companion-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.view-settings .set-companion-grid li {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--p-radius-card, 17px);
+  border: 2px solid #E5E5E5;
+  background: #F7F7F7;
+}
+
+
+/* 透明角色完整留在卡片的独立媒体区。 */
+.view-settings .set-companion-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.view-settings .set-companion-grid :is(b, small) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.view-settings .set-companion-grid b {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-settings .set-companion-grid small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ---------- 我的故事:伙伴命名行 ---------- */
+.view-settings .set-companions {
+  margin: 4px 0 14px;
+  gap: 10px;
+}
+
+.view-settings .onboarding-companion img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #F3F5FB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(61, 66, 120, 0.12);
+}
+
+/* ---------- 练习目标:标签 + 方块选项(参考桌面版步进器构图) ---------- */
+.view-settings .set-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.view-settings .set-goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.view-settings .set-goal-row > p {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text, #3A3F5C);
+}
+
+.view-settings .onboarding-choice-row { gap: 8px; }
+
+.view-settings .onboarding-choice-row button {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border, #E6E8F2);
+  border-radius: 12px;
+  background: #F7F8FC;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text, #3A3F5C);
+  box-shadow: none;
+}
+
+.view-settings .onboarding-choice-row button.selected {
+  border-color: transparent;
+  background: var(--settings-accent);
+  color: var(--ui-on-accent, var(--duo-text-on-solid));
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--settings-accent-strong);
+}
+
+/* ---------- 主题颜色:圆形色板行 ---------- */
+.view-settings .set-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 2px 0 16px;
+}
+
+.view-settings .theme-preset.set-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.view-settings .set-swatch-disc {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.view-settings .set-swatch-disc i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* 选中 = 白缝 + 色环(参考图) */
+.view-settings .theme-preset.set-swatch.is-selected .set-swatch-disc {
+  box-shadow: 0 0 0 3px var(--surface, #FFFFFF), 0 0 0 5.5px var(--swatch, #8B5CF6);
+}
+
+/* 名字仅供辅助技术朗读,视觉上是纯色圆 */
+.view-settings .set-swatch .theme-preset-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 自定义颜色条:吸管砖 + Hex 输入 + 渐变预览按钮 ---------- */
+.view-settings .set-theme-custom-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border, #ECECF4);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-soft, #F7F8FC) 65%, #FFFFFF);
+}
+
+.view-settings .set-theme-eyedropper {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border, #E6E8F2);
+  border-radius: 12px;
+  background: var(--surface, #FFFFFF);
+  color: #5B8DEF;
+}
+
+.view-settings .set-theme-eyedropper input[type="color"] {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.view-settings .set-theme-custom-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #3A3F5C);
+}
+
+.view-settings .set-theme-hex {
+  flex: 1 1 110px;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border, #E6E8F2);
+  border-radius: 12px;
+  background: var(--surface, #FFFFFF);
+  color: var(--text, #232946);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.view-settings .set-theme-preview-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  /* 2026-10-21 第 4 轮：预览按钮曾用紫色渐变，与全站主题色不一致（设置页唯一的紫按钮）；
+     改跟账号主色，多邻国 4px 硬底边配方。 */
+  background: var(--settings-accent);
+  color: var(--ui-on-accent, var(--duo-text-on-solid));
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--settings-accent-strong);
+}
+
+.view-settings .set-theme-preview-toggle:disabled { opacity: 0.55; }
+
+.view-settings .set-theme-custom-panel {
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.view-settings .theme-custom-row input[type="color"] {
+  width: 52px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.view-settings .theme-custom-preview {
+  border-radius: 14px;
+}
+
+.view-settings .theme-custom-preview-btn {
+  border-radius: 10px;
+}
+
+.view-settings .theme-custom-violation { color: var(--danger, #D75C65); }
+
+/* ---------- 技能任务清单:浅色内嵌行(名称左 / LV 右),无边框 ---------- */
+.view-settings .sd-settings-skills li {
+  border: none;
+  border-radius: 12px;
+  background: var(--surface-soft, #F7F8FC);
+  padding: 12px 16px;
+  color: var(--text, #3A3F5C);
+}
+
+.view-settings .sd-settings-skills li small { color: var(--text-muted, #8A8FA8); }
+
+/* ---------- 整卡入口行(练习伙伴/舞台背景/后台) ---------- */
+.view-settings .set-card-admin,
+.view-settings .set-card-friends,
+.view-settings .set-card-stage { padding: 14px 18px; }
+
+.view-settings .set-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.view-settings .set-entry-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.view-settings .set-entry-text b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text, #20254A);
+}
+
+.view-settings .set-entry-text small {
+  font-size: 12.5px;
+  color: var(--text-muted, #8A8FA8);
+}
+
+.view-settings .set-entry-chevron {
+  flex: none;
+  color: #C4C9DC;
+}
+
+/* 舞台背景入口卡:场景缩略图 + 琴房名(缩略图失败时保留奶油色占位) */
+.view-settings .set-stage-thumb {
+  flex: none;
+  width: 108px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--p-tint-cream, #FEF7EA);
+}
+
+.view-settings .set-stage-name {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--p-text-primary, #0A1430);
+}
+
+/* ---------- 退出登录:标题用危险色 ---------- */
+.view-settings .set-card-logout .set-card-titles h2 { color: var(--danger, #E24A4A); }
+.view-settings .set-logout-btn { flex: none; margin-left: auto; }
+
+/* ---------- 同步状态胶囊(原型:置顶右列的绿色「已同步」带描述面板) ---------- */
+.view-settings .set-sync-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: var(--p-radius-card, 17px);
+  background: color-mix(in srgb, var(--p-icon-gray, #8A8FA6) 10%, var(--surface, #FFFFFF));
+  box-shadow: var(--p-shadow-card, 0 8px 30px rgba(20, 30, 60, 0.05));
+  color: var(--text, #232946);
+}
+
+.view-settings .set-sync-panel.is-synced {
+  background: color-mix(in srgb, var(--practice, #30B879) 12%, var(--surface, #FFFFFF));
+}
+
+.view-settings .set-sync-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--p-icon-gray, #8A8FA6) 22%, var(--surface, #FFFFFF));
+  color: var(--p-icon-gray, #8A8FA6);
+}
+
+.view-settings .set-sync-panel.is-synced .set-sync-icon {
+  background: var(--practice, #30B879);
+  color: #FFFFFF;
+}
+
+.view-settings .set-sync-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.view-settings .set-sync-text b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--p-text-primary, #0A1430);
+}
+
+.view-settings .set-sync-panel.is-synced .set-sync-text b { color: var(--practice, #14915B); }
+
+.view-settings .set-sync-text small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--p-text-secondary, #858BA8);
+}
+
+/* ---------- 通知条 ---------- */
+.view-settings > .notice { margin: 0; }
+
+/* ==========================================================================
+   ≤640px:收紧页边距(参考手机版左右约 16px 留白)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .view-settings.page { padding: 20px 14px calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .view-settings .page-title { margin-bottom: 2px; }
+  .view-settings .sd-panel.set-card { padding: 16px; }
+  .view-settings .set-card-head { flex-wrap: nowrap; align-items: center; }
+  .view-settings .set-card-account .set-card-head { flex-wrap: wrap; }
+  .view-settings .set-account-actions {
+    flex-basis: 100%;
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .view-settings .set-card-characters .set-card-head { flex-wrap: wrap; }
+  /* 我的海报卡:窄屏卡头折行+单按钮通栏(2026-10-03 §9 页28 破版修复) */
+  .view-settings .set-card-poster .set-card-head { flex-wrap: wrap; }
+  .view-settings .set-card-poster .set-account-actions { grid-template-columns: minmax(0, 1fr); }
+  .view-settings .set-enter-btn { width: 100%; justify-content: center; margin-left: 0; }
+  .view-settings .set-squad-body { grid-template-columns: minmax(0, 1fr); }
+  .view-settings .set-hero-image { min-height: 170px; }
+  .view-settings .set-profile { align-items: flex-start; }
+  .view-settings .set-profile-sub { line-height: 1.55; }
+  .view-settings .sd-settings-input-row { display: flex; }
+  .view-settings .sd-settings-input-row input { min-width: 0; }
+  .view-settings .set-card-logout .set-card-head { flex-wrap: wrap; }
+  .view-settings .set-logout-btn { width: 100%; margin-left: 0; }
+  .view-settings .set-stage-thumb { width: 84px; }
+}
+
+/* ≤800px:输入控件字号提到 16px,避免 iOS 聚焦放大(与 styles.css 触控口径一致) */
+@media (max-width: 800px) {
+  .view-settings .onboarding-field input,
+  .view-settings .onboarding-field textarea,
+  .view-settings .sd-settings-input-row input,
+  .view-settings .onboarding-companion input,
+  .view-settings .set-theme-hex {
+    font-size: 16px;
+  }
+
+  .view-settings .set-goal-row { align-items: flex-start; }
+  .view-settings .onboarding-choice-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .view-settings .onboarding-choice-row button { min-width: 0; }
+  .view-settings .set-theme-custom-bar { align-items: stretch; }
+  .view-settings .set-theme-custom-label { align-self: center; }
+  .view-settings .set-theme-preview-toggle { flex: 1 1 100%; }
+}
+
+/* 平板保留底部导航，设置卡片改双列；宽卡通栏、窄卡半行，避免单列页面过长。 */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .view-settings.page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 16px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .view-settings > .page-title,
+  .view-settings > .notice,
+  .view-settings .set-sync-panel,
+  .view-settings .set-card-account,
+  .view-settings .set-card-theme,
+  .view-settings .set-card-characters,
+  .view-settings .set-card-stage,
+  .view-settings .set-card-story,
+  .view-settings .set-card-family { grid-column: 1 / -1; }
+}
+
+/* ==========================================================================
+   ≥1024px 桌面:6 列网格(dense 回填),分区结构对齐新版桌面原型:
+   左列 账户信息 → 主题颜色 → 技能任务 → 退出登录;
+   右列 已同步胶囊(与标题同行) → 我的陪练小队大卡(跨三行随列拉伸)
+   → 舞台背景 → 练习伙伴 → 练习目标 → 我的故事 → 管理后台。
+   逐卡 grid-column-start 定位的选择器优先级高于下方「无故事卡」兜底,
+   两种世界档案下布局一致。
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .view-settings {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .view-settings > .page-title {
+    grid-column: span 3;
+    grid-column-start: 1;
+    grid-column-end: span 3;
+    order: 0;
+    margin-bottom: 0;
+  }
+
+  .view-settings > .notice { grid-column: 1 / -1; order: 1; }
+
+  .view-settings .set-sync-panel {
+    grid-column: span 3;
+    grid-column-start: 4;
+    grid-column-end: span 3;
+    order: 0;
+    align-self: start;
+    margin-top: 6px;
+  }
+
+  .view-settings .sd-panel.set-card { padding: 22px 24px; }
+
+  /* 默认世界没有私人故事卡;使用完整双列，不为不存在的卡留下空轨。 */
+  .view-settings:not(:has(.set-card-story)) .set-card { grid-column: span 3; }
+
+  /* 左列(第 1 列起;grid-column-start/end 须拆开写,合写会被后起 longhand 重置)。
+     尾列配对:短卡(退出/老师)与右侧短卡同行,长卡(故事/目标)沉到右列末尾,
+     行间空隙因此收敛到列尾,不在卡片之间拉开。 */
+  .view-settings.page .sd-panel.set-card.set-card-account { grid-column: span 3; grid-column-start: 1; grid-column-end: span 3; order: 2; }
+  .view-settings.page .sd-panel.set-card.set-card-theme { grid-column: span 3; grid-column-start: 1; grid-column-end: span 3; order: 3; }
+  .view-settings.page .sd-panel.set-card.set-card-skills { grid-column: span 3; grid-column-start: 1; grid-column-end: span 3; order: 5; }
+  .view-settings.page .sd-panel.set-card.set-card-logout { grid-column: span 3; grid-column-start: 1; grid-column-end: span 3; order: 7; }
+  .view-settings.page .sd-panel.set-card.set-card-teacher { grid-column: span 3; grid-column-start: 1; grid-column-end: span 3; order: 9; }
+  /* 右列(第 4 列起):陪练小队跨三行,跟随左列高度拉伸,内部素材弹性分布 */
+  .view-settings.page .sd-panel.set-card.set-card-characters {
+    grid-column: span 3;
+    grid-column-start: 4;
+    grid-column-end: span 3;
+    grid-row: span 3;
+    order: 4;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .view-settings.page .sd-panel.set-card.set-card-stage { grid-column: span 3; grid-column-start: 4; grid-column-end: span 3; order: 6; }
+  .view-settings.page .sd-panel.set-card.set-card-friends { grid-column: span 3; grid-column-start: 4; grid-column-end: span 3; order: 8; }
+  .view-settings.page .sd-panel.set-card.set-card-goal { grid-column: span 3; grid-column-start: 4; grid-column-end: span 3; order: 10; }
+  .view-settings.page .sd-panel.set-card.set-card-story { grid-column: span 3; grid-column-start: 4; grid-column-end: span 3; order: 11; }
+  .view-settings.page .sd-panel.set-card.set-card-admin { grid-column: span 3; grid-column-start: 4; grid-column-end: span 3; order: 12; }
+  .view-settings.page .sd-panel.set-card.set-card-family { grid-column: 1 / -1; order: 13; }
+
+  .view-settings .set-card-characters .set-squad-body { flex: 1 1 auto; }
+  .view-settings .set-card-characters .sd-settings-status { margin-top: auto; padding-top: 12px; }
+
+  .view-settings .set-profile-avatar { width: 96px; height: 96px; }
+
+  .view-settings .set-card-head { margin-bottom: 16px; }
+  .view-settings .set-account-editor-hint { margin-top: 10px; }
+}
+
+/* 窄桌面:伙伴网格改 2 列,主角卡与网格不挤同一行 */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .view-settings .set-squad-body { grid-template-columns: minmax(140px, 5fr) minmax(0, 7fr); }
+  .view-settings .set-companion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view-settings .set-account-action span { white-space: nowrap; }
+}
+
+/* ==========================================================================
+   Wave 6 收口块（2026-10-01，对齐测量 §6 与新版桌面原型 / 28）
+   修改密码主 CTA 接 --p-cta-grad;白卡无边框/软阴影/圆角见上方卡基座。
+   ========================================================================== */
+
+/* 修改密码暖橙按钮 → 测量令牌对角橙渐变(色值与原型一致,仅换令牌来源) */
+.view-settings .sd-btn-primary.set-btn-warm {
+  background: var(--p-cta-grad, linear-gradient(135deg, #FF8A3D 0%, #FF5A1F 100%));
+}
+
+/* Final responsive closeout: phone is one card track; Pad is two equal
+   tracks, including nested reward/editor collections. */
+.view-settings .set-card,
+.view-settings .set-card-head,
+.view-settings .set-profile,
+.view-settings .set-entry-row,
+.view-settings .set-family-gift,
+.view-settings .set-family-redemption,
+.view-settings .set-family-fields {
+  min-width: 0;
+}
+
+.view-settings img {
+  display: block;
+  max-width: 100%;
+}
+
+.view-settings .set-card-head > *,
+.view-settings .set-profile > *,
+.view-settings .set-entry-row > * {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .view-settings.page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    grid-template-columns: none;
+    grid-auto-flow: row;
+  }
+
+  .view-settings .set-squad-body,
+  .view-settings .set-family-grid,
+  .view-settings .set-family-fields,
+  .view-settings .set-companion-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-settings .set-family-fields input:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .view-settings .set-family-fields button {
+    width: 100%;
+  }
+
+  .view-settings .onboarding-choice-row {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-settings.page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  .view-settings .set-family-grid,
+  .view-settings .set-companion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-settings .set-family-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-settings .set-family-fields input:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .view-settings .set-family-fields button {
+    min-width: 0;
+  }
+
+  .view-settings .onboarding-choice-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
+/* 主题咖啡色清理：设置页控件回到账号主题语义 token。 */
+.view-settings {
+  --settings-surface: var(--ui-surface, var(--duo-bg-surface));
+  --settings-canvas: var(--ui-canvas, var(--duo-bg-page));
+  --settings-border: var(--ui-border, var(--duo-border));
+  --settings-text: var(--ui-text, var(--duo-text-title));
+  --settings-muted: var(--ui-muted, var(--duo-text-muted));
+  --settings-accent: var(--ui-accent, var(--duo-face));
+  --settings-accent-strong: var(--ui-accent-strong, var(--duo-accent-text));
+  --settings-accent-soft: var(--ui-accent-soft, var(--duo-tint));
+  --settings-success: var(--ui-secondary, var(--duo-success));
+  --settings-success-soft: var(--ui-secondary-soft, var(--duo-leaf-100));
+}
+
+.view-settings .sd-panel.set-card,
+.view-settings .set-family-gift,
+.view-settings .set-companion-grid li {
+  border-color: var(--settings-border);
+  background: var(--settings-surface);
+}
+
+.view-settings .set-card-titles h2,
+.view-settings .set-profile-name,
+.view-settings .set-entry-text b,
+.view-settings .set-family-redemption span {
+  color: var(--settings-text);
+}
+
+.view-settings :is(.set-card-titles p, .set-profile-sub, .set-family-gift small, .set-entry-text small, .set-card-fold, .set-theme-custom-label) {
+  color: var(--settings-muted);
+}
+
+.view-settings :is(.sd-btn-primary, .set-theme-preview-toggle, .onboarding-choice-row button.selected) {
+  background: var(--settings-accent) !important;
+  border-color: var(--ui-accent-border, var(--settings-accent-strong));
+  color: var(--ui-on-accent, var(--duo-text-on-solid));
+  box-shadow: 0 var(--duo-lip, 4px) 0 var(--ui-accent-border, var(--settings-accent-strong));
+}
+
+.view-settings :is(.set-badge, .set-enter-btn) {
+  background: var(--settings-accent-soft);
+  color: var(--settings-accent-strong);
+}
+
+.view-settings .set-sync-panel.is-synced,
+.view-settings .set-sync-panel.is-synced .set-sync-icon {
+  background: var(--settings-success-soft);
+}
+
+.view-settings .set-sync-panel.is-synced .set-sync-icon,
+.view-settings .set-sync-panel.is-synced .set-sync-text b,
+.view-settings .set-family-history {
+  color: var(--settings-success);
+}
+
+/* Shared settings collections keep equal card frames across responsive tracks. */
+.view-settings :is(.set-family-grid, .set-companion-grid) {
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.view-settings :is(.set-family-grid, .set-companion-grid) > * {
+  min-inline-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
+  border-color: var(--ui-card-border, var(--settings-border));
+  border-radius: var(--ui-card-radius, var(--duo-radius-card, 16px));
+  background: var(--ui-card-surface, var(--settings-surface));
+}
+
+.view-settings :is(.set-family-grid, .set-companion-grid) img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+/* 主题色收口：设置页 CTA、入口状态和图标砖只读取账号主题语义 token。 */
+.view-settings .set-icon-account,
+.view-settings .set-icon-story,
+.view-settings .set-icon-theme { background: var(--ui-accent, var(--duo-face)); }
+.view-settings .set-icon-characters,
+.view-settings .set-icon-teacher { background: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-settings .set-icon-goal,
+.view-settings .set-icon-stage { background: var(--ui-secondary, var(--duo-success)); }
+.view-settings .set-icon-skills { background: var(--reward, var(--duo-warning)); }
+.view-settings .set-icon-admin { background: var(--ui-muted, var(--duo-text-muted)); }
+.view-settings .set-icon-logout { background: var(--danger, var(--duo-error)); }
+.view-settings .set-card-family { background: var(--ui-accent-soft, var(--duo-tint)); }
+.view-settings .set-icon-family { background: var(--reward, var(--duo-warning)); }
+.view-settings .set-family-price { color: var(--reward, var(--duo-warning)); }
+.view-settings .set-family-history { color: var(--ui-secondary, var(--duo-success)); }
+.view-settings .set-card-logout .set-card-titles h2 { color: var(--danger, var(--duo-error)); }
+.view-settings .set-theme-eyedropper { color: var(--ui-accent-strong, var(--duo-accent-text)); }
+.view-settings .set-sync-panel.is-synced,
+.view-settings .set-sync-panel.is-synced .set-sync-icon { background: var(--ui-secondary-soft, var(--duo-leaf-100)); }
+.view-settings .set-sync-panel.is-synced .set-sync-icon,
+.view-settings .set-sync-panel.is-synced .set-sync-text b { color: var(--ui-secondary, var(--duo-success)); }

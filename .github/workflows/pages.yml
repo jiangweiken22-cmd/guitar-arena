@@ -1,0 +1,61 @@
+name: Deploy Showcase to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/showcase/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Upload Showcase Artifact
+    runs-on: ubuntu-latest
+    outputs:
+      has_showcase: ${{ steps.check.outputs.exists }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check docs/showcase directory
+        id: check
+        run: |
+          if [ -d "docs/showcase" ] && [ -f "docs/showcase/index.html" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "docs/showcase/index.html not present yet; skipping Pages upload."
+          fi
+
+      - name: Configure Pages
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/showcase
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: needs.build.outputs.has_showcase == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

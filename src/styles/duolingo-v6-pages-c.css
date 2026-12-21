@@ -1,0 +1,1141 @@
+/* ==========================================================================
+   duolingo-v6-pages-c.css — Worker C 多邻国 v6 纯白立体视觉收口层
+   覆盖范围：
+   1. 第 4 页（Growth.tsx）：双层宝丽来纯白相框舞台 + 积分排行 / 奖杯与收藏双栏切换
+   2. 第 6 页（ShopPage.tsx）：#CE82FF 立体紫横幅 + 不截断分类胶囊 + 85% 纯白硬唇商品卡
+   3. 个人中心与设置页（SettingsPage.tsx）：72px 柔蓝圆底头像头卡 + 2×2 核心统计宫格 + 清爽分组
+   铁律：不删改历史 CSS 文件，仅通过显式页面作用域覆盖。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0 · 通用纯白画布呼吸感与立体按钮原语
+   -------------------------------------------------------------------------- */
+.view-growth.page.gw-v6,
+.view-shop.page.shp-v6,
+.view-settings.page.set-v6 {
+  --c-v6-white: #FFFFFF;
+  --c-v6-border: #E5E5E5;
+  --c-v6-ink: #3C3C3C;
+  --c-v6-ink-soft: #777777;
+  --c-v6-sky: #1CB0F6;
+  --c-v6-sky-lip: #1899D6;
+  --c-v6-sky-tint: #DDF4FF;
+  --c-v6-sky-line: #84D8FF;
+  --c-v6-sky-ink: #1899D6;
+  --c-v6-gold: #FFC800;
+  --c-v6-gold-lip: #E5A800;
+  --c-v6-gold-ink: #4A3400;
+  --c-v6-silver: #C0C0C0;
+  --c-v6-silver-lip: #9A9A9A;
+  --c-v6-bronze: #FF9600;
+  --c-v6-bronze-lip: #CC7800;
+  --c-v6-purple: #CE82FF;
+  --c-v6-purple-lip: #A568CC;
+  --c-v6-purple-ink: #2B1142;
+  --c-v6-green: #58CC02;
+  --c-v6-green-lip: #46A302;
+  --c-v6-green-tint: #E8FFD6;
+  --c-v6-green-ink: #2A6B00;
+  font-family: var(--duo-font-ui, 'Nunito', 'PingFang SC', system-ui, sans-serif);
+  color: var(--c-v6-ink);
+}
+
+/* 守住 85% #FFFFFF 纯白呼吸感：关闭旧版粉紫径向壁纸遮罩 */
+.view-growth.page.gw-v6::before,
+.view-shop.page.shp-v6::before {
+  background: #FFFFFF;
+}
+
+.c-v6-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.c-v6-btn:hover:not(:disabled) {
+  background: #F9F9F9;
+}
+
+.c-v6-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.c-v6-btn:focus-visible {
+  outline: 3px solid #1CB0F6;
+  outline-offset: 2px;
+}
+
+.c-v6-btn.is-sky {
+  background: #DDF4FF;
+  border-color: #84D8FF;
+  box-shadow: 0 4px 0 #84D8FF;
+  color: #1CB0F6;
+}
+
+.c-v6-btn.is-sky:hover:not(:disabled) {
+  background: #CFEFFF;
+}
+
+.c-v6-btn.is-sky:active:not(:disabled) {
+  box-shadow: 0 2px 0 #84D8FF;
+}
+
+.c-v6-btn.is-gold {
+  background: #FFC800;
+  border-color: #E5A800;
+  box-shadow: 0 4px 0 #E5A800;
+  color: #3D2B00;
+}
+
+.c-v6-btn.is-gold:hover:not(:disabled) {
+  background: #FFD22B;
+}
+
+.c-v6-btn.is-gold:active:not(:disabled) {
+  box-shadow: 0 2px 0 #E5A800;
+}
+
+/* ==========================================================================
+   1 · 第 4 页：排行奖杯与形象展示（Growth.tsx · .view-growth.page.gw-v6）
+   ========================================================================== */
+
+.view-growth.page.gw-v6 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1080px;
+  width: 100%;
+  margin-inline: auto;
+  grid-template-columns: none;
+}
+
+/* 明确纵向流序：标题 → 提示 → 宝丽来舞台（首屏第 1 顺位！） → 双栏排行与奖杯 → 乐力值与探险附属卡 */
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 > .page-title,
+.view-growth.page.gw-v6 > .page-title {
+  order: -4 !important;
+  margin: 0;
+}
+
+.view-growth.page.gw-v6 > .page-title > p {
+  background: #DDF4FF;
+  border: 2px solid #84D8FF;
+  color: #1899D6;
+  font-weight: 800;
+}
+
+.view-growth.page.gw-v6 > .page-title h1 {
+  color: #3C3C3C;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.view-growth.page.gw-v6 > .page-title > span {
+  color: #777777;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 > .notice,
+.view-growth.page.gw-v6 > .notice {
+  order: -3 !important;
+  background: #FFFFFF;
+  border: 2px solid #84D8FF;
+  box-shadow: 0 3px 0 #84D8FF;
+  border-radius: 16px;
+  color: #1899D6;
+  font-weight: 700;
+}
+
+/* 视觉中心 1 — 双层宝丽来纯白相框舞台（gw-stage-hero，首屏第 1 顺位，全视口 100% 满宽对齐下方排行榜） */
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 > .avatar-stage-panel,
+.view-growth.page.gw-v6 > .avatar-stage-panel {
+  order: -2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 14px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 0;
+  height: auto;
+}
+
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 .gw-stage-hero,
+.view-growth.page.gw-v6 .gw-stage-hero {
+  width: 100% !important;
+  max-width: 100% !important;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+/* 内层 StageScene 14px 圆角，100% 原样呈现水彩主角与城堡，宽屏自动撑满 16:9 画幅 */
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 .gw-stage-hero .gw-stage-scene,
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 .gw-stage-hero .sd-avatar-stage,
+.view-growth.page.gw-v6 .gw-stage-hero .gw-stage-scene,
+.view-growth.page.gw-v6 .gw-stage-hero .sd-avatar-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: 210px !important;
+  max-height: 350px !important;
+  border-radius: 14px;
+  overflow: hidden;
+  filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 0;
+  margin: 0;
+  height: auto !important;
+}
+
+.view-growth.page.gw-v6 .gw-stage-hero .sd-avatar-stage::before,
+.view-growth.page.gw-v6 .gw-stage-hero .sd-avatar-stage::after {
+  display: none;
+  content: none;
+}
+
+/* 画框下沿纯白宝丽来底条 */
+.view-growth.page.gw-v6 .gw-stage-summary.gw-polaroid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 6px 8px 4px;
+  background: #FFFFFF;
+  border: 0;
+  box-shadow: none;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .gw-hero-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .gw-hero-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  color: #4B4B4B;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .avatar-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .avatar-stage-footer .sd-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .avatar-stage-footer .sd-btn.sd-btn-primary {
+  min-height: 48px;
+  height: 48px;
+  background: #1CB0F6;
+  border-color: #1899D6;
+  box-shadow: 0 4px 0 #1899D6;
+  color: #FFFFFF;
+}
+
+.view-growth.page.gw-v6 .gw-polaroid-bar .avatar-stage-footer .sd-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #E5E5E5;
+}
+
+/* 换装展开抽屉：纯白立体卡 */
+.view-growth.page.gw-v6 .gw-stage-customizer {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 16px;
+}
+
+/* 视觉中心 2 — 舞台下方双段切换（手机）与桌面双栏（≥1024px） */
+.app-shell.duo-v6-shell main.view-growth.page.gw-v6 > .gw-v6-dual-hub,
+.view-growth.page.gw-v6 > .gw-v6-dual-hub {
+  order: -1 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #777777;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-growth.page.gw-v6 .gw-v6-seg-tab.is-active {
+  background: #FFFFFF;
+  border-color: #84D8FF;
+  box-shadow: 0 3px 0 #84D8FF;
+  color: #1CB0F6;
+}
+
+.view-growth.page.gw-v6 .gw-v6-panes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* 左栏：🏆 积分排行 */
+.view-growth.page.gw-v6 .gw-v6-leaderboard-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-pane-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #3C3C3C;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-metric-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  border-radius: 14px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-metric-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #777777;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-growth.page.gw-v6 .gw-v6-metric-btn.is-active {
+  background: #FFFFFF;
+  border-color: #E5E5E5;
+  box-shadow: 0 2px 0 #E5E5E5;
+  color: #3C3C3C;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-row.is-self {
+  background: #DDF4FF;
+  border-color: #84D8FF;
+  box-shadow: 0 3px 0 #84D8FF;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-badge {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  color: #4B4B4B;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-badge.rank-1 {
+  background: #FFC800;
+  border-color: #D9A300;
+  box-shadow: 0 3px 0 #D9A300;
+  color: #4A3400;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-badge.rank-2 {
+  background: #C0C0C0;
+  border-color: #9A9A9A;
+  box-shadow: 0 3px 0 #9A9A9A;
+  color: #2B2B2B;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-badge.rank-3 {
+  background: #FF9600;
+  border-color: #CC7800;
+  box-shadow: 0 3px 0 #CC7800;
+  color: #4A2700;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #3C3C3C;
+}
+
+.view-growth.page.gw-v6 .gw-v6-self-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #1CB0F6;
+  color: #042F47;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.view-growth.page.gw-v6 .gw-v6-today-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #E8FFD6;
+  border: 1.5px solid #58CC02;
+  color: #2A6B00;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B6B6B;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-score {
+  flex: 0 0 auto;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 900;
+  color: #3C3C3C;
+  white-space: nowrap;
+}
+
+.view-growth.page.gw-v6 .gw-v6-rank-empty-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F9FAFB;
+  border: 2px dashed #E5E5E5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #6B6B6B;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 右栏：🎖️ 奖杯与收藏（内部按奖杯架 → 个人最佳 → 收藏与彩蛋排序，源码保留契约顺序） */
+.view-growth.page.gw-v6 .gw-v6-trophies-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-trophies-pane > .medal-wall {
+  order: 1;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 18px;
+}
+
+/* 五级荣誉奖杯陈列架：清爽无灰框堆叠，统一纯白陈列托板 */
+.view-growth.page.gw-v6 .medal-wall .medal-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 4px 12px;
+  border-bottom: 4px solid #E5E5E5;
+  background: transparent;
+}
+
+.view-growth.page.gw-v6 .medal-wall .medal-wall-item {
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.view-growth.page.gw-v6 .medal-wall .medal-wall-item.is-locked img {
+  opacity: 0.38;
+  filter: grayscale(0.75);
+}
+
+.view-growth.page.gw-v6 .gw-v6-trophies-pane > .p13-bests-panel {
+  order: 2;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+}
+
+.view-growth.page.gw-v6 .gw-v6-trophies-pane > .egg-dex {
+  order: 3;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 18px;
+}
+
+/* 下方附属奖励与探险面板统一为纯白硬唇风格 */
+.view-growth.page.gw-v6 > .reward-entry-grid { order: 5; }
+.view-growth.page.gw-v6 > .chest-entry,
+.view-growth.page.gw-v6 > .daily-chest-panel { order: 6; }
+.view-growth.page.gw-v6 > .growth-adventure-pair { order: 7; }
+.view-growth.page.gw-v6 > .sd-guide { order: 8; }
+.view-growth.page.gw-v6 > .growth-daily-card { order: 9; }
+.view-growth.page.gw-v6 > .weekly-progress-summary { order: 10; }
+.view-growth.page.gw-v6 > .sd-power-panel { order: 11; }
+
+.view-growth.page.gw-v6 .sd-panel,
+.view-growth.page.gw-v6 .practice-action-card,
+.view-growth.page.gw-v6 .expedition-summary-entry,
+.view-growth.page.gw-v6 .expedition-card,
+.view-growth.page.gw-v6 .p13-story-entry {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+}
+
+.view-growth.page.gw-v6 > .avatar-stage-panel.sd-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 1279px) and (max-height: 500px) {
+  .view-growth.page.gw-v6 .gw-stage-hero .gw-stage-scene {
+    max-width: 300px;
+    margin-inline: auto;
+  }
+}
+
+/* ==========================================================================
+   2 · 第 6 页：积分商城与奖励（ShopPage.tsx · .view-shop.page.shp-v6）
+   ========================================================================== */
+
+.view-shop.page.shp-v6 {
+  max-width: 1080px;
+  width: 100%;
+  margin-inline: auto;
+  gap: 16px;
+}
+
+.view-shop.page.shp-v6 .back,
+.view-shop.page.shp-v6 .shp-points-pill {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+  border-radius: 14px;
+  color: #3C3C3C;
+  font-weight: 800;
+}
+
+/* 顶部紧凑紫色立体横幅卡（#CE82FF + 0 4px 0 #A568CC） */
+.view-shop.page.shp-v6 .shp-v6-purple-banner {
+  background: #CE82FF !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: 0 4px 0 #A568CC !important;
+  border-radius: 16px !important;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  color: #FFFFFF;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid #A568CC;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #A568CC;
+  color: #5B2485;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-btn.is-ghost {
+  background: #F6E8FF;
+  color: #4A1B6E;
+}
+
+.view-shop.page.shp-v6 .shp-v6-banner-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #A568CC;
+}
+
+.view-shop.page.shp-v6 .shp-v6-ledger-drawer {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 18px;
+  padding: 14px 18px;
+}
+
+/* 紧凑纯白舞台预览与已装备条（去除暖黄渐变大背景，守住纯白呼吸感并保留契约测试） */
+.view-shop.page.shp-v6 .shp-hero {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 12px;
+  gap: 12px;
+}
+
+.view-shop.page.shp-v6 .shp-stage-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: none;
+  border-radius: 16px;
+  padding: 8px;
+}
+
+.view-shop.page.shp-v6 .shp-equipped-card,
+.view-shop.page.shp-v6 .shp-points-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: none;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+/* 分类横向胶囊：绝不折行或半字截断 */
+.view-shop.page.shp-v6 .shp-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view-shop.page.shp-v6 .shp-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.view-shop.page.shp-v6 .shp-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #4B4B4B;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.view-shop.page.shp-v6 .shp-tab.is-active {
+  background: #DDF4FF;
+  border-color: #84D8FF;
+  box-shadow: 0 3px 0 #84D8FF;
+  color: #1CB0F6;
+}
+
+/* 商品卡与礼品卡统一为 #FFFFFF 纯白底 + 2px solid #E5E5E5 + 0 4px 0 #E5E5E5 硬唇 */
+.view-shop.page.shp-v6 .shp-card,
+.view-shop.page.shp-v6 .shp-card.shp-tint-0,
+.view-shop.page.shp-v6 .shp-card.shp-tint-1,
+.view-shop.page.shp-v6 .shp-card.shp-tint-2,
+.view-shop.page.shp-v6 .shp-card.shp-tint-3,
+.view-shop.page.shp-v6 .shp-card.shp-tint-4,
+.view-shop.page.shp-v6 .shp-card.shp-tint-5,
+.view-shop.page.shp-v6 .shp-gift-card,
+.view-shop.page.shp-v6 .shp-gifts {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+}
+
+.view-shop.page.shp-v6 .shp-gifts {
+  padding: 18px;
+}
+
+.view-shop.page.shp-v6 .shp-card.is-equipped {
+  background: #FFFFFF;
+  border-color: #58CC02;
+  box-shadow: 0 4px 0 #46A302;
+}
+
+.view-shop.page.shp-v6 .shp-card-media,
+.view-shop.page.shp-v6 .shp-gift-media {
+  background: #FAFAFA;
+  border-radius: 14px;
+}
+
+/* 清爽立体购买 / 装备 / 兑换按钮 */
+.view-shop.page.shp-v6 .shp-buy {
+  min-height: 44px;
+  border-radius: 14px;
+  background: #FFC800;
+  border: 2px solid #E5A800;
+  box-shadow: 0 4px 0 #E5A800;
+  color: #3D2B00;
+  font-weight: 900;
+}
+
+.view-shop.page.shp-v6 .shp-buy.is-short {
+  background: #F7F7F7;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #777777;
+}
+
+.view-shop.page.shp-v6 .shp-equip {
+  min-height: 44px;
+  border-radius: 14px;
+  background: #DDF4FF;
+  border: 2px solid #84D8FF;
+  box-shadow: 0 4px 0 #84D8FF;
+  color: #1CB0F6;
+  font-weight: 900;
+}
+
+.view-shop.page.shp-v6 .shp-equip.is-on {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  color: #4B4B4B;
+}
+
+.view-shop.page.shp-v6 .shp-pin-form {
+  background: #FAFAFA;
+  border: 2px solid #E5E5E5;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+/* ==========================================================================
+   3 · 个人中心与设置页（SettingsPage.tsx · .view-settings.page.set-v6）
+   ========================================================================== */
+
+.view-settings.page.set-v6 {
+  background: transparent;
+}
+
+/* 顶部个人档案总览头卡 + 2×2 核心统计格 */
+.view-settings.page.set-v6 > .set-v6-overview {
+  order: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-hero {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* 72px 圆形主角头像 + #DDF4FF 柔和圆底托 */
+.view-settings.page.set-v6 .set-v6-avatar-ring {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #DDF4FF;
+  border: 2px solid #84D8FF;
+  padding: 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-settings.page.set-v6 .set-v6-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.view-settings.page.set-v6 .set-v6-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #DDF4FF;
+  border: 1.5px solid #84D8FF;
+  color: #1899D6;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.view-settings.page.set-v6 .set-v6-profile-handle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #777777;
+}
+
+/* 2×2 核心统计宫格：纯白 #FFFFFF + 2px solid #E5E5E5 硬唇小卡 */
+.view-settings.page.set-v6 .set-v6-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-card {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #6B6B6B;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #3C3C3C;
+  line-height: 1.2;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #777777;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.view-settings.page.set-v6 .set-v6-stat-actions .c-v6-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 460px) {
+  .view-settings.page.set-v6 .set-v6-profile-hero .c-v6-btn {
+    width: 100%;
+  }
+  .view-settings.page.set-v6 .set-v6-stats-grid {
+    gap: 10px;
+  }
+  .view-settings.page.set-v6 .set-v6-stat-card {
+    padding: 12px;
+  }
+  .view-settings.page.set-v6 .set-v6-stat-value {
+    font-size: 19px;
+  }
+}
+
+/* 下方原有设置分组统一为清爽纯白立体卡片 */
+.view-settings.page.set-v6 .sd-panel.set-card,
+.view-settings.page.set-v6 .set-sync-panel {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  border-radius: 20px;
+}
+
+.view-settings.page.set-v6 .set-card-language .language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.view-settings.page.set-v6 .set-card-language .language-control button {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #3C3C3C;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view-settings.page.set-v6 .set-card-language .language-control button[aria-pressed="true"] {
+  background: #DDF4FF;
+  border-color: #84D8FF;
+  box-shadow: 0 3px 0 #84D8FF;
+  color: #1CB0F6;
+}
+
+@media (min-width: 1024px) {
+  .view-settings.page.set-v6 .sd-panel.set-card.set-card-language {
+    grid-column: span 3;
+    grid-column-start: 1;
+    grid-column-end: span 3;
+    order: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-v6-btn,
+  .view-growth.page.gw-v6 .gw-polaroid-bar .avatar-stage-footer .sd-btn,
+  .view-shop.page.shp-v6 .shp-v6-banner-btn {
+    transition: none;
+  }
+}

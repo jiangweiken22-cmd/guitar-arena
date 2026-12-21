@@ -1,0 +1,1552 @@
+.auth-terms-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ui-text) 45%, transparent);
+}
+
+.auth-terms-card {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: 2px solid var(--ui-border);
+  border-radius: 20px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 4px 0 var(--ui-border);
+  line-height: 1.7;
+}
+
+.auth-terms-card button {
+  min-height: 44px;
+  margin: 8px 8px 0 0;
+}
+
+/* ==========================================================================
+   v5 Break-out Companion Theater Login Page + 3 Colorful Toy Standees
+   Overrides legacy login.css & duo-final.css without modifying login.css
+   ========================================================================== */
+
+@keyframes v5-pangda-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes v5-note-bounce {
+  0%, 100% { transform: translateY(0px) rotate(-6deg); }
+  50% { transform: translateY(-5px) rotate(8deg); }
+}
+
+.view-login.login-page {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #F7F9FC !important;
+  background-image: none !important;
+  color: var(--ui-text, #3C4149);
+}
+
+.view-login .login-topbar {
+  width: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border-bottom: 2px solid #E5E5E5;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) 10px;
+}
+
+.view-login .login-topbar-inner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.view-login .login-topbar .login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+.view-login .login-topbar .login-brand-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: 0 0 38px;
+  overflow: visible;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.view-login .login-brand-compat-img {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.view-login .login-topbar .login-brand-name {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #3C3C3C;
+  line-height: 1.18;
+}
+
+.view-login .login-topbar .login-brand-name small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #777777;
+}
+
+.view-login .login-language-entry {
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+
+.view-login .login-language-entry .language-control {
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 2px 0 #E5E5E5;
+}
+
+.view-login .login-language-entry .language-control button {
+  min-height: 36px;
+  min-width: 40px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+/* Base Single-Column Shell (< 1024px) */
+.view-login .login-shell {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 16px max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.view-login .login-hero {
+  order: 0 !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  text-align: center;
+  gap: 8px !important;
+  width: 100%;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+/* Break-out Companion Theater Stage */
+.view-login .login-hero-stage {
+  order: 1 !important;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* Duolingo-style crisp white speech bubble placed cleanly ABOVE guitar-hugging Pangda (never covering eyes!) */
+.view-login .login-hero-bubble {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  z-index: 4;
+  width: fit-content;
+  margin: 0 auto 8px !important;
+  max-width: calc(100% - 16px);
+  padding: 7px 15px;
+  border: 2px solid #E5E5E5;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: #3C3C3C;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #E5E5E5;
+}
+
+.view-login .login-hero-bubble::before,
+.view-login .login-hero-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+.view-login .login-hero-bubble::before {
+  bottom: -10px;
+  border-width: 9px 8px 0 8px;
+  border-color: #E5E5E5 transparent transparent transparent;
+}
+
+.view-login .login-hero-bubble::after {
+  bottom: -7px;
+  border-width: 7px 6px 0 6px;
+  border-color: #FFFFFF transparent transparent transparent;
+}
+
+/* Sunlit Meadow Island + Break-out Standing Pangda */
+.view-login .login-hero-art {
+  order: 2 !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100%;
+  height: 196px !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  z-index: 1 !important;
+}
+
+.view-login .login-scene-island {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 4px 0 #E5E5E5;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.view-login .login-scene-island picture {
+  position: relative !important;
+  inset: auto !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.view-login .login-art-scene {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  opacity: 1 !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+/* Visually hidden compatibility DOM node so restored guitar-hugging Pangda scene shines cleanly */
+.view-login .login-art-hero {
+  opacity: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  position: absolute !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+.view-login .login-art-star {
+  display: none !important;
+}
+
+.view-login .login-hero-top {
+  order: 2 !important;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 4px 0 0 !important;
+}
+
+.view-login .login-hero-slogan {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: #FFF4E0 !important;
+  border: 1.5px solid #FFD480 !important;
+  color: #B45F00 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.view-login .login-hero-slogan svg {
+  color: #FF9600 !important;
+  flex-shrink: 0;
+}
+
+.view-login .login-hero-copy {
+  order: 3 !important;
+  position: relative;
+  z-index: 2;
+  margin: 0 !important;
+  max-width: 100% !important;
+  text-align: center;
+}
+
+.view-login .login-hero-title {
+  margin: 0;
+  font-size: clamp(24px, 5.4vw, 34px) !important;
+  font-weight: 900;
+  line-height: 1.2 !important;
+  white-space: normal !important;
+  color: #3C3C3C !important;
+}
+
+.view-login .login-hero-accent {
+  color: var(--ui-accent, #58CC02) !important;
+}
+
+.view-login .login-hero-mark {
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: var(--ui-accent-strong, #337502) !important;
+}
+
+/* Auth Form Panel */
+.view-login .login-panel {
+  order: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 450px !important;
+  min-width: 0;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.view-login .login-panel > * {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-login .sd-login-card.login-card {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 22px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+}
+
+.view-login .login-input,
+.view-migration .login-input {
+  min-height: 50px !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 14px !important;
+  background: #F7F9FC !important;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.view-login .login-input:focus-within,
+.view-migration .login-input:focus-within {
+  border-color: #1CB0F6 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 4px #DDF4FF !important;
+}
+
+.view-login .login-input:focus-within svg,
+.view-migration .login-input:focus-within svg {
+  color: #1CB0F6 !important;
+}
+
+/* Juicy 52px Duolingo 3D Primary Submit Button */
+.view-login .primary.login-submit,
+.view-migration .primary.login-submit {
+  background: var(--ui-accent, #58CC02) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  min-height: 52px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000) !important;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.view-login .primary.login-submit:hover:not(:disabled),
+.view-migration .primary.login-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ui-accent, #58CC02) 72%, #000) !important;
+}
+
+.view-login .primary.login-submit:active:not(:disabled),
+.view-migration .primary.login-submit:active:not(:disabled) {
+  transform: translateY(4px) translateZ(0) !important;
+  filter: none;
+  box-shadow: none !important;
+}
+
+.view-login .primary.login-submit:disabled,
+.view-migration .primary.login-submit:disabled {
+  background: #E5E5E5 !important;
+  color: #9CA3AF !important;
+  box-shadow: 0 4px 0 #D4D4D4 !important;
+}
+
+/* Compact inline register link */
+.view-login .login-register-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #777777;
+}
+
+.view-login .text-button.login-inline-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-accent-strong, #337502);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.view-login .text-button.login-inline-register:hover {
+  background: var(--ui-accent-soft, #EEFAE6);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.view-login .text-button.login-inline-register:focus-visible {
+  outline: 3px solid var(--ui-accent-border, #337502);
+  outline-offset: 2px;
+}
+
+.view-login .sd-login-terms {
+  flex-wrap: wrap;
+}
+
+.view-login .sd-login-terms label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-login .sd-login-terms button {
+  min-height: 44px;
+  color: var(--ui-accent-strong);
+}
+
+/* 3 Horizontal Colorful Toy Identity Standees (Green / Sky / Grape) */
+.view-login .login-roles {
+  margin-top: 0 !important;
+  padding: 14px !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 20px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+}
+
+.view-login .login-roles-head {
+  display: flex;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 10px !important;
+}
+
+.view-login .login-roles-head b {
+  font-size: 14px !important;
+  font-weight: 900;
+  color: #3C3C3C;
+}
+
+.view-login .login-roles-head small {
+  font-size: 12px !important;
+  font-weight: 700;
+  color: #777777;
+}
+
+.view-login .login-roles-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.view-login .login-role {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  min-width: 0;
+  padding: 12px 8px 10px !important;
+  border-radius: 18px !important;
+  text-align: center !important;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.view-login .login-role.tint-pink {
+  background: #ECFAEB !important;
+  border: 2px solid #A5ED6E !important;
+  box-shadow: 0 3px 0 #A5ED6E !important;
+}
+
+.view-login .login-role.tint-lavender {
+  background: #DDF4FF !important;
+  border: 2px solid #84D8FF !important;
+  box-shadow: 0 3px 0 #84D8FF !important;
+}
+
+.view-login .login-role.tint-mint {
+  background: #F7EBFF !important;
+  border: 2px solid #E2B8FF !important;
+  box-shadow: 0 3px 0 #E2B8FF !important;
+}
+
+.view-login .login-role:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(0.985);
+}
+
+.view-login .login-role:active {
+  transform: translateY(3px) !important;
+  box-shadow: none !important;
+}
+
+.view-login .login-role.is-picked {
+  outline: 2.5px solid var(--ui-accent, #58CC02);
+  outline-offset: 2px;
+}
+
+.view-login .login-role img {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  border: 3px solid #FFFFFF;
+  object-fit: contain !important;
+  background: #FFFFFF !important;
+  padding: 2px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1) !important;
+}
+
+.view-login .login-role-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 2px !important;
+  background: transparent !important;
+  text-align: center !important;
+}
+
+.view-login .login-role b {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.3;
+  color: #3C3C3C !important;
+}
+
+.view-login .login-role .login-role-character {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  color: #4B5563 !important;
+}
+
+.view-login .login-role.tint-pink .login-role-character { color: #2E7D02 !important; }
+.view-login .login-role.tint-lavender .login-role-character { color: #0E74B3 !important; }
+.view-login .login-role.tint-mint .login-role-character { color: #7C3AED !important; }
+
+.view-login .login-role .login-role-desc {
+  font-size: 10.5px !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.3 !important;
+  color: #64748B !important;
+  word-break: keep-all !important;
+  text-wrap: balance;
+  overflow-wrap: break-word !important;
+}
+
+.view-login .login-role-tip {
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #DDF4FF;
+  border: 1.5px solid #84D8FF;
+  color: #0B6FA4;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Footer with subtle Admin Sign-in link */
+.view-login .login-foot {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 2px 0 0 !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  color: #777777;
+}
+
+.view-login .login-foot::before,
+.view-login .login-foot::after {
+  content: none !important;
+}
+
+.view-login .login-foot-dot {
+  opacity: 0.5;
+}
+
+.view-login .login-foot .sd-admin-entry {
+  display: inline-flex;
+  align-items: center;
+  align-self: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #777777;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.view-login .login-foot .sd-admin-entry:hover,
+.view-login .login-foot .sd-admin-entry:focus-visible {
+  background: var(--ui-accent-soft, #EEFAE6);
+  color: var(--ui-accent-strong, #337502);
+}
+
+/* < 640px Mobile: ultra-crisp first screen so all 3 identity standees sit 100% above y=812px */
+@media (max-width: 639px) {
+  .view-login .login-topbar {
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-left), env(safe-area-inset-right)) 6px;
+  }
+
+  .view-login .login-shell {
+    gap: 8px !important;
+    padding: 8px max(14px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .view-login .login-hero {
+    gap: 5px !important;
+  }
+
+  .view-login .login-hero-bubble {
+    margin: 0 auto 6px !important;
+    padding: 4px 11px;
+    font-size: 11.5px;
+  }
+
+  .view-login .login-hero-art,
+  .view-login .login-scene-frame {
+    height: 112px !important;
+    max-height: 116px !important;
+  }
+
+  .view-login .login-hero-top {
+    display: none;
+  }
+
+  .view-login .login-hero-title {
+    font-size: 21px !important;
+    line-height: 1.16 !important;
+  }
+
+  .view-login .login-panel {
+    gap: 9px !important;
+  }
+
+  .view-login .sd-login-card.login-card {
+    padding: 12px 14px !important;
+    gap: 7px !important;
+  }
+
+  .view-login .login-tabs {
+    margin: 0 !important;
+  }
+
+  .view-login .sd-login-form {
+    gap: 7px !important;
+  }
+
+  .view-login .login-input {
+    min-height: 44px !important;
+  }
+
+  .view-login .primary.login-submit {
+    min-height: 48px !important;
+  }
+
+  .view-login .login-register-row {
+    margin: 0 !important;
+  }
+
+  .view-login .login-roles {
+    padding: 9px 8px !important;
+  }
+
+  .view-login .login-roles-head {
+    margin-bottom: 6px !important;
+  }
+
+  .view-login .login-roles-grid {
+    gap: 6px !important;
+  }
+
+  .view-login .login-role {
+    padding: 8px 4px 6px !important;
+    gap: 3px !important;
+    border-radius: 15px !important;
+  }
+
+  .view-login .login-role img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .view-login .login-role b {
+    padding: 1px 6px;
+    font-size: 11.5px !important;
+  }
+
+  .view-login .login-role .login-role-character {
+    font-size: 10.5px !important;
+  }
+
+  .view-login .login-role .login-role-desc {
+    display: block !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    opacity: 0.82;
+  }
+}
+
+/* Tablet Portrait (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .view-login .login-shell {
+    max-width: 560px !important;
+    padding: 24px 24px 40px !important;
+    gap: 20px !important;
+  }
+
+  .view-login .login-hero-stage {
+    max-width: 460px;
+  }
+
+  .view-login .login-hero-art {
+    height: 210px !important;
+  }
+
+  .view-login .login-panel {
+    max-width: 480px !important;
+  }
+}
+
+/* Desktop (>= 1024px): Balanced Break-out Companion Theater + Form 2-Column Shell */
+@media (min-width: 1024px) {
+  .view-login .login-topbar {
+    padding: 14px 32px;
+  }
+
+  .view-login .login-shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(410px, 456px) !important;
+    align-items: center !important;
+    gap: clamp(36px, 5vw, 68px) !important;
+    width: 100% !important;
+    max-width: 1080px !important;
+    flex: 1 0 auto;
+    margin: 0 auto !important;
+    padding: clamp(20px, 4vh, 44px) 32px 44px !important;
+  }
+
+  .view-login .login-hero {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    text-align: left !important;
+    gap: 14px !important;
+  }
+
+  .view-login .login-hero-stage {
+    align-items: flex-start;
+    max-width: 500px;
+    margin: 0;
+  }
+
+  .view-login .login-hero-bubble {
+    margin: 0 auto 10px !important;
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+
+  .view-login .login-hero-art {
+    height: 256px !important;
+  }
+
+  .view-login .login-hero-top {
+    justify-content: flex-start !important;
+  }
+
+  .view-login .login-hero-copy {
+    text-align: left !important;
+  }
+
+  .view-login .login-hero-title {
+    font-size: clamp(32px, 3vw, 44px) !important;
+    line-height: 1.18 !important;
+  }
+
+  .view-login .login-panel {
+    max-width: 456px !important;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 479px) {
+  .view-login .login-topbar {
+    padding-inline: 12px;
+  }
+
+  .view-login .login-topbar .login-brand-name {
+    font-size: 18px;
+  }
+
+  .view-login .login-topbar .login-brand-name small {
+    display: none;
+  }
+
+  .view-login .login-language-entry .language-control > svg {
+    display: none;
+  }
+
+  .view-login .login-language-entry .language-control button {
+    padding-inline: 8px;
+    min-width: 36px;
+  }
+}
+
+/* ==========================================================================
+   v5 Four-Station Music Island Onboarding Journey Map & Gamified Steps
+   ========================================================================== */
+
+.view-onboarding.onboarding-page {
+  background: #F7F9FC !important;
+}
+
+/* Retire thin bar & redundant stepper so the 4-station music island map shines */
+.view-onboarding.onboarding-page .ob-top::before,
+.view-onboarding.onboarding-page .ob-top::after,
+.view-onboarding.onboarding-page .ob-steps {
+  display: none !important;
+}
+
+.view-onboarding.onboarding-page .ob-top {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  gap: 12px !important;
+}
+
+.view-onboarding.onboarding-page .ob-back {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px !important;
+  margin-left: 12px !important;
+  padding: 6px 14px 6px 10px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 3px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.view-onboarding.onboarding-page .ob-back:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--v4-border-lip, #D4D4D4) !important;
+}
+
+.view-onboarding.onboarding-page .ob-step-1 .ob-back {
+  display: none !important;
+}
+
+.view-onboarding.onboarding-page .ob-brand-mark {
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Collapse redundant decorative forest banner on Step 1 & Step 3 so core cards surface above fold
+   while keeping DOM nodes intact and preserving Step 2 / Step 4 artwork showcases */
+.view-onboarding.onboarding-page .ob-step-1 .ob-art,
+.view-onboarding.onboarding-page .ob-step-3 .ob-art {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.view-onboarding.onboarding-page .ob-step-1 .ob-main,
+.view-onboarding.onboarding-page .ob-step-3 .ob-main {
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+/* 4-Station Music Island Winding Map */
+.view-onboarding.onboarding-page .ob-journey-map {
+  position: relative;
+  margin: 4px 0 18px;
+  padding: 14px 12px 12px;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  border-radius: 22px;
+  box-shadow: 0 3px 0 #E5E5E5;
+}
+
+.view-onboarding.onboarding-page .ob-journey-svg {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 16px;
+  width: 84%;
+  height: 42px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.view-onboarding.onboarding-page .ob-journey-track {
+  fill: none;
+  stroke: #E5E5E5;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 8 8;
+}
+
+.view-onboarding.onboarding-page .ob-journey-fill {
+  fill: none;
+  stroke: #58CC02;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-onboarding.onboarding-page .ob-journey-nodes {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.view-onboarding.onboarding-page .ob-journey-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.view-onboarding.onboarding-page .ob-journey-medallion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #E5E5E5;
+  box-shadow: 0 3px 0 #E5E5E5;
+  color: #777777;
+  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+
+.view-onboarding.onboarding-page .ob-journey-node.is-done .ob-journey-medallion {
+  background: #FFC800;
+  border-color: #E5B400;
+  box-shadow: 0 3px 0 #E5B400;
+  color: #FFFFFF;
+}
+
+.view-onboarding.onboarding-page .ob-journey-node.is-active .ob-journey-medallion {
+  background: var(--ui-accent, #58CC02);
+  border-color: var(--v4-accent-lip, #46A302);
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302), 0 0 0 5px color-mix(in srgb, var(--ui-accent, #58CC02) 22%, transparent);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+.view-onboarding.onboarding-page .ob-journey-note {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #1CB0F6;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #1899D6;
+  animation: v5-note-bounce 1.2s ease-in-out infinite;
+}
+
+.view-onboarding.onboarding-page .ob-journey-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #777777;
+  line-height: 1.25;
+}
+
+.view-onboarding.onboarding-page .ob-journey-node.is-done .ob-journey-label {
+  color: #B47400;
+}
+
+.view-onboarding.onboarding-page .ob-journey-node.is-active .ob-journey-label {
+  color: #337502;
+}
+
+/* Step 1: 2x2 Gamified Daily Goal Toy-Block Cards */
+.view-onboarding.onboarding-page .onboarding-choice-row.ob-goal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.view-onboarding.onboarding-page .ob-goal-tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-height: 76px !important;
+  padding: 12px 10px !important;
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+  color: #3C3C3C !important;
+  transition: transform 90ms ease, box-shadow 90ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.view-onboarding.onboarding-page .ob-goal-tile:active {
+  transform: translateY(3px);
+  box-shadow: none !important;
+}
+
+.view-onboarding.onboarding-page .ob-goal-tile.selected {
+  background: #EEFAE6 !important;
+  border-color: #58CC02 !important;
+  box-shadow: 0 3px 0 #46A302 !important;
+  color: #2B6900 !important;
+}
+
+.view-onboarding.onboarding-page .ob-goal-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.view-onboarding.onboarding-page .ob-goal-num {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.view-onboarding.onboarding-page .ob-goal-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #777777;
+}
+
+.view-onboarding.onboarding-page .ob-goal-tile.selected .ob-goal-tag {
+  color: #337502;
+}
+
+/* Step 2: Enlarged World Stage Preview + 3D World Cover Cards */
+.view-onboarding.onboarding-page .ob-world-hero {
+  border-radius: 20px !important;
+  border: 2px solid #E5E5E5 !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  overflow: hidden;
+}
+
+.view-onboarding.onboarding-page .ob-packs-main .onboarding-pack {
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 18px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 4px 0 #E5E5E5 !important;
+  transition: transform 90ms ease, box-shadow 90ms ease, border-color 120ms ease;
+}
+
+.view-onboarding.onboarding-page .ob-packs-main .onboarding-pack:active {
+  transform: translateY(3px);
+  box-shadow: none !important;
+}
+
+.view-onboarding.onboarding-page .ob-packs-main .onboarding-pack.selected {
+  border-color: #58CC02 !important;
+  background: #F6FDEE !important;
+  box-shadow: 0 4px 0 #46A302 !important;
+}
+
+/* Step 3: Slim Accessible Appearance Slot + 2x3 Band Member Toy Cards */
+.view-onboarding.onboarding-page .ob-prot-card {
+  border: 2px solid #E5E5E5 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 3px 0 #E5E5E5 !important;
+}
+
+.view-onboarding.onboarding-page .ob-appearance-slot {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed #E5E5E5;
+}
+
+.view-onboarding.onboarding-page .ob-appearance-slot > span {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #777777;
+}
+
+.view-onboarding.onboarding-page .ob-appearance-slot > input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 13.5px;
+}
+
+.view-onboarding.onboarding-page .onboarding-companions.ob-band-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+@media (min-width: 768px) {
+  .view-onboarding.onboarding-page .onboarding-companions.ob-band-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 419px) {
+  .view-onboarding.onboarding-page .onboarding-companions.ob-band-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.view-onboarding.onboarding-page .ob-band-grid .onboarding-companion-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #E5E5E5;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 0 #E5E5E5;
+}
+
+.view-onboarding.onboarding-page .ob-companion-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-onboarding.onboarding-page .ob-companion-card-top .ob-companion-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #F0F9FF;
+  border: 2px solid #BAE6FD;
+  padding: 2px;
+  box-sizing: border-box;
+  flex: 0 0 44px;
+}
+
+.view-onboarding.onboarding-page .ob-companion-slot-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FFF4E0;
+  color: #B45F00;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Step 4: VIP Band Stage Pass Commemorative Card + Juicy 3D Enter Button */
+.view-onboarding.onboarding-page .ob-world-card.ob-stage-pass {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #FFC800 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFFFFF 45%) !important;
+  box-shadow: 0 4px 0 #E5B400 !important;
+  padding: 0 18px 18px !important;
+}
+
+.view-onboarding.onboarding-page .ob-pass-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 -18px 14px;
+  padding: 9px 16px;
+  background: linear-gradient(90deg, #58CC02 0%, #1CB0F6 100%);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* Unified Duolingo 3D Primary CTA, Pure-White Inputs & Choice Pills across all 4 Onboarding steps */
+.view-onboarding.onboarding-page .onboarding-actions button.primary,
+.view-onboarding.onboarding-page .ob-enter-world-btn,
+.view-onboarding.onboarding-page button.primary {
+  min-height: 52px !important;
+  padding: 0 24px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--ui-accent, #58CC02) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302) !important;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions button.primary:hover:not(:disabled),
+.view-onboarding.onboarding-page .ob-enter-world-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: none !important;
+  box-shadow: 0 4px 0 var(--v4-accent-lip, #46A302) !important;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions button.primary:active:not(:disabled),
+.view-onboarding.onboarding-page .ob-enter-world-btn:active:not(:disabled) {
+  transform: translateY(4px) !important;
+  box-shadow: none !important;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions button.primary:disabled,
+.view-onboarding.onboarding-page button.primary:disabled {
+  background: #E5E5E5 !important;
+  color: #9CA3AF !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 0 #D4D4D4 !important;
+  opacity: 0.85 !important;
+  cursor: not-allowed;
+}
+
+.view-onboarding.onboarding-page .onboarding-actions button.quiet {
+  min-height: 52px !important;
+  padding: 0 20px !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: 0 4px 0 var(--v4-border-lip, #D4D4D4) !important;
+  font-weight: 800 !important;
+}
+
+.view-onboarding.onboarding-page .onboarding-field input,
+.view-onboarding.onboarding-page .onboarding-field textarea,
+.view-onboarding.onboarding-page .ob-storyline-box textarea,
+.view-onboarding.onboarding-page input:not([type="checkbox"]):not([type="radio"]),
+.view-onboarding.onboarding-page textarea {
+  background: #FFFFFF !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 14px !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  box-shadow: none !important;
+}
+
+.view-onboarding.onboarding-page :is(input, textarea):focus {
+  border-color: var(--duo-sky, #1CB0F6) !important;
+  box-shadow: 0 0 0 3px var(--duo-sky-soft, #DDF4FF) !important;
+  outline: none !important;
+}
+
+.view-onboarding.onboarding-page .onboarding-choice-row button:not(.onboarding-color):not(.ob-goal-tile) {
+  background: #FFFFFF !important;
+  border: 2px solid var(--v4-border, #E5E5E5) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 0 var(--v4-border-lip, #D4D4D4) !important;
+  color: var(--v4-ink, #3C3C3C) !important;
+  font-weight: 700 !important;
+}
+
+.view-onboarding.onboarding-page .onboarding-choice-row button:not(.onboarding-color):not(.ob-goal-tile).selected {
+  background: var(--v4-accent-pill-bg, #EEFAE6) !important;
+  border-color: var(--v4-accent-pill-border, #58CC02) !important;
+  box-shadow: 0 2px 0 var(--v4-accent-pill-border, #58CC02) !important;
+  color: var(--ui-accent-strong, #337502) !important;
+  font-weight: 800 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-login .login-art-hero,
+  .view-onboarding.onboarding-page .ob-journey-note {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Onboarding, Settings & Shop Layout Rules (preserved)
+   ========================================================================== */
+
+.view-onboarding.onboarding-page .onboarding-companions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.view-onboarding.onboarding-page .onboarding-companion-fields {
+  min-width: 0;
+  padding: 10px;
+}
+
+.app-shell main.view-settings.settings-teacher {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.app-shell main.view-settings.settings-teacher > *,
+.app-shell main.view-settings > .set-card-ledger {
+  grid-column: 1 / -1;
+  height: auto;
+}
+
+.settings-teacher form {
+  display: grid;
+  gap: 16px;
+}
+
+.set-point-ledger {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.set-point-ledger li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+}
+
+.set-point-ledger time {
+  color: var(--ui-muted);
+}
+
+@media (min-width: 1160px) {
+  .view-onboarding.onboarding-page .ob-main {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .view-onboarding.onboarding-page .ob-step-2 .ob-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .view-onboarding.onboarding-page .ob-shell {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  .view-onboarding.onboarding-page .ob-main,
+  .view-onboarding.onboarding-page .onboarding-card {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .view-onboarding.onboarding-page .ob-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view-onboarding.onboarding-page .onboarding-actions {
+    flex-wrap: wrap;
+  }
+
+  .view-onboarding.onboarding-page .onboarding-actions button {
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .app-shell main.view-settings.page,
+  .app-shell main.view-settings .set-family-fields,
+  .app-shell main.view-settings .set-squad-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell main.view-settings.page > * {
+    min-width: 0;
+    height: auto;
+  }
+
+  .app-shell main.view-settings .sd-settings-input-row {
+    flex-wrap: wrap;
+  }
+
+  .app-shell main.view-settings .sd-settings-input-row input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .set-point-ledger li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .set-point-ledger time {
+    grid-column: 1 / -1;
+  }
+}
+
+.view-shop .shp-pin-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--ui-border);
+  border-radius: 20px;
+  background: var(--ui-surface);
+}
+.view-shop .shp-pin-form h3,
+.view-shop .shp-pin-form p { flex-basis: 100%; margin: 0; }
+.view-shop .shp-pin-form p { color: var(--ui-muted); font-size: 13px; line-height: 1.6; }
+.view-shop .shp-pin-field { display: grid; flex: 1 1 160px; gap: 6px; min-width: 0; font-size: 13px; }
+.view-shop .shp-pin-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 2px solid var(--ui-border);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+}
+.view-shop .shp-pin-submit { min-height: 44px; padding: 10px 20px; border-radius: 999px; }
+.view-shop .shp-pin-input:focus-visible,
+.view-shop .shp-pin-submit:focus-visible { outline: 3px solid var(--ui-accent-border); outline-offset: 2px; }
+
+.vd-limits-disclosure {
+  margin-top: 12px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.vd-limits-disclosure summary {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ui-accent-soft);
+  cursor: pointer;
+}

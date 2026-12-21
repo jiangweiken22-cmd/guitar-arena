@@ -1,0 +1,1168 @@
+/* ==========================================================================
+   v8 在线 AI 吉他助教问答 · 远程地区音乐教学赋能 · 六大阵营技能卡牌联动样式
+   严格遵守：全纯类选择器，100% 兼容 jsdom 与多端视口
+   ========================================================================== */
+
+/* ── 1. 第 3 页《目标与指导》AI 吉他助教面板 ── */
+
+.v8-ai-tutor-panel {
+  border: 2px solid #bae6fd;
+  border-bottom-width: 4px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 38%);
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(14, 116, 144, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v8-ai-tutor-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.v8-ai-tutor-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v8-ai-tutor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-ai-tutor-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.v8-ai-tutor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+}
+
+.v8-ai-tutor-badge.is-sync {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+.v8-ai-tutor-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* 快捷提问芯片 */
+.v8-ai-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v8-ai-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.v8-ai-quick-chip:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: #f0f9ff;
+  transform: translateY(-1px);
+}
+
+.v8-ai-quick-chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 自由提问栏 */
+.v8-ai-ask-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.v8-ai-ask-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  outline: none;
+}
+
+.v8-ai-ask-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.v8-ai-ask-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 0;
+  border-bottom: 3px solid #0369a1;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.v8-ai-ask-submit:hover:not(:disabled) {
+  background: #0ea5e9;
+}
+
+.v8-ai-ask-submit:disabled {
+  background: #cbd5e1;
+  border-bottom-color: #94a3b8;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* 结构化回答卡片 */
+.v8-ai-answer-card {
+  border-radius: 18px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v8-ai-answer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-ai-question-pill {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v8-ai-topic-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.v8-ai-summary-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  color: #14532d;
+}
+
+.v8-ai-summary-box strong {
+  display: block;
+  font-size: 12px;
+  color: #15803d;
+  margin-bottom: 3px;
+}
+
+.v8-ai-summary-box p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.v8-ai-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.v8-ai-body-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.v8-ai-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.v8-ai-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.v8-ai-step-num {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+/* 纯 SVG 六线和弦/指板图示小卡片 */
+.v8-chord-aid-card {
+  border-radius: 16px;
+  border: 2px solid #fed7aa;
+  background: #fffaf5;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.v8-chord-aid-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.v8-chord-aid-head b {
+  font-size: 13px;
+  font-weight: 800;
+  color: #9a3412;
+}
+
+.v8-chord-aid-name {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.v8-chord-svg {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  display: block;
+}
+
+.v8-chord-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.v8-chord-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.v8-chord-finger-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+.v8-chord-mute-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #fff1f2;
+  border: 1px solid #fda4af;
+  color: #be123c;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+}
+
+.v8-chord-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7c2d12;
+  background: #ffedd5;
+  padding: 7px 10px;
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 可执行微练习卡 */
+.v8-micro-drill-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fefce8 0%, #fff7ed 100%);
+  border: 2px solid #fde047;
+}
+
+.v8-micro-drill-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.v8-micro-drill-info small {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #b45309;
+}
+
+.v8-micro-drill-info b {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.v8-micro-drill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 13px;
+  border: 0;
+  border-bottom: 3px solid #15803d;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v8-micro-drill-cta:hover {
+  background: #22c55e;
+}
+
+/* 老师补充指导高亮卡 & 转交老师操作栏 */
+.v8-teacher-reply-banner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff1f2;
+  border: 2px solid #fda4af;
+  color: #881337;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.v8-teacher-reply-banner b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  color: #be123c;
+}
+
+.v8-ai-answer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.v8-ai-encourage {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.v8-escalate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 2px solid #fdba74;
+  border-bottom-width: 3px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v8-escalate-btn.is-escalated {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #15803d;
+  cursor: default;
+}
+
+/* L2 历史问答折叠列表 */
+.v8-ai-history-box {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+.v8-ai-history-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v8-ai-history-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v8-ai-history-item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v8-ai-history-item.is-selected {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.v8-ai-history-q {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.v8-ai-history-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+/* ── 2. 远程异步回课三步闭环卡（Remote Region Lesson Pack） ── */
+
+.v8-remote-pack-card {
+  border: 2px solid #ddd6fe;
+  border-bottom-width: 4px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #faf5ff 0%, #ffffff 55%, #f0fdf4 100%);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.v8-remote-pack-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.v8-remote-pack-summary::-webkit-details-marker {
+  display: none;
+}
+
+.v8-remote-pack-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-remote-pack-toggle-hint {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6d28d9;
+  white-space: nowrap;
+}
+
+.v8-remote-pack-toggle-hint::after {
+  content: ' ▾';
+}
+
+.v8-remote-pack-card[open] .v8-remote-pack-toggle-hint::after {
+  content: ' ▴';
+}
+
+.v8-remote-pack-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.v8-remote-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v8-remote-pack-head h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #3b0764;
+}
+
+.v8-remote-pack-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.v8-remote-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v8-remote-step-card {
+  border-radius: 15px;
+  border: 1.5px solid #e9d5ff;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v8-remote-step-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7e22ce;
+  text-transform: uppercase;
+}
+
+.v8-remote-step-card b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.v8-remote-step-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+  flex: 1;
+}
+
+.v8-remote-filming-tip {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #fefce8;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.v8-remote-pack-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v8-remote-pack-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4c1d95;
+}
+
+.v8-remote-video-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 0;
+  border-bottom: 3px solid #5b21b6;
+  background: #7c3aed;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v8-remote-video-btn:hover {
+  background: #8b5cf6;
+}
+
+/* ── 3. 第 5 页《技能中心》六大阵营卡牌战力赋能飞轮与节点徽章 ── */
+
+.v8-faction-flywheel-bar {
+  border: 2px solid #fde047;
+  border-bottom-width: 4px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #f0fdfa 100%);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v8-flywheel-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.v8-flywheel-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.v8-flywheel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-flywheel-title-row h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #78350f;
+}
+
+.v8-flywheel-stat-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.v8-flywheel-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.v8-flywheel-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-flywheel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 2px solid #fbbf24;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v8-flywheel-btn.is-primary {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.v8-faction-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v8-faction-mini-card {
+  border-radius: 14px;
+  border: 1.5px solid var(--fac-border, #cbd5e1);
+  background: var(--fac-bg, #f8fafc);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.v8-faction-mini-card.is-allegiance {
+  border-width: 2.5px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.v8-faction-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v8-faction-mini-head b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--fac-color, #0f172a);
+  white-space: nowrap;
+}
+
+.v8-faction-kw {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fac-badge, #e2e8f0);
+  color: var(--fac-color, #334155);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.v8-faction-mini-card small {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 技巧节点卡片上的阵营赋能小徽章 */
+.v8-skill-faction-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.v8-skill-faction-badge.is-active-buff {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+/* ── 4. 老师端工作台《AI 问答与远程支教》 ── */
+
+@media (max-width: 1023px) {
+  .page.teacher-page .tch-nav-items.v8-tch-nav-six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.page.teacher-page .tch-hero-aiTutor {
+  background: linear-gradient(120deg, #e0f2fe 0%, #f0f9ff 52%, #ede9fe 100%);
+}
+
+.v8-tch-ai-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.v8-tch-ai-stat-card {
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v8-tch-ai-stat-card.is-urgent {
+  background: #fff1f2;
+  border-color: #fecdd3;
+}
+
+.v8-tch-ai-stat-card.is-replied {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.v8-tch-ai-stat-card b {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.v8-tch-ai-stat-card.is-urgent b {
+  color: #e11d48;
+}
+
+.v8-tch-ai-stat-card.is-replied b {
+  color: #059669;
+}
+
+.v8-tch-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-tch-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.v8-tch-ai-stat-card span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.v8-tch-topic-bars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 14px;
+}
+
+.v8-tch-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.v8-tch-ai-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.v8-tch-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v8-tch-filter-pill {
+  min-height: 44px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v8-tch-filter-pill.is-active {
+  border-color: #fe6b35;
+  background: #fff1e8;
+  color: #c2410c;
+}
+
+.v8-tch-consult-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v8-tch-consult-card {
+  border-radius: 18px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v8-tch-consult-card.is-escalated {
+  border-color: #fda4af;
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.07);
+}
+
+.v8-tch-consult-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-tch-student-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v8-tch-student-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+.v8-tch-q-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border-left: 4px solid #0284c7;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.v8-tch-ai-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: 13px;
+  color: #14532d;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v8-tch-ai-box ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v8-tch-reply-form {
+  border-radius: 14px;
+  border: 1.5px solid #fed7aa;
+  background: #fffaf5;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v8-tch-reply-textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.v8-tch-micro-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(130px, 0.6fr);
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px dashed #fdba74;
+}
+
+.v8-tch-micro-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.v8-tch-micro-notes {
+  grid-column: 1 / -1;
+}
+
+/* 响应式单列收口（手机严格单列，Pad 适度双列） */
+@media (max-width: 1023px) {
+  .v8-faction-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .v8-ai-body-grid,
+  .v8-remote-steps-grid,
+  .v8-tch-ai-stats-grid,
+  .v8-tch-micro-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v8-faction-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

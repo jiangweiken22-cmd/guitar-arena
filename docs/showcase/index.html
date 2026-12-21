@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>练吉他 · Lianjita | 项目详细介绍视频 (14:42 · 1080p)</title>
+    <meta
+      name="description"
+      content="在线流式观看或下载《练吉他（lianjita.com）》14:42 1080p 有声项目介绍视频：涵盖 Pad 横屏每日 4 节点闯关练琴、全屏专注看谱、AI 助教与真人导师双栏逐秒视频点评、琴灵对战 3D 卡牌自驱正反馈循环，以及导师端批量微处方工作台。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="练吉他 · Lianjita | 项目详细介绍视频 (14:42 · 1080p)" />
+    <meta
+      property="og:description"
+      content="Pad 横屏吉他每日陪练、琴灵卡牌自驱正反馈与异步 AI + 真人导师远程教学工作台。支持 13 章节时间点跳转与在线 Demo (https://lianjita.com) 体验。"
+    />
+    <meta property="og:url" content="https://jiangweiken22-cmd.github.io/lianjita/" />
+    <meta property="og:image" content="https://jiangweiken22-cmd.github.io/lianjita/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="练吉他 · Lianjita | 项目详细介绍视频 (14:42 · 1080p)" />
+    <meta
+      name="twitter:description"
+      content="14:42 1080p 有声实机讲解：Pad 每日练琴、琴灵对战卡牌自驱循环与 AI + 真人吉他导师远程教学工作台。"
+    />
+    <meta name="twitter:image" content="https://jiangweiken22-cmd.github.io/lianjita/social-preview.png" />
+    <style>
+      :root {
+        --bg: #10131a;
+        --surface: #181c26;
+        --surface-elevated: #202634;
+        --surface-hover: #283041;
+        --border: rgba(255, 255, 255, 0.11);
+        --border-strong: rgba(200, 75, 49, 0.58);
+        --ink: #f6f7f9;
+        --ink-secondary: #c7cfdc;
+        --ink-muted: #909bad;
+        --accent: #c84b31;
+        --accent-soft: rgba(200, 75, 49, 0.17);
+        --accent-text: #ffc4a4;
+        --teal: #2a9d7c;
+        --teal-soft: rgba(42, 157, 124, 0.18);
+        --radius-lg: 16px;
+        --radius-md: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .top-accent {
+        height: 4px;
+        background: linear-gradient(90deg, #c84b31 0%, #e07a5f 50%, #2a9d7c 100%);
+      }
+
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px 72px;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        border: 1px solid var(--border-strong);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: var(--accent-text);
+        font-size: 16px;
+      }
+
+      .brand-name {
+        font-weight: 750;
+        font-size: 18.5px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-tag {
+        font-size: 12.5px;
+        color: var(--ink-muted);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 4px;
+      }
+
+      .lang-btn {
+        border: 0;
+        background: transparent;
+        color: var(--ink-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+
+      .lang-btn:hover {
+        color: var(--ink);
+      }
+
+      .lang-btn[aria-pressed="true"] {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .btn:hover {
+        background: var(--surface-hover);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-demo {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #ffffff;
+      }
+
+      .btn-demo:hover {
+        background: #238669;
+        border-color: #238669;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #b54028;
+        border-color: #b54028;
+      }
+
+      .hero {
+        padding: 34px 0 22px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        border: 1px solid var(--border-strong);
+        color: var(--accent-text);
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+      }
+
+      .hero h1 {
+        margin: 14px 0 10px;
+        font-size: clamp(25px, 3.8vw, 38px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 920px;
+        color: var(--ink-secondary);
+        font-size: 15.5px;
+      }
+
+      .player-shell {
+        margin-top: 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      }
+
+      .player-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        background: var(--surface-elevated);
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .player-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--teal);
+      }
+
+      .spec-pill {
+        font-size: 12px;
+        color: var(--ink-secondary);
+        background: rgba(255, 255, 255, 0.06);
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+      }
+
+      .video-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #07080b;
+      }
+
+      video#player {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #07080b;
+      }
+
+      .player-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .now-playing {
+        font-size: 13px;
+        color: var(--ink-secondary);
+      }
+
+      .now-playing strong {
+        color: var(--accent-text);
+      }
+
+      .cta-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .section {
+        margin-top: 40px;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        font-size: 21px;
+        letter-spacing: -0.01em;
+      }
+
+      .section-header span {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .chapters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 10px;
+      }
+
+      .chapter-btn {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .chapter-btn:hover {
+        background: var(--surface-hover);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .chapter-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--border-strong);
+      }
+
+      .chapter-time {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--accent-text);
+        background: rgba(200, 75, 49, 0.16);
+        border: 1px solid rgba(200, 75, 49, 0.38);
+        padding: 3px 8px;
+        border-radius: 6px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .chapter-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .chapter-title {
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .chapter-desc {
+        font-size: 12.5px;
+        color: var(--ink-muted);
+      }
+
+      .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+        gap: 14px;
+      }
+
+      .module-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+      }
+
+      .module-num {
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent-text);
+        background: var(--accent-soft);
+        border: 1px solid rgba(200, 75, 49, 0.36);
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+      }
+
+      .module-card h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+      }
+
+      .module-card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ink-secondary);
+      }
+
+      .note-box {
+        margin-top: 18px;
+        padding: 16px 18px;
+        border-radius: var(--radius-md);
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        color: var(--ink-secondary);
+      }
+
+      .note-box strong {
+        color: var(--ink);
+      }
+
+      .note-box a {
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      footer a {
+        color: var(--ink-secondary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          padding: 0 16px 48px;
+        }
+        .chapters-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-accent"></div>
+    <div class="container">
+      <header class="nav">
+        <div class="brand">
+          <div class="brand-mark">琴</div>
+          <div>
+            <div class="brand-name">练吉他 · Lianjita</div>
+            <div class="brand-tag" id="brandTag">
+              Pad 横屏吉他每日陪练、琴灵卡牌自驱正反馈与 AI + 真人导师远程教学工作台
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" id="btnZh" aria-pressed="true">
+              简体中文
+            </button>
+            <button type="button" class="lang-btn" id="btnEn" aria-pressed="false">
+              English
+            </button>
+          </div>
+          <a
+            class="btn btn-demo"
+            href="https://lianjita.com"
+            target="_blank"
+            rel="noopener"
+            id="navDemoBtn"
+          >
+            打开在线 Demo (lianjita.com)
+          </a>
+          <a
+            class="btn"
+            href="https://github.com/jiangweiken22-cmd/lianjita"
+            id="navRepoBtn"
+          >
+            返回 GitHub 仓库
+          </a>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow" id="heroEyebrow">
+          LIANJITA.COM · MIT 开源协议 · PAD 横屏 1366x1024 · NODE.JS &gt;= 22.5 + SQLITE
+        </div>
+        <h1 id="heroTitle">
+          《练吉他》完整项目介绍视频：Pad 沉浸练琴、琴灵卡牌自驱循环与导师远程教学
+        </h1>
+        <p id="heroSubtitle">
+          支持浏览器 HTTP Range 流式拖动播放或点击下方 13 个章节时间码直接跳转：完整演示一把普通吉他配合一台 Pad 如何串联每日 4 节点闯关、全屏专注看谱、AI 助教即时排疑、20-30 秒短视频 AI 与真人老师双栏点评、绑定真实技巧的 200 张琴灵对战战卡，以及导师端批量微处方工作台。
+        </p>
+
+        <div class="player-shell">
+          <div class="player-topbar">
+            <div class="player-meta">
+              <span class="live-dot"></span>
+              <span id="videoLabel">
+                练吉他 Lianjita · 项目详细介绍视频（中文有声解说 + 字幕）
+              </span>
+            </div>
+            <span class="spec-pill" id="videoSpec">14:42 · 1920x1080 @ 30fps · 144 MB MP4</span>
+          </div>
+
+          <div class="video-frame">
+            <video
+              id="player"
+              controls
+              preload="metadata"
+              playsinline
+              poster="./video-cover-zh.jpg"
+              src="https://github.com/jiangweiken22-cmd/lianjita/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"
+            ></video>
+          </div>
+
+          <div class="player-actions">
+            <div class="now-playing" id="nowPlaying">
+              点击播放器或下方任意章节时间点即可跳转至对应实机演示段落。
+            </div>
+            <div class="cta-group">
+              <a
+                class="btn btn-demo"
+                id="liveDemoBtn"
+                href="https://lianjita.com"
+                target="_blank"
+                rel="noopener"
+              >
+                在线体验 Demo (lianjita.com)
+              </a>
+              <a
+                class="btn btn-primary"
+                id="downloadBtn"
+                href="https://github.com/jiangweiken22-cmd/lianjita/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"
+              >
+                下载 1080p MP4 (144 MB)
+              </a>
+              <a
+                class="btn"
+                id="releaseBtn"
+                href="https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0"
+              >
+                Release v1.0.0
+              </a>
+              <a
+                class="btn"
+                id="repoBtn"
+                href="https://github.com/jiangweiken22-cmd/lianjita"
+              >
+                返回 GitHub 仓库
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="chaptersHeading">
+        <div class="section-header">
+          <h2 id="chaptersHeading">章节时间点（14:42 点击跳转）</h2>
+          <span id="chaptersHint">点击任意时间码直接定位对应实机段落</span>
+        </div>
+        <div class="chapters-grid" id="chaptersGrid"></div>
+      </section>
+
+      <section class="section" aria-labelledby="modulesHeading">
+        <div class="section-header">
+          <h2 id="modulesHeading">核心功能与自驱练琴机制</h2>
+          <span id="modulesHint">React 19 + TypeScript + Vite 6 + Web Audio + Node.js node:sqlite 单体</span>
+        </div>
+        <div class="modules-grid" id="modulesGrid"></div>
+        <div class="note-box" id="demoNote"></div>
+      </section>
+
+      <footer>
+        <div id="footerLeft">
+          MIT 开源协议 · 练吉他 Lianjita · 推荐 iPad 横屏 1366x1024 或桌面浏览器体验
+        </div>
+        <div>
+          <a href="https://lianjita.com" target="_blank" rel="noopener">lianjita.com</a>
+          ·
+          <a href="https://github.com/jiangweiken22-cmd/lianjita">GitHub</a>
+          ·
+          <a href="https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0">Release v1.0.0</a>
+          ·
+          <a href="?lang=zh">简体中文</a>
+          ·
+          <a href="?lang=en">English</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var VIDEO_URL =
+          "https://github.com/jiangweiken22-cmd/lianjita/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4";
+
+        var DATA = {
+          zh: {
+            htmlLang: "zh-CN",
+            pageTitle: "练吉他 · Lianjita | 项目详细介绍视频 (14:42 · 1080p)",
+            brandTag: "Pad 横屏吉他每日陪练、琴灵卡牌自驱正反馈与 AI + 真人导师远程教学工作台",
+            navDemoBtn: "打开在线 Demo (lianjita.com)",
+            navRepoBtn: "返回 GitHub 仓库",
+            heroEyebrow: "LIANJITA.COM · MIT 开源协议 · PAD 横屏 1366x1024 · NODE.JS >= 22.5 + SQLITE",
+            heroTitle: "《练吉他》完整项目介绍视频：Pad 沉浸练琴、琴灵卡牌自驱循环与导师远程教学",
+            heroSubtitle:
+              "支持浏览器 HTTP Range 流式拖动播放或点击下方 13 个章节时间码直接跳转：完整演示一把普通吉他配合一台 Pad 如何串联每日 4 节点闯关、全屏专注看谱、AI 助教即时排疑、20-30 秒短视频 AI 与真人老师双栏点评、绑定真实技巧的 200 张琴灵对战战卡，以及导师端批量微处方工作台。",
+            videoLabel: "练吉他 Lianjita · 项目详细介绍视频（中文有声解说 + 字幕）",
+            videoSpec: "14:42 · 1920x1080 @ 30fps · 144 MB MP4",
+            nowPlayingIdle: "点击播放器或下方任意章节时间点即可跳转至对应实机演示段落。",
+            nowPlayingPrefix: "当前播放章节：",
+            liveDemoText: "在线体验 Demo (lianjita.com)",
+            downloadText: "下载 1080p MP4 (144 MB)",
+            releaseText: "Release v1.0.0",
+            repoText: "返回 GitHub 仓库",
+            chaptersHeading: "章节时间点（14:42 点击跳转）",
+            chaptersHint: "点击任意时间码直接定位对应实机段落",
+            modulesHeading: "核心功能与自驱练琴机制",
+            modulesHint: "React 19 + TypeScript + Vite 6 + Web Audio + Node.js node:sqlite 单体",
+            footerLeft: "MIT 开源协议 · 练吉他 Lianjita · 推荐 iPad 横屏 1366x1024 或桌面浏览器体验",
+            demoNote:
+              '<strong>在线体验与本地快速启动：</strong>访客可直接访问 <a href="https://lianjita.com" target="_blank" rel="noopener">https://lianjita.com</a> 在着陆页注册体验学员端（推荐 iPad 横屏 <code>1366x1024</code> 或桌面浏览器）；如需同时体验学员端与导师后台完整演示数据，可在本地使用 <code>Node.js &gt;= 22.5</code> 执行 <code>npm ci &amp;&amp; npm run dev</code>（前端 <code>:9000</code>，后端 <code>:8789</code> 自动加载本地种子演示账号）。',
+            chapters: [
+              {
+                sec: 0,
+                time: "00:00",
+                title: "学琴痛点：首年 90% 弃坑率与开头三周难关",
+                desc: "Fender 新手留存数据、指尖按弦疼痛、每日 10 分钟间隔巩固规律，以及独自在家练琴的听觉盲区。"
+              },
+              {
+                sec: 48.4,
+                time: "00:48",
+                title: "远程学琴瓶颈与 Pad 双端定位",
+                desc: "左手立指与品丝距离细节、线下老师每天 5-7 人上限、县城偏远地区有琴无师，以及普通吉他 + Pad 的解决思路。"
+              },
+              {
+                sec: 107.1,
+                time: "01:47",
+                title: "学员端首页：4 节点每日闯关地图与练习日历",
+                desc: "每日 3 步新手引导、拨弦热身至每日宝箱 4 关路径、日挑战连胜统计，以及星标/音符月历与补卡。"
+              },
+              {
+                sec: 161.8,
+                time: "02:42",
+                title: "练琴工具箱与谱架全屏专注看谱练习室",
+                desc: "音分表盘拾音调音器、6 弦标准音、离线 Web Audio 节拍器、30 秒和弦热身与全屏专注大谱面悬浮计时。"
+              },
+              {
+                sec: 224.0,
+                time: "03:44",
+                title: "短视频回课：5 步 AI 评测与真人老师双栏点评",
+                desc: "20-30 秒横屏回课拍摄规范、5 步评测流水线、带逐秒时间戳的值得表扬/继续加油对照与底部老师评语。"
+              },
+              {
+                sec: 287.8,
+                time: "04:48",
+                title: "在线 AI 吉他助教、7 和弦听音指板与六模式训练器",
+                desc: "高频问题秒级拆解并同步导师端、7 和弦扫弦/分解真音试听，以及 6 弦 0-11 品六模式交互指板训练器。"
+              },
+              {
+                sec: 353.3,
+                time: "05:53",
+                title: "62 节点吉他技能树、同班共练与实体礼品商城",
+                desc: "参照高校吉他协会教材的六分支 62 节点技能树、同班一起练各得 +10 分，以及老师礼品和家庭礼品兑换。"
+              },
+              {
+                sec: 414.8,
+                time: "06:55",
+                title: "「琴灵对战」竞技卡牌游戏与自驱练琴正反馈循环",
+                desc: "200 张技巧绑定 3D 战卡、最高 +5/+5 减 1 费练琴强化、15 分积分赛与夺卡赛、3/4 对 1/2 实战差距及回流引导。"
+              },
+              {
+                sec: 516.9,
+                time: "08:37",
+                title: "导师端工作台：优先级待办与学员成长证据档案",
+                desc: "5 张核心教学指标卡、高/中/低优先级待办队列、全班名册与精确到秒的计时流水及完成证据校验。"
+              },
+              {
+                sec: 586.0,
+                time: "09:46",
+                title: "批量布置四大远程微处方、视频秒数打点与示范库",
+                desc: "一键全选下发 4 套高频微处方模板、对照 AI 初评插入 [M:SS] 秒数打点与 6 快捷标签，以及 9 项核心技能示范库。"
+              },
+              {
+                sec: 659.5,
+                time: "11:00",
+                title: "证据复核 D 至 S 技能评级与 AI 辅导共性聚类",
+                desc: "真人老师人工确认技能升级与礼品发放，AI 辅导看板自动聚类全班高频卡点并支持一键群发微处方。"
+              },
+              {
+                sec: 734.5,
+                time: "12:15",
+                title: "与纯音频闯关软件、曲谱工具及 1 对 1 陪练的对比",
+                desc: "客观对比海外音游式软件、静态曲谱、录播课、高成本实时 1 对 1 陪练与聊天群交作业的模式差异。"
+              },
+              {
+                sec: 805.0,
+                time: "13:25",
+                title: "当前技术边界说明与总结",
+                desc: "静态高清看谱定位、原视频 7 天保留与文字点评永存、AI 助教人工复核机制及 8 核心追踪节点说明。"
+              }
+            ],
+            modules: [
+              {
+                num: "MODULE 01",
+                title: "Pad 横屏每日闯关与专注看谱",
+                desc: "1366x1024 三栏工作台集成 4 节点每日路线、麦克风拾音调音器、离线 Web Audio 节拍器与谱架全屏专注大谱面。"
+              },
+              {
+                num: "MODULE 02",
+                title: "AI 助教秒答 + 7 和弦指板 + 训练器",
+                desc: "周中卡壳随时问 AI 助教并听 7 和弦真实扫弦/分解音频，提问同步导师端；内置 6 弦 0-11 品六模式指板训练器。"
+              },
+              {
+                num: "MODULE 03",
+                title: "20-30 秒短视频 AI 与老师双点评",
+                desc: "5 步评测先给出带逐秒时间戳的坐姿、手型与换音参考，真人导师对照初评用 [M:SS] 秒数打点快速精批。"
+              },
+              {
+                num: "MODULE 04",
+                title: "琴灵对战卡牌与自驱练琴循环",
+                desc: "200 张战卡绑定 9 项真实技巧，靠老师 D-S 评级与练琴属性最高强化 +5/+5 减 1 费；15 分押注赛与 50 分召唤驱动回流练琴。"
+              },
+              {
+                num: "MODULE 05",
+                title: "62 节点技能树与线下实体激励",
+                desc: "参照高校吉他教材搭建六分支 62 节点技能树，练琴积分可兑换老师礼品与家庭礼品，打通家庭与课堂正向激励。"
+              },
+              {
+                num: "MODULE 06",
+                title: "导师批量微处方与共性卡点群发",
+                desc: "内置 4 套高频微处方模板、9 项技能示范视频库与全班 AI 提问主题聚类，支撑一位好老师高质量指导更多远方学员。"
+              }
+            ]
+          },
+          en: {
+            htmlLang: "en",
+            pageTitle: "Lianjita · 练吉他 | Product Walkthrough Video (14:42 · 1080p)",
+            brandTag: "Pad-first daily guitar practice, skill-bound 3D card battles & async AI + human mentor desk",
+            navDemoBtn: "Open Live Demo (lianjita.com)",
+            navRepoBtn: "GitHub Repository",
+            heroEyebrow: "LIANJITA.COM · MIT LICENSE · PAD 1366x1024 · NODE.JS >= 22.5 + SQLITE",
+            heroTitle: "Lianjita full product walkthrough: Pad daily practice, Qinling card loop & mentor desk",
+            heroSubtitle:
+              "Stream the 14:42 1080p walkthrough (Mandarin narration with burned-in captions) via HTTP Range or jump directly to any of the 13 chapters below: covering the 4-node daily Pad path, full-screen Focus Score reader, microphone tuner, Web Audio metronome, dual AI + human mentor timestamped video reviews, the 200-card Qinling Battle loop, and batch mentor micro-prescriptions.",
+            videoLabel: "Lianjita · Full Product Walkthrough (1080p · Mandarin audio)",
+            videoSpec: "14:42 · 1920x1080 @ 30fps · 144 MB MP4",
+            nowPlayingIdle: "Press play or click any chapter timestamp below to seek directly.",
+            nowPlayingPrefix: "Playing chapter: ",
+            liveDemoText: "Try Live Demo (lianjita.com)",
+            downloadText: "Download 1080p MP4 (144 MB)",
+            releaseText: "Release v1.0.0",
+            repoText: "Back to GitHub Repo",
+            chaptersHeading: "Chapters (14:42 · click to seek)",
+            chaptersHint: "Click any timestamp to jump straight to that segment",
+            modulesHeading: "Core modules & positive feedback loop",
+            modulesHint: "React 19 + TypeScript + Vite 6 + Web Audio + Node.js node:sqlite monolith",
+            footerLeft: "MIT License · Lianjita (练吉他) · Best experienced on horizontal iPad (1366x1024) or desktop",
+            demoNote:
+              '<strong>Live demo &amp; local quick start:</strong> Register a student account directly on the landing page at <a href="https://lianjita.com" target="_blank" rel="noopener">https://lianjita.com</a> (horizontal iPad <code>1366x1024</code> or desktop browser recommended). To explore both the student workspace and the <code>/#teacher</code> mentor desk with seeded sample data locally, run <code>npm ci &amp;&amp; npm run dev</code> on <code>Node.js &gt;= 22.5</code> (frontend <code>:9000</code>, backend <code>:8789</code>).',
+            chapters: [
+              {
+                sec: 0,
+                time: "00:00",
+                title: "Why 90% of guitar beginners quit in year one",
+                desc: "Fender retention data, sore fingertips in weeks 2 to 3, daily 10-minute motor consolidation, and solo practice blind spots."
+              },
+              {
+                sec: 48.4,
+                time: "00:48",
+                title: "Remote learning bottlenecks & the Pad dual-end approach",
+                desc: "Left-hand fretting angles, 5-to-7 student daily limits for offline 1-on-1 teachers, remote teacher shortages, and ordinary guitar + Pad setup."
+              },
+              {
+                sec: 107.1,
+                time: "01:47",
+                title: "Student home: 4-node daily path & practice calendar",
+                desc: "3-step daily guide, 4-node route from Plucking Warmup to Daily Chest, streak counters, and monthly practice/lesson calendar."
+              },
+              {
+                sec: 161.8,
+                time: "02:42",
+                title: "Practice toolbox & music-stand Focus Score reader",
+                desc: "Cent-dial microphone tuner, 6-string reference pitches, offline Web Audio metronome, 30s chord warmup, and full-screen staff/TAB reader."
+              },
+              {
+                sec: 224.0,
+                time: "03:44",
+                title: "Short-video check-in: 5-step AI check & dual review",
+                desc: "20-30s horizontal filming guide, 5-step diagnostic pipeline, clickable [M:SS] strengths/fixes, and separate human teacher verdict."
+              },
+              {
+                sec: 287.8,
+                time: "04:48",
+                title: "Online AI guitar tutor, 7-chord audio fretboard & trainer",
+                desc: "Instant answers synced to the mentor desk, 7-chord strum/arpeggio playback, and 6-mode interactive 0-11 fret trainer."
+              },
+              {
+                sec: 353.3,
+                time: "05:53",
+                title: "62-node guitar skill tree, peer co-practice & gift shop",
+                desc: "6-branch 62-node university-modeled guitar skill tree, +10 pt classmate co-practice, and teacher/family physical gift redemption."
+              },
+              {
+                sec: 414.8,
+                time: "06:55",
+                title: "Qinling Battle card game & practice feedback loop",
+                desc: "200 skill-bound 3D cards, up to +5/+5 and -1 mana from real practice, 15-pt stakes & card wagers, 3/4 vs 1/2 board contrast, and return-to-practice CTA."
+              },
+              {
+                sec: 516.9,
+                time: "08:37",
+                title: "Mentor desk: priority queue & second-level student profiles",
+                desc: "5 live KPI cards, high/medium/low priority action list, full roster, and second-accurate timer logs with completion evidence checks."
+              },
+              {
+                sec: 586.0,
+                time: "09:46",
+                title: "Batch micro-prescriptions, [M:SS] grading & 9-skill demos",
+                desc: "One-click batch assignment with 4 micro-prescription templates, AI-assisted timestamped grading, 6 quick tags, and 9-skill reference library."
+              },
+              {
+                sec: 659.5,
+                time: "11:00",
+                title: "Evidence-backed D-to-S skill rating & AI supervision hub",
+                desc: "Human teacher confirmation for skill grades and offline gifts, plus class-wide AI question clustering with one-click group prescriptions."
+              },
+              {
+                sec: 734.5,
+                time: "12:15",
+                title: "Comparison with audio-only apps, tab tools & live 1-on-1",
+                desc: "How Lianjita differs from note-highway games, static tab catalogs, pre-recorded courses, expensive 1-on-1 calls, and group-chat homework."
+              },
+              {
+                sec: 805.0,
+                time: "13:25",
+                title: "Current technical limits & wrap-up",
+                desc: "Static high-res score focus, 7-day raw video lifecycle with permanent text reviews, human oversight on AI replies, and 8 live-tracked tree nodes."
+              }
+            ],
+            modules: [
+              {
+                num: "MODULE 01",
+                title: "Pad daily path & Focus Score",
+                desc: "1366x1024 3-column home with a 4-node daily route, microphone pitch tuner, offline Web Audio metronome, and full-screen music-stand score view."
+              },
+              {
+                num: "MODULE 02",
+                title: "AI tutor, 7-chord audio & 6-mode trainer",
+                desc: "Instant mid-week blocker diagnostics synced to the mentor, real strum/arpeggio chord playback, and a 6-string 0-11 fret trainer."
+              },
+              {
+                num: "MODULE 03",
+                title: "Dual AI + mentor timestamped video review",
+                desc: "20-30s horizontal clips run through a 5-step pre-check with clickable [M:SS] markers before human mentor verification."
+              },
+              {
+                num: "MODULE 04",
+                title: "Qinling Battle self-reinforcing loop",
+                desc: "200 3D cards bound to 9 guitar skills gain up to +5/+5 and -1 mana purely from practice and D-to-S grades; 15-pt stakes drive return to practice."
+              },
+              {
+                num: "MODULE 05",
+                title: "62-node skill tree & offline gifts",
+                desc: "6-branch 62-node curriculum roadmap paired with redeemable Teacher Gifts and Family Gifts that bridge digital points to real life."
+              },
+              {
+                num: "MODULE 06",
+                title: "Mentor batch prescriptions & AI clustering",
+                desc: "4 built-in micro-prescription templates, 9-skill demo videos, and class-wide AI question clustering let one mentor guide more students."
+              }
+            ]
+          }
+        };
+
+        var player = document.getElementById("player");
+        var btnZh = document.getElementById("btnZh");
+        var btnEn = document.getElementById("btnEn");
+        var chaptersGrid = document.getElementById("chaptersGrid");
+        var modulesGrid = document.getElementById("modulesGrid");
+        var nowPlaying = document.getElementById("nowPlaying");
+        var currentLang = "zh";
+
+        function detectInitialLang() {
+          var params = new URLSearchParams(window.location.search);
+          var q = (params.get("lang") || "").toLowerCase();
+          if (q === "en") return "en";
+          if (q === "zh" || q === "zh-cn") return "zh";
+          return "zh";
+        }
+
+        function seekTo(seconds) {
+          var doSeek = function () {
+            try {
+              player.currentTime = seconds;
+              var p = player.play();
+              if (p && typeof p.catch === "function") p.catch(function () {});
+            } catch (e) {}
+          };
+          if (player.readyState >= 1) {
+            doSeek();
+          } else {
+            player.addEventListener("loadedmetadata", doSeek, { once: true });
+            player.load();
+          }
+          player.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function updateActiveChapter() {
+          var d = DATA[currentLang];
+          var t = player.currentTime || 0;
+          var activeIdx = -1;
+          if (t > 0.2 || !player.paused) {
+            for (var i = 0; i < d.chapters.length; i++) {
+              if (t + 0.15 >= d.chapters[i].sec) activeIdx = i;
+            }
+          }
+          var buttons = chaptersGrid.querySelectorAll(".chapter-btn");
+          for (var j = 0; j < buttons.length; j++) {
+            buttons[j].classList.toggle("active", j === activeIdx);
+          }
+          if (activeIdx >= 0) {
+            var ch = d.chapters[activeIdx];
+            nowPlaying.innerHTML =
+              d.nowPlayingPrefix + "<strong>" + ch.time + " · " + ch.title + "</strong>";
+          } else {
+            nowPlaying.textContent = d.nowPlayingIdle;
+          }
+        }
+
+        function renderLang(lang, updateUrl) {
+          currentLang = lang === "en" ? "en" : "zh";
+          var d = DATA[currentLang];
+          document.documentElement.lang = d.htmlLang;
+          document.title = d.pageTitle;
+
+          btnZh.setAttribute("aria-pressed", currentLang === "zh" ? "true" : "false");
+          btnEn.setAttribute("aria-pressed", currentLang === "en" ? "true" : "false");
+
+          document.getElementById("brandTag").textContent = d.brandTag;
+          document.getElementById("navDemoBtn").textContent = d.navDemoBtn;
+          document.getElementById("navRepoBtn").textContent = d.navRepoBtn;
+          document.getElementById("heroEyebrow").textContent = d.heroEyebrow;
+          document.getElementById("heroTitle").textContent = d.heroTitle;
+          document.getElementById("heroSubtitle").textContent = d.heroSubtitle;
+          document.getElementById("videoLabel").textContent = d.videoLabel;
+          document.getElementById("videoSpec").textContent = d.videoSpec;
+
+          document.getElementById("liveDemoBtn").textContent = d.liveDemoText;
+          var downloadBtn = document.getElementById("downloadBtn");
+          downloadBtn.textContent = d.downloadText;
+          downloadBtn.href = VIDEO_URL;
+          document.getElementById("releaseBtn").textContent = d.releaseText;
+          document.getElementById("repoBtn").textContent = d.repoText;
+
+          document.getElementById("chaptersHeading").textContent = d.chaptersHeading;
+          document.getElementById("chaptersHint").textContent = d.chaptersHint;
+          document.getElementById("modulesHeading").textContent = d.modulesHeading;
+          document.getElementById("modulesHint").textContent = d.modulesHint;
+          document.getElementById("demoNote").innerHTML = d.demoNote;
+          document.getElementById("footerLeft").textContent = d.footerLeft;
+
+          chaptersGrid.innerHTML = "";
+          d.chapters.forEach(function (ch) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chapter-btn";
+            btn.innerHTML =
+              '<span class="chapter-time">' +
+              ch.time +
+              '</span><span class="chapter-text"><span class="chapter-title">' +
+              ch.title +
+              '</span><span class="chapter-desc">' +
+              ch.desc +
+              "</span></span>";
+            btn.addEventListener("click", function () {
+              seekTo(ch.sec);
+            });
+            chaptersGrid.appendChild(btn);
+          });
+
+          modulesGrid.innerHTML = "";
+          d.modules.forEach(function (m) {
+            var card = document.createElement("div");
+            card.className = "module-card";
+            card.innerHTML =
+              '<span class="module-num">' +
+              m.num +
+              "</span><h3>" +
+              m.title +
+              "</h3><p>" +
+              m.desc +
+              "</p>";
+            modulesGrid.appendChild(card);
+          });
+
+          updateActiveChapter();
+
+          if (updateUrl && window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            url.searchParams.set("lang", currentLang);
+            window.history.replaceState({}, "", url.toString());
+          }
+        }
+
+        btnZh.addEventListener("click", function () {
+          renderLang("zh", true);
+        });
+        btnEn.addEventListener("click", function () {
+          renderLang("en", true);
+        });
+        player.addEventListener("timeupdate", updateActiveChapter);
+        player.addEventListener("play", updateActiveChapter);
+
+        renderLang(detectInitialLang(), false);
+      })();
+    </script>
+  </body>
+</html>

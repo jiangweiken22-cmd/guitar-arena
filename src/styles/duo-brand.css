@@ -1,0 +1,220 @@
+/* ==========================================================================
+   多邻国风格 · W2-4：品牌标记（brand mark）统一层（2026-10-20）
+   --------------------------------------------------------------------------
+   背景：全站 6 处 brand mark 现在都是「橙色渐变拨片 + lucide 通用图标」
+   （AudioLines / Guitar），零品牌资产。新 logo（docs/duo-redo/08-logo.md）是
+   手写拟人木吉他吉祥物，绿底蜂蜜木、零渐变、零模糊、零描边，厚度只靠
+   「同一路径下移」的硬边。本层把 6 处 mark 统一到这套语言。
+
+   本层只做 CSS，不改任何 TSX：
+   · 容器自己画 logo 底板（background-image: 内联 data URI，见 §2 的理由）；
+   · 容器里残留的 lucide 图标用 visibility 隐形（不用 display:none，盒模型
+     与 .brand 的 gap / place-items 对齐完全不变，regression-mobile 的
+     44×44 触控占比不受影响）；
+   · 第三批把子节点换成自绘 <svg>/<img> 之后，§4 的 :has() 分支会自动撤掉
+     底板背景，不会出现「双份标记」——本层可以原地留着，不需要回头清理。
+
+   覆盖范围（08-logo.md §8.2 grep 出的全部 6 处）：
+     .brand-mark              styles.css:377 / :529 / :2012 / :2862
+     .login-brand-mark        views/login.css:68 / :828
+     .ob-brand-mark           views/onboarding.css:55 / :1159
+     .admin-shell-brand-icon  components/admin/admin.css:225 / :2453 / :2681
+     .tch-brand-mark          components/teacher/teacherRedesign.css:1895 / :2356
+     .tch-topbar-mark         components/teacher/teacherRedesign.css:91
+
+   特异度策略（刻意设计，勿改成祖先链）：
+   用「类名重复 4 次」拿 0,4,0，而不是写 .app-shell .nav .brand-mark 这类祖先链。
+   理由：本批 8 个代理并发改 TSX，DOM 祖先随时可能变；类名重复只依赖元素自身
+   的 class，与位置解耦。当前仓库最高的 mark 选择器是
+   .page.teacher-page .tch-brand-mark（0,3,0），0,4,0 稳压；
+   本文件又要求最后导入（§0.1），同权重时也由本层收口。
+
+   §0.1 导入位置（🔴 主代理必须在 App.tsx 加这一行，否则本文件是死代码）
+     import './styles/duo-brand.css'
+   放在全部 CSS import 的最后（现有顺序末尾是 styles/nunito.css）。
+   真实层叠顺序 = 全部 view/component CSS → stardew → prototype-theme →
+   styles.css → game-ui → duo-cta → duo-progress → duo-layout → nunito →
+   **duo-brand**，所以本层能压住前面所有 mark 规则。
+   ========================================================================== */
+
+/* ── §1 品牌色 token ────────────────────────────────────────────────────────
+   与 public/favicon.svg 内 <style> 的 --lj-* 一一对应（08-logo.md §7）。
+   这里是全站唯一定义处：favicon.svg 的那份只在 SVG 文档内生效，
+   不会级联进页面。
+
+   🔴 这些是「品牌常量」，刻意不绑 --primary / --duo-seed：
+   · src/lib/theme.ts 会把 10 个 token 以 inline style 写到 <html>，
+     inline 优先级高于任何 :root 样式表规则，绑上去等于让 8 套皮肤改 logo 色；
+   · 主代理已裁决「Duolingo 绿/橙不能绑 --primary」（AA≥4.5 门禁）；
+   · logo 本来就该是固定色（Duolingo 的猫头鹰也不跟随任何主题）。
+   代价：换肤时 mark 不变色。若第三批要做「跟随主题的 mark」，唯一可行路径
+   是 TSX 内联 <svg> + fill:var(--duo-seed)（data URI 背景读不到 CSS 变量，
+   见 §2 注释）。                                                    */
+:root {
+  --lj-bg:         #58CC02;  /* 主绿：logo 底板                            */
+  --lj-bg-deep:    #46A302;  /* 主绿硬底边：mark 的 lip 色                 */
+  --lj-wood:       #F2A93B;  /* 蜂蜜木：琴身（奖励/暖色强调可复用）        */
+  --lj-wood-shade: #E0871F;  /* 蜂蜜木硬底边                               */
+  --lj-wood-deep:  #C9761A;  /* 深木：琴颈/琴头/指板/唇环                  */
+  --lj-mouth:      #8A4B12;  /* 最深木：嘴腔+琴桥（文字级强调可复用）      */
+  --lj-cream:      #FFF6DF;  /* 奶白：弦钮/琴枕/琴弦                       */
+  --lj-teal:       #2E6966;  /* 🔴 旧松绿。只给海报/theme-color 用，
+                                 posterThemes.test.ts:19 有 toBe('#2e6966')
+                                 硬断言，任何地方都不要改这个值            */
+  --lj-ink:        #3C3C3C;  /* 五官/正文主色（不是纯黑）                  */
+  --lj-ink-small:  #1F1F1F;  /* ≤24px 档的近黑眼睛（16px 下要最大对比）    */
+  --lj-coral:      #FF8A7A;  /* 腮红/舌头：唯一暖粉，面积 <2%             */
+
+  /* 与色绑定的几何（命名跟 01-duo-tokens.md 的 --duo-lip / --duo-lip-color /
+     --duo-face 方案，见主代理裁决 2） */
+  --lj-radius-tile: 21.875%;        /* = logo 底板 rx 112/512，对齐 iOS squircle 22.37% */
+  --lj-face:        var(--lj-bg);   /* mark 面板填充                                    */
+  --lj-lip:         3px;            /* mark 硬底边厚度                                  */
+  --lj-lip-color:   var(--lj-bg-deep);
+  --lj-lip-press:   1px;
+}
+
+/* ── §2 mark 图形（内联 data URI）────────────────────────────────────────────
+   🔴 为什么必须是 data URI 而不是新文件：
+   scripts/make-release.mjs:37-45 的 REDISTRIBUTABLE_DIST_PATHS 是发布白名单，
+   只放行 favicon.svg / manifest.webmanifest / pwa-(192|512|maskable-512).png /
+   assets/*.css|js / nunito woff2。往 public/ 新增 logo-mid.svg 之类
+   **不会进 release**，线上会 404。CSS 走 assets/*.css 白名单，所以图形必须
+   内联进本文件。
+
+   三档图形（源：tmp-visual-check/logo-candidates/logo.svg + logo-small.svg）：
+   · --lj-mark-mid      中尺寸版：3 根琴弦（间距 18、线宽 6）、4 个弦钮。
+                        读图实测：完整版 6 根弦在 30–42px 档「抗锯齿发虚、
+                        杂乱显脏」，mid 版「轮廓扎实、反差利落」，
+                        30–38px 明确选 mid；22px 以下 mid 也开始粘连。
+   · --lj-mark-small    32 网格极简版：≤24px 专用（16px favicon 同款几何）。
+   · --lj-mark-knockout 反白版：暗带（dark band）/深色 chrome 专用。
+                        读图实测：深色底上带绿底板「像生硬贴上去的发光小方块，
+                        廉价」，反白版「线条融入底色，呼吸感好」→ 暗带用反白。
+
+   ⚠ data URI 里的 SVG 是独立文档，**读不到页面的 CSS 变量**，所以颜色在
+     生成时就已字面化。想改 mark 配色，改这里的 URI，不要指望改 --lj-*。    */
+:root {
+  --lj-mark-mid: url("data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%20width=%22512%22%20height=%22512%22><rect%20x=%220%22%20y=%220%22%20width=%22512%22%20height=%22512%22%20rx=%22112%22%20ry=%22112%22%20fill=%22%2358CC02%22/><g%20transform=%22translate(256%20256)%20scale(1.05)%20translate(-256%20-279)%22><rect%20x=%22228%22%20y=%22174%22%20width=%2256%22%20height=%2266%22%20rx=%2214%22%20fill=%22%23C9761A%22/><rect%20x=%22208%22%20y=%22124%22%20width=%2296%22%20height=%2256%22%20rx=%2224%22%20fill=%22%23C9761A%22/><rect%20x=%22184%22%20y=%22136%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22184%22%20y=%22160%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22300%22%20y=%22136%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22300%22%20y=%22160%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22220%22%20y=%22176%22%20width=%2272%22%20height=%2210%22%20rx=%225%22%20fill=%22%23FFF6DF%22/><path%20d=%22M238%20186V254%22%20stroke=%22%23FFF6DF%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M256%20186V254%22%20stroke=%22%23FFF6DF%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M274%20186V254%22%20stroke=%22%23FFF6DF%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M256%20232C316%20232%20352%20250%20352%20282C352%20306%20334%20316%20334%20330C334%20350%20384%20360%20384%20388C384%20412%20332%20420%20256%20420C180%20420%20128%20412%20128%20388C128%20360%20178%20350%20178%20330C178%20316%20160%20306%20160%20282C160%20250%20196%20232%20256%20232Z%22%20transform=%22translate(0%2014)%22%20fill=%22%23E0871F%22/><path%20d=%22M256%20232C316%20232%20352%20250%20352%20282C352%20306%20334%20316%20334%20330C334%20350%20384%20360%20384%20388C384%20412%20332%20420%20256%20420C180%20420%20128%20412%20128%20388C128%20360%20178%20350%20178%20330C178%20316%20160%20306%20160%20282C160%20250%20196%20232%20256%20232Z%22%20fill=%22%23F2A93B%22/><rect%20x=%22232%22%20y=%22226%22%20width=%2248%22%20height=%2230%22%20rx=%2213%22%20fill=%22%23C9761A%22/><circle%20cx=%22186%22%20cy=%22304%22%20r=%2211%22%20fill=%22%23FF8A7A%22/><circle%20cx=%22326%22%20cy=%22304%22%20r=%2211%22%20fill=%22%23FF8A7A%22/><circle%20cx=%22214%22%20cy=%22278%22%20r=%2217%22%20fill=%22%233C3C3C%22/><circle%20cx=%22298%22%20cy=%22278%22%20r=%2217%22%20fill=%22%233C3C3C%22/><circle%20cx=%22220%22%20cy=%22272%22%20r=%225.5%22%20fill=%22%23FFFFFF%22/><circle%20cx=%22304%22%20cy=%22272%22%20r=%225.5%22%20fill=%22%23FFFFFF%22/><path%20d=%22M218%20344A38%2038%200%200%200%20294%20344Z%22%20fill=%22%23C9761A%22/><clipPath%20id=%22mc%22><path%20d=%22M226%20344A30%2030%200%200%200%20286%20344Z%22/></clipPath><path%20d=%22M226%20344A30%2030%200%200%200%20286%20344Z%22%20fill=%22%238A4B12%22/><g%20clip-path=%22url(%23mc)%22><ellipse%20cx=%22256%22%20cy=%22374%22%20rx=%2217%22%20ry=%2211%22%20fill=%22%23FF8A7A%22/></g><rect%20x=%22222%22%20y=%22392%22%20width=%2268%22%20height=%2214%22%20rx=%227%22%20fill=%22%238A4B12%22/></g></svg>");
+  --lj-mark-small: url("data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%20width=%2232%22%20height=%2232%22>%20rx=7%20on%20a%2032%20grid%20=%2021.9%%20corner%20radius,%20matches%20iOS;%20set%20rx=%220%22%20for%20full-bleed%20<rect%20fill=%22%2358CC02%22%20x=%220%22%20y=%220%22%20width=%2232%22%20height=%2232%22%20rx=%227%22%20ry=%227%22/>%20peg%20bumps%20first%20so%20the%20headstock%20overlaps%20them%20cleanly%20<rect%20fill=%22%23FFF6DF%22%20x=%229%22%20y=%223.5%22%20width=%222.5%22%20height=%222%22%20rx=%221%22/><rect%20fill=%22%23FFF6DF%22%20x=%2220.5%22%20y=%223.5%22%20width=%222.5%22%20height=%222%22%20rx=%221%22/><rect%20fill=%22%23C9761A%22%20x=%2211%22%20y=%222%22%20width=%2210%22%20height=%226%22%20rx=%222.5%22/><rect%20fill=%22%23C9761A%22%20x=%2214%22%20y=%226%22%20width=%224%22%20height=%226%22/>%20two%20neck%20strings:%20the%20only%20string%20cue%20that%20survives%20at%2016px%20<rect%20fill=%22%23FFF6DF%22%20x=%2214.6%22%20y=%227%22%20width=%221%22%20height=%225%22/><rect%20fill=%22%23FFF6DF%22%20x=%2216.6%22%20y=%227%22%20width=%221%22%20height=%225%22/>%20waisted%20body%20<path%20fill=%22%23F2A93B%22%20d=%22M16%2010C22%2010%2024%2012%2024%2015C24%2017%2022%2018%2022%2020C22%2022%2026%2023%2026%2026C26%2029%2022%2030%2016%2030C10%2030%206%2029%206%2026C6%2023%2010%2022%2010%2020C10%2018%208%2017%208%2015C8%2012%2010%2010%2016%2010%20Z%22/>%20cream%20face%20block:%20the%20strongest%2016px%20anchor%20(white-on-honey%20contrast)%20<rect%20fill=%22%23FFF6DF%22%20x=%2210%22%20y=%2212%22%20width=%2212%22%20height=%229%22%20rx=%224.5%22/><circle%20fill=%22%231F1F1F%22%20cx=%2213%22%20cy=%2216%22%20r=%222%22/><circle%20fill=%22%231F1F1F%22%20cx=%2219%22%20cy=%2216%22%20r=%222%22/>%20mouth%20at%20half%20the%20eye%20diameter,%20otherwise%20it%20turns%20into%20a%20grey%20smudge%20<rect%20fill=%22%231F1F1F%22%20x=%2214%22%20y=%2218%22%20width=%224%22%20height=%222%22%20rx=%221%22/></svg>");
+  --lj-mark-knockout: url("data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22><rect%20x=%220%22%20y=%220%22%20width=%22512%22%20height=%22512%22%20rx=%22112%22%20ry=%22112%22%20fill=%22%2358CC02%22/><g%20transform=%22translate(256%20256)%20scale(1.05)%20translate(-256%20-279)%22><rect%20x=%22228%22%20y=%22174%22%20width=%2256%22%20height=%2266%22%20rx=%2214%22%20fill=%22%2358CC02%22/><rect%20x=%22208%22%20y=%22124%22%20width=%2296%22%20height=%2256%22%20rx=%2224%22%20fill=%22%2358CC02%22/><rect%20x=%22184%22%20y=%22136%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22184%22%20y=%22160%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22300%22%20y=%22136%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22300%22%20y=%22160%22%20width=%2228%22%20height=%2211%22%20rx=%225.5%22%20fill=%22%23FFF6DF%22/><rect%20x=%22220%22%20y=%22176%22%20width=%2272%22%20height=%2210%22%20rx=%225%22%20fill=%22%23FFF6DF%22/><path%20d=%22M238%20186V254%22%20stroke=%22%2358CC02%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M256%20186V254%22%20stroke=%22%2358CC02%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M274%20186V254%22%20stroke=%22%2358CC02%22%20stroke-width=%226%22%20fill=%22none%22/><path%20d=%22M256%20232C316%20232%20352%20250%20352%20282C352%20306%20334%20316%20334%20330C334%20350%20384%20360%20384%20388C384%20412%20332%20420%20256%20420C180%20420%20128%20412%20128%20388C128%20360%20178%20350%20178%20330C178%20316%20160%20306%20160%20282C160%20250%20196%20232%20256%20232Z%22%20transform=%22translate(0%2014)%22%20fill=%22%23DCF5C0%22/><path%20d=%22M256%20232C316%20232%20352%20250%20352%20282C352%20306%20334%20316%20334%20330C334%20350%20384%20360%20384%20388C384%20412%20332%20420%20256%20420C180%20420%20128%20412%20128%20388C128%20360%20178%20350%20178%20330C178%20316%20160%20306%20160%20282C160%20250%20196%20232%20256%20232Z%22%20fill=%22%2358CC02%22/><rect%20x=%22232%22%20y=%22226%22%20width=%2248%22%20height=%2230%22%20rx=%2213%22%20fill=%22%2358CC02%22/><circle%20cx=%22186%22%20cy=%22304%22%20r=%2211%22%20fill=%22%23FFD9D2%22/><circle%20cx=%22326%22%20cy=%22304%22%20r=%2211%22%20fill=%22%23FFD9D2%22/><circle%20cx=%22214%22%20cy=%22278%22%20r=%2217%22%20fill=%22%2358CC02%22/><circle%20cx=%22298%22%20cy=%22278%22%20r=%2217%22%20fill=%22%2358CC02%22/><circle%20cx=%22220%22%20cy=%22272%22%20r=%225.5%22%20fill=%22%2358CC02%22/><circle%20cx=%22304%22%20cy=%22272%22%20r=%225.5%22%20fill=%22%2358CC02%22/><path%20d=%22M218%20344A38%2038%200%200%200%20294%20344Z%22%20fill=%22%2358CC02%22/><clipPath%20id=%22mc%22><path%20d=%22M226%20344A30%2030%200%200%200%20286%20344Z%22/></clipPath><path%20d=%22M226%20344A30%2030%200%200%200%20286%20344Z%22%20fill=%22%2358CC02%22/><g%20clip-path=%22url(%23mc)%22><ellipse%20cx=%22256%22%20cy=%22374%22%20rx=%2217%22%20ry=%2211%22%20fill=%22%23FFD9D2%22/></g><rect%20x=%22222%22%20y=%22392%22%20width=%2268%22%20height=%2214%22%20rx=%227%22%20fill=%22%2358CC02%22/></g></svg>");
+}
+
+/* ── §3 六处 mark 的统一收口 ──────────────────────────────────────────────
+   删掉：橙色渐变底板、拨片形 border-radius（12px 12px 14px 4px）、软投影。
+   换成：logo 底板 + 21.875% 圆角 + 3px 硬底边（多邻国「厚度来自底边，
+   不是模糊阴影」）。box-shadow 会跟随 border-radius，所以底边天然是圆角的，
+   不会在四角露出方角。                                                    */
+.brand-mark.brand-mark.brand-mark.brand-mark,
+.login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark,
+.ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark,
+.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon,
+.tch-brand-mark.tch-brand-mark.tch-brand-mark.tch-brand-mark,
+.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  /* 底板色兜底：万一 data URI 被 CSP/压缩器破坏，至少还是一块品牌绿圆角砖，
+     不会变成隐形 mark */
+  background-color: var(--lj-face);
+  background-image: var(--lj-mark-mid);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  border: 0;
+  /* logo 自带 21.875% 圆角，容器圆角必须与它一致，否则底板会被切出白边 */
+  border-radius: var(--lj-radius-tile);
+  box-shadow: 0 var(--lj-lip) 0 var(--lj-lip-color);
+  /* 让残留的 currentColor 子图形有可见颜色：现有规则给的是 color:#fff，
+     第三批若内联一个用 currentColor 的 <svg>，白-on-透明会直接隐形 */
+  color: var(--lj-mouth);
+}
+
+/* 现状：容器里是 lucide 通用图标。隐形而不是移除，盒模型与对齐零变化。
+   .lucide 是 lucide-react 0.468 稳定输出的类（mergeClasses("lucide", …)），
+   自绘 <svg class="lj-glyph"> 不会命中这条。 */
+.brand-mark.brand-mark.brand-mark.brand-mark > svg.lucide,
+.login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark > svg.lucide,
+.ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark > svg.lucide,
+.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon > svg.lucide,
+.tch-brand-mark.tch-brand-mark.tch-brand-mark.tch-brand-mark > svg.lucide,
+.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark > svg.lucide {
+  visibility: hidden;
+}
+
+/* ── §4 迁移让位（第三批换上自绘图形后自动生效，无需回来删本层）──────────
+   容器里一旦出现非 lucide 的 <svg>/<img>，就撤掉底板背景，
+   让自绘图形自己当 mark，避免「logo 叠 logo」。硬底边保留——
+   自绘图形若是透明底纯标记（_mark-only 那种），正好需要容器给它厚度。 */
+.brand-mark.brand-mark.brand-mark.brand-mark:has(> :is(svg, img, picture):not(.lucide)),
+.login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark:has(> :is(svg, img, picture):not(.lucide)),
+.ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark:has(> :is(svg, img, picture):not(.lucide)),
+.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon:has(> :is(svg, img, picture):not(.lucide)),
+.tch-brand-mark.tch-brand-mark.tch-brand-mark.tch-brand-mark:has(> :is(svg, img, picture):not(.lucide)),
+.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark:has(> :is(svg, img, picture):not(.lucide)) {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* ── §5 修饰类（给第三批 TSX 用，现在无人消费，属预埋）──────────────────
+   用法：<span className="brand-mark lj-mark--knockout"> / "… lj-mark--small"  */
+
+/* 暗带 / 深色 chrome：反白图形，底边改奶白，避免深底上「发光小方块」 */
+.lj-mark--knockout.lj-mark--knockout.lj-mark--knockout.lj-mark--knockout {
+  background-color: var(--lj-bg);
+  background-image: var(--lj-mark-knockout);
+  color: var(--lj-cream);
+}
+
+/* ≤24px：换 32 网格极简版。读图实测 mid 版 22px 以下琴弦/弦钮全部粘连，
+   完整版 16px「灾难级模糊」，small 版是三档里唯一在 16px 仍可读的。 */
+.lj-mark--small.lj-mark--small.lj-mark--small.lj-mark--small {
+  background-image: var(--lj-mark-small);
+  --lj-lip: 2px;
+}
+
+/* 无底板纯标记：叠在插画/照片/深色横幅上时用，厚度靠图形自己的 14 单位硬边 */
+.lj-mark--plain.lj-mark--plain.lj-mark--plain.lj-mark--plain {
+  background-color: transparent;
+  background-image: var(--lj-mark-mid);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ── §6 尺寸档位的 lip 微调 ───────────────────────────────────────────────
+   容器宽高一律不动（styles.css / login.css / onboarding.css / admin.css /
+   teacherRedesign.css 各自的断点值原样保留，那是别人的文件）。
+   这里只按同样两个断点把 30px 档的 lip 收到 2px：3px 底边压在 30px 砖上
+   是 10%，比 logo 自己的 14/188≈7.4% 厚边比例明显偏胖。 */
+@media (max-width: 800px) {
+  .brand-mark.brand-mark.brand-mark.brand-mark { --lj-lip: 2px; }
+}
+
+@media (max-width: 360px) {
+  .ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark { --lj-lip: 2px; }
+}
+
+/* 紧凑横屏（844×390 一类，与 duo-cta.css 同断点）：底边再收 1px，
+   避免纵向预算被装饰吃掉 */
+@media screen and (max-width: 1023px) and (max-height: 500px) {
+  .brand-mark.brand-mark.brand-mark.brand-mark,
+  .login-brand-mark.login-brand-mark.login-brand-mark.login-brand-mark,
+  .ob-brand-mark.ob-brand-mark.ob-brand-mark.ob-brand-mark,
+  .admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon.admin-shell-brand-icon,
+  .tch-brand-mark.tch-brand-mark.tch-brand-mark.tch-brand-mark,
+  .tch-topbar-mark.tch-topbar-mark.tch-topbar-mark.tch-topbar-mark {
+    --lj-lip: 2px;
+  }
+}
+
+/* ── §7 禁止事项（评审实测结论，改之前先读 08-logo.md §6.1）──────────────
+   ❌ 不要给 mark 加 linear-gradient：全站 avg blur = 0、主体无渐变，
+      logo 的厚度只靠一层同色偏移；渐变是现状橙拨片的旧语言。
+   ❌ 不要加 border 描边：logo 零 stroke。
+   ❌ 不要加 box-shadow 的 blur 分量：必须 0 模糊。
+   ❌ 不要把 mark 放在 #F2A93B 木色底上：图底同频，56px 下外轮廓缩成一团。
+   ❌ 不要把带底板的 mark 放在 #1B1B1B 纯黑底上：底部硬边与黑底融合，
+      琴体下半部「被吞噬」；暗带请用 .lj-mark--knockout。
+   ❌ 不要改 --lj-teal（#2E6966）：posterThemes.test.ts:19 硬断言。
+   ❌ 不要把 --lj-bg / --lj-wood 绑到 --primary：theme.ts 的 inline 会顶掉，
+      8 套皮肤会把 logo 染成用户自选色。                              */

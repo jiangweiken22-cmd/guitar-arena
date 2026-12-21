@@ -1,0 +1,1081 @@
+/* P7 海报双卡工作区 — 按高保真参考图重制(女王手机版-27海报双卡 / 练吉他-海报双卡工作区-桌面)。
+   色值采样自参考图;全部变量定义在本组件作用域(.pbw)内,不改全局 stardew.css。
+   布局:移动端上下堆叠(卡头悬浮于插画 + 底部大 CTA),桌面 ≥1024px 三栏
+   (主题海报卡 | 文字排版卡 | 编辑工具栏),卡内底部渐变下载按钮。 */
+
+.pbw {
+  /* ── 色板(参考图采样) ── */
+  --pbw-bg: #F6F9FE;            /* 页面/内填充浅蓝白 */
+  --pbw-surface: #FFFFFF;
+  --pbw-paper: #FDF8F1;         /* 文字卡米白纸面 */
+  --pbw-text: #14264E;          /* 深海军蓝墨色 */
+  --pbw-muted: #7A859E;
+  --pbw-border: #E6EBF4;
+  --pbw-blue: #4A8BFC;          /* 渐变蓝(下载海报/主按钮) */
+  --pbw-blue-2: #5E9CFE;
+  --pbw-blue-soft: #EFF4FE;
+  --pbw-purple: #8B7CF8;        /* 渐变紫(下载文字卡) */
+  --pbw-purple-2: #A78BFA;
+  --pbw-orange: #FD6D3E;        /* 渐变橙(保存两张卡) */
+  --pbw-orange-2: #FF8750;
+  --pbw-tag-blue-bg: #E9F1FE;
+  --pbw-tag-blue: #4E7FDD;
+  --pbw-tag-purple-bg: #F1EBFE;
+  --pbw-tag-purple: #7B5CDB;
+  --pbw-danger: #D75C65;
+  --pbw-card-shadow: 0 12px 30px rgba(20, 38, 78, 0.08);
+
+  color: var(--pbw-text);
+  padding: 0 16px calc(76px + env(safe-area-inset-bottom, 0px));
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 海报页不是 .page 壳层，而是直接挂在 app-main 下；宽屏时同样跟随原型
+   的内容轨道展开，避免双卡和编辑栏挤在中央 1280px。 */
+@media (min-width: 1600px) {
+  .pbw {
+    width: min(100%, 2200px);
+    max-width: 2200px;
+  }
+}
+
+/* ── 页头:大标题 + 副标题(参考桌面图) ── */
+
+.pbw-header h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #0F2145;
+}
+
+.pbw-header p {
+  margin: 0;
+  color: var(--pbw-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pbw-history-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#poster-bundle-history { scroll-margin-top: 84px; }
+
+/* ── 通用面板(编辑工具栏/历史海报) ── */
+
+.pbw-panel {
+  background: var(--pbw-surface);
+  border: 1px solid var(--pbw-border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(20, 38, 78, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pbw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pbw-blue);
+  letter-spacing: 0.04em;
+}
+
+.pbw-muted {
+  margin: 0;
+  color: var(--pbw-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ── 工作区:移动端单列堆叠(卡片 → 编辑工具 → 操作区) ── */
+
+.pbw-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pbw-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pbw-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ── 编辑工具折叠开关:仅移动端/平板显示(参考手机图「编辑工具」折叠态) ── */
+
+.pbw-tools-toggle {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--pbw-surface);
+  border: 1px solid var(--pbw-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(20, 38, 78, 0.06);
+  color: var(--pbw-text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pbw-tools-toggle svg:first-child {
+  color: var(--pbw-blue);
+}
+
+.pbw-tools-chevron {
+  margin-left: auto;
+  color: var(--pbw-muted);
+  transition: transform 0.2s ease;
+}
+
+.pbw-tools-toggle[aria-expanded="false"] .pbw-tools-chevron {
+  transform: rotate(-90deg);
+}
+
+.pbw-tools-toggle:focus-visible {
+  outline: 2px solid var(--pbw-blue);
+  outline-offset: 2px;
+}
+
+/* 折叠只在移动/平板生效;桌面三栏始终展开 */
+@media (max-width: 1023px) {
+  .pbw-rail.is-collapsed {
+    display: none;
+  }
+}
+
+/* ── 双卡容器:白卡 + 大圆角 + 柔和阴影 ── */
+
+.pbw-card {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 20px;
+  border: 1px solid #EAEFF7;
+  background: var(--pbw-surface);
+  box-shadow: var(--pbw-card-shadow);
+}
+
+/* 卡头:移动端悬浮于插画之上(白渐变遮罩保证可读);桌面改为普通流内元素 */
+.pbw-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.pbw-card-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pbw-text);
+  letter-spacing: 0.01em;
+}
+
+/* 桌面端角标(移动端隐藏,用卡头文字标签) */
+.pbw-tag {
+  display: none;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pbw-tag-visual { background: var(--pbw-tag-blue-bg); color: var(--pbw-tag-blue); }
+.pbw-tag-text { background: var(--pbw-tag-purple-bg); color: var(--pbw-tag-purple); }
+
+/* ── 视觉卡:移动端插画全幅铺底,卡头悬浮(参考手机图);竖版 3:4(参考图双卡均为竖版) ── */
+
+.pbw-card-visual {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.pbw-card-visual .pbw-card-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 14px 16px 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.88) 55%, rgba(255, 255, 255, 0) 100%);
+}
+
+.pbw-stage {
+  min-width: 0;
+}
+
+.pbw-stage-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pbw-bg);
+}
+
+.pbw-visual-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 插画上直接排版的前端标题(参考图:深色大字 + 留白区,白色柔光保证可读) */
+.pbw-visual-title {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pbw-visual-title b {
+  font-size: clamp(22px, 6vw, 34px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #16264C;
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.95),
+    0 0 18px rgba(255, 255, 255, 0.95),
+    0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+.pbw-visual-theme {
+  background: linear-gradient(135deg, var(--pbw-blue-2), var(--pbw-blue));
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(74, 139, 252, 0.35);
+}
+
+.pbw-visual-title i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3A4A70;
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.95),
+    0 0 12px rgba(255, 255, 255, 0.95);
+}
+
+/* 占位:诚实「素材生成中/稍后重试」 */
+.pbw-visual-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  color: var(--pbw-muted);
+  background:
+    radial-gradient(circle at 22% 18%, #E3EDFF, transparent 62%),
+    radial-gradient(circle at 82% 76%, #F3EBFF, transparent 58%),
+    var(--pbw-bg);
+}
+
+.pbw-visual-placeholder b {
+  color: var(--pbw-text);
+  font-size: 16px;
+}
+
+.pbw-visual-placeholder small {
+  max-width: 320px;
+  line-height: 1.7;
+}
+
+.pbw-visual-placeholder.is-failed {
+  background:
+    radial-gradient(circle at 22% 18%, #FDEBEC, transparent 62%),
+    var(--pbw-bg);
+}
+
+.pbw-spin {
+  animation: pbw-rotate 1.2s linear infinite;
+  color: var(--pbw-blue);
+}
+
+@keyframes pbw-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 文字卡:整卡米白纸面 + 主题色淡晕(日记风,参考桌面图) ── */
+
+.pbw-card-text {
+  --pbw-theme: var(--pbw-blue);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pbw-theme) 10%, var(--pbw-paper)) 0, var(--pbw-paper) 240px);
+  border-color: color-mix(in srgb, var(--pbw-theme) 12%, #EFE7DA);
+}
+
+.pbw-stage-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 16px 16px;
+}
+
+.pbw-text-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pbw-text-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pbw-text-head b {
+  color: var(--pbw-theme);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pbw-text-head small {
+  color: var(--pbw-muted);
+  font-size: 12px;
+}
+
+/* 大字点评引用(参考图:深海军蓝粗体 + 主题色短下划线) */
+.pbw-text-quote {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: #1B2A4E;
+}
+
+.pbw-text-quote::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 6px;
+  border-radius: 4px;
+  margin-top: 10px;
+  background: color-mix(in srgb, var(--pbw-theme) 45%, #ffffff);
+}
+
+/* 练习信息:白色圆角信息盒,图标 + 灰标签 + 深色值(参考图信息行) */
+.pbw-text-stats {
+  margin: 0;
+  background: var(--pbw-surface);
+  border: 1px solid color-mix(in srgb, var(--pbw-theme) 10%, var(--pbw-border));
+  border-radius: 14px;
+  padding: 6px 14px;
+  box-shadow: 0 4px 12px rgba(20, 38, 78, 0.04);
+}
+
+.pbw-text-stats div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.pbw-text-stats div + div {
+  border-top: 1px solid #F1EDE6;
+}
+
+.pbw-text-stats dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 82px;
+  font-size: 12px;
+  color: var(--pbw-muted);
+}
+
+.pbw-text-stats dt svg {
+  color: var(--pbw-theme);
+  flex: 0 0 auto;
+}
+
+.pbw-text-stats dd {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pbw-text);
+}
+
+/* 署名行:右下角落款(参考图「—— 胖哒」),头像在右,margin-top:auto 沉到卡底 */
+.pbw-text-who {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.pbw-text-who .pbw-avatar {
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 8px rgba(20, 38, 78, 0.12);
+}
+
+.pbw-text-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pbw-text-sign b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pbw-text);
+  letter-spacing: 0.01em;
+}
+
+.pbw-text-sign small {
+  color: var(--pbw-muted);
+  font-size: 12px;
+}
+
+.pbw-text-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pbw-muted);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1.6;
+}
+
+.pbw-text-line b {
+  color: var(--pbw-theme);
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── 出场角色 chips(参考图圆角胶囊语言) ── */
+
+.pbw-character-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pbw-character-chip {
+  flex: 0 0 auto;
+  min-width: 100px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 14px 10px;
+  background: #F8FAFE;
+  border: 1.5px solid #E5EAF4;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pbw-character-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(74, 139, 252, 0.14);
+}
+
+.pbw-character-chip.is-selected {
+  border-color: var(--pbw-blue);
+  background: var(--pbw-blue-soft);
+  box-shadow: 0 6px 16px rgba(74, 139, 252, 0.14);
+}
+
+.pbw-character-chip b {
+  font-size: 14px;
+  color: var(--pbw-text);
+}
+
+.pbw-character-chip small {
+  font-size: 11px;
+  color: var(--pbw-muted);
+}
+
+.pbw-character-chip.is-selected small {
+  color: var(--pbw-blue);
+}
+
+.pbw-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--pbw-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.pbw-avatar-fallback {
+  background: linear-gradient(135deg, var(--pbw-blue-2), var(--pbw-blue));
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* ── 主题与文字 ── */
+
+/* 主题选择器:13 个方向是服务端清单,数量会涨。
+   原来的 `repeat(auto-fill, minmax(112px, 1fr))` 在窄栏里恒为 2 列,
+   13 项就剩一张半宽孤儿卡(实测 phone 153px / desktop 141px)。
+   auto-fill 的列数随容器变化,CSS 无法用 nth-child 精确判定孤行,
+   所以改用 wrap-flex:每个主题卡以 112px 为基准等比生长,末行不满时也铺满整行,
+   任何主题数量与任何栏宽都不会再出现孤行(探针 grid-lonely-row 只针对固定列网格)。 */
+.pbw-theme-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pbw-theme-card {
+  flex: 1 1 112px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px;
+  background: var(--pbw-surface);
+  border: 1.5px solid #E5EAF4;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--pbw-text);
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* 主题名可能很长(如「黄色小伙伴冒险」):在卡内换行完整显示,不截断 */
+.pbw-theme-card b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pbw-theme-card:hover {
+  transform: translateY(-1px);
+}
+
+.pbw-theme-card.is-selected {
+  border-color: var(--pbw-blue);
+  background: var(--pbw-blue-soft);
+  box-shadow: 0 6px 16px rgba(74, 139, 252, 0.14);
+}
+
+.pbw-theme-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(20, 38, 78, 0.08);
+}
+
+.pbw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--pbw-muted);
+}
+
+.pbw-field input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #E3E9F2;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--pbw-text);
+  background: #F7F9FD;
+}
+
+.pbw-field input:focus {
+  outline: 2px solid var(--pbw-blue);
+  outline-offset: 1px;
+}
+
+.pbw-copyright {
+  margin: 0;
+  padding: 10px 12px;
+  background: #FFF7E8;
+  border: 1px solid #F3E2B8;
+  border-radius: 12px;
+  color: #8A6A1F;
+  font-size: 13px;
+}
+
+/* ── 操作区(移动端全宽大 CTA;桌面底部按钮行) ── */
+
+.pbw-actions-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pbw-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pbw-actions-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--pbw-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.pbw-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.pbw-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(20, 38, 78, 0.14);
+}
+
+.pbw-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pbw-btn:focus-visible,
+.pbw-character-chip:focus-visible,
+.pbw-theme-card:focus-visible,
+.pbw-link:focus-visible {
+  outline: 2px solid var(--pbw-blue);
+  outline-offset: 2px;
+}
+
+/* 渐变橙:主按钮「生成双卡海报」(产品规则:橙色主色) */
+.pbw-btn-primary {
+  background: linear-gradient(135deg, var(--pbw-orange-2), var(--pbw-orange));
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(253, 109, 62, 0.30);
+}
+
+/* 渐变蓝:视觉卡下载 + 保存两张卡(参考手机图 下载海报/保存两张卡) */
+.pbw-btn-visual,
+.pbw-btn-accent {
+  background: linear-gradient(135deg, var(--pbw-blue-2), var(--pbw-blue));
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(74, 139, 252, 0.35);
+}
+
+/* 渐变紫:文字卡下载(参考图 下载卡片/下载文字排版卡) */
+.pbw-btn-textdl {
+  background: linear-gradient(135deg, var(--pbw-purple-2), var(--pbw-purple));
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(139, 124, 248, 0.30);
+}
+
+.pbw-btn-quiet {
+  background: var(--pbw-surface);
+  border-color: #E3E9F2;
+  color: var(--pbw-text);
+}
+
+/* 卡头下载按钮:移动端圆角胶囊(参考手机图) */
+.pbw-btn-card {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+/* 移动端主 CTA:全宽大按钮(参考手机图 保存两张卡) */
+.pbw-actions .pbw-btn {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+
+.pbw-btn-small {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.pbw-history-banner {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pbw-tag-blue-bg);
+  color: var(--pbw-text);
+  font-size: 13px;
+}
+
+.pbw-history-hint {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FFF7E8;
+  border: 1px solid #F2D8A4;
+  color: #765B20;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.pbw-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--pbw-blue);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pbw-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FFF7E8;
+  border: 1px solid #F3E2B8;
+  color: #8A6A1F;
+  font-size: 13px;
+}
+
+/* ── 历史海报(参考图列表语言:白面板 + 圆角行) ── */
+
+.pbw-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 2026-10-19 原型对照(#27):手机端历史条目一行放不下「缩略图+文字+两个按钮」时,
+   操作钮整条落到下一行靠右,文字区拿满剩余宽度——此前不换行,文字被挤成逐字竖排。 */
+.pbw-history-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #E8EDF6;
+  border-radius: 14px;
+  background: #F8FAFE;
+}
+
+.pbw-history-thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--pbw-bg);
+}
+
+.pbw-history-thumb.is-failed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--pbw-danger);
+  font-weight: 700;
+  border: 1px dashed var(--pbw-danger);
+  text-align: center;
+  padding: 4px;
+}
+
+.pbw-history-thumb.is-failed small {
+  color: var(--pbw-danger);
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pbw-history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pbw-history-meta b {
+  font-size: 14px;
+  color: var(--pbw-text);
+}
+
+.pbw-history-meta small {
+  font-size: 12px;
+  color: var(--pbw-muted);
+}
+
+.pbw-history-snapshot {
+  color: var(--pbw-blue) !important;
+}
+
+.pbw-history-failed {
+  color: var(--pbw-danger) !important;
+}
+
+.pbw-history-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  /* 换行落到第二行时靠右收尾;同行时由 meta 的 flex:1 自然推到右侧 */
+  margin-left: auto;
+}
+
+/* ── ≥720px:双卡并排(无侧栏) ── */
+
+@media (min-width: 720px) {
+  .pbw {
+    padding: 0 24px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pbw-cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* ── ≥1280px:桌面无底部标签栏,底部留白回退为常规值 ── */
+
+@media (min-width: 1280px) {
+  .pbw {
+    padding-bottom: 40px;
+  }
+}
+
+/* ── ≥1024px:桌面三栏(视觉卡 40% | 文字卡 30% | 编辑工具 30%) ── */
+
+@media (min-width: 1024px) {
+  .pbw {
+    gap: 20px;
+  }
+
+  .pbw-header h1 {
+    font-size: 32px;
+  }
+
+  /* 桌面端折叠开关隐藏,编辑工具栏常驻 */
+  .pbw-tools-toggle {
+    display: none;
+  }
+
+  .pbw-workspace {
+    display: grid;
+    /* 双卡等宽、工具栏略窄(对齐桌面参考图三栏比例) */
+    grid-template-columns: 1.2fr 1.2fr 1fr;
+    gap: 20px;
+    grid-template-areas:
+      "visual text rail"
+      "actions actions rail";
+  }
+
+  .pbw-cards {
+    display: contents;
+  }
+
+  .pbw-card-visual { grid-area: visual; }
+  .pbw-card-text { grid-area: text; }
+  .pbw-rail { grid-area: rail; gap: 20px; }
+  .pbw-actions-zone { grid-area: actions; }
+
+  /* 卡头拆散为流内元素:角标居顶,下载按钮沉到卡底(参考桌面图) */
+  .pbw-card-head {
+    display: contents;
+  }
+
+  .pbw-card-label {
+    display: none;
+  }
+
+  .pbw-tag {
+    display: inline-flex;
+    order: 0;
+    align-self: flex-start;
+    margin: 20px 0 0 22px;
+  }
+
+  .pbw-stage {
+    order: 1;
+    margin: 14px 22px 0;
+  }
+
+  .pbw-stage-text {
+    margin: 6px 22px 0;
+    padding: 0 0 4px;
+  }
+
+  .pbw-btn-card {
+    order: 2;
+    margin: 16px 22px 22px;
+    min-height: 50px;
+    border-radius: 14px;
+    font-size: 14px;
+    padding: 12px 18px;
+  }
+
+  /* 视觉卡:桌面回归常规流(白卡 + 插画内嵌圆角);双卡等高时插画随卡高裁切填充;竖版 3:4 */
+  .pbw-card-visual {
+    aspect-ratio: auto;
+  }
+
+  .pbw-card-visual .pbw-stage-visual {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+  }
+
+  .pbw-visual-title {
+    left: 22px;
+    right: 22px;
+    top: 30%;
+  }
+
+  /* 底部按钮行:参考桌面图(主按钮定宽 + 保存两张卡拉伸) */
+  .pbw-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .pbw-actions .pbw-btn {
+    width: auto;
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+
+  .pbw-actions .pbw-btn-accent {
+    flex: 1 1 240px;
+  }
+
+  .pbw-actions-hint {
+    text-align: left;
+  }
+
+  /* 历史海报:双列 */
+  .pbw-history-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* 历史海报条数由创作次数决定:末行只剩一条时让它铺满整行,
+     避免半宽孤儿条目(与主题选择器同一孤行收敛口径)。 */
+  .pbw-history-list > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbw-character-chip,
+  .pbw-theme-card,
+  .pbw-btn {
+    transition: none;
+  }
+
+  .pbw-spin {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Wave 6 收口块（2026-10-01，对齐测量 §6 与原型 海报双卡工作区-桌面 / 27）
+   双卡与工作区面板无边框、仅软阴影分界;主 CTA「生成双卡海报」接 --p-cta-grad。
+   主题卡选中蓝环、文字卡主题描边为状态语义,保留。
+   ========================================================================== */
+
+.pbw-card,
+.pbw-panel {
+  border-color: transparent;
+}
+
+.pbw-btn-primary {
+  background: var(--p-cta-grad, linear-gradient(135deg, var(--pbw-orange-2), var(--pbw-orange)));
+}
+
+/* 手机与紧凑横屏让原主按钮持续停在底部标签上方；末端留白保证历史内容不被压住。 */
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) {
+  .pbw {
+    padding-bottom: calc(var(--duo-shell-tabbar-h, 82px) + 76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell main.pbw .pbw-actions-zone .pbw-actions > .pbw-btn-primary {
+    position: fixed;
+    z-index: 40;
+    inset-inline: 16px;
+    bottom: calc(var(--duo-shell-tabbar-h, 82px) + 8px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: 52px;
+    margin: 0;
+  }
+}

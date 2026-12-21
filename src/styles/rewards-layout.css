@@ -1,0 +1,692 @@
+.app-shell main.view-growth.page.growth-page {
+  --rewards-gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  grid-auto-flow: row;
+  grid-auto-rows: auto;
+  align-items: stretch;
+  align-content: start;
+  justify-items: stretch;
+  gap: var(--rewards-gap);
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  columns: auto;
+  box-sizing: border-box;
+}
+
+.app-shell main.view-growth.page.growth-page > * {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  order: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 0;
+}
+
+.app-shell main.view-growth.page.growth-page > .page-title {
+  position: static;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.app-shell main.view-growth.page :is(.sd-panel, .expedition-card, .p13-story-entry, .egg-dex, .chest-entry) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 16px;
+}
+
+.app-shell main.view-growth.page .avatar-stage-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  align-items: center;
+  align-content: start;
+  justify-content: normal;
+  gap: var(--rewards-gap);
+  height: auto;
+  overflow: visible;
+}
+
+.app-shell main.view-growth.page .avatar-stage-panel > *,
+.app-shell main.view-growth.page .gw-stage-summary > * {
+  grid-area: auto;
+  order: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.app-shell main.view-growth.page .gw-stage-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.app-shell main.view-growth.page .gw-hero-id {
+  display: grid;
+  gap: 4px;
+}
+
+.app-shell main.view-growth.page .avatar-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell main.view-growth.page .avatar-stage-footer button {
+  min-height: 48px;
+  height: auto;
+}
+
+.app-shell main.view-growth.page .gw-hero-quote {
+  display: block;
+  padding: 12px;
+}
+
+.app-shell main.view-growth.page .avatar-stage-panel .gw-stage-scene {
+  grid-area: auto;
+  align-self: center;
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 10 / 7;
+  overflow: hidden;
+}
+
+.app-shell main.view-growth.page .gw-stage-customizer {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.app-shell main.view-growth.page .sd-avatar-picker-grid,
+.app-shell main.view-growth.page .sd-stage-bg-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  overflow: visible;
+}
+
+.app-shell main.view-growth.page :is(.sd-avatar-cell, .sd-avatar-manager-entry, .sd-stage-bg-cell) {
+  grid-area: auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.app-shell main.view-growth.page .sd-stage-bg-cell img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 7;
+  object-fit: contain;
+}
+
+.app-shell main.view-growth.page :is(.medal-wall, .sd-power-panel) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.app-shell main.view-growth.page .sd-power-panel > * {
+  grid-area: auto;
+  margin: 0;
+  min-width: 0;
+}
+
+.app-shell main.view-growth.page :is(.reward-entry-grid, .medal-wall-grid, .sd-egg-shelf, .p13-bests-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* 两栏区的每一格都必须等宽 + 等高 + 填满整行:height:100% 让矮卡跟着邻卡长高,
+   min-height:0 取消固定高度上限,避免出现「半张卡 + 下方空洞」。 */
+.app-shell main.view-growth.page :is(.reward-entry-grid, .medal-wall-grid, .sd-egg-shelf, .p13-bests-grid) > * {
+  grid-area: auto;
+  order: 0;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.app-shell main.view-growth.page .medal-wall-grid {
+  flex: 1 1 auto;
+  align-content: stretch;
+}
+
+.app-shell main.view-growth.page .medal-wall .medal-wall-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px;
+  text-align: start;
+}
+
+.app-shell main.view-growth.page .medal-wall-item img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.app-shell main.view-growth.page .medal-wall-item figcaption {
+  align-items: flex-start;
+  margin: 0;
+  text-align: start;
+}
+
+.app-shell main.view-growth.page .medal-wall-empty,
+.app-shell main.view-growth.page .sd-power-encourage {
+  display: block;
+  margin: 0;
+}
+
+.app-shell main.view-growth.page .sd-power-hero {
+  align-self: stretch;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  gap: 8px 12px;
+  padding: 12px;
+}
+
+.app-shell main.view-growth.page .sd-power-level-track { min-width: 0; }
+.app-shell main.view-growth.page .sd-power-caption { padding-inline: 0; }
+.app-shell main.view-growth.page .sd-power-summary { display: grid; gap: 8px; }
+.app-shell main.view-growth.page .sd-power-summary li { padding: 8px 12px; }
+.app-shell main.view-growth.page .sd-power-details { max-width: none; }
+.app-shell main.view-growth.page .sd-power-details summary { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.app-shell main.view-growth.page .sd-power-details summary:focus-visible { outline: 3px solid var(--ui-accent-strong); outline-offset: 3px; }
+.app-shell main.view-growth.page .sd-power-details summary > svg { flex: none; width: 16px; height: 16px; transform: rotate(0deg); transition: none; }
+.app-shell main.view-growth.page .sd-power-details[open] > summary > svg { transform: rotate(90deg); }
+.app-shell main.view-growth.page .sd-power-detail-list li { flex-wrap: wrap; }
+
+/* 入口卡不再写死 88px 固定高度:两栏时由 stretch 决定等高，内容用 align-content
+   居中，行内不会留下底部空洞；单栏(手机)时高度就是内容高度，仍远大于 48px 触控线。 */
+.app-shell main.view-growth.page .practice-action-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas: 'icon copy arrow';
+  align-items: center;
+  align-content: center;
+  align-self: stretch;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow: visible;
+}
+
+.app-shell main.view-growth.page .practice-action-card > svg { grid-area: icon; width: 44px; height: 44px; }
+.app-shell main.view-growth.page .practice-action-card .gw-entry-text { grid-area: copy; min-width: 0; }
+.app-shell main.view-growth.page .practice-action-card .gw-entry-text > span { display: block; overflow: visible; -webkit-line-clamp: unset; }
+.app-shell main.view-growth.page .practice-action-card > i { grid-area: arrow; position: static; inset: auto; align-self: center; }
+.app-shell main.view-growth.page .practice-action-card::after { content: none; }
+.app-shell main.view-growth.page .practice-action-card .gw-entry-art { display: none; }
+
+.app-shell main.view-growth.page .growth-daily-card { display: flex; flex-direction: column; gap: 12px; }
+.app-shell main.view-growth.page .growth-daily-card-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
+.app-shell main.view-growth.page .growth-daily-card-head-text { min-width: 0; }
+.app-shell main.view-growth.page .growth-daily-card-history { grid-column: 1 / -1; justify-content: center; min-height: 44px; white-space: normal; }
+.app-shell main.view-growth.page .growth-daily-card :is(.daily-knowledge-card-panel, .daily-knowledge-card-locked, .daily-knowledge-card-panel-actions, .daily-knowledge-card) { width: 100%; min-width: 0; max-width: none; margin-inline: 0; }
+/* 面板与卡面都吃满外层白卡的剩余高度，操作按钮沉到底部：短内容不会在卡里留半截空白。
+   锁定态没有卡面可撑，保持组件自身的块级排版（否则里面的次要按钮会被拉成通栏）。 */
+.app-shell main.view-growth.page .growth-daily-card > .daily-knowledge-card-panel:not(.daily-knowledge-card-locked) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-panel > .daily-knowledge-card { flex: 1 1 auto; min-height: 0; }
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+/* 插画永远待在带底色的画框里（画框底色跟随账号主题令牌，不写死十六进制）。 */
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-art { min-width: 0; min-height: 0; max-height: 560px; background: var(--duo-n-2); }
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-copy { display: flex; flex-direction: column; min-width: 0; }
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: auto; }
+.app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-actions > button { min-width: 0; width: 100%; white-space: normal; }
+
+.app-shell main.view-growth.page .growth-adventure-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  align-items: stretch;
+  gap: var(--rewards-gap);
+}
+
+.app-shell main.view-growth.page .expedition-summary-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--duo-radius-card, 16px);
+  background: var(--duo-snow, #fff);
+  box-shadow: var(--elev-card-sm, 0 4px 12px rgba(120, 108, 184, .08));
+  color: var(--text, #33305b);
+  text-align: left;
+}
+
+.app-shell main.view-growth.page .expedition-summary-entry:focus {
+  outline: 3px solid var(--ui-accent-strong);
+  outline-offset: 3px;
+}
+
+.app-shell main.view-growth.page .expedition-summary-entry span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.app-shell main.view-growth.page .expedition-summary-entry b { font-size: 14px; }
+.app-shell main.view-growth.page .expedition-summary-entry small {
+  color: var(--text-muted, #8386a3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.app-shell main.view-growth.page .expedition-summary-entry svg { flex: none; color: var(--ui-accent-strong, #8c6fe8); }
+
+.app-shell main.view-growth.page .expedition-summary-entry .expedition-summary-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.app-shell main.view-growth.page .expedition-summary-route i {
+  display: grid;
+  flex: 0 0 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--ui-border);
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+.app-shell main.view-growth.page .expedition-summary-route i.is-passed { background: var(--ui-secondary-soft); border-color: var(--ui-secondary); color: var(--ui-secondary); }
+.app-shell main.view-growth.page .expedition-summary-route i.is-next { border: 2px solid var(--ui-accent-strong); color: var(--ui-accent-strong); box-shadow: 0 0 0 2px var(--ui-accent-soft); }
+.app-shell main.view-growth.page .expedition-summary-route svg { color: inherit; }
+
+.app-shell main.view-growth.page .expedition-collapse {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted, #8386a3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-shell main.view-growth.page .growth-adventure-pair > :is(.expedition-card, .p13-story-entry) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  grid-template-areas: none;
+  grid-area: auto;
+  align-items: stretch;
+  align-content: stretch;
+  align-self: stretch;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  text-align: start;
+}
+
+/* 折叠地图只是一条入口时，故事也收为同级入口；不让一张完整故事大卡
+   与短摘要并排而留下空白。展开地图后恢复两张完整内容卡。 */
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded > :is(.expedition-summary-entry, .p13-story-entry) {
+  min-height: 72px;
+  height: auto;
+}
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded > .p13-story-entry {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  align-items: center;
+  padding: 14px 16px;
+}
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded .p13-story-heading { grid-column: 1; grid-row: 1; }
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded .gw-story-art { display: none; }
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded .p13-story-actions { grid-column: 2; grid-row: 1; }
+.app-shell main.view-growth.page .growth-adventure-pair.is-folded .p13-story-cta { width: auto; min-height: 44px; }
+
+.app-shell main.view-growth.page .growth-adventure-pair > * > * {
+  grid-area: auto;
+  order: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.app-shell main.view-growth.page .map-copy { display: flex; flex-direction: column; gap: 8px; }
+.app-shell main.view-growth.page .map-copy > * { grid-area: auto; margin: 0; }
+.app-shell main.view-growth.page .map-copy p { max-width: none; }
+
+/* 地图与故事插画都是「带底色 + 描边 + 圆角」的画框，不做裸图漂浮。 */
+.app-shell main.view-growth.page :is(.map-scene, .gw-story-art) {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--duo-n-3);
+  border-radius: 12px;
+  background: var(--duo-n-2);
+}
+
+.app-shell main.view-growth.page .map-illust { position: absolute; inset: 0; display: block; }
+.app-shell main.view-growth.page .gw-story-art img { position: absolute; inset: 0; }
+.app-shell main.view-growth.page :is(.map-illust, .gw-story-art) img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.app-shell main.view-growth.page .map-illust img { object-position: center 25%; }
+.app-shell main.view-growth.page .map-scene > .camp-art { right: 12px; bottom: 72px; }
+.app-shell main.view-growth.page .map-scene > .camp-art img { width: clamp(80px, 12vw, 120px); height: clamp(80px, 12vw, 120px); object-fit: contain; }
+
+.app-shell main.view-growth.page .map-path {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--duo-n-1, #fff) 84%, transparent), color-mix(in srgb, var(--duo-n-1, #fff) 70%, transparent));
+  box-sizing: border-box;
+}
+
+.app-shell main.view-growth.page .map-path .map-node { flex: 0 0 clamp(26px, 4vw, 34px); width: clamp(26px, 4vw, 34px); height: clamp(26px, 4vw, 34px); margin: 0; }
+.app-shell main.view-growth.page .map-path .map-node + .map-node::before { content: none; }
+.app-shell main.view-growth.page .map-footer { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.app-shell main.view-growth.page .map-footer > * { grid-area: auto; margin: 0; }
+.app-shell main.view-growth.page .expedition-actions { display: flex; flex-wrap: wrap; align-self: stretch; gap: 8px; width: 100%; }
+.app-shell main.view-growth.page .expedition-actions button { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; padding: 10px 12px; white-space: normal; }
+.app-shell main.view-growth.page .p13-story-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.app-shell main.view-growth.page .p13-story-icon { flex: none; width: 44px; height: 44px; }
+.app-shell main.view-growth.page .p13-story-meta { min-width: 0; overflow-wrap: anywhere; }
+.app-shell main.view-growth.page .p13-story-actions { display: flex; flex-direction: column; justify-content: flex-end; }
+.app-shell main.view-growth.page .p13-story-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 0; }
+
+.app-shell main.view-growth.page.growth-page > .sd-guide,
+.app-shell main.view-growth.page .egg-dex-guide-line { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; }
+.app-shell main.view-growth.page .sd-guide-avatar { position: static; flex: none; width: 64px; height: 64px; max-width: 100%; margin: 0; object-fit: contain; }
+.app-shell main.view-growth.page .sd-guide-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* 宝箱入口卡不再写死 112px:高度由内容决定，文案列吃掉整行剩余宽度，右侧不留空洞。 */
+.app-shell main.view-growth.page.growth-page > .chest-entry { display: flex; align-items: center; min-height: 0; height: auto; }
+.app-shell main.view-growth.page .chest-entry .chest-figure-wrap { flex: none; }
+.app-shell main.view-growth.page .chest-entry .chest-entry__text { flex: 1 1 auto; min-width: 0; }
+.app-shell main.view-growth.page .chest-entry .chest-figure-asset { width: 88px; height: 88px; object-fit: contain; }
+
+.app-shell main.view-growth.page .egg-dex { display: grid; gap: 12px; }
+.app-shell main.view-growth.page .egg-dex .section-heading { flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; }
+.app-shell main.view-growth.page .reward-collection-entry { margin: 0; }
+.app-shell main.view-growth.page .sd-egg-shelf .sd-egg-pedestal { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; justify-items: start; gap: 4px 12px; padding: 12px; }
+.app-shell main.view-growth.page .sd-egg-pedestal > :is(img, .sd-egg-chest) { grid-column: 1; grid-row: 1 / span 2; width: 88px; }
+.app-shell main.view-growth.page .sd-egg-pedestal > img { height: 88px; object-fit: contain; }
+.app-shell main.view-growth.page .sd-egg-chest { position: relative; height: auto; min-height: 0; gap: 4px; }
+.app-shell main.view-growth.page .sd-egg-chest > img { width: 88px; height: 88px; object-fit: contain; }
+.app-shell main.view-growth.page .sd-egg-chest-label { position: static; inset: auto; width: fit-content; max-width: 100%; transform: none; }
+.app-shell main.view-growth.page .sd-egg-pedestal :is(.sd-egg-name, .sd-egg-source) { grid-column: 2; max-width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.app-shell main.view-growth.page .p13-bests-grid > p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 12px; }
+
+@media (min-width: 768px) {
+  /* 平板及以上：页面最多两栏，两栏必须等宽（repeat(2, minmax(0,1fr))）、等高
+     （align-items: stretch + 子项 height:100%）并且填满整行，不允许 align-items:start/center
+     把矮卡缩成半张、在下方留空洞。 */
+  .app-shell main.view-growth.page.growth-page {
+    --rewards-gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  /* 荣誉墙已移到收藏区之后，两张独立卡沿用通栏，避免各自留下半行空白。 */
+  /* 展示台两栏：文案列拉满整行高度并垂直居中，10:7 舞台画布保持比例不拉伸。 */
+  .app-shell main.view-growth.page .avatar-stage-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .app-shell main.view-growth.page .gw-stage-summary { height: 100%; justify-content: center; }
+  .app-shell main.view-growth.page :is(.reward-entry-grid, .medal-wall-grid, .sd-egg-shelf, .p13-bests-grid, .sd-avatar-picker-grid, .sd-stage-bg-picker, .growth-adventure-pair) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  /* 落单的最后一格横跨整行，绝不留半格空白。 */
+  .app-shell main.view-growth.page :is(.reward-entry-grid, .medal-wall-grid, .sd-egg-shelf, .p13-bests-grid, .sd-stage-bg-picker) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 只渲染出一格时（数据为空/条件渲染）同样独占整行。 */
+  .app-shell main.view-growth.page :is(.reward-entry-grid, .medal-wall-grid, .sd-egg-shelf, .p13-bests-grid, .sd-avatar-picker-grid, .sd-stage-bg-picker, .growth-adventure-pair) > :only-child { grid-column: 1 / -1; }
+  .app-shell main.view-growth.page .sd-avatar-picker-grid > :last-child:nth-child(even),
+  .app-shell main.view-growth.page .sd-avatar-manager-entry { grid-column: 1 / -1; }
+  .app-shell main.view-growth.page .growth-daily-card-head { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .app-shell main.view-growth.page .growth-daily-card-history { grid-column: auto; }
+  /* 每日冒险知识卡：插画栏与文案栏等宽等高。画框跟邻栏一样拉满整行（不留半截白），
+     画框内的 9:16 插画按 contain 收在框里，画框自带底色，视觉上是「框中画」而不是空洞。 */
+  .app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-art {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  .app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-image { width: auto; height: auto; max-width: 100%; max-height: 460px; object-fit: contain; }
+  /* 并排后左右分栏的接缝改到竖边：组件自带的 border-top 在两栏里会横穿右栏顶部。 */
+  .app-shell main.view-growth.page .growth-daily-card .daily-knowledge-card-copy { height: 100%; min-height: 0; border-top: 0; border-inline-start: 2px solid var(--duo-n-3); }
+  /* 地图 + 故事章节这一对：中间插画行吃掉全部剩余高度，两卡三段严格对齐。 */
+  .app-shell main.view-growth.page .growth-adventure-pair > :is(.expedition-card, .p13-story-entry) { grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; min-height: 0; }
+
+  @supports (grid-template-rows: subgrid) {
+    .app-shell main.view-growth.page .growth-adventure-pair { grid-template-rows: auto auto auto; }
+    .app-shell main.view-growth.page .growth-adventure-pair > :is(.expedition-card, .p13-story-entry) { grid-row: span 3; grid-template-rows: subgrid; }
+  .app-shell main.view-growth.page .growth-adventure-pair.is-folded { grid-template-rows: auto; }
+  .app-shell main.view-growth.page .growth-adventure-pair.is-folded > .p13-story-entry { grid-row: auto; }
+  }
+}
+
+@media (min-width: 1024px) {
+  /* 入口卡的桌面插画必须是「带底色 + 描边 + 圆角」的画框，不允许裸图漂浮；
+     底色走账号主题令牌（绿/橙同族），三张卡各自一个 tint，不新增十六进制色值。 */
+  .app-shell main.view-growth.page .reward-entry-grid .practice-action-card { grid-template-columns: 44px minmax(0, 1fr) 88px auto; grid-template-areas: 'icon copy art arrow'; }
+  .app-shell main.view-growth.page .reward-entry-grid .practice-action-card .gw-entry-art {
+    display: block;
+    grid-area: art;
+    align-self: center;
+    justify-self: end;
+    box-sizing: border-box;
+    width: 88px;
+    height: 88px;
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid var(--duo-n-3);
+    border-radius: 16px;
+    background: var(--duo-amber-100);
+    object-fit: contain;
+  }
+  .app-shell main.view-growth.page .reward-entry-grid .gw-entry-stats .gw-entry-art { background: var(--duo-leaf-100); }
+  .app-shell main.view-growth.page .reward-entry-grid .gw-entry-craft .gw-entry-art { background: var(--duo-flame-100); }
+  .app-shell main.view-growth.page .reward-entry-grid .gw-entry-shop .gw-entry-art { background: var(--duo-amber-100); }
+}
+
+.reward-collection-entry {
+  display: grid;
+  gap: 8px;
+}
+
+.reward-collection-title {
+  margin: 0;
+}
+
+.reward-collection-note {
+  margin: 0 0 4px;
+  color: var(--ui-muted);
+  line-height: 1.65;
+}
+
+.view-video .vd-limits-disclosure {
+  margin-top: 8px;
+  color: var(--ui-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.view-video .vd-limits-disclosure summary {
+  cursor: pointer;
+  color: var(--ui-accent-strong);
+  font-weight: 700;
+}
+
+.view-video .vd-limits-disclosure p {
+  margin: 6px 0 0;
+}
+
+.view-shop .shp-pin-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-surface-soft, var(--ui-surface));
+}
+
+.view-shop .shp-pin-form h3,
+.view-shop .shp-pin-form p {
+  margin: 0;
+}
+
+.view-shop .shp-pin-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.view-shop .shp-pin-form input {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  letter-spacing: 0.2em;
+}
+
+.view-shop .shp-pin-submit {
+  min-height: 42px;
+  justify-self: start;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ui-accent);
+  color: var(--ui-on-accent, #fff);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view-shop .shp-pin-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   §主角展示台（用户图2：排版错乱，重新组织）
+   现状：标题、姓名/简介、换装按钮、鼓励条全挤在左栏且姓名居中；鼓励条横向拉满，
+   把右侧舞台压成一条，整卡读起来像碎片堆叠。
+   新形态：左「信息栏」（标题 → 姓名/简介 → 换装 → 鼓励小胶囊，整体垂直居中），
+   右「舞台」铺满整列；换装面板展开时通栏回到下方。
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-shell main.view-growth.page .avatar-stage-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: 'copy art';
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-stage-summary {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+    height: 100%;
+    text-align: left;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-hero-id {
+    justify-items: start;
+    align-items: start;
+    text-align: left;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-hero-name {
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.15;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .avatar-stage-footer {
+    width: auto;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .avatar-stage-footer button {
+    min-width: 132px;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-hero-quote {
+    align-self: flex-start;
+    max-width: 100%;
+    margin: 2px 0 0;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-stage-scene {
+    grid-area: art;
+    align-self: center;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 10 / 7;
+  }
+
+  .app-shell main.view-growth.page .avatar-stage-panel .gw-stage-customizer {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

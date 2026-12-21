@@ -1,0 +1,69 @@
+/* P8 老师端学员三视图(角色卡/每日知识卡/卡牌收藏)只读样式。
+   新类统一 txshow- 前缀,不改 stardew.css/styles.css 任何现有规则。 */
+
+.txshow-group-title { margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: var(--sd-ink-strong); }
+
+/* 角色卡 */
+.txshow-char-group + .txshow-char-group { margin-top: 4px; }
+.txshow-char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+.txshow-char-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--sd-parchment-deep);
+  border-radius: 12px;
+  background: rgba(255, 253, 246, 0.7);
+}
+.txshow-char-img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 10px; background: #f6efe2; }
+.txshow-char-fallback {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background: #f6efe2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 22px;
+}
+.txshow-char-fallback b { font-size: 24px; color: var(--sd-ink-strong); }
+.txshow-char-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.txshow-char-body small { color: var(--sd-wood); font-size: 11px; }
+.txshow-asset-badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(84, 84, 84, 0.12);
+  color: var(--sd-ink);
+}
+.txshow-asset-ready { background: rgba(94, 174, 126, 0.2); }
+.txshow-asset-generating { background: rgba(143, 211, 232, 0.3); }
+.txshow-asset-failed { background: rgba(220, 120, 90, 0.22); }
+
+/* 每日知识卡：复用 9:16 卡面，老师端仅查看 */
+.txshow-daily-card-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.txshow-daily-card-item { min-width: 0; }
+.txshow-daily-card-item .daily-knowledge-card { width: min(100%, 320px); }
+.txshow-daily-card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--sd-wood); font-size: 12px; }
+.txshow-daily-card-meta p { flex-basis: 100%; margin: 0; color: var(--sd-berry); }
+
+/* 卡牌收藏 */
+.txshow-stats-line { margin: 6px 0 10px; font-size: 14px; color: var(--sd-ink); }
+.txshow-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; padding: 0; list-style: none; }
+.txshow-strip li {
+  padding: 4px 10px;
+  border: 1px solid var(--sd-parchment-deep);
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.7);
+  font-size: 12px;
+  color: var(--sd-ink);
+}
+
+@media (max-width: 480px) {
+  .txshow-char-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .txshow-daily-card-list { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,26 @@
+.coach-tour {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 28px;
+  border: 2px solid var(--ui-border);
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--ui-accent-soft) 0%, var(--ui-surface) 52%);
+  color: var(--ui-text);
+  box-shadow: 0 24px 80px rgba(24, 42, 16, 0.28);
+}
+.coach-tour::backdrop { background: rgba(20, 32, 18, 0.45); backdrop-filter: blur(3px); }
+.coach-tour > img { display: block; width: 96px; height: 104px; object-fit: contain; margin: 0 auto 10px; }
+.coach-tour h2 { font-size: 22px; margin: 8px 0; color: var(--ui-accent-strong); }
+.coach-tour p { line-height: 1.75; }
+.coach-tour-kicker { color: var(--ui-accent); font-weight: 800; font-size: 13px; }
+.coach-tour-close { position: absolute; right: 12px; top: 12px; min-width: 40px; min-height: 40px; border-radius: 999px; border: 2px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); font-weight: 700; cursor: pointer; }
+.coach-tour-dots, .coach-tour-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.coach-tour-dots span { width: 16px; height: 7px; border-radius: 99px; background: var(--ui-accent-soft); transition: width .2s, background-color .2s; }
+.coach-tour-dots .is-current { width: 28px; background: var(--ui-accent); }
+.coach-tour-actions button { min-height: 44px; border-radius: 99px; padding: 10px 18px; font-weight: 800; cursor: pointer; border: 2px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text); }
+.coach-tour-next { background: var(--ui-accent) !important; color: var(--v4-cta-fg) !important; border: 2px solid var(--v4-accent-lip) !important; box-shadow: 0 4px 0 var(--ui-accent-strong); }

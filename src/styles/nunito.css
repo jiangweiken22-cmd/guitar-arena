@@ -1,0 +1,90 @@
+/* Nunito OFL-1.1; keep upstream glyph ranges for the Chinese/English UI.
+ * Other scripts and Chinese use the existing system-font fallback.
+ *
+ * ── W2-8 排版层入口 ──────────────────────────────────────────────────────
+ * 下面的 @import 是刻意放在这里的：nunito.css 是 src/main.tsx 里最后一个 CSS
+ * import，因此它内联进来的 duo-type.css 也落在整条链的最后
+ * （… → duo-layout → duo-type），拿到"最后加载"的收口位。
+ * 🔴 如果再在 App.tsx / main.tsx 里 `import './styles/duo-type.css'`，
+ *    必须同时删掉这一行，否则 Vite 会既把它内联进本文件的 CSS chunk、
+ *    又单独产出一个 chunk，产物里出现两份重复规则。
+ */
+@import './duo-type.css';
+
+/* ── 字重只有 700 / 800 / 900，这是发布白名单钉死的，不是选择 ─────────────
+ * scripts/make-release.mjs:44
+ *   /^assets\/nunito-(?:latin-ext|latin)-(?:700|800|900)-normal-[A-Za-z0-9_-]{8}\.woff2?$/
+ * ⇒ 任何其它字重（400/500/600、任何 italic、cyrillic/vietnamese 子集）即使
+ *   node_modules 里文件齐全，也**不会进 release**，线上会 404 并静默掉回系统
+ *   字体。要扩字重必须先改这条正则（改法见 docs/duo-redo/impl-wave2-8.md §4）。
+ *
+ * 实测（fontTools，node_modules/@fontsource/nunito/files/*.woff）：
+ *   · 0–9 十个数字的 advance 全部 = 600/1000 upem，且 200–900 每档都相同
+ *     ⇒ Nunito 数字天生等宽，字重切换不会让计数器跳字。
+ *   · GSUB features 只有 calt/ccmp/dnom/frac/liga/locl/numr，**没有 tnum**
+ *     ⇒ font-variant-numeric: tabular-nums 对 Nunito 是 no-op，它的作用是
+ *        钉住中文/系统回退面（PingFang SC、SF Pro、Noto Sans CJK 都带 tnum）。
+ *   · latin 子集含 U+2000-206F（… — “ ” ‘ ’ •）但不含全角标点（，。％）
+ *     ⇒ 中文里的省略号/破折号/引号目前由 Nunito 出字形，度量偏窄。
+ *        取舍与精确 diff 见 duo-type.css §8 与产出文档 §5。
+ */
+
+/* nunito-latin-ext-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@fontsource/nunito/files/nunito-latin-ext-700-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-ext-700-normal.woff) format('woff');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* nunito-latin-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@fontsource/nunito/files/nunito-latin-700-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-700-normal.woff) format('woff');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* nunito-latin-ext-800-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(@fontsource/nunito/files/nunito-latin-ext-800-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-ext-800-normal.woff) format('woff');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* nunito-latin-800-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(@fontsource/nunito/files/nunito-latin-800-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-800-normal.woff) format('woff');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* nunito-latin-ext-900-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(@fontsource/nunito/files/nunito-latin-ext-900-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-ext-900-normal.woff) format('woff');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+/* nunito-latin-900-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(@fontsource/nunito/files/nunito-latin-900-normal.woff2) format('woff2'), url(@fontsource/nunito/files/nunito-latin-900-normal.woff) format('woff');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}

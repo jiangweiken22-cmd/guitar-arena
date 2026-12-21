@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "preparation": "lossless-rgba-export-v1",
+  "releaseScope": "server-only; never copy to dist or public",
+  "entries": [
+    {
+      "templateId": "pangda",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "pangda-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "reference/daily-card/pangda-base-no-text-v1.png",
+      "approval": "text-free-identity-edit-reviewed-20261016",
+      "sourceSha256": "ac12188ec8d15ed9aa75b19cf90d784bc1a24c67be353320857ce8cd1a0bfea9",
+      "sha256": "f2df7cb3f90618f14a24e38c6ed5e35fd6719c5b1e9bc3ce370a4f186070a13b",
+      "rgbaSha256": "fc30eb7d1c1b638a6d20b09f408b682c57b7334526528691194a0e4c3dd0e3de",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        0,
+        2047,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "momo",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "momo-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-default-momo-20260918-transparent.png",
+      "sourceSha256": "110352409cc2583a69b0d2a8f5c52254774365702f2d72327eea839a67d1740e",
+      "sha256": "4aba55727d8b8fac0b1cb6a0f5a532d207e7a28f51b056ec6874455aa7e9c1e5",
+      "rgbaSha256": "783c85b755d24946a232e85331b37be77b74f9096ed139eb7b27fd48573ed51b",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        16,
+        2034,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "lili",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "lili-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-default-lili-20260918-transparent.png",
+      "sourceSha256": "c2e0c664be810aa98e65717787a8133d1559f433637688948fd025fee7e0a20b",
+      "sha256": "03cca6e8acd77fed1dff9bb8ac748d60e57ad997cfbdacf694f7cfea17e2247b",
+      "rgbaSha256": "7e2018f6ad575a3faf2221f9bd63bc94a7d067803a61bdcc452bbdc28428d3d6",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        5,
+        2028,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "aju",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "aju-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-default-aju-20260918-transparent.png",
+      "sourceSha256": "e62f72b3f41365e519be2972b1a51ffe7bd820712b913c2537b218ad28e1fc09",
+      "sha256": "c552bc5159af1bd8f0b086365ab30d170cfd795f1038e04df73f063db77e0d2b",
+      "rgbaSha256": "672d2f0ee2e398e1d847236818e1a5ad1782b5780592ebddd88dfc0676e0ef8d",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        0,
+        2037,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "ameng",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "ameng-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-default-ameng-20260918-transparent.png",
+      "sourceSha256": "25ac99838c282a878ebd436dc3928cd9d687b53f4c13702918a8e1f3bab39664",
+      "sha256": "61fac9ec74910c4499ac9817f0016acd8f296948a77f06622a53d1e169d9756c",
+      "rgbaSha256": "ebc477974ac5feb50b386451311bf8cd9fc7e175648b29066f707647e6904396",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        0,
+        2034,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "qiqi",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "qiqi-base-v1.png",
+      "access": "shared",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-default-qiqi-20260918-transparent.png",
+      "sourceSha256": "0ad167466be2bbe1794e65a6bd9c365d95efa6fab8184b9c3c3307dcdcbb2d28",
+      "sha256": "60d83d1bdbc67a50827995b9dbff05f757838bc20da5452dd6cba82dac439468",
+      "rgbaSha256": "3813dad2aab0a4bc2f3ff61cdee004207a6840a6d243329a8b079eb652a88e30",
+      "width": 2048,
+      "height": 2048,
+      "bounds": [
+        0,
+        19,
+        2047,
+        2048
+      ],
+      "alphaRange": [
+        0,
+        254
+      ]
+    },
+    {
+      "templateId": "yiyi-queen",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "yiyi-queen-base-v1.png",
+      "access": "ken",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-yiyi-queen-20260907.webp",
+      "sourceSha256": "69f7e00212d77db8107793d9acf1abc048e0ad74fdb954e15d60f82811be04e4",
+      "sha256": "f34eb290d1a8aa97845c66f59364fefb3265fa443ae627635ffb4e6a925fb033",
+      "rgbaSha256": "9e8730255d6dac751885de7f8aeb95c404ba768a0d88f1f840c774224b5e5a81",
+      "width": 1024,
+      "height": 1024,
+      "bounds": [
+        199,
+        81,
+        825,
+        999
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "templateId": "rainbow-kitty",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "rainbow-kitty-base-v1.png",
+      "access": "ken",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-rainbow-kitty-20260907.webp",
+      "sourceSha256": "586b695d0ee5ab64276e4e6272983cee0f6e867ead2ca4957ffcbff60a739265",
+      "sha256": "1f4b58206913a9ac81e13cc4b0fc4f6c33469c9f3db4c3e0f2e5727857c5c254",
+      "rgbaSha256": "38ffcecc990d1ad5997c7d06ec20acdedb9e973c2548493f12aee9dae12da4a6",
+      "width": 900,
+      "height": 900,
+      "bounds": [
+        131,
+        110,
+        766,
+        767
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "templateId": "phantom-kitty",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "phantom-kitty-base-v1.png",
+      "access": "ken",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-phantom-kitty-20260907.webp",
+      "sourceSha256": "d0d075309909c5f80071e2fa060424beb4d1927f3be890bfcb13dc1df2a89f0a",
+      "sha256": "0009c623f70a444f96b2b04e0febc30455d6c27c1d77e9fe6817b62f7e9295b6",
+      "rgbaSha256": "1e23f0995d270d3842030fbbfd04a1a39df1091fe787dbdff9b3bd935d0a0557",
+      "width": 900,
+      "height": 900,
+      "bounds": [
+        136,
+        77,
+        781,
+        843
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "templateId": "little-cloud",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "little-cloud-base-v1.png",
+      "access": "ken",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-little-cloud-20260907.webp",
+      "sourceSha256": "9ac7ee4f1fa584eabc2edfabb71bb118a6b7cc2faea17f6905d14f07652d70a0",
+      "sha256": "13d7f6964c039d57510766a18eb2e4f42013819eebe1c6824265203d358d2540",
+      "rgbaSha256": "ad84128bb27235dcd89dc5bdfdf4126019843b7e5b708fd6c01c21ee9ffea3e4",
+      "width": 900,
+      "height": 900,
+      "bounds": [
+        121,
+        169,
+        816,
+        683
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    {
+      "templateId": "messy-cloud",
+      "characterVersion": "v1",
+      "pose": "base",
+      "file": "messy-cloud-base-v1.png",
+      "access": "ken",
+      "reviewStatus": "approved-existing-builtin",
+      "source": "public/assets/generated/avatar-messy-cloud-20260907.webp",
+      "sourceSha256": "17fe6de4b047483e423172ed092993d1dc82536b7ed3885492f6420237ececea",
+      "sha256": "72e4a74308a9c423ae357c55b65b81b0b48201c027f98a453cc486536384c64b",
+      "rgbaSha256": "59d72537579cf3c3ac33b8dcf47f95b1ed2cc4651a93e6eea066826bd2e7884a",
+      "width": 900,
+      "height": 900,
+      "bounds": [
+        135,
+        167,
+        768,
+        739
+      ],
+      "alphaRange": [
+        0,
+        255
+      ]
+    }
+  ]
+}
