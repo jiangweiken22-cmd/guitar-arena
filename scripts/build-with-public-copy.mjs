@@ -76,6 +76,7 @@ try {
   run(path.join(scriptRoot, 'sanitize-dist.mjs'), [], 'sanitize-dist', stage)
   const incoming = mkdtempSync(path.join(root, '.tmp-build-incoming-'))
   try {
+    rmSync(incoming, { recursive: true, force: true })
     cpSync(stageDist, incoming, { recursive: true, force: false, errorOnExist: true })
     const dist = path.join(root, 'dist')
     let backup

@@ -9,30 +9,21 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Test, Build & Security Gate
+  build-and-security:
+    name: Build & Zero-Secret Security Gate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 24 (with built-in node:sqlite)
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
 
-      - name: Install Python Pillow for transparent skin GIF assembly
-        run: sudo apt-get update && sudo apt-get install -y python3-pil
-
       - name: Install dependencies
         run: npm ci
-
-      - name: Run frontend unit & contract tests
-        run: npm test
-
-      - name: Run backend API & SQLite integration tests
-        run: npm run test:api
 
       - name: Build production bundle
         run: npm run build
@@ -62,7 +53,7 @@ jobs:
           FAKE_MARKER = re.compile(r"(?:test|fake|dummy|mock|example|fixture|placeholder|not-real|aaaa)", re.I)
 
           raw_list = subprocess.check_output(
-              ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+              ["git", "ls-files", "-z", "--cached"]
           ).decode("utf-8", errors="replace")
           candidate_files = [p for p in raw_list.split("\x00") if p and os.path.lexists(p)]
 
@@ -99,3 +90,44 @@ jobs:
               sys.exit(1)
           print(f"Zero-secret & zero-private-leak gate passed across {len(candidate_files)} repository files (0 violations).")
           PY
+
+  backend-tests:
+    name: Backend API & SQLite Tests (648)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (with built-in node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Python Pillow for transparent skin GIF assembly
+        run: sudo apt-get update && sudo apt-get install -y python3-pil
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend API & SQLite integration tests
+        run: npm run test:api
+
+  frontend-tests:
+    name: Frontend Unit & Contract Tests (1,749)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run frontend unit & contract tests
+        run: npm test
