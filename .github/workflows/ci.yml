@@ -16,10 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22.14.0 (with built-in node:sqlite)
+      - name: Setup Node.js 24 (with built-in node:sqlite)
         uses: actions/setup-node@v4
         with:
-          node-version: '22.14.0'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies

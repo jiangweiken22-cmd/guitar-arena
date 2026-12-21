@@ -102,7 +102,8 @@ describe('P14 海报页', () => {
     /* 合成:新海报是 MiniMax 位图,无照片(主角形象占位)。 */
     expect(composeMock.composePosterPng).toHaveBeenCalledTimes(1)
     const composeInput = composeMock.composePosterPng.mock.calls[0][0]
-    expect(composeInput.decoration).toBeInstanceOf(Blob)
+    expect(composeInput.decoration?.constructor?.name).toBe('Blob')
+    expect(typeof composeInput.decoration?.arrayBuffer).toBe('function')
     expect(composeInput.decoration.type).toBe('image/jpeg')
     expect(composeInput.photo).toBeNull()
     expect(composeInput.themeName).toBe('彩色小马幻想')
@@ -209,7 +210,8 @@ describe('P14 海报页', () => {
     await waitFor(() => expect(composeMock.composePosterPng).toHaveBeenCalledTimes(1))
     /* 重新下载:原始照片不在服务端,用主角形象占位重新合成 */
     expect(composeMock.composePosterPng.mock.calls[0][0].photo).toBeNull()
-    expect(composeMock.composePosterPng.mock.calls[0][0].decoration).toBeInstanceOf(Blob)
+    expect(composeMock.composePosterPng.mock.calls[0][0].decoration?.constructor?.name).toBe('Blob')
+    expect(typeof composeMock.composePosterPng.mock.calls[0][0].decoration?.arrayBuffer).toBe('function')
     expect(composeMock.composePosterPng.mock.calls[0][0].decoration.type).toBe('image/svg+xml')
   })
 })
