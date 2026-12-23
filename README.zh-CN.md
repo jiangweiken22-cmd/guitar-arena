@@ -11,9 +11,9 @@
 
 <p align="center">
   <a href="https://lianjita.com"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%20Demo-lianjita.com-c84b31.svg?style=flat-square" alt="在线体验 lianjita.com" /></a>
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/actions/workflows/ci.yml"><img src="https://github.com/jiangweiken22-cmd/lianjita/actions/workflows/ci.yml/badge.svg" alt="CI 状态" /></a>
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-c84b31.svg?style=flat-square" alt="Release v1.0.0" /></a>
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/?lang=zh"><img src="https://img.shields.io/badge/%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D%E8%A7%86%E9%A2%91-14%3A42%20%C2%B7%201080p%20%E6%9C%89%E5%A3%B0-2a7f62.svg?style=flat-square" alt="项目介绍视频 14:42 1080p" /></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/actions/workflows/ci.yml"><img src="https://github.com/jiangweiken22-cmd/guitar-arena/actions/workflows/ci.yml/badge.svg" alt="CI 状态" /></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-c84b31.svg?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/?lang=zh"><img src="https://img.shields.io/badge/%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D%E8%A7%86%E9%A2%91-14%3A42%20%C2%B7%201080p%20%E6%9C%89%E5%A3%B0-2a7f62.svg?style=flat-square" alt="项目介绍视频 14:42 1080p" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/%E5%BC%80%E6%BA%90%E5%8D%8F%E8%AE%AE-MIT-1f8a5b.svg?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -25,18 +25,18 @@
 
 ## 完整项目介绍视频（`14:42` · 1080p 有声）
 
-点击下方封面即可打开 [GitHub Pages 在线流式播放页](https://jiangweiken22-cmd.github.io/lianjita/?lang=zh)（支持 HTTP Range 拖动播放与 13 个章节时间码一键跳转），也可从 [GitHub Release `v1.0.0`](https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0) 直接下载 `1920x1080 @ 30fps` 完整成片。
+点击下方封面即可打开 [GitHub Pages 在线流式播放页](https://jiangweiken22-cmd.github.io/guitar-arena/?lang=zh)（支持 HTTP Range 拖动播放与 13 个章节时间码一键跳转），也可从 [GitHub Release `v1.0.0`](https://github.com/jiangweiken22-cmd/guitar-arena/releases/tag/v1.0.0) 直接下载 `1920x1080 @ 30fps` 完整成片。
 
 <p align="center">
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/?lang=zh">
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/?lang=zh">
     <img src="./docs/media/video-cover-zh.jpg" alt="在线观看练吉他 Lianjita 14:42 1080p 有声项目介绍视频" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/?lang=zh"><strong>在线流式观看（含 13 章节跳转）</strong></a>
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/?lang=zh"><strong>在线流式观看（含 13 章节跳转）</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"><strong>下载 1080p MP4 (144 MB)</strong></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"><strong>下载 1080p MP4 (144 MB)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://lianjita.com"><strong>打开在线 Demo (lianjita.com)</strong></a>
 </p>
@@ -255,8 +255,8 @@ Lianjita 不需要学习者购买几千元的专用智能硬件琴，家里只�
 - **本机快速启动（需 `Node.js >= 22.5`）**：
 
 ```bash
-git clone https://github.com/jiangweiken22-cmd/lianjita.git
-cd lianjita
+git clone https://github.com/jiangweiken22-cmd/guitar-arena.git
+cd guitar-arena
 
 # 安装锁定依赖
 npm ci
@@ -307,7 +307,7 @@ npm start       # 以 Node.js 单体生产模式在 :8789 端口托管静态资�
 ## 相关文档、贡献指南、安全策略与开源协议
 
 - **English Documentation**: [README.md](./README.md)
-- **GitHub Pages 在线视频播放页**: [docs/showcase/index.html](./docs/showcase/index.html)（[在线访问](https://jiangweiken22-cmd.github.io/lianjita/)）
+- **GitHub Pages 在线视频播放页**: [docs/showcase/index.html](./docs/showcase/index.html)（[在线访问](https://jiangweiken22-cmd.github.io/guitar-arena/)）
 - **对外项目摘要与发布说明**: [docs/GITHUB_PROJECT_INTRO.md](./docs/GITHUB_PROJECT_INTRO.md)
 - **贡献指南**: [CONTRIBUTING.md](./CONTRIBUTING.md)
 - **安全上报说明**: [SECURITY.md](./SECURITY.md)

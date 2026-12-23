@@ -43,7 +43,7 @@ Please **do not** open a public GitHub issue for security vulnerabilities, authe
 
 Report security issues privately through **GitHub Security Advisories**:
 
-- **Private advisory URL**: https://github.com/jiangweiken22-cmd/lianjita/security/advisories/new
+- **Private advisory URL**: https://github.com/jiangweiken22-cmd/guitar-arena/security/advisories/new
 
 Please include:
 - The affected API route, frontend view, or configuration option;

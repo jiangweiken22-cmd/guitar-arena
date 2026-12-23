@@ -1,4 +1,4 @@
-# Lianjita (练吉他)
+# Guitar Arena (Lianjita · 练吉他)
 
 > Open-source, Pad-first daily guitar practice companion, Qinling Battle 200-card skill-bound game loop, and asynchronous AI + human mentor teaching desk built with React 19, Vite 6, Web Audio API, PWA, and Node.js `node:sqlite`.
 
@@ -7,12 +7,12 @@ Lianjita helps guitar beginners stick past the first three weeks and lets skille
 ## Canonical Links
 
 - [Live Demo](https://lianjita.com): Try the student workspace online (landscape iPad `1366x1024` or desktop browser recommended)
-- [GitHub Repository](https://github.com/jiangweiken22-cmd/lianjita): Source code, tests, and MIT license
-- [English README](https://github.com/jiangweiken22-cmd/lianjita/blob/main/README.md): Complete feature reference, card stat formulas, and deployment guide
-- [Chinese README (简体中文)](https://github.com/jiangweiken22-cmd/lianjita/blob/main/README.zh-CN.md): Full Chinese documentation
-- [Walkthrough Video Player](https://jiangweiken22-cmd.github.io/lianjita/): Stream the 14:42 1080p walkthrough with 13 chapter jumps
-- [Release v1.0.0 Downloads](https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0): Direct 1080p MP4 download
-- [MIT License](https://github.com/jiangweiken22-cmd/lianjita/blob/main/LICENSE): Permissive open-source license
+- [GitHub Repository](https://github.com/jiangweiken22-cmd/guitar-arena): Source code, tests, and MIT license
+- [English README](https://github.com/jiangweiken22-cmd/guitar-arena/blob/main/README.md): Complete feature reference, card stat formulas, and deployment guide
+- [Chinese README (简体中文)](https://github.com/jiangweiken22-cmd/guitar-arena/blob/main/README.zh-CN.md): Full Chinese documentation
+- [Walkthrough Video Player](https://jiangweiken22-cmd.github.io/guitar-arena/): Stream the 14:42 1080p walkthrough with 13 chapter jumps
+- [Release v1.0.0 Downloads](https://github.com/jiangweiken22-cmd/guitar-arena/releases/tag/v1.0.0): Direct 1080p MP4 download
+- [MIT License](https://github.com/jiangweiken22-cmd/guitar-arena/blob/main/LICENSE): Permissive open-source license
 
 ## Core Capabilities
 
@@ -25,7 +25,7 @@ Lianjita helps guitar beginners stick past the first three weeks and lets skille
 ## Quick Start
 
 - Live Demo: `https://lianjita.com` (register a student account directly).
-- Local run (`Node.js >= 22.5`, built-in `node:sqlite`): `git clone https://github.com/jiangweiken22-cmd/lianjita.git && cd lianjita && npm ci && npm run dev` (frontend `:9000`, SQLite API `:8789`, local dev auto-seeds student and mentor demo accounts).
+- Local run (`Node.js >= 22.5`, built-in `node:sqlite`): `git clone https://github.com/jiangweiken22-cmd/guitar-arena.git && cd guitar-arena && npm ci && npm run dev` (frontend `:9000`, SQLite API `:8789`, local dev auto-seeds student and mentor demo accounts).
 
 ## FAQ Highlights
 

@@ -23,8 +23,8 @@ Thank you for contributing to **Lianjita (练吉他)**, a Pad-first daily guitar
 Lianjita uses the built-in `node:sqlite` module introduced in **Node.js `>= 22.5`**, requiring no external database daemon:
 
 ```bash
-git clone https://github.com/jiangweiken22-cmd/lianjita.git
-cd lianjita
+git clone https://github.com/jiangweiken22-cmd/guitar-arena.git
+cd guitar-arena
 
 # Install dependencies from package-lock.json
 npm ci

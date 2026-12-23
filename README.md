@@ -11,9 +11,9 @@
 
 <p align="center">
   <a href="https://lianjita.com"><img src="https://img.shields.io/badge/Live%20Demo-lianjita.com-c84b31.svg?style=flat-square" alt="Live Demo: lianjita.com" /></a>
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/actions/workflows/ci.yml"><img src="https://github.com/jiangweiken22-cmd/lianjita/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-c84b31.svg?style=flat-square" alt="Release v1.0.0" /></a>
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/"><img src="https://img.shields.io/badge/Video%20Walkthrough-14%3A42%20%C2%B7%201080p-2a7f62.svg?style=flat-square" alt="Video Walkthrough 14:42 1080p" /></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/actions/workflows/ci.yml"><img src="https://github.com/jiangweiken22-cmd/guitar-arena/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-c84b31.svg?style=flat-square" alt="Release v1.0.0" /></a>
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/"><img src="https://img.shields.io/badge/Video%20Walkthrough-14%3A42%20%C2%B7%201080p-2a7f62.svg?style=flat-square" alt="Video Walkthrough 14:42 1080p" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f8a5b.svg?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -25,18 +25,18 @@
 
 ## Full product walkthrough video (`14:42` · 1080p with audio)
 
-Click the cover below to open the [online streaming player](https://jiangweiken22-cmd.github.io/lianjita/?lang=en) with interactive chapter jumps, or download the full `1920x1080 @ 30fps` MP4 asset directly from [GitHub Release `v1.0.0`](https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0).
+Click the cover below to open the [online streaming player](https://jiangweiken22-cmd.github.io/guitar-arena/?lang=en) with interactive chapter jumps, or download the full `1920x1080 @ 30fps` MP4 asset directly from [GitHub Release `v1.0.0`](https://github.com/jiangweiken22-cmd/guitar-arena/releases/tag/v1.0.0).
 
 <p align="center">
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/?lang=en">
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/?lang=en">
     <img src="./docs/media/video-cover-zh.jpg" alt="Watch the Lianjita 14:42 1080p product walkthrough video" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://jiangweiken22-cmd.github.io/lianjita/?lang=en"><strong>Stream online with chapters (GitHub Pages)</strong></a>
+  <a href="https://jiangweiken22-cmd.github.io/guitar-arena/?lang=en"><strong>Stream online with chapters (GitHub Pages)</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/jiangweiken22-cmd/lianjita/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"><strong>Download 1080p MP4 (144 MB)</strong></a>
+  <a href="https://github.com/jiangweiken22-cmd/guitar-arena/releases/download/v1.0.0/Lianjita-Overview-ZH.mp4"><strong>Download 1080p MP4 (144 MB)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://lianjita.com"><strong>Open Live Demo (lianjita.com)</strong></a>
 </p>
@@ -263,8 +263,8 @@ Open **[https://lianjita.com](https://lianjita.com)** in an iPad landscape brows
 `node:sqlite` ships inside Node.js `22.5+`, so no external database installation is required:
 
 ```bash
-git clone https://github.com/jiangweiken22-cmd/lianjita.git
-cd lianjita
+git clone https://github.com/jiangweiken22-cmd/guitar-arena.git
+cd guitar-arena
 
 # Install locked dependencies
 npm ci
@@ -319,7 +319,7 @@ Lianjita's practice room focuses on high-resolution static staff and six-line TA
 ## Documentation, contributing, security, and license
 
 - **简体中文文档**: [README.zh-CN.md](./README.zh-CN.md)
-- **Online Video Player (GitHub Pages)**: [docs/showcase/index.html](./docs/showcase/index.html) ([live page](https://jiangweiken22-cmd.github.io/lianjita/))
+- **Online Video Player (GitHub Pages)**: [docs/showcase/index.html](./docs/showcase/index.html) ([live page](https://jiangweiken22-cmd.github.io/guitar-arena/))
 - **Release & Project Summary**: [docs/GITHUB_PROJECT_INTRO.md](./docs/GITHUB_PROJECT_INTRO.md)
 - **Contributing Guide**: [CONTRIBUTING.md](./CONTRIBUTING.md)
 - **Security Policy**: [SECURITY.md](./SECURITY.md)
