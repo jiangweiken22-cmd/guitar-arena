@@ -1,0 +1,34 @@
+# Lianjita (练吉他)
+
+> Open-source, Pad-first daily guitar practice companion, Qinling Battle 200-card skill-bound game loop, and asynchronous AI + human mentor teaching desk built with React 19, Vite 6, Web Audio API, PWA, and Node.js `node:sqlite`.
+
+Lianjita helps guitar beginners stick past the first three weeks and lets skilled guitar teachers coach far more remote learners using only an ordinary acoustic guitar and an iPad (`1366x1024` landscape) or desktop browser.
+
+## Canonical Links
+
+- [Live Demo](https://lianjita.com): Try the student workspace online (landscape iPad `1366x1024` or desktop browser recommended)
+- [GitHub Repository](https://github.com/jiangweiken22-cmd/lianjita): Source code, tests, and MIT license
+- [English README](https://github.com/jiangweiken22-cmd/lianjita/blob/main/README.md): Complete feature reference, card stat formulas, and deployment guide
+- [Chinese README (简体中文)](https://github.com/jiangweiken22-cmd/lianjita/blob/main/README.zh-CN.md): Full Chinese documentation
+- [Walkthrough Video Player](https://jiangweiken22-cmd.github.io/lianjita/): Stream the 14:42 1080p walkthrough with 13 chapter jumps
+- [Release v1.0.0 Downloads](https://github.com/jiangweiken22-cmd/lianjita/releases/tag/v1.0.0): Direct 1080p MP4 download
+- [MIT License](https://github.com/jiangweiken22-cmd/lianjita/blob/main/LICENSE): Permissive open-source license
+
+## Core Capabilities
+
+- **Pad Daily Practice Workspace (`/#home`, `/#practice`, `/#calendar`)**: 4-node daily mission route, practice calendar, offline Web Audio metronome (`2/4`, `3/4`, `4/4`), `-50` to `+50` cent microphone tuner, and full-screen Focus Score reader for staff and six-line TAB.
+- **Instant Mid-Week Help (`/#teacherBoard`, `/#video`)**: Online AI guitar tutor (`qwen3.8-flash`) synced to the mentor dashboard, 7-chord real-audio fretboard (`C/G/Am/Em/F/D/Dm`), 6-mode `0-11` fret trainer, and 20-30s horizontal video check-ins with 5-step AI `[M:SS]` pre-checks plus separate human teacher reviews.
+- **Qinling Battle 200-Card Self-Driven Loop (`/#friends`)**: 200 3D spirit cards across 6 guitar factions bound to 9 real guitar techniques and mentor D-to-S grades (up to `+5/+5/-1 Mana`, zero pay-to-win), 15-Point Stake Match, Card-Capture Match, 50-pt Summon Altar, AI-piloted zero-wait opponents, and printable A4 double-sided cards.
+- **Async Mentor Desk (`/#teacher`)**: 5 KPI cards, priority action queue, second-accurate student profiles, batch assignment with 4 remote micro-prescription templates, `[M:SS]` video grading, 9-skill demo library, human-confirmed D-to-S skill ratings, and class-wide AI bottleneck clustering.
+- **62-Node Skill Tree & Offline Gift Shop (`/#skills`, `/#shop`)**: 6-branch syllabus structure (8 core nodes synced live today) and teacher/family real-world gift fulfillment.
+
+## Quick Start
+
+- Live Demo: `https://lianjita.com` (register a student account directly).
+- Local run (`Node.js >= 22.5`, built-in `node:sqlite`): `git clone https://github.com/jiangweiken22-cmd/lianjita.git && cd lianjita && npm ci && npm run dev` (frontend `:9000`, SQLite API `:8789`, local dev auto-seeds student and mentor demo accounts).
+
+## FAQ Highlights
+
+- **vs. audio-only apps**: Checks real posture, wrist angle, and hand shape via 20-30s horizontal video check-ins reviewed by both AI and a human mentor.
+- **Card game motivation**: Cards get stronger only from real timed practice and human teacher D-to-S skill grades; point stakes and 50-pt summons drive students back to daily practice.
+- **Technical limits**: Static score sheets (no scrolling note highway), 7-day raw cloud video retention with permanent written reviews and timestamps, and AI-piloted card opponents.

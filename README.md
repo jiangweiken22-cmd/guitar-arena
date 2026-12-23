@@ -292,6 +292,30 @@ For production deployment on a single Linux host or container:
 
 ---
 
+## Frequently Asked Questions
+
+### What is Lianjita, and how does it differ from Yousician or Simply Guitar?
+
+Lianjita is an open-source, Pad-first guitar practice companion and remote teaching workbench built for ordinary acoustic guitars and horizontal iPads (`1366x1024`) or desktop browsers, with zero proprietary smart-guitar hardware required. Audio-only gamified apps like Yousician and Simply Guitar score pitch hits against a scrolling highway, which cannot spot collapsed fingers, bent wrists, or muted strings. Lianjita pairs a 4-node daily practice route, offline Web Audio metronome, microphone tuner, and Focus Score reader with 20-to-30-second horizontal video check-ins. An AI pipeline pre-screens posture and timing with clickable `[M:SS]` timestamps, and a human guitar mentor confirms skill grades and sends targeted micro-prescriptions.
+
+### How does the Qinling Battle card game motivate kids to practice guitar every day?
+
+Qinling Battle ties all 200 3D spirit cards across 6 guitar factions directly to 9 real guitar techniques and mentor D-to-S grades, with zero pay-to-win mechanics. Cards gain permanent strength only through timed practice, attribute points, and human teacher skill ratings: up to `+2/+2` from a teacher S grade and up to `+5/+5/-1 Mana` on high-cost main-faction cards. Matches run against classmates' saved 8-card decks or 3 AI faction mentors with zero matchmaking wait. Because the 15-Point Stake Match locks below 15 points, card-capture matches wager cards, and card summons cost 50 points, losses immediately send players back to the guitar to earn points and upgrade their deck.
+
+### How does Lianjita help one guitar teacher guide more remote students without live 1-on-1 scheduling?
+
+Traditional 1-on-1 guitar teaching caps a teacher at roughly 5 to 7 students per day, mostly crammed into weekends. Lianjita shifts mid-week coaching into an asynchronous workflow. When a student hits a buzzing chord mid-week, the built-in AI guitar tutor and 7-chord real-audio fretboard answer routine questions right away while logging every thread to the mentor's AI Supervision tab. On the Mentor Desk (`/#teacher`), 5 KPI cards prioritize pending clips, unverified skills, and missed practice days. Mentors insert exact `[M:SS]` comments alongside AI pre-check notes, cluster class-wide bottlenecks automatically, and push 4 built-in remote micro-prescription templates to affected students in one click.
+
+### Can I try Lianjita online right now, and how do I self-host it locally?
+
+Yes. Visit the live demo at `https://lianjita.com` in a landscape iPad (`1366x1024` recommended) or desktop browser and register a student account on the landing page to test the daily practice path, tuner, metronome, fretboard trainer, and Qinling Battle deck builder. To explore both student and mentor workbenches with pre-seeded sample data, clone the MIT-licensed repository and run `npm ci && npm run dev` on Node.js 22.5 or newer. Because the backend uses Node's built-in `node:sqlite`, no separate database installation is needed. Local mode serves the frontend on port 9000 and the SQLite API on port 8789, with single-node production deployment via `npm run build && npm start`.
+
+### What are Lianjita's current technical limits for scores, video storage, and card matches?
+
+Lianjita's practice room focuses on high-resolution static staff and six-line TAB sheets, Focus Score full-screen mode, an offline metronome, and a microphone tuner; it does not render a live scrolling note highway while playing. Pitch, rhythm, and hand-shape diagnostics run asynchronously on uploaded 20-to-30-second horizontal videos. Cloud video files are kept for 7 days by default to limit storage costs, while written AI diagnostics, `[M:SS]` timestamp notes, human teacher verdicts, and skill records remain permanently. Out of 62 curriculum nodes in the skill tree, 8 core nodes currently sync live grading states. Qinling Battle matches run against AI-piloted decks with zero wait time, and decks also export as printable A4 tabletop cards.
+
+---
+
 ## Documentation, contributing, security, and license
 
 - **简体中文文档**: [README.zh-CN.md](./README.zh-CN.md)
